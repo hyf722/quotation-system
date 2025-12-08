@@ -1,0 +1,150 @@
+<!-- filepath: d:\Project\新建文件夹\quotation-system\src\views\QuotationRecords.vue -->
+<template>
+  <div class="quotation-records">
+    <a-card title="报价记录" :bordered="false">
+      <template #extra>
+        <a-space>
+          <a-input-search
+            v-model:value="searchText"
+            placeholder="搜索报价单号/客户"
+            style="width: 200px"
+            @search="handleSearch"
+          />
+          <a-button @click="handleExport">
+            <template #icon><DownloadOutlined /></template>
+            导出
+          </a-button>
+        </a-space>
+      </template>
+      
+      <a-table
+        :columns="columns"
+        :data-source="records"
+        :loading="loading"
+        :pagination="pagination"
+        row-key="id"
+        @change="handleTableChange"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'status'">
+            <a-tag :color="getStatusColor(record.status)">
+              {{ record.status }}
+            </a-tag>
+          </template>
+          
+          <template v-else-if="column.key === 'quoteAmount'">
+            <span style="color: #1890ff; font-weight: 500">
+              ¥{{ record.quoteAmount.toFixed(2) }}
+            </span>
+          </template>
+          
+          <template v-else-if="column.key === 'actions'">
+            <a-space>
+              <a-button type="link" size="small" @click="handleViewDetail(record)">
+                查看
+              </a-button>
+              <a-button type="link" size="small" @click="handleCopyQuote(record)">
+                复制
+              </a-button>
+              <a-button type="link" danger size="small" @click="handleDeleteRecord(record)">
+                删除
+              </a-button>
+            </a-space>
+          </template>
+        </template>
+      </a-table>
+    </a-card>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive } from 'vue'
+import { message } from 'ant-design-vue'
+import { DownloadOutlined } from '@ant-design/icons-vue'
+
+const loading = ref(false)
+const searchText = ref('')
+
+const columns = [
+  { title: '报价单号', dataIndex: 'quoteNo', key: 'quoteNo', width: 140 },
+  { title: '客户名称', dataIndex: 'customerName', key: 'customerName' },
+  { title: '产品名称', dataIndex: 'productName', key: 'productName' },
+  { title: '报价金额', dataIndex: 'quoteAmount', key: 'quoteAmount', align: 'right' },
+  { title: '报价日期', dataIndex: 'quoteDate', key: 'quoteDate' },
+  { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
+  { title: '操作', key: 'actions', width: 200, align: 'center', fixed: 'right' }
+]
+
+const records = ref([
+  {
+    id: 1,
+    quoteNo: 'XL-20250126001',
+    customerName: '客户A',
+    productName: '不锈钢拉手',
+    quoteAmount: 1580.00,
+    quoteDate: '2025-01-26',
+    status: '已生成'
+  },
+  {
+    id: 2,
+    quoteNo: 'XL-20250125002',
+    customerName: '客户B',
+    productName: '铝合金拉手',
+    quoteAmount: 2380.00,
+    quoteDate: '2025-01-25',
+    status: '已发送'
+  }
+])
+
+const pagination = reactive({
+  current: 1,
+  pageSize: 10,
+  total: 2
+})
+
+const getStatusColor = (status) => {
+  const colors = {
+    '已生成': 'blue',
+    '已发送': 'green',
+    '已成交': 'success',
+    '已作废': 'default'
+  }
+  return colors[status] || 'default'
+}
+
+const handleSearch = () => {
+  message.info(`搜索: ${searchText.value}`)
+}
+
+const handleExport = () => {
+  message.success('导出成功')
+}
+
+const handleTableChange = (pag) => {
+  pagination.current = pag.current
+  pagination.pageSize = pag.pageSize
+}
+
+const handleViewDetail = (record) => {
+  message.info(`查看详情: ${record.quoteNo}`)
+}
+
+const handleCopyQuote = (record) => {
+  message.success(`已复制报价单: ${record.quoteNo}`)
+}
+
+const handleDeleteRecord = (record) => {
+  message.success(`已删除: ${record.quoteNo}`)
+}
+</script>
+
+<style scoped>
+.quotation-records {
+  padding: 24px;
+}
+</style><!--
+ * @Description: 
+ * @Date: 2025-11-25 17:48:48
+ * @LastEditTime: 2025-11-26 08:53:20
+ * @FilePath: \quotation-system\src\views\QuotationRecords.vue
+-->

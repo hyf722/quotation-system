@@ -1,0 +1,3 @@
+   npm create vite@latest my-project --template vue
+   cd my-project
+   npm install
