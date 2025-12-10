@@ -1,7 +1,3 @@
-npm create vite@latest my-project --template vue
-   cd my-project
-   npm install
-<!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\quotation\FixedCostAllocation.vue -->
 <template>
   <a-card title="固定成本分摊" :bordered="false">
     <a-form layout="vertical">
@@ -10,14 +6,14 @@ npm create vite@latest my-project --template vue
           <a-form-item label="管理成本">
             <a-input-group compact>
               <a-input-number
-                v-model:value="store.managementCost"
+                v-model:value="product.managementCost"
                 :min="0"
                 :step="0.01"
                 style="width: calc(100% - 80px)"
                 placeholder="管理成本"
               />
               <a-select
-                v-model:value="store.managementCostType"
+                v-model:value="product.managementCostType"
                 style="width: 80px"
               >
                 <a-select-option value="fixed">元</a-select-option>
@@ -34,14 +30,14 @@ npm create vite@latest my-project --template vue
           <a-form-item label="设备折旧">
             <a-input-group compact>
               <a-input-number
-                v-model:value="store.depreciationCost"
+                v-model:value="product.depreciationCost"
                 :min="0"
                 :step="0.01"
                 style="width: calc(100% - 80px)"
                 placeholder="设备折旧"
               />
               <a-select
-                v-model:value="store.depreciationType"
+                v-model:value="product.depreciationType"
                 style="width: 80px"
               >
                 <a-select-option value="fixed">元</a-select-option>
@@ -58,14 +54,14 @@ npm create vite@latest my-project --template vue
           <a-form-item label="其他成本">
             <a-input-group compact>
               <a-input-number
-                v-model:value="store.otherCost"
+                v-model:value="product.otherCost"
                 :min="0"
                 :step="0.01"
                 style="width: calc(100% - 80px)"
                 placeholder="其他成本"
               />
               <a-select
-                v-model:value="store.otherCostType"
+                v-model:value="product.otherCostType"
                 style="width: 80px"
               >
                 <a-select-option value="fixed">元</a-select-option>
@@ -91,11 +87,11 @@ npm create vite@latest my-project --template vue
               </div>
               <div class="cost-item">
                 <span class="label">固定成本合计:</span>
-                <span class="value highlight">¥{{ store.totalFixedCost.toFixed(2) }}</span>
+                <span class="value highlight">¥{{ product.totalFixedCost.toFixed(2) }}</span>
               </div>
               <div class="cost-item total">
                 <span class="label">总成本:</span>
-                <span class="value">¥{{ store.totalCost.toFixed(2) }}</span>
+                <span class="value">¥{{ product.totalCost.toFixed(2) }}</span>
               </div>
             </div>
           </a-col>
@@ -109,28 +105,32 @@ npm create vite@latest my-project --template vue
 import { computed } from 'vue'
 import { useQuotationStore } from '@/stores/quotation'
 
-const store = useQuotationStore()
+const props = defineProps({
+  productIndex: { type: Number, required: true },
+});
+const store = useQuotationStore();
+const product = store.products[props.productIndex];
 
 const subtotal = computed(() => {
-  return store.totalMaterialCost + store.totalProcessCost
+  return product.totalMaterialCost + product.totalProcessCost
 })
 
 const calculatedManagementCost = computed(() => {
-  return store.managementCostType === 'percent'
-    ? subtotal.value * store.managementCost / 100
-    : store.managementCost
+  return product.managementCostType === 'percent'
+    ? subtotal.value * product.managementCost / 100
+    : product.managementCost
 })
 
 const calculatedDepreciationCost = computed(() => {
-  return store.depreciationType === 'percent'
-    ? subtotal.value * store.depreciationCost / 100
-    : store.depreciationCost
+  return product.depreciationType === 'percent'
+    ? subtotal.value * product.depreciationCost / 100
+    : product.depreciationCost
 })
 
 const calculatedOtherCost = computed(() => {
-  return store.otherCostType === 'percent'
-    ? subtotal.value * store.otherCost / 100
-    : store.otherCost
+  return product.otherCostType === 'percent'
+    ? subtotal.value * product.otherCost / 100
+    : product.otherCost
 })
 </script>
 

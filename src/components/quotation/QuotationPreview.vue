@@ -1,5 +1,3 @@
-npm create vite@latest my-project --template vue cd my-project npm install
-<!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\quotation\QuotationPreview.vue -->
 <template>
   <a-affix :offset-top="80">
     <a-card title="报价预览" class="preview-card" :bordered="false">
@@ -17,22 +15,30 @@ npm create vite@latest my-project --template vue cd my-project npm install
 
       <div class="preview-content" ref="printContent">
         <!-- 报价单头部 -->
-        <div class="preview-header">
-          <h2>兴磊金属拉手报价单</h2>
-          <div class="quote-info">
-            <div class="info-item">
+        <div>
+          <h2 class="preview-header">兴磊金属拉手报价单</h2>
+          <a-row :gutter="24">
+            <a-col class="info-item" :span="12">
+              <span class="label">客户名称:</span>
+              <span class="value">{{ store.customerName }}</span>
+            </a-col>
+            <a-col class="info-item" :span="12">
               <span class="label">报价单号:</span>
               <span class="value">{{ store.quoteNo }}</span>
-            </div>
-            <div class="info-item">
+            </a-col>
+            <a-col class="info-item" :span="12">
               <span class="label">报价日期:</span>
               <span class="value">{{ store.quoteDate }}</span>
-            </div>
-            <div class="info-item">
+            </a-col>
+            <a-col class="info-item" :span="12">
               <span class="label">有效期至:</span>
               <span class="value">{{ store.validityDate }}</span>
-            </div>
-          </div>
+            </a-col>
+            <a-col class="info-item" :span="12">
+              <span class="label">定制要求:</span>
+              <span class="value">{{ store.customRequirements }}</span>
+            </a-col>
+          </a-row>
         </div>
 
         <a-divider style="margin: 12px 0" />
@@ -42,16 +48,10 @@ npm create vite@latest my-project --template vue cd my-project npm install
           <h4 class="section-title">产品信息</h4>
           <a-descriptions :column="2" size="small" bordered>
             <a-descriptions-item label="产品型号">
-              {{ store.productModel || "-" }}
+              {{ product.productModel || "-" }}
             </a-descriptions-item>
             <a-descriptions-item label="产品名称">
-              {{ store.productName || "-" }}
-            </a-descriptions-item>
-            <a-descriptions-item label="客户名称" :span="2">
-              {{ store.customerName || "-" }}
-            </a-descriptions-item>
-            <a-descriptions-item label="定制要求" :span="2">
-              {{ store.customRequirements || "-" }}
+              {{ product.productName || "-" }}
             </a-descriptions-item>
           </a-descriptions>
         </div>
@@ -69,7 +69,7 @@ npm create vite@latest my-project --template vue cd my-project npm install
             <template #footer>
               <div class="table-footer">
                 <strong
-                  >材料总成本: ¥{{ store.totalMaterialCost.toFixed(2) }}</strong
+                  >材料总成本: ¥{{ product.totalMaterialCost.toFixed(2) }}</strong
                 >
               </div>
             </template>
@@ -89,7 +89,7 @@ npm create vite@latest my-project --template vue cd my-project npm install
             <template #footer>
               <div class="table-footer">
                 <strong
-                  >工艺总成本: ¥{{ store.totalProcessCost.toFixed(2) }}</strong
+                  >工艺总成本: ¥{{ product.totalProcessCost.toFixed(2) }}</strong
                 >
               </div>
             </template>
@@ -103,26 +103,26 @@ npm create vite@latest my-project --template vue cd my-project npm install
             <div class="summary-row">
               <span class="label">材料成本:</span>
               <span class="value"
-                >¥{{ store.totalMaterialCost.toFixed(2) }}</span
+                >¥{{ product.totalMaterialCost.toFixed(2) }}</span
               >
             </div>
             <div class="summary-row">
               <span class="label">工艺成本:</span>
               <span class="value"
-                >¥{{ store.totalProcessCost.toFixed(2) }}</span
+                >¥{{ product.totalProcessCost.toFixed(2) }}</span
               >
             </div>
             <div class="summary-row">
               <span class="label">固定成本:</span>
-              <span class="value">¥{{ store.totalFixedCost.toFixed(2) }}</span>
+              <span class="value">¥{{ product.totalFixedCost.toFixed(2) }}</span>
             </div>
             <div class="summary-row total">
               <span class="label">总成本:</span>
-              <span class="value">¥{{ store.totalCost.toFixed(2) }}</span>
+              <span class="value">¥{{ product.totalCost.toFixed(2) }}</span>
             </div>
             <div class="summary-row highlight">
               <span class="label">报价金额:</span>
-              <span class="value">¥{{ store.quoteAmount.toFixed(2) }}</span>
+              <span class="value">¥{{ product.quoteAmount.toFixed(2) }}</span>
             </div>
           </div>
         </div>
@@ -154,9 +154,11 @@ import { ref, computed } from "vue";
 import { message } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { PrinterOutlined, DownloadOutlined } from "@ant-design/icons-vue";
-
+const props = defineProps({
+  productIndex: { type: Number, required: true },
+});
 const store = useQuotationStore();
-const printContent = ref(null);
+const product = computed(() => store.products[props.productIndex]);
 
 const materialColumns = [
   { title: "材料名称", dataIndex: "name", key: "name", width: 100 },
@@ -171,7 +173,7 @@ const materialColumns = [
 ];
 
 const materialData = computed(() => {
-  return store.materials.map((item, index) => {
+  return product.value.materials.map((item, index) => {
     let paramsText = "";
     if (item.type === "aluminum") {
       const { inLength, width, thickness, density } = item.params;
@@ -190,7 +192,7 @@ const materialData = computed(() => {
       key: index,
       name: item.name,
       params: paramsText || "-",
-      cost: item.cost.toFixed(2),
+      cost: item.cost?.toFixed(2),
     };
   });
 });
@@ -210,7 +212,7 @@ const processData = computed(() => {
   const data = [];
 
   // 标准工艺
-  store.processes
+  product.value.processes
     .filter((p) => p.enabled)
     .forEach((item, index) => {
       data.push({
@@ -221,7 +223,7 @@ const processData = computed(() => {
     });
 
   // 自定义工艺
-  store.customProcesses.forEach((item, index) => {
+  product.value.customProcesses.forEach((item, index) => {
     data.push({
       key: `custom-${index}`,
       name: item.name || "自定义工艺",
@@ -259,9 +261,6 @@ const handleExport = () => {
 
 .preview-header {
   text-align: center;
-}
-
-.preview-header h2 {
   margin: 0 0 16px 0;
   font-size: 20px;
   font-weight: 600;
@@ -276,7 +275,8 @@ const handleExport = () => {
 }
 
 .info-item {
-  font-size: 12px;
+  font-size: 14px;
+  margin-bottom: 8px;
 }
 
 .info-item .label {

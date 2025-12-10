@@ -5,7 +5,7 @@
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="利润率(%)">
             <a-input-number
-              v-model:value="store.profitRate"
+              v-model:value="product.profitRate"
               :min="0"
               :max="100"
               :step="0.1"
@@ -20,7 +20,7 @@
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="建议报价(元)">
             <a-input
-              :value="store.suggestedQuote.toFixed(2)"
+              :value="product.suggestedQuote.toFixed(2)"
               readonly
               style="color: #52c41a; font-weight: 500"
             >
@@ -32,7 +32,7 @@
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="最终报价(元)">
             <a-input-number
-              v-model:value="store.quoteAmount"
+              v-model:value="product.quoteAmount"
               :min="0"
               :step="0.01"
               style="width: 100%"
@@ -67,7 +67,7 @@
         <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="报价人员">
             <a-input
-              v-model:value="store.quoterName"
+              v-model:value="product.quoterName"
               placeholder="请输入报价人姓名"
               allow-clear
             />
@@ -77,7 +77,7 @@
         <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="审批人员">
             <a-input
-              v-model:value="store.approverName"
+              v-model:value="product.approverName"
               placeholder="请输入审批人姓名"
               allow-clear
             />
@@ -102,7 +102,7 @@
           <a-col :xs="12" :sm="6">
             <a-statistic
               title="总成本"
-              :value="store.totalCost"
+              :value="product.totalCost"
               :precision="2"
               prefix="¥"
               :value-style="{ color: '#cf1322' }"
@@ -111,7 +111,7 @@
           <a-col :xs="12" :sm="6">
             <a-statistic
               title="报价金额"
-              :value="store.quoteAmount"
+              :value="product.quoteAmount"
               :precision="2"
               prefix="¥"
               :value-style="{ color: '#3f8600' }"
@@ -145,17 +145,20 @@
 import { ref, computed } from 'vue'
 import { message } from 'ant-design-vue'
 import { useQuotationStore } from '@/stores/quotation'
-
-const store = useQuotationStore()
+const props = defineProps({
+  productIndex: { type: Number, required: true },
+});
+const store = useQuotationStore();
+const product = store.products[props.productIndex];
 const remarks = ref('')
 
 const expectedProfit = computed(() => {
-  return store.quoteAmount - store.totalCost
+  return product.quoteAmount - product.totalCost
 })
 
 const actualProfitRateNumber = computed(() => {
-  if (store.totalCost === 0) return 0
-  return (expectedProfit.value / store.totalCost) * 100
+  if (product.totalCost === 0) return 0
+  return (expectedProfit.value / product.totalCost) * 100
 })
 
 const actualProfitRate = computed(() => {
@@ -175,7 +178,7 @@ const updateSuggestedQuote = () => {
 }
 
 const useSuggestedQuote = () => {
-  store.quoteAmount = store.suggestedQuote
+  product.quoteAmount = product.suggestedQuote
   message.success('已使用建议报价')
 }
 </script>

@@ -1,72 +1,145 @@
 <template>
   <div class="quotation-entry">
+    <CustomerInformation class="mb-2" />
     <a-row :gutter="24">
       <!-- 左侧录入区 -->
       <a-col :xs="24" :lg="16">
-        <a-space direction="vertical" :size="16" style="width: 100%">
-          <ProductInfo />
-          <MaterialConfig />
-          <ProcessConfig />
-          <FixedCostAllocation />
-          <QuotationSettings />
-          
+        <a-space
+          class="bgc"
+          direction="vertical"
+          :size="16"
+          style="width: 100%"
+        >
+          <!-- 多产品 Tabs -->
+          <a-tabs
+            v-model:activeKey="activeKey"
+            type="editable-card"
+            @edit="onEdit"
+            @change="onChange"
+            hide-add="false"
+          >
+            <a-tab-pane v-for="tab in tabs" :key="tab.key" :tab="tab.title">
+              <ProductInfo class="mb-2 box" :productIndex="tab.index" />
+              <MaterialConfig class="mb-2 box" :productIndex="tab.index" />
+             <ProcessConfig class="mb-2 box" :productIndex="tab.index" />
+              <FixedCostAllocation class="mb-2 box" :productIndex="tab.index" />
+               <QuotationSettings class="mb-2" :productIndex="tab.index" />
+            </a-tab-pane>
+          </a-tabs>
+
           <!-- 操作按钮 -->
           <div class="action-buttons">
             <a-space>
               <a-button @click="handleReset">重置表单</a-button>
-              <a-button type="default" @click="handleSaveDraft">保存草稿</a-button>
-              <a-button type="primary" @click="handleGenerateQuote">生成报价单</a-button>
+              <a-button type="default" @click="handleSaveDraft"
+                >保存草稿</a-button
+              >
+              <a-button type="primary" @click="handleGenerateQuote"
+                >生成报价单</a-button
+              >
             </a-space>
           </div>
         </a-space>
       </a-col>
-      
+
       <!-- 右侧预览区 -->
       <a-col :xs="24" :lg="8">
-        <QuotationPreview />
+        <QuotationPreview
+          :productIndex="tabs.findIndex((tab) => tab.key === activeKey)"
+        />
       </a-col>
     </a-row>
-    
+
     <!-- 批量导入模态框 -->
     <BatchImportModal />
-    
+
     <!-- 批量设置工艺成本模态框 -->
     <BatchProcessCostModal />
   </div>
 </template>
 
 <script setup>
-import { message, Modal } from 'ant-design-vue'
-import { useQuotationStore } from '@/stores/quotation'
-import ProductInfo from '@/components/quotation/ProductInfo.vue'
-import MaterialConfig from '@/components/quotation/MaterialConfig.vue'
-import ProcessConfig from '@/components/quotation/ProcessConfig.vue'
-import FixedCostAllocation from '@/components/quotation/FixedCostAllocation.vue'
-import QuotationSettings from '@/components/quotation/QuotationSettings.vue'
-import QuotationPreview from '@/components/quotation/QuotationPreview.vue'
-import BatchImportModal from '@/components/modals/BatchImportModal.vue'
-import BatchProcessCostModal from '@/components/modals/BatchProcessCostModal.vue'
+import { ref } from "vue";
+import { message, Modal } from "ant-design-vue";
+import { useQuotationStore } from "@/stores/quotation";
+import ProductInfo from "@/components/quotation/ProductInfo.vue";
+import MaterialConfig from "@/components/quotation/MaterialConfig.vue";
+import ProcessConfig from "@/components/quotation/ProcessConfig.vue";
+import FixedCostAllocation from "@/components/quotation/FixedCostAllocation.vue";
+import QuotationSettings from "@/components/quotation/QuotationSettings.vue";
+import QuotationPreview from "@/components/quotation/QuotationPreview.vue";
+import BatchImportModal from "@/components/modals/BatchImportModal.vue";
+import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
+import CustomerInformation from "@/components/quotation/CustomerInformation.vue";
 
-const quotationStore = useQuotationStore()
+const quotationStore = useQuotationStore();
+
+// tabs 管理：key 用于 Tabs 绑定，index 对应产品在 store 中的索引或 id（视 store 实现）
+const tabs = ref([{ key: "product-0", title: "产品 1", index: 0 }]);
+const activeKey = ref(tabs.value[0].key);
+let uid = 1;
+
+function addTab() {
+  quotationStore.addProduct();
+  const newIndex = quotationStore.products.length - 1;
+  const key = `product-${uid++}`;
+  tabs.value.push({
+    key,
+    title: `产品 ${tabs.value.length + 1}`,
+    index: newIndex,
+  });
+  activeKey.value = key;
+}
+
+function removeTab(targetKey) {
+  const i = tabs.value.findIndex((t) => t.key === targetKey);
+  if (i === -1) return;
+  const removed = tabs.value.splice(i, 1)[0];
+  // 如果 store 支持 removeProduct，按 index 删除
+  if (quotationStore.removeProduct) {
+    quotationStore.removeProduct(removed.index);
+  }
+  // 切换 activeKey 到前一个 tab
+  if (tabs.value.length) {
+    activeKey.value = tabs.value[Math.max(0, i - 1)].key;
+  } else {
+    // 无 tab 时添加一个空的
+    addTab();
+  }
+}
+
+function onEdit(targetKey, action) {
+  if (action === "add") addTab();
+  if (action === "remove") removeTab(targetKey);
+}
+
+function onChange(key) {
+  activeKey.value = key;
+}
 
 const handleReset = () => {
   Modal.confirm({
-    title: '确定要重置表单吗?',
-    content: '所有输入内容将被清除',
+    title: "确定要重置表单吗?",
+    content: "所有输入内容将被清除",
     onOk() {
-      quotationStore.resetForm()
-      message.success('表单已重置')
-    }
-  })
-}
+      // 如果 store 提供 resetAll 方法，重置所有产品；否则 resetForm 保持原行为
+      if (quotationStore.resetAll) {
+        quotationStore.resetAll();
+      } else {
+        quotationStore.resetForm();
+      }
+      message.success("表单已重置");
+    },
+  });
+};
 
 const handleSaveDraft = () => {
-  message.success('草稿已保存')
-}
+  message.success("草稿已保存");
+};
 
 const handleGenerateQuote = () => {
-  message.success('报价单已生成')
-}
+  message.success("报价单已生成");
+};
 </script>
 
 <style scoped>
@@ -78,5 +151,33 @@ const handleGenerateQuote = () => {
   display: flex;
   justify-content: flex-end;
   padding-top: 16px;
+  padding: 10px;
+}
+
+.bgc {
+  background-color: #fff;
+  /* padding: 5px; */
+  border-radius: 8px;
+}
+
+.mb-2 {
+  margin-bottom: 10px;
+}
+
+.box {
+  position: relative;
+  margin-bottom: 20px; /* 控制间距 */
+}
+
+.box::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -20px; /* 放在 margin-bottom 的位置 */
+  width: 100%;
+  height: 20px; /* 与 margin-bottom 一样高 */
+  background: #f5f5f5; /* 你想要的颜色 */
+  pointer-events: none;
+  padding: 5px;
 }
 </style>

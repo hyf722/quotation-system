@@ -122,7 +122,6 @@ const previewData = computed(() => {
     const cost = costSettingType.value === 'percent'
       ? store.totalMaterialCost * costValue.value / 100
       : costValue.value
-    
     return {
       key: id,
       name: process.name,

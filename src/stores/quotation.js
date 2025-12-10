@@ -1,84 +1,168 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import dayjs from 'dayjs'
 
 export const useQuotationStore = defineStore('quotation', () => {
-   // 基础信息
-   const productModel = ref('')
-   const productName = ref('')
    const customerName = ref('')
    const quoteDate = ref(dayjs().format('YYYY-MM-DD'))
    const customRequirements = ref('')
    const validityPeriod = ref(30)
-
-   // 材料列表
-   const materials = ref([
-      { id: 1, name: '铝板', type: 'aluminum', params: { inLength: '', width: '', thickness: '', density: '' }, formula: '!format2 inLength width thickness density price *', price: 0, method: 'weight', cost: 0 },
-      { id: 2, name: '岩板', type: 'stone', params: { inLength: '', width: '' }, formula: '!format2 inLength width price *', price: 0, method: 'area', cost: 0 },
-      { id: 3, name: '底座', type: 'base', params: { quantity: '' }, formula: '!format2 quantity price *', price: 0, method: 'quantity', cost: 0 }
+   // 多产品列表
+   const products = ref([
+      createProduct(1)
    ])
 
-   // 工艺列表
-   const processes = ref([])
-   const customProcesses = ref([])
+   // 工厂函数：创建一个独立产品
+   function createProduct(id) {
 
-   // 固定成本
-   const managementCost = ref(0)
-   const managementCostType = ref('percent')
-   const depreciationCost = ref(0)
-   const depreciationType = ref('percent')
-   const otherCost = ref(0)
-   const otherCostType = ref('percent')
+      const product = {
 
-   // 报价设置
-   const profitRate = ref(15)
-   const quoteAmount = ref(0)
-   const quoterName = ref('')
-   const approverName = ref('')
+         id,
 
-   // 计算总材料成本
-   const totalMaterialCost = computed(() => {
-      return materials.value.reduce((sum, item) => sum + (item.cost || 0), 0)
-   })
+         // ---- 基础信息 ----
+         productModel: ref(''),
+         productName: ref(''),
 
-   // 计算总工艺成本
-   const totalProcessCost = computed(() => {
-      const standardCost = processes.value
-         .filter(p => p.enabled)
-         .reduce((sum, p) => sum + (p.cost || 0), 0)
-      const customCost = customProcesses.value
-         .reduce((sum, p) => sum + (p.cost || 0), 0)
-      return standardCost + customCost
-   })
+         // ---- 材料 ----
+         materials: ref([
+            { id: 1, name: '铝板', type: 'aluminum', params: { inLength: '', width: '', thickness: '', density: '' }, formula: '!format2 inLength width thickness density price *', price: 0, method: 'weight', cost: 0 },
+            { id: 2, name: '岩板', type: 'stone', params: { inLength: '', width: '' }, formula: '!format2 inLength width price *', price: 0, method: 'area', cost: 0 },
+            { id: 3, name: '底座', type: 'base', params: { quantity: '' }, formula: '!format2 quantity price *', price: 0, method: 'quantity', cost: 0 }
+         ]),
 
-   // 计算固定成本
-   const totalFixedCost = computed(() => {
-      const subtotal = totalMaterialCost.value + totalProcessCost.value
+         // ---- 工艺 ----
+         processes: ref([]),
+         customProcesses: ref([]),
 
-      const mgmtCost = managementCostType.value === 'percent'
-         ? subtotal * managementCost.value / 100
-         : managementCost.value
+         // ---- 固定成本 ----
+         managementCost: ref(0),
+         managementCostType: ref('percent'),
+         depreciationCost: ref(0),
+         depreciationType: ref('percent'),
+         otherCost: ref(0),
+         otherCostType: ref('percent'),
 
-      const deprCost = depreciationType.value === 'percent'
-         ? subtotal * depreciationCost.value / 100
-         : depreciationCost.value
+         // ---- 报价设置 ----
+         profitRate: ref(15),
+         quoteAmount: ref(0),
 
-      const othrCost = otherCostType.value === 'percent'
-         ? subtotal * otherCost.value / 100
-         : otherCost.value
+         // ---- 计算 ----
 
-      return mgmtCost + deprCost + othrCost
-   })
+         totalMaterialCost: computed(() =>
+            product.materials.value.reduce((sum, m) => sum + (m.cost || 0), 0)
+         ),
 
-   // 计算总成本
-   const totalCost = computed(() => {
-      return totalMaterialCost.value + totalProcessCost.value + totalFixedCost.value
-   })
+         totalProcessCost: computed(() => {
+            const base = product.processes.value
+               .filter(p => p.enabled)
+               .reduce((s, p) => s + (p.cost || 0), 0)
+            const custom = product.customProcesses.value
+               .reduce((s, p) => s + (p.cost || 0), 0)
+            return base + custom
+         }),
 
-   // 计算建议报价
-   const suggestedQuote = computed(() => {
-      return totalCost.value * (1 + profitRate.value / 100)
-   })
+         totalFixedCost: computed(() => {
+
+            const subtotal =
+               product.totalMaterialCost.value +
+               product.totalProcessCost.value
+
+            const mgmt = product.managementCostType.value === 'percent'
+               ? subtotal * product.managementCost.value / 100
+               : product.managementCost.value
+
+            const depr = product.depreciationType.value === 'percent'
+               ? subtotal * product.depreciationCost.value / 100
+               : product.depreciationCost.value
+
+            const othr = product.otherCostType.value === 'percent'
+               ? subtotal * product.otherCost.value / 100
+               : product.otherCost.value
+
+            return mgmt + depr + othr
+         }),
+
+         totalCost: computed(() =>
+            product.totalMaterialCost.value +
+            product.totalProcessCost.value +
+            product.totalFixedCost.value
+         ),
+
+         suggestedQuote: computed(() =>
+            product.totalCost.value *
+            (1 + product.profitRate.value / 100)
+         ),
+
+         // ---- 方法（保持你的原有逻辑）----
+
+         addMaterial(material) {
+            const newId = Math.max(...product.materials.value.map(m => m.id), 0) + 1
+            product.materials.value.push({ id: newId, ...material })
+         },
+
+         removeMaterial(id) {
+            const index = product.materials.value.findIndex(m => m.id === id)
+            if (index >= 0) product.materials.value.splice(index, 1)
+         },
+
+         copyMaterial(id) {
+            const item = product.materials.value.find(m => m.id === id)
+            if (!item) return
+            const newId = Math.max(...product.materials.value.map(m => m.id), 0) + 1
+            product.materials.value.push({ ...item, id: newId })
+         },
+
+         updateMaterial(id, data) {
+            const item = product.materials.value.find(m => m.id === id)
+            if (item) Object.assign(item, data)
+         },
+
+         addCustomProcess(proc) {
+            const newId = Math.max(...product.customProcesses.value.map(p => p.id), 0) + 1
+            product.customProcesses.value.push({ id: newId, ...proc })
+         },
+
+         removeCustomProcess(id) {
+            const index = product.customProcesses.value.findIndex(p => p.id === id)
+            if (index >= 0) product.customProcesses.value.splice(index, 1)
+         },
+
+         reset() {
+            product.productModel.value = ''
+            product.productName.value = ''
+
+            product.materials.value = JSON.parse(JSON.stringify(product.materials.value))
+            product.processes.value = []
+            product.customProcesses.value = []
+
+            product.managementCost.value = 0
+            product.depreciationCost.value = 0
+            product.otherCost.value = 0
+
+            product.profitRate.value = 15
+            product.quoteAmount.value = 0
+         }
+
+      }
+
+      return product
+   }
+
+   // ---- 多产品管理 ----
+
+   function addProduct() {
+      const newId = Math.max(...products.value.map(p => p.id), 0) + 1
+      products.value.push(createProduct(newId))
+      console.log(products);
+
+   }
+
+   function removeProduct(id) {
+      const i = products.value.findIndex(p => p.id === id)
+      if (i >= 0) products.value.splice(i, 1)
+   }
+
+
 
    // 生成报价单号
    const quoteNo = computed(() => {
@@ -91,113 +175,15 @@ export const useQuotationStore = defineStore('quotation', () => {
    const validityDate = computed(() => {
       return dayjs(quoteDate.value).add(validityPeriod.value, 'day').format('YYYY-MM-DD')
    })
-
-   // 添加材料
-   const addMaterial = (material) => {
-      const newId = Math.max(...materials.value.map(m => m.id), 0) + 1
-      materials.value.push({ id: newId, ...material })
-   }
-
-   // 删除材料
-   const removeMaterial = (id) => {
-      const index = materials.value.findIndex(m => m.id === id)
-      if (index > -1) {
-         materials.value.splice(index, 1)
-      }
-   }
-
-   // 复制材料
-   const copyMaterial = (id) => {
-      const material = materials.value.find(m => m.id === id)
-      if (material) {
-         const newId = Math.max(...materials.value.map(m => m.id), 0) + 1
-         materials.value.push({ ...material, id: newId })
-      }
-   }
-
-   // 更新材料
-   const updateMaterial = (id, data) => {
-      const material = materials.value.find(m => m.id === id)
-      if (material) {
-         Object.assign(material, data)
-      }
-   }
-
-   // 添加自定义工艺
-   const addCustomProcess = (process) => {
-      const newId = Math.max(...customProcesses.value.map(p => p.id), 0) + 1
-      customProcesses.value.push({ id: newId, ...process })
-   }
-
-   // 删除自定义工艺
-   const removeCustomProcess = (id) => {
-      const index = customProcesses.value.findIndex(p => p.id === id)
-      if (index > -1) {
-         customProcesses.value.splice(index, 1)
-      }
-   }
-
-   // 重置表单
-   const resetForm = () => {
-      productModel.value = ''
-      productName.value = ''
-      customerName.value = ''
-      quoteDate.value = dayjs().format('YYYY-MM-DD')
-      customRequirements.value = ''
-      validityPeriod.value = 30
-
-      materials.value = [
-         { id: 1, name: '铝板', type: 'aluminum', params: { inLength: '', width: '', thickness: '', density: '' }, price: 0, method: 'weight', cost: 0 },
-         { id: 2, name: '岩板', type: 'stone', params: { inLength: '', width: '' }, price: 0, method: 'area', cost: 0 },
-         { id: 3, name: '底座', type: 'base', params: { quantity: '' }, price: 0, method: 'quantity', cost: 0 }
-      ]
-
-      processes.value = []
-      customProcesses.value = []
-
-      managementCost.value = 0
-      depreciationCost.value = 0
-      otherCost.value = 0
-
-      profitRate.value = 15
-      quoteAmount.value = 0
-      quoterName.value = ''
-      approverName.value = ''
-   }
-
    return {
-      productModel,
-      productName,
+      products,
+      addProduct,
+      removeProduct,
       customerName,
       quoteDate,
       customRequirements,
       validityPeriod,
-      materials,
-      processes,
-      customProcesses,
-      managementCost,
-      managementCostType,
-      depreciationCost,
-      depreciationType,
-      otherCost,
-      otherCostType,
-      profitRate,
-      quoteAmount,
-      quoterName,
-      approverName,
-      totalMaterialCost,
-      totalProcessCost,
-      totalFixedCost,
-      totalCost,
-      suggestedQuote,
       quoteNo,
       validityDate,
-      addMaterial,
-      removeMaterial,
-      copyMaterial,
-      updateMaterial,
-      addCustomProcess,
-      removeCustomProcess,
-      resetForm
    }
 })

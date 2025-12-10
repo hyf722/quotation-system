@@ -18,7 +18,7 @@
 
     <a-table
       :columns="columns"
-      :data-source="store.materials"
+      :data-source="product.materials"
       :pagination="false"
       :scroll="{ x: 1200 }"
       row-key="id"
@@ -36,7 +36,7 @@
             @change="handleMaterialTypeChange(record)"
           >
             <a-select-option
-              v-for="item in store.materialTypes"
+              v-for="item in product.materialTypes"
               :key="item.value"
               :value="item.value"
             >
@@ -175,7 +175,9 @@
         </template>
 
         <template v-else-if="column.key === 'cost'">
-          <span class="cost-value">{{ Number(record.cost ?? 0).toFixed(2) }}</span>
+          <span class="cost-value">{{
+            Number(record.cost ?? 0).toFixed(2)
+          }}</span>
         </template>
 
         <template v-else-if="column.key === 'actions'">
@@ -211,7 +213,7 @@
             </a-table-summary-cell>
             <a-table-summary-cell :index="5" align="right">
               <strong class="total-cost"
-                >¥{{ store.totalMaterialCost.toFixed(2) }}</strong
+                >¥{{ product.totalMaterialCost.toFixed(2) }}</strong
               >
             </a-table-summary-cell>
             <a-table-summary-cell :index="6" />
@@ -233,8 +235,11 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
-
+const props = defineProps({
+  productIndex: { type: Number, required: true },
+});
 const store = useQuotationStore();
+const product = store.products[props.productIndex];
 const emit = defineEmits(["show-batch-import"]);
 
 const columns = [
@@ -254,7 +259,7 @@ const columns = [
 ];
 
 const handleAddMaterial = () => {
-  store.addMaterial({
+  product.addMaterial({
     key: Date.now(),
     type: "aluminum",
     name: "铝板",
@@ -266,12 +271,12 @@ const handleAddMaterial = () => {
 };
 
 const handleCopyMaterial = (id) => {
-  store.copyMaterial(id);
+  product.copyMaterial(id);
   message.success("材料已复制");
 };
 
 const handleDeleteMaterial = (id) => {
-  if (store.materials.length <= 1) {
+  if (product.materials.length <= 1) {
     message.warning("至少保留一条材料记录");
     return;
   }
@@ -280,7 +285,7 @@ const handleDeleteMaterial = (id) => {
     title: "确认删除",
     content: "确定要删除这条材料记录吗?",
     onOk() {
-      store.removeMaterial(id);
+      product.removeMaterial(id);
       message.success("删除成功");
     },
   });
@@ -313,7 +318,7 @@ const handleMaterialTypeChange = (record) => {
 
 const calculateCost = (record) => {
   record.cost = calculateMaterialCost(record);
-  store.updateMaterial(record.id, { cost: record.cost });
+  product.updateMaterial(record.id, { cost: record.cost });
 };
 
 const getPricePlaceholder = (materialName) => {

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:52:09
- * @LastEditTime: 2025-11-26 08:54:06
+ * @LastEditTime: 2025-12-09 16:24:43
  * @FilePath: \quotation-system\src\components\quotation\ProcessConfig.vue
 -->
 
@@ -20,7 +20,7 @@
         </a-button>
       </a-space>
     </template>
-    
+
     <!-- 标准工艺 -->
     <div class="process-section">
       <h4 class="section-title">标准工艺</h4>
@@ -48,18 +48,19 @@
               placeholder="成本(元)"
               size="small"
               style="width: 100%; margin-top: 8px"
+              @change="handleProcessToggle(process)"
             />
           </div>
         </a-col>
       </a-row>
     </div>
-    
+
     <!-- 自定义工艺 -->
-    <div v-if="store.customProcesses.length > 0" class="process-section">
+    <div v-if="product.customProcesses.length > 0" class="process-section">
       <h4 class="section-title">自定义工艺</h4>
       <a-row :gutter="[16, 16]">
         <a-col
-          v-for="process in store.customProcesses"
+          v-for="process in product.customProcesses"
           :key="process.id"
           :xs="24"
           :sm="12"
@@ -67,7 +68,7 @@
         >
           <div class="custom-process-item">
             <div class="process-header">
-              <h5>{{ process.name || '自定义工艺' }}</h5>
+              <h5>{{ process.name || "自定义工艺" }}</h5>
               <a-button
                 type="link"
                 danger
@@ -96,73 +97,81 @@
         </a-col>
       </a-row>
     </div>
-    
+
     <!-- 工艺总成本 -->
     <a-divider />
     <div class="total-section">
       <span class="total-label">工艺总成本:</span>
-      <span class="total-value">¥{{ store.totalProcessCost.toFixed(2) }}</span>
+      <span class="total-value"
+        >¥{{ product.totalProcessCost.toFixed(2) }}</span
+      >
     </div>
   </a-card>
 </template>
 
 <script setup>
-import { reactive } from 'vue'
-import { message, Modal } from 'ant-design-vue'
-import { useQuotationStore } from '@/stores/quotation'
+import { reactive } from "vue";
+import { message, Modal } from "ant-design-vue";
+import { useQuotationStore } from "@/stores/quotation";
 import {
   PlusOutlined,
   SettingOutlined,
-  DeleteOutlined
-} from '@ant-design/icons-vue'
+  DeleteOutlined,
+} from "@ant-design/icons-vue";
 
-const store = useQuotationStore()
-const emit = defineEmits(['show-batch-set-cost'])
+const props = defineProps({
+  productIndex: { type: Number, required: true },
+});
+const store = useQuotationStore();
+const product = store.products[props.productIndex];
+const emit = defineEmits(["show-batch-set-cost"]);
 
 // 标准工艺列表
 const standardProcesses = reactive([
-  { id: 1, name: 'CNC加工', enabled: false, cost: 0 },
-  { id: 2, name: '抛光', enabled: false, cost: 0 },
-  { id: 3, name: '电镀', enabled: false, cost: 0 },
-  { id: 4, name: '喷涂', enabled: false, cost: 0 },
-  { id: 5, name: '阳极氧化', enabled: false, cost: 0 },
-  { id: 6, name: '激光雕刻', enabled: false, cost: 0 },
-  { id: 7, name: '组装', enabled: false, cost: 0 },
-  { id: 8, name: '包装', enabled: false, cost: 0 }
-])
+  { id: 1, name: "CNC加工", enabled: false, cost: 0 },
+  { id: 2, name: "抛光", enabled: false, cost: 0 },
+  { id: 3, name: "电镀", enabled: false, cost: 0 },
+  { id: 4, name: "喷涂", enabled: false, cost: 0 },
+  { id: 5, name: "阳极氧化", enabled: false, cost: 0 },
+  { id: 6, name: "激光雕刻", enabled: false, cost: 0 },
+  { id: 7, name: "组装", enabled: false, cost: 0 },
+  { id: 8, name: "包装", enabled: false, cost: 0 },
+]);
 
 // 同步到store
 const handleProcessToggle = (process) => {
-  const index = store.processes.findIndex(p => p.id === process.id)
+  const index = product.processes.findIndex((p) => p.id === process.id);
   if (process.enabled && index === -1) {
-    store.processes.push({ ...process })
+    product.processes.push({ ...process });
   } else if (!process.enabled && index > -1) {
-    store.processes.splice(index, 1)
+    product.processes.splice(index, 1);
+  } else if (index > -1) {
+    product.processes[index].cost = process.cost;
   }
-}
+};
 
 const handleAddCustomProcess = () => {
-  const newId = store.customProcesses.length + 1
-  store.addCustomProcess({
+  const newId = product.customProcesses.length + 1;
+  product.addCustomProcess({
     name: `自定义工艺${newId}`,
-    cost: 0
-  })
-}
+    cost: 0,
+  });
+};
 
 const handleDeleteCustomProcess = (id) => {
   Modal.confirm({
-    title: '确认删除',
-    content: '确定要删除这个自定义工艺吗?',
+    title: "确认删除",
+    content: "确定要删除这个自定义工艺吗?",
     onOk() {
-      store.removeCustomProcess(id)
-      message.success('删除成功')
-    }
-  })
-}
+      product.removeCustomProcess(id);
+      message.success("删除成功");
+    },
+  });
+};
 
 const showBatchSetCost = () => {
-  emit('show-batch-set-cost')
-}
+  emit("show-batch-set-cost");
+};
 </script>
 
 <style scoped>
