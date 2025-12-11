@@ -155,6 +155,8 @@
       title="关于系统"
       :footer="null"
       width="500px"
+      cancelText="取消"
+      okText="保存"
     >
       <div class="about-content">
         <div class="about-logo">

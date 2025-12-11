@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:52:09
- * @LastEditTime: 2025-12-09 16:24:43
+ * @LastEditTime: 2025-12-10 13:39:58
  * @FilePath: \quotation-system\src\components\quotation\ProcessConfig.vue
 -->
 
@@ -10,10 +10,10 @@
   <a-card title="工艺配置" :bordered="false">
     <template #extra>
       <a-space>
-        <a-button @click="showBatchSetCost">
+        <!-- <a-button @click="showBatchSetCost">
           <template #icon><SettingOutlined /></template>
           批量设置成本
-        </a-button>
+        </a-button> -->
         <a-button type="primary" @click="handleAddCustomProcess">
           <template #icon><PlusOutlined /></template>
           添加自定义工艺

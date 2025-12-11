@@ -36,7 +36,7 @@ const routes = [
          {
             path: 'basic-settings',
             name: 'BasicSettings',
-            component: () => import('@/views/BasicSettings.vue'),
+            component: () => import('@/views/BasicSettings/index.vue'),
             meta: { title: '基础设置' }
          }
       ]

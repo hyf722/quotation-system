@@ -1,22 +1,19 @@
+<!--
+ * @Description: 
+ * @Date: 2025-12-08 09:52:36
+ * @LastEditTime: 2025-12-11 14:15:02
+ * @FilePath: \quotation-system\src\components\layout\MainLayout.vue
+-->
 <template>
   <a-layout class="main-layout">
     <AppHeader />
-    
+
     <a-layout-content class="content">
       <router-view />
     </a-layout-content>
-    
+
     <a-layout-footer class="footer">
       <div class="footer-content">
-        <div class="footer-links">
-          <a href="#" @click.prevent="handleAbout">关于我们</a>
-          <a-divider type="vertical" />
-          <a href="#" @click.prevent="handleContact">联系我们</a>
-          <a-divider type="vertical" />
-          <a href="#" @click.prevent="handlePrivacy">隐私政策</a>
-          <a-divider type="vertical" />
-          <a href="#" @click.prevent="handleTerms">使用条款</a>
-        </div>
         <div class="copyright">
           兴磊金属拉手报价系统 ©2025 Created by XingLei Technology
         </div>
@@ -26,24 +23,24 @@
 </template>
 
 <script setup>
-import { message } from 'ant-design-vue'
-import AppHeader from './Header.vue'
+import { message } from "ant-design-vue";
+import AppHeader from "./Header.vue";
 
 const handleAbout = () => {
-  message.info('关于我们')
-}
+  message.info("关于我们");
+};
 
 const handleContact = () => {
-  message.info('联系我们')
-}
+  message.info("联系我们");
+};
 
 const handlePrivacy = () => {
-  message.info('隐私政策')
-}
+  message.info("隐私政策");
+};
 
 const handleTerms = () => {
-  message.info('使用条款')
-}
+  message.info("使用条款");
+};
 </script>
 
 <style scoped>

@@ -88,6 +88,7 @@ function addTab() {
     title: `产品 ${tabs.value.length + 1}`,
     index: newIndex,
   });
+
   activeKey.value = key;
 }
 
