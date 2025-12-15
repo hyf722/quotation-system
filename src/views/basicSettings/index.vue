@@ -20,8 +20,8 @@
           }"
         >
           <a-menu-item key="product">产品管理</a-menu-item>
-          <a-menu-item key="customer">客户管理</a-menu-item>
           <a-menu-item key="material">材料库管理</a-menu-item>
+          <a-menu-item key="process">工艺成本配置</a-menu-item>
           <a-menu-item key="settings">系统设置</a-menu-item>
         </a-menu>
       </a-col>
@@ -39,19 +39,19 @@
 
 <script setup>
 import { ref, computed } from "vue";
-import CustomerManage from "./components/CustomerManage.vue";
-import MaterialManage from "./components/MaterialManage.vue";
 import SystemSettings from "./components/SystemSettings.vue";
+import MaterialConfig from "./components/MaterialConfig.vue";
+import ProcessCostConfig from "./components/ProcessCostConfig.vue";
 import ProductCreate from "./components/ProductCreate/ProductList.vue";
 
 // 默认选中菜单
-const selectedKeys = ref(["customer"]);
+const selectedKeys = ref(["material"]);
 
 // 根据菜单 key 映射到组件
 const componentsMap = {
   product: ProductCreate,
-  customer: CustomerManage,
-  material: MaterialManage,
+  material: MaterialConfig,
+  process: ProcessCostConfig,
   settings: SystemSettings,
 };
 
