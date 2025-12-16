@@ -59,7 +59,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import ProductInfo from "@/components/quotation/ProductInfo.vue";
@@ -71,6 +71,7 @@ import QuotationPreview from "@/components/quotation/QuotationPreview.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
 import CustomerInformation from "@/components/quotation/CustomerInformation.vue";
+
 
 const quotationStore = useQuotationStore();
 
@@ -141,6 +142,17 @@ const handleSaveDraft = () => {
 const handleGenerateQuote = () => {
   message.success("报价单已生成");
 };
+
+
+import {getDocumentsApi} from "@/api/index"
+
+
+onMounted(() => {
+  console.log("QuotationEntry mounted");
+  getDocumentsApi().then(res=>{
+    console.log("res:",res)
+  })
+});
 </script>
 
 <style scoped>
