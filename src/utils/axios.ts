@@ -1,0 +1,67 @@
+/*
+ * @Description:
+ * @Date: 2025-07-23 09:16:36
+ * @LastEditTime: 2025-12-16 10:41:17
+ * @FilePath: \quotation-system\src\utils\axios.ts
+ */
+import axios from "axios";
+import { message } from "ant-design-vue";
+
+// 创建 Axios 实例
+const service = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE,
+  timeout: 10000,
+});
+
+// 请求拦截器
+service.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers["Authorization"] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// 响应拦截器
+service.interceptors.response.use(
+  (response) => {
+    const { status, data } = response;
+
+    if (status === 200) {
+      // 只有当 data.code 存在时才进行判断，否则直接返回 data
+      if (typeof data.code !== "undefined") {
+        if (data.code !== 0) {
+          message.error(data.msg || "请求错误");
+          return Promise.reject(new Error(data.msg || "请求错误"));
+        }
+        return data.data;
+      }
+      return data;
+    }
+
+    if (status === 304) {
+      return { data: null, message: "Not Modified" };
+    }
+
+    return Promise.reject(new Error(`HTTP error: ${status}`));
+  },
+  (error) => {
+    if (error.response) {
+      const { status, data } = error.response;
+      if (status === 401) {
+        message.error("登录已过期，请重新登录");
+        // 可在此处添加跳转登录逻辑
+      } else {
+        message.error(data?.msg || "服务器错误");
+      }
+    } else {
+      message.error("网络错误，请检查连接");
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default service;
