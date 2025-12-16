@@ -1,62 +1,39 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2025-12-11 14:15:55
+ * @LastEditTime: 2025-12-16 11:26:56
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
   <div class="basic-settings">
-    <a-row :gutter="24">
-      <!-- 左侧菜单 -->
-      <a-col :xs="24" :md="6" :lg="4">
-        <a-menu
-          mode="inline"
-          v-model:selectedKeys="selectedKeys"
-          :style="{
-            height: '100%',
-            maxHeight: 'calc(100vh - 180px)',
-            overflowY: 'auto',
-            borderRight: '1px solid #f0f0f0',
-          }"
-        >
-          <a-menu-item key="product">产品管理</a-menu-item>
-          <a-menu-item key="material">材料库管理</a-menu-item>
-          <a-menu-item key="process">工艺成本配置</a-menu-item>
-          <a-menu-item key="settings">系统设置</a-menu-item>
-        </a-menu>
-      </a-col>
-
-      <!-- 右侧内容 -->
-      <a-col :xs="24" :md="18" :lg="20">
-        <div class="content-box">
-          <!-- 动态渲染对应页面 -->
-          <component :is="currentComponent" />
-        </div>
-      </a-col>
-    </a-row>
+    <div class="content-box">
+      <a-tabs v-model:activeKey="activeKey">
+        <a-tab-pane key="product" tab="产品管理">
+          <ProductCreate />
+        </a-tab-pane>
+        <a-tab-pane key="material" tab="材料库管理">
+          <MaterialConfig />
+        </a-tab-pane>
+        <a-tab-pane key="process" tab="工艺成本配置">
+          <ProcessCostConfig />
+        </a-tab-pane>
+        <a-tab-pane key="settings" tab="系统设置">
+          <SystemSettings />
+        </a-tab-pane>
+      </a-tabs>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref } from "vue";
 import SystemSettings from "./components/SystemSettings.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessCostConfig from "./components/ProcessCostConfig.vue";
-import ProductCreate from "./components/ProductCreate/ProductList.vue";
+import ProductCreate from "./components/ProductCreate.vue";
 
-// 默认选中菜单
-const selectedKeys = ref(["material"]);
-
-// 根据菜单 key 映射到组件
-const componentsMap = {
-  product: ProductCreate,
-  material: MaterialConfig,
-  process: ProcessCostConfig,
-  settings: SystemSettings,
-};
-
-// 计算当前显示的组件
-const currentComponent = computed(() => componentsMap[selectedKeys.value[0]]);
+// 默认选中标签页
+const activeKey = ref("product");
 </script>
 
 <style scoped>

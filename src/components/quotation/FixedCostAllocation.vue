@@ -1,5 +1,10 @@
 <template>
-  <a-card title="固定成本分摊" :bordered="false">
+  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+    <div class="flex justify-between items-center mb-4">
+      <h4 class="text-base font-medium text-neutral-800 flex items-center">
+        <CodeSandboxOutlined class="text-primary mr-2" />固定成本
+      </h4>
+    </div>
     <a-form layout="vertical">
       <a-row :gutter="16">
         <a-col :xs="24" :md="8">
@@ -25,7 +30,7 @@
             </div>
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :md="8">
           <a-form-item label="设备折旧">
             <a-input-group compact>
@@ -49,7 +54,7 @@
             </div>
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :md="8">
           <a-form-item label="其他成本">
             <a-input-group compact>
@@ -74,9 +79,9 @@
           </a-form-item>
         </a-col>
       </a-row>
-      
+
       <a-divider />
-      
+
       <div class="total-section">
         <a-row :gutter="16">
           <a-col :span="24">
@@ -87,7 +92,9 @@
               </div>
               <div class="cost-item">
                 <span class="label">固定成本合计:</span>
-                <span class="value highlight">¥{{ product.totalFixedCost.toFixed(2) }}</span>
+                <span class="value highlight"
+                  >¥{{ product.totalFixedCost.toFixed(2) }}</span
+                >
               </div>
               <div class="cost-item total">
                 <span class="label">总成本:</span>
@@ -102,8 +109,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useQuotationStore } from '@/stores/quotation'
+import { computed } from "vue";
+import { useQuotationStore } from "@/stores/quotation";
+import { CodeSandboxOutlined } from "@ant-design/icons-vue";
 
 const props = defineProps({
   productIndex: { type: Number, required: true },
@@ -112,26 +120,26 @@ const store = useQuotationStore();
 const product = store.products[props.productIndex];
 
 const subtotal = computed(() => {
-  return product.totalMaterialCost + product.totalProcessCost
-})
+  return product.totalMaterialCost + product.totalProcessCost;
+});
 
 const calculatedManagementCost = computed(() => {
-  return product.managementCostType === 'percent'
-    ? subtotal.value * product.managementCost / 100
-    : product.managementCost
-})
+  return product.managementCostType === "percent"
+    ? (subtotal.value * product.managementCost) / 100
+    : product.managementCost;
+});
 
 const calculatedDepreciationCost = computed(() => {
-  return product.depreciationType === 'percent'
-    ? subtotal.value * product.depreciationCost / 100
-    : product.depreciationCost
-})
+  return product.depreciationType === "percent"
+    ? (subtotal.value * product.depreciationCost) / 100
+    : product.depreciationCost;
+});
 
 const calculatedOtherCost = computed(() => {
-  return product.otherCostType === 'percent'
-    ? subtotal.value * product.otherCost / 100
-    : product.otherCost
-})
+  return product.otherCostType === "percent"
+    ? (subtotal.value * product.otherCost) / 100
+    : product.otherCost;
+});
 </script>
 
 <style scoped>

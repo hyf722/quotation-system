@@ -1,74 +1,61 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:52:09
- * @LastEditTime: 2025-12-10 13:39:58
+ * @LastEditTime: 2025-12-16 16:43:31
  * @FilePath: \quotation-system\src\components\quotation\ProcessConfig.vue
 -->
 
 <!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\quotation\ProcessConfig.vue -->
 <template>
-  <a-card title="工艺配置" :bordered="false">
-    <template #extra>
-      <a-space>
-        <!-- <a-button @click="showBatchSetCost">
-          <template #icon><SettingOutlined /></template>
-          批量设置成本
-        </a-button> -->
-        <a-button type="primary" @click="handleAddCustomProcess">
-          <template #icon><PlusOutlined /></template>
-          添加自定义工艺
-        </a-button>
-      </a-space>
-    </template>
-
-    <!-- 标准工艺 -->
-    <div class="process-section">
-      <h4 class="section-title">标准工艺</h4>
-      <a-row :gutter="[16, 16]">
-        <a-col
-          v-for="process in standardProcesses"
-          :key="process.id"
-          :xs="24"
-          :sm="12"
-          :md="8"
-          :lg="6"
-        >
-          <div class="process-item">
-            <a-checkbox
-              v-model:checked="process.enabled"
-              @change="handleProcessToggle(process)"
-            >
-              {{ process.name }}
-            </a-checkbox>
-            <a-input-number
-              v-model:value="process.cost"
-              :disabled="!process.enabled"
-              :min="0"
-              :step="0.01"
-              placeholder="成本(元)"
-              size="small"
-              style="width: 100%; margin-top: 8px"
-              @change="handleProcessToggle(process)"
-            />
-          </div>
-        </a-col>
-      </a-row>
+  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+    <div class="flex justify-between items-center mb-4">
+      <h4 class="text-base font-medium text-neutral-800 flex items-center">
+        <SettingOutlined class="text-primary mr-2" />工艺信息
+      </h4>
+      <a-button size="small" @click="handleAddCustomProcess">
+        <template #icon><plus-outlined /></template>添加工艺
+      </a-button>
     </div>
 
     <!-- 自定义工艺 -->
-    <div v-if="product.customProcesses.length > 0" class="process-section">
-      <h4 class="section-title">自定义工艺</h4>
+    <div class="process-section">
+      <!-- <h4 class="section-title">自定义工艺</h4> -->
       <a-row :gutter="[16, 16]">
         <a-col
           v-for="process in product.customProcesses"
           :key="process.id"
           :xs="24"
           :sm="12"
-          :md="8"
+          :md="6"
         >
           <div class="custom-process-item">
             <div class="process-header">
-              <h5>{{ process.name || "自定义工艺" }}</h5>
+              <a-select
+                v-model:value="process.id"
+                placeholder="工艺名称"
+                size="small"
+                style="width: 100%"
+                :options="options"
+                show-search
+                :filter-option="
+                  (input, option) =>
+                    option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                "
+                allow-clear
+                mode="tags"
+                :max-tag-count="1"
+                @change="
+                  (value, options) => {
+                    if (Array.isArray(value) && value.length > 0) {
+                      process.id = value[value.length - 1];
+                      process.cost =
+                        options.find((opt) => opt.value === process.id)?.cost ||
+                        0;
+                      handleProcessToggle(process);
+                    }
+                  }
+                "
+              />
               <a-button
                 type="link"
                 danger
@@ -79,11 +66,6 @@
               </a-button>
             </div>
             <a-space direction="vertical" style="width: 100%" :size="8">
-              <a-input
-                v-model:value="process.name"
-                placeholder="工艺名称"
-                size="small"
-              />
               <a-input-number
                 v-model:value="process.cost"
                 placeholder="成本(元)"
@@ -127,16 +109,22 @@ const product = store.products[props.productIndex];
 const emit = defineEmits(["show-batch-set-cost"]);
 
 // 标准工艺列表
-const standardProcesses = reactive([
-  { id: 1, name: "CNC加工", enabled: false, cost: 0 },
-  { id: 2, name: "抛光", enabled: false, cost: 0 },
-  { id: 3, name: "电镀", enabled: false, cost: 0 },
+product.customProcesses = reactive([
+  { id: 1, name: "CNC加工", enabled: false, cost: 10 },
+  { id: 2, name: "抛光", enabled: false, cost: 20 },
+  { id: 3, name: "电镀", enabled: false, cost: 30 },
   { id: 4, name: "喷涂", enabled: false, cost: 0 },
   { id: 5, name: "阳极氧化", enabled: false, cost: 0 },
   { id: 6, name: "激光雕刻", enabled: false, cost: 0 },
   { id: 7, name: "组装", enabled: false, cost: 0 },
   { id: 8, name: "包装", enabled: false, cost: 0 },
 ]);
+
+const options = product.customProcesses.map((process) => ({
+  label: process.name,
+  value: process.id,
+  cost: process.cost,
+}));
 
 // 同步到store
 const handleProcessToggle = (process) => {
@@ -154,6 +142,7 @@ const handleAddCustomProcess = () => {
   const newId = product.customProcesses.length + 1;
   product.addCustomProcess({
     name: `自定义工艺${newId}`,
+    id: newId,
     cost: 0,
   });
 };

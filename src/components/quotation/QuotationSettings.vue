@@ -1,5 +1,10 @@
 <template>
-  <a-card title="报价设置" :bordered="false">
+  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+    <div class="flex justify-between items-center mb-4">
+      <h4 class="text-base font-medium text-neutral-800 flex items-center">
+        <SafetyCertificateOutlined class="text-primary mr-2" />报价设置
+      </h4>
+    </div>
     <a-form layout="vertical">
       <a-row :gutter="16">
         <a-col :xs="24" :sm="12" :md="6">
@@ -16,7 +21,7 @@
             </a-input-number>
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="建议报价(元)">
             <a-input
@@ -28,7 +33,7 @@
             </a-input>
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="最终报价(元)">
             <a-input-number
@@ -51,7 +56,7 @@
             </a-input-number>
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="实际利润率">
             <a-input
@@ -63,7 +68,7 @@
             </a-input>
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="报价人员">
             <a-input
@@ -73,7 +78,7 @@
             />
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="审批人员">
             <a-input
@@ -83,7 +88,7 @@
             />
           </a-form-item>
         </a-col>
-        
+
         <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="备注说明">
             <a-input
@@ -94,7 +99,7 @@
           </a-form-item>
         </a-col>
       </a-row>
-      
+
       <!-- 成本利润分析 -->
       <a-divider orientation="left">成本利润分析</a-divider>
       <div class="analysis-section">
@@ -123,7 +128,9 @@
               :value="expectedProfit"
               :precision="2"
               prefix="¥"
-              :value-style="{ color: expectedProfit >= 0 ? '#3f8600' : '#cf1322' }"
+              :value-style="{
+                color: expectedProfit >= 0 ? '#3f8600' : '#cf1322',
+              }"
             />
           </a-col>
           <a-col :xs="12" :sm="6">
@@ -142,45 +149,46 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { message } from 'ant-design-vue'
-import { useQuotationStore } from '@/stores/quotation'
+import { ref, computed } from "vue";
+import { message } from "ant-design-vue";
+import { useQuotationStore } from "@/stores/quotation";
+import { SafetyCertificateOutlined } from "@ant-design/icons-vue";
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
-const remarks = ref('')
+const remarks = ref("");
 
 const expectedProfit = computed(() => {
-  return product.quoteAmount - product.totalCost
-})
+  return product.quoteAmount - product.totalCost;
+});
 
 const actualProfitRateNumber = computed(() => {
-  if (product.totalCost === 0) return 0
-  return (expectedProfit.value / product.totalCost) * 100
-})
+  if (product.totalCost === 0) return 0;
+  return (expectedProfit.value / product.totalCost) * 100;
+});
 
 const actualProfitRate = computed(() => {
-  return actualProfitRateNumber.value.toFixed(2)
-})
+  return actualProfitRateNumber.value.toFixed(2);
+});
 
 const actualProfitColor = computed(() => {
-  const rate = actualProfitRateNumber.value
-  if (rate < 0) return '#cf1322'
-  if (rate < 10) return '#fa8c16'
-  if (rate < 20) return '#52c41a'
-  return '#3f8600'
-})
+  const rate = actualProfitRateNumber.value;
+  if (rate < 0) return "#cf1322";
+  if (rate < 10) return "#fa8c16";
+  if (rate < 20) return "#52c41a";
+  return "#3f8600";
+});
 
 const updateSuggestedQuote = () => {
   // 利润率改变时,建议报价会自动更新(通过computed)
-}
+};
 
 const useSuggestedQuote = () => {
-  product.quoteAmount = product.suggestedQuote
-  message.success('已使用建议报价')
-}
+  product.quoteAmount = product.suggestedQuote;
+  message.success("已使用建议报价");
+};
 </script>
 
 <style scoped>

@@ -1,21 +1,14 @@
 <!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\quotation\MaterialConfig.vue -->
 <template>
-  <a-card title="材料配置" :bordered="false">
-    <template #extra>
-      <a-space>
-        <!-- <a-button @click="showBatchImport">
-          <template #icon><ImportOutlined /></template>
-批量导入
-</a-button> -->
-        <a-button type="primary" @click="handleAddMaterial">
-          <template #icon>
-            <PlusOutlined />
-          </template>
-          添加材料
-        </a-button>
-      </a-space>
-    </template>
-
+  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+    <div class="flex justify-between items-center mb-4">
+      <h4 class="text-base font-medium text-neutral-800 flex items-center">
+        <ImportOutlined class="text-primary mr-2" />物料信息
+      </h4>
+      <a-button size="small" @click="handleAddMaterial">
+        <template #icon><plus-outlined /></template>添加物料
+      </a-button>
+    </div>
     <a-table
       :columns="columns"
       :data-source="product.materials"
