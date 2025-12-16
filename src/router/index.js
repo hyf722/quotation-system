@@ -1,3 +1,9 @@
+/*
+ * @Description: 
+ * @Date: 2025-12-15 10:59:38
+ * @LastEditTime: 2025-12-16 10:34:28
+ * @FilePath: \quotation-system\src\router\index.js
+ */
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import MainLayout from '@/components/layout/MainLayout.vue'
@@ -62,18 +68,25 @@ router.beforeEach((to, from, next) => {
    }
 
    // 检查是否需要认证
-   if (to.meta.requiresAuth !== false) {
-      if (!userStore.isLoggedIn) {
-         next({ name: 'Login', query: { redirect: to.fullPath } })
-         return
-      }
-   }
+   // if (to.meta.requiresAuth !== false) {
+   //    if (!userStore.isLoggedIn) {
+   //       next({ name: 'Login', query: { redirect: to.fullPath } })
+   //       return
+   //    }
+   // }
 
    // 已登录用户访问登录页，重定向到首页
+   // if (to.name === 'Login' && userStore.isLoggedIn) {
+   //    next({ path: '/' })
+   //    return
+   // }
+
+
    if (to.name === 'Login' && userStore.isLoggedIn) {
       next({ path: '/' })
       return
    }
+
 
    // 设置页面标题
    if (to.meta.title) {

@@ -9,12 +9,13 @@
       "preview": "vite preview"
    },
    "dependencies": {
-      "vue": "^3.4.0",
-      "vue-router": "^4.2.5",
-      "pinia": "^2.1.7",
-      "ant-design-vue": "^4.1.0",
       "@ant-design/icons-vue": "^7.0.1",
-      "dayjs": "^1.11.10"
+      "ant-design-vue": "^4.1.0",
+      "axios": "^1.13.2",
+      "dayjs": "^1.11.10",
+      "pinia": "^2.1.7",
+      "vue": "^3.4.0",
+      "vue-router": "^4.2.5"
    },
    "devDependencies": {
       "@vitejs/plugin-vue": "^5.0.0",
