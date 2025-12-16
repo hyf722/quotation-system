@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-08 09:52:36
- * @LastEditTime: 2025-12-11 14:15:02
+ * @LastEditTime: 2025-12-16 17:44:07
  * @FilePath: \quotation-system\src\components\layout\MainLayout.vue
 -->
 <template>
@@ -14,8 +14,10 @@
 
     <a-layout-footer class="footer">
       <div class="footer-content">
-        <div class="copyright">
-          兴磊金属拉手报价系统 ©2025 Created by XingLei Technology
+        <div class="copyright footer-links">
+          <a  href="http://www.onbus.cn/" target="_blank"
+            >Power By YingChen ©盈晨软件 2006 - 2025</a
+          >
         </div>
       </div>
     </a-layout-footer>
@@ -65,9 +67,6 @@ const handleTerms = () => {
   margin: 0 auto;
 }
 
-.footer-links {
-  margin-bottom: 12px;
-}
 
 .footer-links a {
   color: rgba(0, 0, 0, 0.65);

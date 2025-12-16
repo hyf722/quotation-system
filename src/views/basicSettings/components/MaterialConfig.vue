@@ -226,47 +226,6 @@
                     </a-col>
                   </a-row>
                 </div>
-
-                <!-- 高级设置 -->
-                <div>
-                  <div class="flex items-center mb-4 cursor-pointer" @click="showAdvanced = !showAdvanced">
-                    <h4 class="text-base font-medium text-neutral-800 flex items-center mr-2 mb-0">
-                      <setting-outlined class="text-primary mr-2" />高级设置
-                    </h4>
-                    <down-outlined :rotate="showAdvanced ? 180 : 0" class="text-xs text-neutral-400 transition-transform" />
-                  </div>
-
-                  <div v-show="showAdvanced" class="bg-neutral-50 p-4 rounded-lg">
-                    <a-row :gutter="24">
-                      <a-col :span="6">
-                        <a-form-item label="最小起订量">
-                          <a-input-number v-model:value="material.advanced.minOrder" style="width: 100%" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="6">
-                        <a-form-item label="损耗率(%)">
-                          <a-input-number v-model:value="material.advanced.lossRate" :step="0.01" style="width: 100%" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="6">
-                        <a-form-item label="是否启用">
-                           <a-switch v-model:checked="material.advanced.enabled" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="6">
-                        <a-form-item label="排序权重">
-                          <a-input-number v-model:value="material.advanced.sortWeight" style="width: 100%" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="24">
-                        <a-form-item label="备注说明">
-                          <a-textarea v-model:value="material.advanced.notes" :rows="2" placeholder="输入物料相关说明..." />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                  </div>
-                </div>
-
               </a-form>
             </div>
           </template>

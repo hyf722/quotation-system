@@ -1,22 +1,22 @@
 <template>
   <div class="">
     <!-- 页面标题与操作区 -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+    <div
+      class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
+    >
       <div>
         <h2 class="text-xl font-bold text-neutral-800 flex items-center">
           <interaction-outlined class="text-primary mr-2" />工艺成本配置管理
         </h2>
-        <p class="text-sm text-neutral-500 mt-1">配置加工工艺、工序步骤及对应的成本计算方式</p>
+        <p class="text-sm text-neutral-500 mt-1">
+          配置加工工艺、工序步骤及对应的成本计算方式
+        </p>
       </div>
       <a-space>
         <a-button type="primary" @click="addNewProcess">
           <template #icon><plus-outlined /></template>
           添加新工艺
         </a-button>
-<!--        <a-button @click="importProcess">-->
-<!--          <template #icon><upload-outlined /></template>-->
-<!--          导入工艺-->
-<!--        </a-button>-->
       </a-space>
     </div>
 
@@ -24,7 +24,11 @@
     <a-row :gutter="12">
       <!-- 左侧工艺列表 -->
       <a-col :span="24" :lg="6">
-        <a-card :bordered="false" class="shadow-sm h-full" :body-style="{ padding: '12px' }">
+        <a-card
+          :bordered="false"
+          class="shadow-sm h-full"
+          :body-style="{ padding: '12px' }"
+        >
           <template #title>
             <span class="font-bold flex items-center">
               <unordered-list-outlined class="text-primary mr-2" />工艺类型列表
@@ -38,48 +42,54 @@
                   'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
                   activeProcessId === item.id
                     ? 'bg-blue-50 border-blue-500'
-                    : 'bg-white border-transparent hover:bg-neutral-50'
+                    : 'bg-white border-transparent hover:bg-neutral-50',
                 ]"
                 @click="activeProcessId = item.id"
               >
                 <div class="flex justify-between items-center mb-1">
                   <div class="flex items-center font-medium">
-                    <component :is="getIconComponent(item.icon)" class="text-primary mr-2" />
+                    <component
+                      :is="getIconComponent(item.icon)"
+                      class="text-primary mr-2"
+                    />
                     {{ item.name }}
                   </div>
                   <a-tag :color="item.configured ? 'blue' : 'default'">
-                    {{ item.configured ? '已配置' : '未配置' }}
+                    {{ item.configured ? "已配置" : "未配置" }}
                   </a-tag>
                 </div>
-                <div class="text-xs text-neutral-500 truncate" :title="item.description">
+                <div
+                  class="text-xs text-neutral-500 truncate"
+                  :title="item.description"
+                >
                   {{ item.description }}
                 </div>
               </div>
             </template>
           </a-list>
-
-          <div class="mt-4 pt-4 border-t border-neutral-100">
-            <h4 class="text-sm font-medium text-neutral-800 mb-2">操作说明</h4>
-            <ul class="text-xs text-neutral-500 space-y-1 pl-0 list-none">
-              <li>• 点击工艺类型可查看/编辑配置</li>
-              <li>• 支持添加自定义工艺类型</li>
-              <li>• 可配置多道工序及对应的计价方式</li>
-              <li>• 支持按不同条件设置阶梯价格</li>
-              <li>• 配置后自动同步到报价计算系统</li>
-            </ul>
-          </div>
         </a-card>
       </a-col>
 
       <!-- 右侧配置表单 -->
       <a-col :span="24" :lg="18">
-        <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+        <a-card
+          :bordered="false"
+          class="shadow-sm"
+          :body-style="{ padding: '24px' }"
+        >
           <template v-for="process in processes" :key="process.id">
             <div v-if="activeProcessId === process.id">
               <!-- 头部操作栏 -->
-              <div class="flex justify-between items-center mb-6 pb-4 border-b border-neutral-100">
-                <h3 class="text-lg font-bold text-neutral-800 flex items-center mb-0">
-                  <component :is="getIconComponent(process.icon)" class="text-primary mr-2" />
+              <div
+                class="flex justify-between items-center mb-6 pb-4 border-b border-neutral-100"
+              >
+                <h3
+                  class="text-lg font-bold text-neutral-800 flex items-center mb-0"
+                >
+                  <component
+                    :is="getIconComponent(process.icon)"
+                    class="text-primary mr-2"
+                  />
                   {{ process.name }}参数配置
                 </h3>
                 <a-space>
@@ -95,7 +105,9 @@
               <a-form layout="vertical">
                 <!-- 基本信息 -->
                 <div class="mb-8">
-                  <h4 class="text-base font-medium text-neutral-800 mb-4 flex items-center">
+                  <h4
+                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
+                  >
                     <info-circle-outlined class="text-primary mr-2" />基本信息
                   </h4>
                   <a-row :gutter="24">
@@ -112,20 +124,33 @@
                     <a-col :span="12">
                       <a-form-item label="适用材质">
                         <a-select v-model:value="process.materialType">
-                          <a-select-option value="aluminum,steel">铝板、不锈钢板</a-select-option>
-                          <a-select-option value="aluminum">仅铝板</a-select-option>
-                          <a-select-option value="steel">仅不锈钢板</a-select-option>
+                          <a-select-option value="aluminum,steel"
+                            >铝板、不锈钢板</a-select-option
+                          >
+                          <a-select-option value="aluminum"
+                            >仅铝板</a-select-option
+                          >
+                          <a-select-option value="steel"
+                            >仅不锈钢板</a-select-option
+                          >
                           <a-select-option value="rock">岩板</a-select-option>
-                          <a-select-option value="all">所有材质</a-select-option>
+                          <a-select-option value="all"
+                            >所有材质</a-select-option
+                          >
                         </a-select>
                       </a-form-item>
                     </a-col>
                     <a-col :span="12">
+                      <a-form-item label="价格" required>
+                        <a-input-number
+                          v-model:value="process.price"
+                          :min="0"
+                          :step="0.01"
+                        />
+                      </a-form-item>
+                    </a-col>
+                    <a-col :span="12">
                       <a-form-item label="是否启用">
-<!--                        <a-select v-model:value="process.enabled">-->
-<!--                          <a-select-option :value="true">是</a-select-option>-->
-<!--                          <a-select-option :value="false">否</a-select-option>-->
-<!--                        </a-select>-->
                         <a-switch v-model:checked="process.enabled" />
                       </a-form-item>
                     </a-col>
@@ -133,7 +158,7 @@
                 </div>
 
                 <!-- 工序配置 -->
-                <div class="mb-8">
+                <!-- <div class="mb-8">
                   <div class="flex justify-between items-center mb-4">
                     <h4 class="text-base font-medium text-neutral-800 flex items-center">
                       <profile-outlined class="text-primary mr-2" />工序配置
@@ -181,8 +206,6 @@
                           <a-input-number v-model:value="step.minCharge" :step="0.01" size="small" class="w-full" />
                         </div>
                       </div>
-
-                      <!-- 阶梯价格配置 -->
                       <div class="bg-white p-2 rounded border border-neutral-100">
                          <div class="flex justify-between items-center mb-2">
                             <span class="text-xs text-neutral-600">阶梯价格配置</span>
@@ -207,10 +230,10 @@
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> -->
 
                 <!-- 附加费用配置 -->
-                <div class="mb-8">
+                <!-- <div class="mb-8">
                   <h4 class="text-base font-medium text-neutral-800 mb-4 flex items-center">
                     <plus-square-outlined class="text-primary mr-2" />附加费用配置
                   </h4>
@@ -223,13 +246,12 @@
                              <a-input-number v-model:value="fee.value" :step="0.01" size="small" class="w-full" :placeholder="fee.placeholder || '金额'" />
                         </div>
                       </a-col>
-                      <!-- 动态添加附加费用逻辑可根据需求扩展 -->
                     </a-row>
                   </div>
-                </div>
+                </div> -->
 
                 <!-- 计算公式配置 -->
-                <div class="mb-8">
+                <!-- <div class="mb-8">
                   <h4 class="text-base font-medium text-neutral-800 mb-4 flex items-center">
                     <calculator-outlined class="text-primary mr-2" />计算公式配置
                   </h4>
@@ -239,7 +261,6 @@
                       <a-input-group compact>
                         <a-input v-model:value="formula.value" :placeholder="formula.placeholder" style="width: calc(100% - 40px)" />
                          <a-button type="primary" style="width: 40px">
-<!--                             <template #icon><magic-outlined /></template>-->
                          </a-button>
                       </a-input-group>
                       <div v-if="formula.variables" class="mt-2 flex flex-wrap gap-2">
@@ -256,48 +277,7 @@
                       </div>
                     </div>
                   </div>
-                </div>
-
-                <!-- 高级设置 -->
-                <div>
-                  <div class="flex items-center mb-4 cursor-pointer" @click="showAdvanced = !showAdvanced">
-                    <h4 class="text-base font-medium text-neutral-800 flex items-center mr-2 mb-0">
-                      <setting-outlined class="text-primary mr-2" />高级设置
-                    </h4>
-                    <down-outlined :rotate="showAdvanced ? 180 : 0" class="text-xs text-neutral-400 transition-transform" />
-                  </div>
-
-                  <div v-show="showAdvanced" class="bg-neutral-50 p-4 rounded-lg">
-                    <a-row :gutter="24">
-                      <a-col :span="6">
-                        <a-form-item label="利润率(%)">
-                          <a-input-number v-model:value="process.advanced.profitRate" :step="0.01" style="width: 100%" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="6">
-                        <a-form-item label="管理费率(%)">
-                          <a-input-number v-model:value="process.advanced.managementRate" :step="0.01" style="width: 100%" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="6">
-                        <a-form-item label="排序权重">
-                          <a-input-number v-model:value="process.advanced.sortWeight" style="width: 100%" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="6">
-                        <a-form-item label="默认工时(分钟/单位)">
-                          <a-input-number v-model:value="process.advanced.defaultWorkTime" :step="0.01" style="width: 100%" />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="24">
-                        <a-form-item label="备注说明">
-                          <a-textarea v-model:value="process.advanced.notes" :rows="2" placeholder="输入工艺相关说明..." />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                  </div>
-                </div>
-
+                </div> -->
               </a-form>
             </div>
           </template>
@@ -306,18 +286,24 @@
     </a-row>
 
     <!-- 导入弹窗 placeholder -->
-    <a-modal v-model:open="importModalVisible" title="导入工艺" @ok="handleImport">
-        <p>支持从Excel或其他配置文件导入工艺参数。</p>
-        <div class="h-32 border-2 border-dashed border-gray-300 rounded flex items-center justify-center bg-gray-50 text-gray-400">
-            点击或拖拽文件到此处
-        </div>
+    <a-modal
+      v-model:open="importModalVisible"
+      title="导入工艺"
+      @ok="handleImport"
+    >
+      <p>支持从Excel或其他配置文件导入工艺参数。</p>
+      <div
+        class="h-32 border-2 border-dashed border-gray-300 rounded flex items-center justify-center bg-gray-50 text-gray-400"
+      >
+        点击或拖拽文件到此处
+      </div>
     </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
-import { message, Modal } from 'ant-design-vue';
+import { ref, reactive } from "vue";
+import { message, Modal } from "ant-design-vue";
 import {
   InteractionOutlined,
   PlusOutlined,
@@ -339,19 +325,19 @@ import {
   PlusSquareOutlined,
   CalculatorOutlined,
   SettingOutlined,
-  DownOutlined
-} from '@ant-design/icons-vue';
+  DownOutlined,
+} from "@ant-design/icons-vue";
 
-const activeProcessId = ref('cutting');
+const activeProcessId = ref("cutting");
 const showAdvanced = ref(false);
 const importModalVisible = ref(false);
 
 const iconMap = {
-  'cutting': ScissorOutlined,
-  'bending': ColumnHeightOutlined,
-  'welding': FireOutlined,
-  'surface': BgColorsOutlined,
-  'assembly': DeploymentUnitOutlined
+  cutting: ScissorOutlined,
+  bending: ColumnHeightOutlined,
+  welding: FireOutlined,
+  surface: BgColorsOutlined,
+  assembly: DeploymentUnitOutlined,
 };
 
 const getIconComponent = (iconKey) => {
@@ -360,220 +346,269 @@ const getIconComponent = (iconKey) => {
 
 // Mock Data - keeping consistent with HTML
 const processes = ref([
-    {
-        id: 'cutting',
-        name: '切割工艺',
-        icon: 'cutting',
-        configured: true,
-        description: '工序：激光切割、水切割 | 计价：按米/按小时',
-        code: 'GY-001',
-        materialType: 'aluminum,steel',
-        enabled: true,
-        steps: [
-            {
-                name: '激光切割',
-                pricingMethod: 'meter',
-                basePrice: 8.5,
-                minCharge: 50,
-                priceLevels: [
-                    { quantity: 10, price: 7.8 },
-                    { quantity: 50, price: 7.2 }
-                ]
-            },
-            {
-                name: '水切割',
-                pricingMethod: 'meter',
-                basePrice: 12.5,
-                minCharge: 80,
-                priceLevels: [
-                    { quantity: 10, price: 11.8 }
-                ]
-            }
+  {
+    id: "cutting",
+    name: "切割工艺",
+    icon: "cutting",
+    configured: true,
+    description: "工序：激光切割、水切割 | 计价：按米/按小时",
+    code: "GY-001",
+    materialType: "aluminum,steel",
+    enabled: true,
+    price:12,
+    steps: [
+      {
+        name: "激光切割",
+        pricingMethod: "meter",
+        basePrice: 8.5,
+        minCharge: 50,
+        priceLevels: [
+          { quantity: 10, price: 7.8 },
+          { quantity: 50, price: 7.2 },
         ],
-        additionalFees: [
-            { name: '穿孔费', unit: '元/个', value: 1.5, isRange: false },
-            { name: '异形切割加价', unit: '%', value: 20, isRange: false },
-            { name: '加急费', unit: '%', value: 30, isRange: false },
-            { name: '材料厚度加价', unit: '%', value: 50, triggerValue: 10, isRange: true, placeholder: '加价%' }
-        ],
-        formulas: [
-            { name: '总成本计算公式', value: '工序费用 + 附加费用 × (1 + 利润率)', placeholder: '如：工序费用 + 附加费用', variables: ['工序费用', '附加费用'] },
-            { name: '工序费用计算公式', value: '长度 × 单价 + 穿孔数 × 穿孔费', placeholder: '如：长度 × 单价', variables: ['长度', '单价', '穿孔数', '穿孔费'] }
-        ],
-        advanced: {
-            profitRate: 15,
-            managementRate: 8,
-            sortWeight: 10,
-            defaultWorkTime: 3,
-            notes: '激光切割适用于金属板材加工，最小线宽0.1mm，最大切割厚度20mm'
-        }
+      },
+      {
+        name: "水切割",
+        pricingMethod: "meter",
+        basePrice: 12.5,
+        minCharge: 80,
+        priceLevels: [{ quantity: 10, price: 11.8 }],
+      },
+    ],
+    additionalFees: [
+      { name: "穿孔费", unit: "元/个", value: 1.5, isRange: false },
+      { name: "异形切割加价", unit: "%", value: 20, isRange: false },
+      { name: "加急费", unit: "%", value: 30, isRange: false },
+      {
+        name: "材料厚度加价",
+        unit: "%",
+        value: 50,
+        triggerValue: 10,
+        isRange: true,
+        placeholder: "加价%",
+      },
+    ],
+    formulas: [
+      {
+        name: "总成本计算公式",
+        value: "工序费用 + 附加费用 × (1 + 利润率)",
+        placeholder: "如：工序费用 + 附加费用",
+        variables: ["工序费用", "附加费用"],
+      },
+      {
+        name: "工序费用计算公式",
+        value: "长度 × 单价 + 穿孔数 × 穿孔费",
+        placeholder: "如：长度 × 单价",
+        variables: ["长度", "单价", "穿孔数", "穿孔费"],
+      },
+    ],
+    advanced: {
+      profitRate: 15,
+      managementRate: 8,
+      sortWeight: 10,
+      defaultWorkTime: 3,
+      notes: "激光切割适用于金属板材加工，最小线宽0.1mm，最大切割厚度20mm",
     },
-    {
-        id: 'bending',
-        name: '折弯工艺',
-        icon: 'bending',
-        configured: true,
-        description: '工序：折弯成型 | 计价：按刀数/按米',
-        code: 'GY-002',
-        materialType: 'aluminum,steel',
-        enabled: true,
-        steps: [
-            {
-                name: '折弯成型',
-                pricingMethod: 'knife',
-                basePrice: 5.8,
-                minCharge: 30,
-                priceLevels: [
-                    { quantity: 10, price: 5.2 }
-                ]
-            }
-        ],
-        additionalFees: [
-             { name: '锐角折弯加价', unit: '%', value: 50, isRange: false },
-             { name: '厚板加价', unit: '%', value: 100, triggerValue: 5, isRange: true },
-             { name: '加急费', unit: '%', value: 30, isRange: false },
-             { name: '特殊模具费', unit: '元/套', value: 200, isRange: false }
-        ],
-        formulas: [
-            { name: '总成本计算公式', value: '刀数 × 单价 + 附加费用 × (1 + 利润率)', placeholder: '如：刀数 × 单价', variables: ['刀数', '单价', '附加费用'] }
-        ],
-        advanced: {
-            profitRate: 15,
-            managementRate: 8,
-            sortWeight: 20,
-            defaultWorkTime: 2,
-            notes: '折弯工艺适用于金属板材折弯成型，最小折弯角度30度，最大折弯厚度12mm'
-        }
+  },
+  {
+    id: "bending",
+    name: "折弯工艺",
+    icon: "bending",
+    configured: true,
+    description: "工序：折弯成型 | 计价：按刀数/按米",
+    code: "GY-002",
+    materialType: "aluminum,steel",
+    enabled: true,
+    steps: [
+      {
+        name: "折弯成型",
+        pricingMethod: "knife",
+        basePrice: 5.8,
+        minCharge: 30,
+        priceLevels: [{ quantity: 10, price: 5.2 }],
+      },
+    ],
+    additionalFees: [
+      { name: "锐角折弯加价", unit: "%", value: 50, isRange: false },
+      {
+        name: "厚板加价",
+        unit: "%",
+        value: 100,
+        triggerValue: 5,
+        isRange: true,
+      },
+      { name: "加急费", unit: "%", value: 30, isRange: false },
+      { name: "特殊模具费", unit: "元/套", value: 200, isRange: false },
+    ],
+    formulas: [
+      {
+        name: "总成本计算公式",
+        value: "刀数 × 单价 + 附加费用 × (1 + 利润率)",
+        placeholder: "如：刀数 × 单价",
+        variables: ["刀数", "单价", "附加费用"],
+      },
+    ],
+    advanced: {
+      profitRate: 15,
+      managementRate: 8,
+      sortWeight: 20,
+      defaultWorkTime: 2,
+      notes:
+        "折弯工艺适用于金属板材折弯成型，最小折弯角度30度，最大折弯厚度12mm",
     },
-    {
-        id: 'welding',
-        name: '焊接工艺',
-        icon: 'welding',
-        configured: true,
-        description: '工序：氩弧焊、点焊 | 计价：按米/按点',
-        code: 'GY-003',
-        materialType: 'all',
-        enabled: true,
-        steps: [],
-        additionalFees: [],
-        formulas: [],
-        advanced: { profitRate: 15, managementRate: 8, sortWeight: 30, defaultWorkTime: 5, notes: '' }
+  },
+  {
+    id: "welding",
+    name: "焊接工艺",
+    icon: "welding",
+    configured: true,
+    description: "工序：氩弧焊、点焊 | 计价：按米/按点",
+    code: "GY-003",
+    materialType: "all",
+    enabled: true,
+    steps: [],
+    additionalFees: [],
+    formulas: [],
+    advanced: {
+      profitRate: 15,
+      managementRate: 8,
+      sortWeight: 30,
+      defaultWorkTime: 5,
+      notes: "",
     },
-    {
-        id: 'surface',
-        name: '表面处理',
-        icon: 'surface',
-        configured: true,
-        description: '工序：拉丝、氧化、喷涂 | 计价：按面积',
-        code: 'GY-004',
-        materialType: 'all',
-        enabled: true,
-        steps: [],
-        additionalFees: [],
-        formulas: [],
-        advanced: { profitRate: 15, managementRate: 8, sortWeight: 40, defaultWorkTime: 0, notes: '' }
+  },
+  {
+    id: "surface",
+    name: "表面处理",
+    icon: "surface",
+    configured: true,
+    description: "工序：拉丝、氧化、喷涂 | 计价：按面积",
+    code: "GY-004",
+    materialType: "all",
+    enabled: true,
+    steps: [],
+    additionalFees: [],
+    formulas: [],
+    advanced: {
+      profitRate: 15,
+      managementRate: 8,
+      sortWeight: 40,
+      defaultWorkTime: 0,
+      notes: "",
     },
-    {
-        id: 'assembly',
-        name: '组装工艺',
-        icon: 'assembly',
-        configured: false,
-        description: '工序：无 | 计价：无',
-        code: 'GY-005',
-        materialType: 'all',
-        enabled: false,
-        steps: [],
-        additionalFees: [],
-        formulas: [],
-        advanced: { profitRate: 15, managementRate: 8, sortWeight: 50, defaultWorkTime: 0, notes: '' }
-    }
+  },
+  {
+    id: "assembly",
+    name: "组装工艺",
+    icon: "assembly",
+    configured: false,
+    description: "工序：无 | 计价：无",
+    code: "GY-005",
+    materialType: "all",
+    enabled: false,
+    steps: [],
+    additionalFees: [],
+    formulas: [],
+    advanced: {
+      profitRate: 15,
+      managementRate: 8,
+      sortWeight: 50,
+      defaultWorkTime: 0,
+      notes: "",
+    },
+  },
 ]);
 
 // Helper Functions
 const getUnitText = (method) => {
-    switch(method) {
-        case 'meter': return '米';
-        case 'area': return '㎡';
-        case 'piece': return '件';
-        case 'knife': return '刀';
-        case 'hour': return '小时';
-        default: return '单位';
-    }
-}
+  switch (method) {
+    case "meter":
+      return "米";
+    case "area":
+      return "㎡";
+    case "piece":
+      return "件";
+    case "knife":
+      return "刀";
+    case "hour":
+      return "小时";
+    default:
+      return "单位";
+  }
+};
 
 const addNewProcess = () => {
-    Modal.confirm({
-        title: '开发中',
-        content: '添加新工艺功能正在开发中',
-        onOk() {}
-    });
+  Modal.confirm({
+    title: "开发中",
+    content: "添加新工艺功能正在开发中",
+    onOk() {},
+  });
 };
 
 const importProcess = () => {
-    importModalVisible.value = true;
+  importModalVisible.value = true;
 };
 
 const handleImport = () => {
-    message.success('导入成功');
-    importModalVisible.value = false;
+  message.success("导入成功");
+  importModalVisible.value = false;
 };
 
 const saveConfig = (name) => {
-    message.loading({ content: '保存中...', key: 'save' });
-    setTimeout(() => {
-        message.success({ content: `${name} 配置已保存成功！`, key: 'save' });
-    }, 500);
+  message.loading({ content: "保存中...", key: "save" });
+  setTimeout(() => {
+    message.success({ content: `${name} 配置已保存成功！`, key: "save" });
+  }, 500);
 };
 
 const resetConfig = () => {
-     Modal.confirm({
-        title: '确认重置',
-        content: '确定要重置当前工艺的配置吗？',
-        onOk() {
-            message.success('配置已重置');
-        }
-    });
+  Modal.confirm({
+    title: "确认重置",
+    content: "确定要重置当前工艺的配置吗？",
+    onOk() {
+      message.success("配置已重置");
+    },
+  });
 };
 
 const addStep = (process) => {
-    process.steps.push({
-        name: '新工序',
-        pricingMethod: 'piece',
-        basePrice: 0,
-        minCharge: 0,
-        priceLevels: []
-    });
+  process.steps.push({
+    name: "新工序",
+    pricingMethod: "piece",
+    basePrice: 0,
+    minCharge: 0,
+    priceLevels: [],
+  });
 };
 
 const deleteStep = (process, index) => {
-    Modal.confirm({
-        title: '确认删除',
-        content: '确定要删除该工序吗？',
-        onOk() {
-            process.steps.splice(index, 1);
-        }
-    });
+  Modal.confirm({
+    title: "确认删除",
+    content: "确定要删除该工序吗？",
+    onOk() {
+      process.steps.splice(index, 1);
+    },
+  });
 };
 
 const copyStep = (process, index) => {
-    const step = process.steps[index];
-    process.steps.push(JSON.parse(JSON.stringify(step)));
-    message.success('工序已复制');
+  const step = process.steps[index];
+  process.steps.push(JSON.parse(JSON.stringify(step)));
+  message.success("工序已复制");
 };
 
 const addPriceLevel = (step) => {
-    if (!step.priceLevels) step.priceLevels = [];
-    step.priceLevels.push({ quantity: 0, price: 0 });
+  if (!step.priceLevels) step.priceLevels = [];
+  step.priceLevels.push({ quantity: 0, price: 0 });
 };
 
 const insertVariable = (formula, variable) => {
-     formula.value = (formula.value || '') + variable + ' ';
+  formula.value = (formula.value || "") + variable + " ";
 };
-
 </script>
 
 <style scoped>
 .shadow-sm {
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 </style>

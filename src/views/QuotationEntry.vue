@@ -21,9 +21,9 @@
             <a-tab-pane v-for="tab in tabs" :key="tab.key" :tab="tab.title">
               <ProductInfo class="mb-2 box" :productIndex="tab.index" />
               <MaterialConfig class="mb-2 box" :productIndex="tab.index" />
-             <ProcessConfig class="mb-2 box" :productIndex="tab.index" />
+              <ProcessConfig class="mb-2 box" :productIndex="tab.index" />
               <FixedCostAllocation class="mb-2 box" :productIndex="tab.index" />
-               <QuotationSettings class="mb-2" :productIndex="tab.index" />
+              <QuotationSettings class="mb-2" :productIndex="tab.index" />
             </a-tab-pane>
           </a-tabs>
 
@@ -71,7 +71,6 @@ import QuotationPreview from "@/components/quotation/QuotationPreview.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
 import CustomerInformation from "@/components/quotation/CustomerInformation.vue";
-
 
 const quotationStore = useQuotationStore();
 
@@ -143,15 +142,13 @@ const handleGenerateQuote = () => {
   message.success("报价单已生成");
 };
 
-
-import {getDocumentsApi} from "@/api/index"
-
+import { getDocumentsApi } from "@/api/index";
 
 onMounted(() => {
   console.log("QuotationEntry mounted");
-  getDocumentsApi().then(res=>{
-    console.log("res:",res)
-  })
+  getDocumentsApi().then((res) => {
+    console.log("res:", res);
+  });
 });
 </script>
 
@@ -193,4 +190,5 @@ onMounted(() => {
   pointer-events: none;
   padding: 5px;
 }
+
 </style>

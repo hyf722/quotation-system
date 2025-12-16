@@ -196,4 +196,9 @@ const calculatedOtherCost = computed(() => {
   font-weight: 600;
   color: #fa8c16;
 }
+
+
+:deep(.ant-select) {
+  border-inline-end-width: 0 !important;
+}
 </style>
