@@ -141,15 +141,6 @@
                       </a-form-item>
                     </a-col>
                     <a-col :span="12">
-                      <a-form-item label="价格" required>
-                        <a-input-number
-                          v-model:value="process.price"
-                          :min="0"
-                          :step="0.01"
-                        />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
                       <a-form-item label="是否启用">
                         <a-switch v-model:checked="process.enabled" />
                       </a-form-item>
@@ -158,7 +149,7 @@
                 </div>
 
                 <!-- 工序配置 -->
-                <!-- <div class="mb-8">
+                <div class="mb-8">
                   <div class="flex justify-between items-center mb-4">
                     <h4 class="text-base font-medium text-neutral-800 flex items-center">
                       <profile-outlined class="text-primary mr-2" />工序配置
@@ -230,7 +221,7 @@
                       </div>
                     </div>
                   </div>
-                </div> -->
+                </div>
 
                 <!-- 附加费用配置 -->
                 <!-- <div class="mb-8">
@@ -251,7 +242,7 @@
                 </div> -->
 
                 <!-- 计算公式配置 -->
-                <!-- <div class="mb-8">
+                <div class="mb-8">
                   <h4 class="text-base font-medium text-neutral-800 mb-4 flex items-center">
                     <calculator-outlined class="text-primary mr-2" />计算公式配置
                   </h4>
@@ -277,7 +268,7 @@
                       </div>
                     </div>
                   </div>
-                </div> -->
+                </div>
               </a-form>
             </div>
           </template>
