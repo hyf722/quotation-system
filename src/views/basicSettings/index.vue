@@ -38,12 +38,12 @@ const activeKey = ref("product");
 
 <style scoped>
 .basic-settings {
-  padding: 24px;
+  padding: 12px;
 }
 
 .content-box {
   background: #fff;
-  padding: 24px;
+  padding: 12px;
   border-radius: 8px;
   min-height: 500px;
 }

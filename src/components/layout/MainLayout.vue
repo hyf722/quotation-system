@@ -58,7 +58,7 @@ const handleTerms = () => {
 .footer {
   background: #fff;
   text-align: center;
-  padding: 24px 50px;
+  padding: 12px 50px;
   border-top: 1px solid #f0f0f0;
 }
 

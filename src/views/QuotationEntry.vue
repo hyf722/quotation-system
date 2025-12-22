@@ -154,7 +154,7 @@ onMounted(() => {
 
 <style scoped>
 .quotation-entry {
-  padding: 24px;
+  padding: 12px;
 }
 
 .action-buttons {

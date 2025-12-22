@@ -1,605 +1,434 @@
 <template>
-  <div class="">
-    <!-- 页面标题与操作区 -->
-    <div
-      class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
-    >
+  <div>
+    <!-- 页面标题 -->
+    <div class="flex justify-between items-center mb-2">
       <div>
-        <h2 class="text-xl font-bold text-neutral-800 flex items-center">
-          <interaction-outlined class="text-primary mr-2" />工艺成本配置管理
-        </h2>
-        <p class="text-sm text-neutral-500 mt-1">
-          配置加工工艺、工序步骤及对应的成本计算方式
-        </p>
+        <h3 class="text-xl font-bold">工艺成本配置管理</h3>
+        <p class="text-sm text-gray-500">工艺 / 工序/ 条件规则配置</p>
       </div>
-      <a-space>
-        <a-button type="primary" @click="addNewProcess">
-          <template #icon><plus-outlined /></template>
-          添加新工艺
+      <div>
+        <a-button type="primary" @click="addRouting" style="margin-right: 4px">
+          <PlusOutlined /> 新增工艺
         </a-button>
-      </a-space>
+        <a-button @click="saveRouting"> 保存工艺配置 </a-button>
+      </div>
     </div>
 
-    <!-- 工艺列表与配置区 -->
     <a-row :gutter="12">
       <!-- 左侧工艺列表 -->
-      <a-col :span="24" :lg="6">
-        <a-card
-          :bordered="false"
-          class="shadow-sm h-full"
-          :body-style="{ padding: '12px' }"
-        >
-          <template #title>
-            <span class="font-bold flex items-center">
-              <unordered-list-outlined class="text-primary mr-2" />工艺类型列表
-            </span>
-          </template>
-
-          <a-list :data-source="processes" :split="false">
+      <a-col :span="5">
+        <a-card size="small">
+          <a-list
+            :data-source="routings"
+            bordered
+            :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
+          >
             <template #renderItem="{ item }">
-              <div
+              <a-list-item
+                @click="activeRoutingId = item.routingId"
                 :class="[
-                  'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
-                  activeProcessId === item.id
-                    ? 'bg-blue-50 border-blue-500'
-                    : 'bg-white border-transparent hover:bg-neutral-50',
+                  'cursor-pointer',
+                  activeRoutingId === item.routingId ? 'bg-blue-50' : '',
                 ]"
-                @click="activeProcessId = item.id"
               >
-                <div class="flex justify-between items-center mb-1">
-                  <div class="flex items-center font-medium">
-                    <component
-                      :is="getIconComponent(item.icon)"
-                      class="text-primary mr-2"
-                    />
-                    {{ item.name }}
-                  </div>
-                  <a-tag :color="item.configured ? 'blue' : 'default'">
-                    {{ item.configured ? "已配置" : "未配置" }}
+                <div class="flex justify-between w-full">
+                  <span>{{ item.routingName }}</span>
+                  <a-tag :color="item.inactivated === 0 ? 'blue' : 'default'">
+                    {{ item.inactivated === 0 ? "启用" : "停用" }}
                   </a-tag>
                 </div>
-                <div
-                  class="text-xs text-neutral-500 truncate"
-                  :title="item.description"
-                >
-                  {{ item.description }}
-                </div>
-              </div>
+              </a-list-item>
             </template>
           </a-list>
         </a-card>
       </a-col>
 
-      <!-- 右侧配置表单 -->
-      <a-col :span="24" :lg="18">
-        <a-card
-          :bordered="false"
-          class="shadow-sm"
-          :body-style="{ padding: '24px' }"
-        >
-          <template v-for="process in processes" :key="process.id">
-            <div v-if="activeProcessId === process.id">
-              <!-- 头部操作栏 -->
-              <div
-                class="flex justify-between items-center mb-6 pb-4 border-b border-neutral-100"
-              >
-                <h3
-                  class="text-lg font-bold text-neutral-800 flex items-center mb-0"
-                >
-                  <component
-                    :is="getIconComponent(process.icon)"
-                    class="text-primary mr-2"
+      <!-- 右侧配置 -->
+      <a-col
+        :span="19"
+        :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
+      >
+        <a-card v-if="currentRouting">
+          <!-- 工艺基本信息 -->
+          <h3 class="font-bold mb-4">工艺基本信息</h3>
+          <a-form layout="vertical">
+            <a-row :gutter="16">
+              <a-col :span="8">
+                <a-form-item label="工艺名称">
+                  <a-input v-model:value="currentRouting.routingName" />
+                </a-form-item>
+              </a-col>
+              <a-col :span="8">
+                <a-form-item label="工艺编码">
+                  <a-input v-model:value="currentRouting.routingCode" />
+                </a-form-item>
+              </a-col>
+              <a-col :span="8">
+                <a-form-item label="是否启用">
+                  <a-switch
+                    :checked="currentRouting.inactivated === 0"
+                    @change="(v) => (currentRouting.inactivated = v ? 0 : 1)"
                   />
-                  {{ process.name }}参数配置
-                </h3>
-                <a-space>
-                  <a-button type="primary" @click="saveConfig(process.name)">
-                    <template #icon><save-outlined /></template>保存配置
-                  </a-button>
-                  <a-button @click="resetConfig">
-                    <template #icon><reload-outlined /></template>重置
-                  </a-button>
-                </a-space>
-              </div>
+                </a-form-item>
+              </a-col>
+            </a-row>
+          </a-form>
 
-              <a-form layout="vertical">
-                <!-- 基本信息 -->
-                <div class="mb-8">
-                  <h4
-                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
-                  >
-                    <info-circle-outlined class="text-primary mr-2" />基本信息
-                  </h4>
-                  <a-row :gutter="24">
-                    <a-col :span="12">
-                      <a-form-item label="工艺名称" required>
-                        <a-input v-model:value="process.name" />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
-                      <a-form-item label="工艺编码" required>
-                        <a-input v-model:value="process.code" />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
-                      <a-form-item label="适用材质">
-                        <a-select v-model:value="process.materialType">
-                          <a-select-option value="aluminum,steel"
-                            >铝板、不锈钢板</a-select-option
-                          >
-                          <a-select-option value="aluminum"
-                            >仅铝板</a-select-option
-                          >
-                          <a-select-option value="steel"
-                            >仅不锈钢板</a-select-option
-                          >
-                          <a-select-option value="rock">岩板</a-select-option>
-                          <a-select-option value="all"
-                            >所有材质</a-select-option
-                          >
-                        </a-select>
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
-                      <a-form-item label="是否启用">
-                        <a-switch v-model:checked="process.enabled" />
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
-                </div>
+          <a-divider />
 
-                <!-- 工序配置 -->
-                <div class="mb-8">
-                  <div class="flex justify-between items-center mb-4">
-                    <h4 class="text-base font-medium text-neutral-800 flex items-center">
-                      <profile-outlined class="text-primary mr-2" />工序配置
-                    </h4>
-                    <a-button size="small" @click="addStep(process)">
-                      <template #icon><plus-outlined /></template>添加工序
-                    </a-button>
-                  </div>
+          <!-- 工序配置 -->
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold">工序配置</h3>
+            <a-button size="small" @click="addOperation">
+              <PlusOutlined /> 添加工序
+            </a-button>
+          </div>
 
-                  <div class="space-y-4">
-                    <div v-for="(step, sIndex) in process.steps" :key="sIndex" class="bg-neutral-50 p-4 rounded-lg border border-neutral-200">
-                      <div class="flex justify-between items-start mb-2">
-                        <div class="font-medium text-sm">{{ step.name || '新工序' }}</div>
-                        <a-space :size="4">
-                          <a-button type="text" size="small" class="text-primary" @click="copyStep(process, sIndex)">
-                            <template #icon><copy-outlined /></template>
-                          </a-button>
-                          <a-button type="text" size="small" danger @click="deleteStep(process, sIndex)">
-                            <template #icon><delete-outlined /></template>
-                          </a-button>
-                        </a-space>
-                      </div>
-
-                      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                         <div class="md:col-span-1">
-                             <label class="block text-xs text-neutral-500 mb-1">工序名称</label>
-                             <a-input v-model:value="step.name" size="small" placeholder="工序名称" />
-                         </div>
-                        <div class="md:col-span-1">
-                          <label class="block text-xs text-neutral-500 mb-1">计价方式</label>
-                          <a-select v-model:value="step.pricingMethod" size="small" class="w-full">
-                            <a-select-option value="meter">按米计价</a-select-option>
-                            <a-select-option value="hour">按小时计价</a-select-option>
-                            <a-select-option value="area">按面积计价</a-select-option>
-                            <a-select-option value="piece">按件计价</a-select-option>
-                            <a-select-option value="knife">按刀数计价</a-select-option>
-                          </a-select>
-                        </div>
-                        <div class="md:col-span-1">
-                          <label class="block text-xs text-neutral-500 mb-1">基础单价(元)</label>
-                          <a-input-number v-model:value="step.basePrice" :step="0.01" size="small" class="w-full" />
-                        </div>
-                        <div class="md:col-span-1">
-                          <label class="block text-xs text-neutral-500 mb-1">最小收费(元)</label>
-                          <a-input-number v-model:value="step.minCharge" :step="0.01" size="small" class="w-full" />
-                        </div>
-                      </div>
-                      <div class="bg-white p-2 rounded border border-neutral-100">
-                         <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs text-neutral-600">阶梯价格配置</span>
-                            <a-button type="text" size="small" class="text-primary text-xs" @click="addPriceLevel(step)">
-                                <template #icon><plus-circle-outlined /></template> 添加阶梯
-                            </a-button>
-                         </div>
-                         <div class="space-y-2">
-                            <div v-for="(level, lIndex) in step.priceLevels" :key="lIndex" class="flex items-center gap-2">
-                                <a-input-number v-model:value="level.quantity" size="small" placeholder="数量≥" class="w-20" />
-                                <span class="text-xs text-neutral-500">{{ getUnitText(step.pricingMethod) }}</span>
-                                <a-input-number v-model:value="level.price" size="small" placeholder="单价" class="w-20" />
-                                <span class="text-xs text-neutral-500">元/{{ getUnitText(step.pricingMethod) }}</span>
-                                <a-button type="text" size="small" danger @click="step.priceLevels.splice(lIndex, 1)">
-                                    <template #icon><close-outlined /></template>
-                                </a-button>
-                            </div>
-                            <div v-if="step.priceLevels && step.priceLevels.length === 0" class="text-xs text-neutral-400 text-center py-1">
-                                暂无阶梯价格
-                            </div>
-                         </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 附加费用配置 -->
-                <!-- <div class="mb-8">
-                  <h4 class="text-base font-medium text-neutral-800 mb-4 flex items-center">
-                    <plus-square-outlined class="text-primary mr-2" />附加费用配置
-                  </h4>
-                  <div class="bg-neutral-50 p-4 rounded-lg">
-                    <a-row :gutter="[16, 16]">
-                      <a-col :span="12" :md="8" v-for="(fee, fIndex) in process.additionalFees" :key="fIndex">
-                        <label class="block text-xs text-neutral-500 mb-1">{{ fee.name }} ({{fee.unit}})</label>
-                        <div class="flex gap-2">
-                             <a-input v-if="fee.isRange" v-model:value="fee.triggerValue" size="small" placeholder="触发值" class="w-1/2" />
-                             <a-input-number v-model:value="fee.value" :step="0.01" size="small" class="w-full" :placeholder="fee.placeholder || '金额'" />
-                        </div>
-                      </a-col>
-                    </a-row>
-                  </div>
-                </div> -->
-
-                <!-- 计算公式配置 -->
-                <div class="mb-8">
-                  <h4 class="text-base font-medium text-neutral-800 mb-4 flex items-center">
-                    <calculator-outlined class="text-primary mr-2" />计算公式配置
-                  </h4>
-                  <div class="bg-blue-50/50 p-4 rounded-lg border border-blue-100">
-                    <div v-for="(formula, fIndex) in process.formulas" :key="fIndex" class="mb-4 last:mb-0">
-                      <div class="mb-1 text-sm font-medium text-neutral-700">{{ formula.name }}</div>
-                      <a-input-group compact>
-                        <a-input v-model:value="formula.value" :placeholder="formula.placeholder" style="width: calc(100% - 40px)" />
-                         <a-button type="primary" style="width: 40px">
-                         </a-button>
-                      </a-input-group>
-                      <div v-if="formula.variables" class="mt-2 flex flex-wrap gap-2">
-                         <span class="text-xs text-neutral-500 self-center">可用变量：</span>
-                        <a-tag
-                          v-for="variable in formula.variables"
-                          :key="variable"
-                          class="cursor-pointer hover:opacity-80 m-0"
-                          color="blue"
-                          @click="insertVariable(formula, variable)"
-                        >
-                          {{ variable }}
-                        </a-tag>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a-form>
+          <div
+            v-for="(op, opIndex) in currentRouting.operations"
+            :key="op.operationId"
+            class="rounded p-4 mb-4 bg-gray-50"
+          >
+            <div class="flex justify-between mb-2">
+              <strong>{{ op.operationName || "新工序" }}</strong>
+              <a-space>
+                <a-button
+                  size="small"
+                  danger
+                  type="text"
+                  @click="removeOperation(opIndex)"
+                >
+                  <template #icon><DeleteOutlined /></template>
+                </a-button>
+              </a-space>
             </div>
-          </template>
+
+            <!-- 工序基础信息 -->
+            <a-row :gutter="12">
+              <a-col :span="6">
+                <a-form-item label="工序名称">
+                  <a-input v-model:value="op.operationName" />
+                </a-form-item>
+              </a-col>
+              <a-col :span="6">
+                <a-form-item label="计量单位">
+                  <a-select v-model:value="op.uom">
+                    <a-select-option value="M">米</a-select-option>
+                    <a-select-option value="㎡">平方米</a-select-option>
+                    <a-select-option value="PCS">件</a-select-option>
+                    <a-select-option value="KNIFE">刀</a-select-option>
+                    <a-select-option value="HOUR">小时</a-select-option>
+                  </a-select>
+                </a-form-item>
+              </a-col>
+              <a-col :span="6">
+                <a-form-item label="工序类型">
+                  <a-select v-model:value="op.operationType">
+                    <a-select-option value="Operation">工序</a-select-option>
+                    <a-select-option value="SurfaceTreatment">
+                      表面处理
+                    </a-select-option>
+                  </a-select>
+                </a-form-item>
+              </a-col>
+              <a-col :span="6">
+                <a-switch
+                  v-model:checked="op.relation.isKeyInput"
+                  checked-children="必填"
+                  un-checked-children="可选"
+                />
+              </a-col>
+              <a-col :span="12">
+                <a-input
+                  v-model:value="op.relation.formulaExpression"
+                  placeholder="公式，如：长度 * 单价"
+                  style="width: 420px"
+                />
+              </a-col>
+            </a-row>
+
+            <!-- 条件规则 -->
+            <a-divider dashed />
+            <div class="flex justify-between items-center mb-2">
+              <strong>条件价格规则</strong>
+              <a-button size="small" @click="addCondition(op)">
+                <PlusOutlined /> 添加条件
+              </a-button>
+            </div>
+            <!-- 条件规则部分：由 div 循环改为 a-table -->
+            <div class="mt-4">
+              <a-table
+                :data-source="op.conditions"
+                :pagination="false"
+                size="small"
+                bordered
+                :row-key="(_, index) => index"
+              >
+                <!-- 序号  -->
+                <a-table-column
+                  title="序号"
+                  width="60px"
+                  data-index="docItem"
+                  align="center"
+                >
+                </a-table-column>
+                <!-- 条件名称 -->
+                <a-table-column
+                  title="条件描述/名称"
+                  data-index="conditionName"
+                  width="220px"
+                >
+                  <template #default="{ record }">
+                    <a-input
+                      v-model:value="record.conditionName"
+                      placeholder="如：厚度0～10之间"
+                      size="small"
+                    />
+                  </template>
+                </a-table-column>
+                <!-- 取值条件 -->
+                <a-table-column title="取值条件" width="150px">
+                  <template #default="{ record }">
+                    <a-input
+                      v-model="record.valueCondition"
+                      size="small"
+                    ></a-input>
+                  </template>
+                </a-table-column>
+                <!-- 比较符号 -->
+                <a-table-column title="符号" data-index="conFlag" width="110px">
+                  <template #default="{ record }">
+                    <a-select
+                      v-model:value="record.conFlag"
+                      size="small"
+                      class="w-full"
+                    >
+                      <a-select-option value=">"> &gt; 大于 </a-select-option>
+                      <a-select-option value=">=">
+                        &gt;= 大于等于
+                      </a-select-option>
+                      <a-select-option value="BETWEEN">
+                        区间 ( )
+                      </a-select-option>
+                    </a-select>
+                  </template>
+                </a-table-column>
+
+                <!-- 数值范围 -->
+                <a-table-column title="数值范围 (开始)" width="220px">
+                  <template #default="{ record }">
+                    <div class="flex items-center gap-1">
+                      <a-input-number
+                        v-model:value="record.startValue"
+                        placeholder="开始"
+                        size="small"
+                        class="flex-1"
+                      />
+                    </div>
+                  </template>
+                </a-table-column>
+
+                <a-table-column title="数值范围 (结束)" width="220px">
+                  <template #default="{ record }">
+                    <div class="flex items-center gap-1">
+                      <a-input-number
+                        v-model:value="record.endValue"
+                        placeholder="结束"
+                        size="small"
+                        class="flex-1"
+                      />
+                    </div>
+                  </template>
+                </a-table-column>
+                <a-table-column
+                  title="计量单位"
+                  data-index="calculationOperationId"
+                  width="130px"
+                >
+                  <template #default="{ record }">
+                    <a-input-number
+                      v-model:value="record.calculationOperationId"
+                      :precision="0"
+                      size="small"
+                      class="w-full"
+                    />
+                  </template>
+                </a-table-column>
+
+                <!-- 单价 -->
+                <a-table-column title="价格" data-index="price" width="130px">
+                  <template #default="{ record }">
+                    <a-input-number
+                      v-model:value="record.price"
+                      :precision="4"
+                      prefix="¥"
+                      size="small"
+                      class="w-full"
+                    />
+                  </template>
+                </a-table-column>
+
+                <a-table-column title="金额" data-index="amount" width="130px">
+                  <template #default="{ record }">
+                    <a-input-number
+                      v-model:value="record.amount"
+                      :precision="4"
+                      prefix="¥"
+                      size="small"
+                      class="w-full"
+                    />
+                  </template>
+                </a-table-column>
+
+                <!-- 操作列 -->
+                <a-table-column title="操作" width="60px" align="center">
+                  <template #default="{ index }">
+                    <a-popconfirm
+                      title="确定删除此条规则吗？"
+                      cancel-text="取消"
+                      ok-text="确定"
+                      @confirm="op.conditions.splice(index, 1)"
+                    >
+                      <a-button type="text" danger size="small">
+                        <template #icon><DeleteOutlined /></template>
+                      </a-button>
+                    </a-popconfirm>
+                  </template>
+                </a-table-column>
+              </a-table>
+            </div>
+          </div>
         </a-card>
       </a-col>
     </a-row>
-
-    <!-- 导入弹窗 placeholder -->
-    <a-modal
-      v-model:open="importModalVisible"
-      title="导入工艺"
-      @ok="handleImport"
-    >
-      <p>支持从Excel或其他配置文件导入工艺参数。</p>
-      <div
-        class="h-32 border-2 border-dashed border-gray-300 rounded flex items-center justify-center bg-gray-50 text-gray-400"
-      >
-        点击或拖拽文件到此处
-      </div>
-    </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from "vue";
-import { message, Modal } from "ant-design-vue";
+import { ref, computed } from "vue";
+import { message } from "ant-design-vue";
 import {
-  InteractionOutlined,
   PlusOutlined,
-  UploadOutlined,
-  UnorderedListOutlined,
-  ScissorOutlined,
-  ColumnHeightOutlined,
-  FireOutlined,
-  BgColorsOutlined,
-  DeploymentUnitOutlined,
-  SaveOutlined,
-  ReloadOutlined,
-  InfoCircleOutlined,
-  ProfileOutlined,
-  CopyOutlined,
   DeleteOutlined,
-  PlusCircleOutlined,
-  CloseOutlined,
-  PlusSquareOutlined,
-  CalculatorOutlined,
-  SettingOutlined,
-  DownOutlined,
 } from "@ant-design/icons-vue";
 
-const activeProcessId = ref("cutting");
-const showAdvanced = ref(false);
-const importModalVisible = ref(false);
+const activeRoutingId = ref(1);
 
-const iconMap = {
-  cutting: ScissorOutlined,
-  bending: ColumnHeightOutlined,
-  welding: FireOutlined,
-  surface: BgColorsOutlined,
-  assembly: DeploymentUnitOutlined,
-};
+// 获取高度
+const tableHeight = computed(() => {
+  return window.innerHeight - 320;
+});
 
-const getIconComponent = (iconKey) => {
-  return iconMap[iconKey] || DeploymentUnitOutlined;
-};
-
-// Mock Data - keeping consistent with HTML
-const processes = ref([
+const routings = ref([
   {
-    id: "cutting",
-    name: "切割工艺",
-    icon: "cutting",
-    configured: true,
-    description: "工序：激光切割、水切割 | 计价：按米/按小时",
-    code: "GY-001",
-    materialType: "aluminum,steel",
-    enabled: true,
-    price:12,
-    steps: [
+    routingId: 1,
+    routingName: "切割工艺",
+    routingCode: "GY-001",
+    inactivated: 0,
+    operations: [
       {
-        name: "激光切割",
-        pricingMethod: "meter",
-        basePrice: 8.5,
+        operationId: 101,
+        operationName: "激光切割",
+        operationType: "Operation",
+        uom: "M",
         minCharge: 50,
-        priceLevels: [
-          { quantity: 10, price: 7.8 },
-          { quantity: 50, price: 7.2 },
+        relation: {
+          isUserInterface: true,
+          isKeyInput: true,
+          formulaExpression: "长度 * 单价",
+        },
+        conditions: [
+          {
+            docItem: 1,
+            conditionName: "长度 ≤ 10",
+            conFlag: "BETWEEN",
+            startValue: 0,
+            endValue: 10,
+            price: 8.5,
+          },
         ],
       },
-      {
-        name: "水切割",
-        pricingMethod: "meter",
-        basePrice: 12.5,
-        minCharge: 80,
-        priceLevels: [{ quantity: 10, price: 11.8 }],
-      },
     ],
-    additionalFees: [
-      { name: "穿孔费", unit: "元/个", value: 1.5, isRange: false },
-      { name: "异形切割加价", unit: "%", value: 20, isRange: false },
-      { name: "加急费", unit: "%", value: 30, isRange: false },
-      {
-        name: "材料厚度加价",
-        unit: "%",
-        value: 50,
-        triggerValue: 10,
-        isRange: true,
-        placeholder: "加价%",
-      },
-    ],
-    formulas: [
-      {
-        name: "总成本计算公式",
-        value: "工序费用 + 附加费用 × (1 + 利润率)",
-        placeholder: "如：工序费用 + 附加费用",
-        variables: ["工序费用", "附加费用"],
-      },
-      {
-        name: "工序费用计算公式",
-        value: "长度 × 单价 + 穿孔数 × 穿孔费",
-        placeholder: "如：长度 × 单价",
-        variables: ["长度", "单价", "穿孔数", "穿孔费"],
-      },
-    ],
-    advanced: {
-      profitRate: 15,
-      managementRate: 8,
-      sortWeight: 10,
-      defaultWorkTime: 3,
-      notes: "激光切割适用于金属板材加工，最小线宽0.1mm，最大切割厚度20mm",
-    },
-  },
-  {
-    id: "bending",
-    name: "折弯工艺",
-    icon: "bending",
-    configured: true,
-    description: "工序：折弯成型 | 计价：按刀数/按米",
-    code: "GY-002",
-    materialType: "aluminum,steel",
-    enabled: true,
-    steps: [
-      {
-        name: "折弯成型",
-        pricingMethod: "knife",
-        basePrice: 5.8,
-        minCharge: 30,
-        priceLevels: [{ quantity: 10, price: 5.2 }],
-      },
-    ],
-    additionalFees: [
-      { name: "锐角折弯加价", unit: "%", value: 50, isRange: false },
-      {
-        name: "厚板加价",
-        unit: "%",
-        value: 100,
-        triggerValue: 5,
-        isRange: true,
-      },
-      { name: "加急费", unit: "%", value: 30, isRange: false },
-      { name: "特殊模具费", unit: "元/套", value: 200, isRange: false },
-    ],
-    formulas: [
-      {
-        name: "总成本计算公式",
-        value: "刀数 × 单价 + 附加费用 × (1 + 利润率)",
-        placeholder: "如：刀数 × 单价",
-        variables: ["刀数", "单价", "附加费用"],
-      },
-    ],
-    advanced: {
-      profitRate: 15,
-      managementRate: 8,
-      sortWeight: 20,
-      defaultWorkTime: 2,
-      notes:
-        "折弯工艺适用于金属板材折弯成型，最小折弯角度30度，最大折弯厚度12mm",
-    },
-  },
-  {
-    id: "welding",
-    name: "焊接工艺",
-    icon: "welding",
-    configured: true,
-    description: "工序：氩弧焊、点焊 | 计价：按米/按点",
-    code: "GY-003",
-    materialType: "all",
-    enabled: true,
-    steps: [],
-    additionalFees: [],
-    formulas: [],
-    advanced: {
-      profitRate: 15,
-      managementRate: 8,
-      sortWeight: 30,
-      defaultWorkTime: 5,
-      notes: "",
-    },
-  },
-  {
-    id: "surface",
-    name: "表面处理",
-    icon: "surface",
-    configured: true,
-    description: "工序：拉丝、氧化、喷涂 | 计价：按面积",
-    code: "GY-004",
-    materialType: "all",
-    enabled: true,
-    steps: [],
-    additionalFees: [],
-    formulas: [],
-    advanced: {
-      profitRate: 15,
-      managementRate: 8,
-      sortWeight: 40,
-      defaultWorkTime: 0,
-      notes: "",
-    },
-  },
-  {
-    id: "assembly",
-    name: "组装工艺",
-    icon: "assembly",
-    configured: false,
-    description: "工序：无 | 计价：无",
-    code: "GY-005",
-    materialType: "all",
-    enabled: false,
-    steps: [],
-    additionalFees: [],
-    formulas: [],
-    advanced: {
-      profitRate: 15,
-      managementRate: 8,
-      sortWeight: 50,
-      defaultWorkTime: 0,
-      notes: "",
-    },
   },
 ]);
 
-// Helper Functions
-const getUnitText = (method) => {
-  switch (method) {
-    case "meter":
-      return "米";
-    case "area":
-      return "㎡";
-    case "piece":
-      return "件";
-    case "knife":
-      return "刀";
-    case "hour":
-      return "小时";
-    default:
-      return "单位";
-  }
-};
+const currentRouting = computed(() =>
+  routings.value.find((r) => r.routingId === activeRoutingId.value)
+);
 
-const addNewProcess = () => {
-  Modal.confirm({
-    title: "开发中",
-    content: "添加新工艺功能正在开发中",
-    onOk() {},
+const addRouting = () => {
+  routings.value.push({
+    routingId: Date.now(),
+    routingName: "新工艺",
+    routingCode: "",
+    inactivated: 0,
+    operations: [
+      {
+        operationId: 101,
+        operationName: "",
+        operationType: "Operation",
+        uom: "M",
+        minCharge: 50,
+        relation: {
+          isUserInterface: true,
+          isKeyInput: true,
+          formulaExpression: "长度 * 单价",
+        },
+        conditions: [
+          {
+            docItem: 1,
+            conditionName: "长度 ≤ 10",
+            conFlag: "BETWEEN",
+            startValue: 0,
+            endValue: 10,
+            price: 8.5,
+          },
+        ],
+      },
+    ],
   });
+  activeRoutingId.value = routings.value[routings.value.length - 1].routingId;
 };
 
-const importProcess = () => {
-  importModalVisible.value = true;
-};
-
-const handleImport = () => {
-  message.success("导入成功");
-  importModalVisible.value = false;
-};
-
-const saveConfig = (name) => {
-  message.loading({ content: "保存中...", key: "save" });
-  setTimeout(() => {
-    message.success({ content: `${name} 配置已保存成功！`, key: "save" });
-  }, 500);
-};
-
-const resetConfig = () => {
-  Modal.confirm({
-    title: "确认重置",
-    content: "确定要重置当前工艺的配置吗？",
-    onOk() {
-      message.success("配置已重置");
-    },
-  });
-};
-
-const addStep = (process) => {
-  process.steps.push({
-    name: "新工序",
-    pricingMethod: "piece",
-    basePrice: 0,
+const addOperation = () => {
+  currentRouting.value.operations.push({
+    operationId: Date.now(),
+    operationName: "",
+    operationType: "Operation",
+    uom: "PCS",
     minCharge: 0,
-    priceLevels: [],
-  });
-};
-
-const deleteStep = (process, index) => {
-  Modal.confirm({
-    title: "确认删除",
-    content: "确定要删除该工序吗？",
-    onOk() {
-      process.steps.splice(index, 1);
+    relation: {
+      isUserInterface: true,
+      isKeyInput: false,
+      formulaExpression: "",
     },
+    conditions: [],
   });
 };
 
-const copyStep = (process, index) => {
-  const step = process.steps[index];
-  process.steps.push(JSON.parse(JSON.stringify(step)));
-  message.success("工序已复制");
+const removeOperation = (index) => {
+  currentRouting.value.operations.splice(index, 1);
 };
 
-const addPriceLevel = (step) => {
-  if (!step.priceLevels) step.priceLevels = [];
-  step.priceLevels.push({ quantity: 0, price: 0 });
+const addCondition = (op) => {
+  op.conditions.push({
+    docItem: op.conditions.length + 1,
+    conditionName: "",
+    conFlag: ">=",
+    startValue: 0,
+    endValue: null,
+    price: 0,
+  });
 };
 
-const insertVariable = (formula, variable) => {
-  formula.value = (formula.value || "") + variable + " ";
+const saveRouting = () => {
+  console.log("提交数据：", JSON.stringify(currentRouting.value, null, 2));
+  message.success("工艺配置已保存(示例)");
 };
 </script>
 
 <style scoped>
-.shadow-sm {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+.bg-blue-50 {
+  background-color: #eff6ff;
 }
 </style>
