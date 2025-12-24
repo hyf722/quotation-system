@@ -232,7 +232,7 @@ import {
   listOperationApi,
   getOperationApi,
   deleteOperationApi,
-} from "@/api/quotation";
+} from '@/api/quotation';
 
 /* -------------------- 窗口高度 -------------------- */
 const innerHeight = ref(window.innerHeight);
