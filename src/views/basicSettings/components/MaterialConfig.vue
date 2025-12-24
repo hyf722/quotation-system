@@ -1,38 +1,44 @@
 <template>
   <div class="">
     <!-- 页面标题与操作区 -->
-    <div
-      class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
-    >
+    <div class="flex justify-between items-center mb-2">
       <div>
-        <h2 class="text-xl font-bold text-neutral-800 flex items-center">
-          <experiment-outlined class="text-primary mr-2" />物料参数配置管理
-        </h2>
-        <p class="text-sm text-neutral-500 mt-1">
+        <h3 class="text-xl font-bold">物料参数配置管理</h3>
+        <p class="text-sm text-gray-500">
           配置铝板、岩板、底座等物料的参数项、计算逻辑及默认值
         </p>
       </div>
-      <a-button type="primary" @click="addNewMaterial">
-        <template #icon><plus-outlined /></template>
-        添加新物料
-      </a-button>
+      <div>
+        <a-button
+          type="primary"
+          @click="addNewMaterial"
+          style="margin-right: 4px"
+        >
+          <template #icon><plus-outlined /></template>
+          添加新物料
+        </a-button>
+
+        <a-button
+          type="primary"
+          @click="saveConfig(material.name)"
+          style="margin-right: 4px"
+        >
+          <template #icon><save-outlined /></template>保存配置
+        </a-button>
+        <a-button @click="resetConfig">
+          <template #icon><reload-outlined /></template>重置
+        </a-button>
+      </div>
     </div>
 
     <!-- 物料列表与配置区 -->
     <a-row :gutter="12">
       <!-- 左侧物料列表 -->
-      <a-col :span="24" :lg="6">
-        <a-card
-          :bordered="false"
-          class="shadow-sm h-full"
-          :body-style="{ padding: '12px' }"
-        >
-          <template #title>
-            <span class="font-bold flex items-center">
-              <unordered-list-outlined class="text-primary mr-2" />物料列表
-            </span>
-          </template>
-
+      <a-col
+        :span="5"
+        :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
+      >
+        <a-card :bordered="false" class="shadow-sm h-full">
           <a-list :data-source="materials" :split="false">
             <template #renderItem="{ item }">
               <div
@@ -46,10 +52,6 @@
               >
                 <div class="flex justify-between items-center mb-1">
                   <div class="flex items-center font-medium">
-                    <component
-                      :is="getIconComponent(item.icon)"
-                      class="text-primary mr-2"
-                    />
                     {{ item.name }}
                   </div>
                   <a-tag :color="item.configured ? 'blue' : 'default'">
@@ -69,7 +71,10 @@
       </a-col>
 
       <!-- 右侧配置表单 -->
-      <a-col :span="24" :lg="18">
+      <a-col
+        :span="19"
+        :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
+      >
         <a-card
           :bordered="false"
           class="shadow-sm"
@@ -77,37 +82,10 @@
         >
           <template v-for="material in materials" :key="material.id">
             <div v-if="activeMaterialId === material.id">
-              <!-- 头部操作栏 -->
-              <div
-                class="flex justify-between items-center mb-6 pb-4 border-b border-neutral-100"
-              >
-                <h3
-                  class="text-lg font-bold text-neutral-800 flex items-center mb-0"
-                >
-                  <component
-                    :is="getIconComponent(material.icon)"
-                    class="text-primary mr-2"
-                  />
-                  {{ material.name }}参数配置
-                </h3>
-                <a-space>
-                  <a-button type="primary" @click="saveConfig(material.name)">
-                    <template #icon><save-outlined /></template>保存配置
-                  </a-button>
-                  <a-button @click="resetConfig">
-                    <template #icon><reload-outlined /></template>重置
-                  </a-button>
-                </a-space>
-              </div>
-
               <a-form layout="vertical">
                 <!-- 基本信息 -->
-                <div class="mb-8">
-                  <h4
-                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
-                  >
-                    <info-circle-outlined class="text-primary mr-2" />基本信息
-                  </h4>
+                <div class="mb-3">
+                  <h3 class="font-bold">基本信息</h3>
                   <a-row :gutter="24">
                     <a-col :span="12">
                       <a-form-item label="物料名称" required>
@@ -158,12 +136,8 @@
 
                 <!-- 参数配置 -->
                 <div class="mb-8">
-                  <div class="flex justify-between items-center mb-4">
-                    <h4
-                      class="text-base font-medium text-neutral-800 flex items-center"
-                    >
-                      <control-outlined class="text-primary mr-2" />参数项配置
-                    </h4>
+                  <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold">工序配置</h3>
                     <a-button size="small" @click="addParam(material)">
                       <template #icon><plus-outlined /></template>添加参数
                     </a-button>
@@ -232,12 +206,8 @@
 
                 <!-- 工艺配置 -->
                 <div class="mb-8">
-                  <div class="flex justify-between items-center mb-4">
-                    <h4
-                      class="text-base font-medium text-neutral-800 flex items-center"
-                    >
-                      <SettingOutlined class="text-primary mr-2" />工艺项配置
-                    </h4>
+                  <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold">工艺项配置</h3>
                     <a-button size="small" @click="addProcesses(material)">
                       <template #icon><plus-outlined /></template>添加工艺
                     </a-button>
@@ -298,13 +268,7 @@
 
                 <!-- 计算公式配置 -->
                 <div class="mb-8">
-                  <h4
-                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
-                  >
-                    <calculator-outlined
-                      class="text-primary mr-2"
-                    />计算公式配置
-                  </h4>
+                  <h3 class="font-bold">计算公式配置</h3>
                   <div
                     class="bg-blue-50/50 p-4 rounded-lg border border-blue-100"
                   >
@@ -352,11 +316,7 @@
 
                 <!-- 单价配置 -->
                 <div class="mb-8">
-                  <h4
-                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
-                  >
-                    <pay-circle-outlined class="text-primary mr-2" />单价配置
-                  </h4>
+                  <h3 class="font-bold">单价配置</h3>
                   <a-row :gutter="24">
                     <a-col :span="12">
                       <a-form-item :label="`默认单价(${material.price.unit})`">
@@ -410,46 +370,25 @@
 </template>
 
 <script setup>
-import { ref, reactive, h } from "vue";
+import { ref, reactive, h, computed } from "vue";
 import { message, Modal } from "ant-design-vue";
 import {
-  ExperimentOutlined,
   PlusOutlined,
-  UnorderedListOutlined,
-  BankOutlined,
-  AppstoreOutlined,
-  CodeSandboxOutlined,
-  SafetyCertificateOutlined,
-  DropboxOutlined,
   SaveOutlined,
   ReloadOutlined,
   InfoCircleOutlined,
-  ControlOutlined,
   DeleteOutlined,
-  CalculatorOutlined,
-  PayCircleOutlined,
-  SettingOutlined,
-  DownOutlined,
 } from "@ant-design/icons-vue";
 
 const activeMaterialId = ref("aluminum");
-const showAdvanced = ref(false);
+
 const isAddModalVisible = ref(false);
 const newMaterialForm = reactive({ name: "" });
 
-const iconMap = {
-  "fa-industry": BankOutlined,
-  "fa-th": AppstoreOutlined,
-  "fa-cube": CodeSandboxOutlined,
-  "fa-shield": SafetyCertificateOutlined,
-  "fa-box": DropboxOutlined,
-  "fa-plus-square": PlusOutlined,
-};
-
-const getIconComponent = (iconName) => {
-  return iconMap[iconName] || AppstoreOutlined;
-};
-
+// 获取高度
+const tableHeight = computed(() => {
+  return window.innerHeight - 320;
+});
 const materials = ref([
   {
     id: "aluminum",

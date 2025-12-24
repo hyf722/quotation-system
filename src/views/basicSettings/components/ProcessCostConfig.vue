@@ -3,8 +3,8 @@
     <!-- 页面标题 -->
     <div class="flex justify-between items-center mb-2">
       <div>
-        <h3 class="text-xl font-bold">工艺成本配置管理</h3>
-        <p class="text-sm text-gray-500">工艺 / 工序/ 条件规则配置</p>
+        <h3 class="text-xl font-bold">工艺配置管理</h3>
+        <p class="text-sm text-gray-500">工艺规则配置</p>
       </div>
       <div>
         <a-button type="primary" @click="addRouting" style="margin-right: 4px">
@@ -20,7 +20,7 @@
         <a-card size="small">
           <a-list
             :data-source="routings"
-            bordered
+            :split="false"
             :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
           >
             <template #renderItem="{ item }">
@@ -33,9 +33,9 @@
               >
                 <div class="flex justify-between w-full">
                   <span>{{ item.routingName }}</span>
-                  <a-tag :color="item.inactivated === 0 ? 'blue' : 'default'">
+                  <!-- <a-tag :color="item.inactivated === 0 ? 'blue' : 'default'">
                     {{ item.inactivated === 0 ? "启用" : "停用" }}
-                  </a-tag>
+                  </a-tag> -->
                 </div>
               </a-list-item>
             </template>
@@ -53,22 +53,17 @@
           <h3 class="font-bold mb-4">工艺基本信息</h3>
           <a-form layout="vertical">
             <a-row :gutter="16">
+              <a-col :span="8" v-if="currentRouting.routingCode">
+                <a-form-item label="工艺编码">
+                  <a-input
+                    v-model:value="currentRouting.routingCode"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
               <a-col :span="8">
                 <a-form-item label="工艺名称">
                   <a-input v-model:value="currentRouting.routingName" />
-                </a-form-item>
-              </a-col>
-              <a-col :span="8">
-                <a-form-item label="工艺编码">
-                  <a-input v-model:value="currentRouting.routingCode" />
-                </a-form-item>
-              </a-col>
-              <a-col :span="8">
-                <a-form-item label="是否启用">
-                  <a-switch
-                    :checked="currentRouting.inactivated === 0"
-                    @change="(v) => (currentRouting.inactivated = v ? 0 : 1)"
-                  />
                 </a-form-item>
               </a-col>
             </a-row>
@@ -90,7 +85,10 @@
             class="rounded p-4 mb-4 bg-gray-50"
           >
             <div class="flex justify-between mb-2">
-              <strong>{{ op.operationName || "新工序" }}</strong>
+              <strong
+                >{{ op.operationName || "新工序"
+                }}{{ `(${op.operationId || ""})` }}</strong
+              >
               <a-space>
                 <a-button
                   size="small"
@@ -105,198 +103,97 @@
 
             <!-- 工序基础信息 -->
             <a-row :gutter="12">
+              <a-col :span="6" v-if="op.operationId">
+                <a-form-item label="工序编号">
+                  <a-input v-model:value="op.operationId" disabled />
+                </a-form-item>
+              </a-col>
               <a-col :span="6">
                 <a-form-item label="工序名称">
-                  <a-input v-model:value="op.operationName" />
-                </a-form-item>
-              </a-col>
-              <a-col :span="6">
-                <a-form-item label="计量单位">
-                  <a-select v-model:value="op.uom">
-                    <a-select-option value="M">米</a-select-option>
-                    <a-select-option value="㎡">平方米</a-select-option>
-                    <a-select-option value="PCS">件</a-select-option>
-                    <a-select-option value="KNIFE">刀</a-select-option>
-                    <a-select-option value="HOUR">小时</a-select-option>
+                  <a-select
+                    v-model:value="op.operationName"
+                    style="width: 100%"
+                    placeholder="请输入物料编码"
+                    :options="[
+                      { value: 'MAT-001' },
+                      { value: 'MAT-002' },
+                      { value: 'MAT-003' },
+                      { value: 'MAT-004' },
+                    ]"
+                  >
                   </a-select>
                 </a-form-item>
               </a-col>
-              <a-col :span="6">
-                <a-form-item label="工序类型">
-                  <a-select v-model:value="op.operationType">
-                    <a-select-option value="Operation">工序</a-select-option>
-                    <a-select-option value="SurfaceTreatment">
-                      表面处理
-                    </a-select-option>
-                  </a-select>
+              <a-col :span="3">
+                <a-form-item label="启用">
+                  <a-switch
+                    v-model:checked="op.inActivated"
+                    :checked-children="'是'"
+                    :un-checked-children="'否'"
+                  >
+                  </a-switch>
                 </a-form-item>
               </a-col>
-              <a-col :span="6">
-                <a-switch
-                  v-model:checked="op.relation.isKeyInput"
-                  checked-children="必填"
-                  un-checked-children="可选"
-                />
+              <a-col :span="4">
+                <a-form-item>
+                  <template #label>
+                    用户交互
+                    <a-popover placement="topRight" ">
+                      <template #content >
+                        <div style="width: 200px;font-size: 12px;color: #959595;"> 在前端页面是否与用户交互，如果需要交互。
+                        需要交互，则当用户选中该项目后才累加价格，如果不选中，则不累加价格；
+                        不需要交互，则计算价格时，必须每次都累加此项价格</div>
+                      </template>
+                      <ExclamationCircleOutlined style="font-size: 12px;color: #959595;margin-left: 2px;" />
+                    </a-popover>
+                  </template>
+                  <a-switch
+                    v-model:checked="op.isUserInterface"
+                    :checked-children="'是'"
+                    :un-checked-children="'否'"
+                  >
+                  </a-switch>
+                </a-form-item>
               </a-col>
+              <a-col :span="2">
+                <a-form-item label="只读">
+                  <a-checkbox v-model:checked="op.isReadOnly"> </a-checkbox>
+                </a-form-item>
+              </a-col>
+
+              <a-col :span="3">
+                <a-form-item label="必录">
+                  <a-checkbox v-model:checked="op.isKeyInput"> </a-checkbox>
+                </a-form-item>
+              </a-col>
+
               <a-col :span="12">
-                <a-input
-                  v-model:value="op.relation.formulaExpression"
-                  placeholder="公式，如：长度 * 单价"
-                  style="width: 420px"
-                />
+                <a-form-item label="公式">
+                  <a-input
+                    v-model:value="op.formulaExpression"
+                    placeholder="单支单价=材料尺寸/单价*尺寸"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="6">
+                <a-form-item label="缺省值">
+                  <a-input
+                    v-model:value="op.defaultValue"
+                    placeholder="如铝材的密度：0.00000285"
+                  />
+                </a-form-item>
+              </a-col>
+
+              <a-col :span="24">
+                <a-form-item label="备注">
+                  <a-textarea
+                    v-model:value="op.remark"
+                    placeholder="请输入备注"
+                    :rows="4"
+                  />
+                </a-form-item>
               </a-col>
             </a-row>
-
-            <!-- 条件规则 -->
-            <a-divider dashed />
-            <div class="flex justify-between items-center mb-2">
-              <strong>条件价格规则</strong>
-              <a-button size="small" @click="addCondition(op)">
-                <PlusOutlined /> 添加条件
-              </a-button>
-            </div>
-            <!-- 条件规则部分：由 div 循环改为 a-table -->
-            <div class="mt-4">
-              <a-table
-                :data-source="op.conditions"
-                :pagination="false"
-                size="small"
-                bordered
-                :row-key="(_, index) => index"
-              >
-                <!-- 序号  -->
-                <a-table-column
-                  title="序号"
-                  width="60px"
-                  data-index="docItem"
-                  align="center"
-                >
-                </a-table-column>
-                <!-- 条件名称 -->
-                <a-table-column
-                  title="条件描述/名称"
-                  data-index="conditionName"
-                  width="220px"
-                >
-                  <template #default="{ record }">
-                    <a-input
-                      v-model:value="record.conditionName"
-                      placeholder="如：厚度0～10之间"
-                      size="small"
-                    />
-                  </template>
-                </a-table-column>
-                <!-- 取值条件 -->
-                <a-table-column title="取值条件" width="150px">
-                  <template #default="{ record }">
-                    <a-input
-                      v-model="record.valueCondition"
-                      size="small"
-                    ></a-input>
-                  </template>
-                </a-table-column>
-                <!-- 比较符号 -->
-                <a-table-column title="符号" data-index="conFlag" width="110px">
-                  <template #default="{ record }">
-                    <a-select
-                      v-model:value="record.conFlag"
-                      size="small"
-                      class="w-full"
-                    >
-                      <a-select-option value=">"> &gt; 大于 </a-select-option>
-                      <a-select-option value=">=">
-                        &gt;= 大于等于
-                      </a-select-option>
-                      <a-select-option value="BETWEEN">
-                        区间 ( )
-                      </a-select-option>
-                    </a-select>
-                  </template>
-                </a-table-column>
-
-                <!-- 数值范围 -->
-                <a-table-column title="数值范围 (开始)" width="220px">
-                  <template #default="{ record }">
-                    <div class="flex items-center gap-1">
-                      <a-input-number
-                        v-model:value="record.startValue"
-                        placeholder="开始"
-                        size="small"
-                        class="flex-1"
-                      />
-                    </div>
-                  </template>
-                </a-table-column>
-
-                <a-table-column title="数值范围 (结束)" width="220px">
-                  <template #default="{ record }">
-                    <div class="flex items-center gap-1">
-                      <a-input-number
-                        v-model:value="record.endValue"
-                        placeholder="结束"
-                        size="small"
-                        class="flex-1"
-                      />
-                    </div>
-                  </template>
-                </a-table-column>
-                <a-table-column
-                  title="计量单位"
-                  data-index="calculationOperationId"
-                  width="130px"
-                >
-                  <template #default="{ record }">
-                    <a-input-number
-                      v-model:value="record.calculationOperationId"
-                      :precision="0"
-                      size="small"
-                      class="w-full"
-                    />
-                  </template>
-                </a-table-column>
-
-                <!-- 单价 -->
-                <a-table-column title="价格" data-index="price" width="130px">
-                  <template #default="{ record }">
-                    <a-input-number
-                      v-model:value="record.price"
-                      :precision="4"
-                      prefix="¥"
-                      size="small"
-                      class="w-full"
-                    />
-                  </template>
-                </a-table-column>
-
-                <a-table-column title="金额" data-index="amount" width="130px">
-                  <template #default="{ record }">
-                    <a-input-number
-                      v-model:value="record.amount"
-                      :precision="4"
-                      prefix="¥"
-                      size="small"
-                      class="w-full"
-                    />
-                  </template>
-                </a-table-column>
-
-                <!-- 操作列 -->
-                <a-table-column title="操作" width="60px" align="center">
-                  <template #default="{ index }">
-                    <a-popconfirm
-                      title="确定删除此条规则吗？"
-                      cancel-text="取消"
-                      ok-text="确定"
-                      @confirm="op.conditions.splice(index, 1)"
-                    >
-                      <a-button type="text" danger size="small">
-                        <template #icon><DeleteOutlined /></template>
-                      </a-button>
-                    </a-popconfirm>
-                  </template>
-                </a-table-column>
-              </a-table>
-            </div>
           </div>
         </a-card>
       </a-col>
@@ -310,120 +207,111 @@ import { message } from "ant-design-vue";
 import {
   PlusOutlined,
   DeleteOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons-vue";
 
+// 当前选中的工艺 ID
 const activeRoutingId = ref(1);
 
-// 获取高度
+// 动态计算右侧配置区的高度
 const tableHeight = computed(() => {
-  return window.innerHeight - 320;
+  return window.innerHeight - 300; // 调整了偏移量以适应布局
 });
 
+// 模拟工序可选列表 (对应模板中的 MAT-001 等)
+const operationOptions = [
+  { value: 'MAT-001', label: '激光切割' },
+  { value: 'MAT-002', label: '数控折弯' },
+  { value: 'MAT-003', label: '表面喷涂' },
+  { value: 'MAT-004', label: '手工焊接' },
+];
+
+// 工艺及工序核心数据结构
 const routings = ref([
   {
     routingId: 1,
     routingName: "切割工艺",
     routingCode: "GY-001",
-    inactivated: 0,
+    inactivated: 0, // 工艺本身的启用状态
     operations: [
       {
-        operationId: 101,
-        operationName: "激光切割",
-        operationType: "Operation",
-        uom: "M",
-        minCharge: 50,
-        relation: {
-          isUserInterface: true,
-          isKeyInput: true,
-          formulaExpression: "长度 * 单价",
-        },
-        conditions: [
-          {
-            docItem: 1,
-            conditionName: "长度 ≤ 10",
-            conFlag: "BETWEEN",
-            startValue: 0,
-            endValue: 10,
-            price: 8.5,
-          },
-        ],
+        operationId: "OP-101",
+        operationName: "MAT-001",
+        inActivated: true,      // 工序启用
+        isUserInterface: true,  // 用户交互
+        isReadOnly: false,      // 只读
+        isKeyInput: true,       // 必录
+        formulaExpression: "长度 * 单价",
+        defaultValue: "0.00000285",
+        remark: "默认激光切割参数",
+        conditions: [] // 如果后续需要 T120217 表格，保留此项
       },
     ],
   },
 ]);
 
+// 获取当前选中的工艺对象
 const currentRouting = computed(() =>
   routings.value.find((r) => r.routingId === activeRoutingId.value)
 );
 
+/**
+ * 新增工艺
+ */
 const addRouting = () => {
+  const newId = Date.now();
   routings.value.push({
-    routingId: Date.now(),
+    routingId: newId,
     routingName: "新工艺",
-    routingCode: "",
+    routingCode: "GY-" + String(newId).slice(-4),
     inactivated: 0,
-    operations: [
-      {
-        operationId: 101,
-        operationName: "",
-        operationType: "Operation",
-        uom: "M",
-        minCharge: 50,
-        relation: {
-          isUserInterface: true,
-          isKeyInput: true,
-          formulaExpression: "长度 * 单价",
-        },
-        conditions: [
-          {
-            docItem: 1,
-            conditionName: "长度 ≤ 10",
-            conFlag: "BETWEEN",
-            startValue: 0,
-            endValue: 10,
-            price: 8.5,
-          },
-        ],
-      },
-    ],
+    operations: [],
   });
-  activeRoutingId.value = routings.value[routings.value.length - 1].routingId;
+  activeRoutingId.value = newId;
+  message.info("已新增工艺，请完善工序配置");
 };
 
+/**
+ * 新增工序项
+ */
 const addOperation = () => {
+  if (!currentRouting.value) return;
+  
   currentRouting.value.operations.push({
-    operationId: Date.now(),
-    operationName: "",
-    operationType: "Operation",
-    uom: "PCS",
-    minCharge: 0,
-    relation: {
-      isUserInterface: true,
-      isKeyInput: false,
-      formulaExpression: "",
-    },
+    operationId: "OP-" + Math.floor(Math.random() * 1000),
+    operationName: undefined,
+    inActivated: true,
+    isUserInterface: false,
+    isReadOnly: false,
+    isKeyInput: false,
+    formulaExpression: "",
+    defaultValue: "",
+    remark: "",
     conditions: [],
   });
 };
 
+/**
+ * 移除工序项
+ */
 const removeOperation = (index) => {
   currentRouting.value.operations.splice(index, 1);
 };
 
-const addCondition = (op) => {
-  op.conditions.push({
-    docItem: op.conditions.length + 1,
-    conditionName: "",
-    conFlag: ">=",
-    startValue: 0,
-    endValue: null,
-    price: 0,
-  });
-};
-
+/**
+ * 保存配置
+ */
 const saveRouting = () => {
-  console.log("提交数据：", JSON.stringify(currentRouting.value, null, 2));
-  message.success("工艺配置已保存(示例)");
+  // 这里可以进行提交前的校验
+  const data = JSON.parse(JSON.stringify(currentRouting.value));
+  console.log("提交至后端的全量数据：", data);
+  
+  // 模拟异步请求
+  const hide = message.loading('正在保存工艺配置...', 0);
+  setTimeout(() => {
+    hide();
+    message.success("工艺及其关联工序配置已成功保存至服务器");
+  }, 1000);
 };
 </script>
 

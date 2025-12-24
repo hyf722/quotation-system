@@ -1,15 +1,14 @@
 /*
  * @Description:
  * @Date: 2025-07-23 09:16:36
- * @LastEditTime: 2025-12-16 10:41:17
+ * @LastEditTime: 2025-12-24 09:32:02
  * @FilePath: \quotation-system\src\utils\axios.ts
  */
 import axios from "axios";
 import { message } from "ant-design-vue";
-
 // 创建 Axios 实例
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE,
+  baseURL: (import.meta as any).env.VITE_API_BASE,
   timeout: 10000,
 });
 
@@ -29,7 +28,6 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   (response) => {
     const { status, data } = response;
-
     if (status === 200) {
       // 只有当 data.code 存在时才进行判断，否则直接返回 data
       if (typeof data.code !== "undefined") {
@@ -37,7 +35,7 @@ service.interceptors.response.use(
           message.error(data.msg || "请求错误");
           return Promise.reject(new Error(data.msg || "请求错误"));
         }
-        return data.data;
+        return data;
       }
       return data;
     }
