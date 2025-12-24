@@ -21,7 +21,7 @@ export default defineConfig({
       open: true,
       proxy: {
          '/api': {
-            target: 'http://gdxinglei.onbus.cn:9001',
+            target: 'http://gdxinglei.onbus.cn:9010',
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/api/, ''),
             // 打印出来

@@ -18,20 +18,24 @@
     <a-row :gutter="12">
       <!-- 左侧工艺列表 -->
       <a-col :span="5">
-        <a-card size="small">
+        <a-card size="small" :bordered="false" class="shadow-sm h-full">
           <a-list :data-source="routings" :split="false" :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
             <template #renderItem="{ item }">
-              <a-list-item @click="activeRoutingId = item.key" :class="[
-                'cursor-pointer',
-                activeRoutingId === item.key ? 'bg-blue-50' : '',
-              ]">
-                <div class="flex justify-between w-full">
-                  <span>{{ item.routingName }}</span>
-                  <!-- <a-tag :color="item.inActived === 0 ? 'blue' : 'default'">
-                    {{ item.inActived === 0 ? "启用" : "停用" }}
-                  </a-tag> -->
+              <div :class="[
+                'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
+                activeRoutingId === item.key
+                  ? 'bg-blue-50 border-blue-500'
+                  : 'bg-white border-transparent hover:bg-neutral-50',
+              ]" @click="activeRoutingId = item.key">
+                <div class="flex justify-between items-center mb-1">
+                  <div class="flex items-center font-medium">
+                    {{ item.routingName }}
+                  </div>
                 </div>
-              </a-list-item>
+                <div class="text-xs text-neutral-500 truncate" :title="item.routingName">
+                  {{ item.routingName }}
+                </div>
+              </div>
             </template>
           </a-list>
         </a-card>
@@ -57,7 +61,7 @@
             </a-row>
           </a-form>
 
-          <a-divider />
+          <a-divider style="margin: 10px;" />
 
           <!-- 工序配置 -->
           <div class="flex justify-between items-center mb-3">
@@ -83,16 +87,16 @@
 
             <!-- 工序基础信息 -->
             <a-row :gutter="12">
-              <a-col :span="6" v-if="op.operationId">
-                <a-form-item label="工序编号">
-                  <a-input v-model:value="op.operationId" disabled />
-                </a-form-item>
-              </a-col>
               <a-col :span="6">
                 <a-form-item label="工序名称">
                   <a-select v-model:value="op.operationId" style="width: 100%" placeholder="请选择工序名称"
                     :options="operationOptionsList" :fieldNames="{ label: 'operationName', value: 'operationId' }">
                   </a-select>
+                </a-form-item>
+              </a-col>
+              <a-col :span="6">
+                <a-form-item label="缺省值">
+                  <a-input-number v-model:value="op.defaultValue" placeholder="如铝材的密度：0.00000285" />
                 </a-form-item>
               </a-col>
               <a-col :span="3">
@@ -107,17 +111,16 @@
                     用户交互
                     <a-popover placement="topRight" ">
                       <template #content >
-                        <p style=" width: 200px;font-size: 12px;color: #959595;"> 在前端页面是否与用户交互，如果需要交互。
-                      需要交互，则当用户选中该项目后才累加价格，如果不选中，则不累加价格；
-                      不需要交互，则计算价格时，必须每次都累加此项价格
+                        <p style=" width: 200px;font-size: 12px;color:
+                      #959595;">在前端页面是否与用户交互，如果需要交互。需要交互，则当用户选中该项目后才累加价格，如果不选中，则不累加价格；不需要交互，则计算价格时，必须每次都累加此项价格
                       </p>
                   </template>
                   <ExclamationCircleOutlined style="font-size: 12px;color: #959595;margin-left: 2px;" />
                   </a-popover>
-</template>
-<a-switch v-model:checked="op.isUserInterface" :checked-children="'是'" :un-checked-children="'否'">
-</a-switch>
-</a-form-item>
+                  </template>
+                <a-switch v-model:checked="op.isUserInterface" :checked-children="'是'" :un-checked-children="'否'">
+                </a-switch>
+      </a-form-item>
 </a-col>
 <a-col :span="2">
   <a-form-item label="只读">
@@ -136,11 +139,7 @@
     <a-input v-model:value="op.formulaExpression" placeholder="单支单价=材料尺寸/单价*尺寸" />
   </a-form-item>
 </a-col>
-<a-col :span="6">
-  <a-form-item label="缺省值">
-    <a-input-number v-model:value="op.defaultValue"  placeholder="如铝材的密度：0.00000285" />
-  </a-form-item>
-</a-col>
+
 
 <a-col :span="24">
   <a-form-item label="备注">
@@ -174,13 +173,6 @@ const tableHeight = computed(() => {
   return window.innerHeight - 300; // 调整了偏移量以适应布局
 });
 
-// 模拟工序可选列表 (对应模板中的 MAT-001 等)
-const operationOptions = [
-  { value: 'MAT-001', label: '激光切割' },
-  { value: 'MAT-002', label: '数控折弯' },
-  { value: 'MAT-003', label: '表面喷涂' },
-  { value: 'MAT-004', label: '手工焊接' },
-];
 
 // 工艺及工序核心数据结构
 const routings = ref<any>([

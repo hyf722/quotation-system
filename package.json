@@ -15,7 +15,10 @@
       "dayjs": "^1.11.10",
       "pinia": "^2.1.7",
       "vue": "^3.4.0",
-      "vue-router": "^4.2.5"
+      "vue-router": "^4.2.5",
+      "vxe-pc-ui": "^4.11.18",
+      "vxe-table": "^4.17.33",
+      "xe-utils": "^3.8.0"
    },
    "devDependencies": {
       "@tailwindcss/vite": "^4.1.17",

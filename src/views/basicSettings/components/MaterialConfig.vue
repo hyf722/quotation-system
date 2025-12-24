@@ -5,7 +5,7 @@
       <div>
         <h3 class="text-xl font-bold">物料参数配置管理</h3>
         <p class="text-sm text-gray-500">
-          配置铝板、岩板、底座等物料的参数项、计算逻辑及默认值
+          配置物料的参数项、计算逻辑及默认值
         </p>
       </div>
       <div>

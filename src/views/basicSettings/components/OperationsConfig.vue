@@ -18,26 +18,37 @@
         >
       </div>
     </div>
-
     <a-row :gutter="12">
       <!-- 左侧工序列表 -->
       <a-col :span="5">
-        <a-card size="small">
+        <a-card size="small" :bordered="false" class="shadow-sm h-full">
           <a-list
             :data-source="routings"
             :split="false"
             :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
           >
             <template #renderItem="{ item }">
-              <a-list-item
-                @click="activeRoutingId = item.key"
+              <div
                 :class="[
-                  'cursor-pointer',
-                  activeRoutingId === item.key ? 'bg-blue-50' : '',
+                  'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
+                  activeRoutingId === item.key
+                    ? 'bg-blue-50 border-blue-500'
+                    : 'bg-white border-transparent hover:bg-neutral-50',
                 ]"
+                @click="activeRoutingId = item.key"
               >
-                <span>{{ item.operationName }}</span>
-              </a-list-item>
+                <div class="flex justify-between items-center mb-1">
+                  <div class="flex items-center font-medium">
+                    {{ item.operationName }}
+                  </div>
+                </div>
+                <div
+                  class="text-xs text-neutral-500 truncate"
+                  :title="item.operationName"
+                >
+                  {{ item.operationName }}
+                </div>
+              </div>
             </template>
           </a-list>
         </a-card>
@@ -50,28 +61,46 @@
       >
         <a-card v-if="activeRouting">
           <!-- 工序基础信息 -->
-          <a-row :gutter="12">
-            <a-col :span="6">
-              <a-form-item label="工序编号">
-                <a-input v-model:value="activeRouting.operationId" disabled />
-              </a-form-item>
-            </a-col>
+          <a-row :gutter="16">
             <a-col :span="6">
               <a-form-item label="工序名称">
                 <a-input v-model:value="activeRouting.operationName" />
               </a-form-item>
             </a-col>
             <a-col :span="6">
+              <a-form-item label="关联工艺">
+                <a-select
+                  v-model:value="activeRouting.routingIds"
+                  style="width: 100%"
+                  :options="routingOptionsList"
+                  :fieldNames="{ label: 'routingName', value: 'routingId' }"
+                >
+                </a-select>
+              </a-form-item>
+            </a-col>
+            <a-col :span="6">
               <a-form-item label="工序类型">
-                <a-select v-model:value="activeRouting.operationType">
+                <a-select
+                  v-model:value="activeRouting.operationType"
+                  style="width: 100%"
+                >
                   <a-select-option :value="2">工序</a-select-option>
                   <a-select-option :value="1">表面处理</a-select-option>
                 </a-select>
               </a-form-item>
             </a-col>
+
+            <a-col :span="6">
+              <a-form-item label="默认价格">
+                <a-input-number
+                  v-model:value="activeRouting.defaultPrice"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
 
-          <a-divider dashed />
+          <a-divider dashed style="margin: 10px" />
 
           <!-- 条件规则 -->
           <div class="flex justify-between items-center mb-2">
@@ -232,7 +261,8 @@ import {
   listOperationApi,
   getOperationApi,
   deleteOperationApi,
-} from '@/api/quotation';
+  listRoutingApi,
+} from "@/api/quotation";
 
 /* -------------------- 窗口高度 -------------------- */
 const innerHeight = ref(window.innerHeight);
@@ -260,6 +290,8 @@ interface Routing {
   operationId: string;
   operationName: string;
   operationType: number;
+  routingIds?: string;
+  defaultPrice?: number;
   condition: ConditionRule[];
   key?: string;
 }
@@ -354,7 +386,7 @@ watch(activeRoutingId, (newVal) => {
   if (!newVal) return;
 
   // 先按 key 查（UI 行为）
-  const localRouting = routings.value.find((r) =>{
+  const localRouting = routings.value.find((r) => {
     return r.key == newVal;
   });
 
@@ -374,8 +406,16 @@ watch(activeRoutingId, (newVal) => {
     }
   }
 });
-
-onMounted(fetchOperations);
+const routingOptionsList = ref([]);
+function getRoutingOptionsList() {
+  listRoutingApi({}).then((res: any) => {
+    routingOptionsList.value = res.list || [];
+  });
+}
+onMounted(() => {
+  fetchOperations();
+  getRoutingOptionsList();
+});
 </script>
 
 <style scoped>
