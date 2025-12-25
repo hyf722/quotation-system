@@ -1,14 +1,16 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2025-12-16 14:47:10
+ * @LastEditTime: 2025-12-25 14:38:57
  * @FilePath: \quotation-system\src\components\quotation\ProductInfo.vue
 -->
 <template>
   <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
     <div class="flex justify-between items-center mb-4">
-      <h4 class="text-base font-medium text-neutral-800 flex items-center">
-        <BankOutlined class="text-primary mr-2" />产品信息
+      <h4
+        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+      >
+        产品信息
       </h4>
     </div>
     <a-form layout="vertical">

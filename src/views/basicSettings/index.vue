@@ -20,8 +20,9 @@
         <a-tab-pane key="operation" tab="工序配置">
           <OperationsConfig />
         </a-tab-pane>
-        <a-tab-pane key="settings" tab="系统设置">
-          <SystemSettings />
+        <a-tab-pane key="settings" tab="物料参数配置">
+          <MaterialParametersConfig />
+          <!-- <SystemSettings /> -->
         </a-tab-pane>
       </a-tabs>
     </div>
@@ -35,6 +36,7 @@ import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessCostConfig from "./components/ProcessCostConfig.vue";
 import ProductCreate from "./components/ProductCreate.vue";
 import OperationsConfig from "./components/OperationsConfig.vue";
+import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
 
 
 // 默认选中标签页
