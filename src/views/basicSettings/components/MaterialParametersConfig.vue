@@ -1,5 +1,6 @@
 <template>
   <div class="p-4 bg-gray-50">
+    <!-- 顶部操作栏 -->
     <div
       class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
     >
@@ -7,137 +8,194 @@
         <h2 class="text-xl font-bold flex items-center">
           <SlidersOutlined class="text-blue-500 mr-2" />物料参数模板配置管理
         </h2>
-        <p class="text-sm text-gray-500">物料参数模板配置</p>
+        <p class="text-sm text-gray-500">管理不同物料分类的参数录入模板</p>
       </div>
       <a-space>
         <a-button
           type="primary"
           @click="addRouting"
-          style="margin-right: 4px"
-          v-if="activeRouting?.operationId"
+          v-if="activeRouting?.matModelId"
         >
-          <PlusOutlined /> 新增参数模板配置
+          <template #icon><PlusOutlined /></template>新增模板
         </a-button>
-        <a-button type="primary" @click="saveRouting" style="margin-right: 4px"
-          ><SaveOutlined />保存参数模板配置</a-button
-        >
+        <a-button type="primary" @click="saveRouting">
+          <template #icon><SaveOutlined /></template>保存配置
+        </a-button>
         <a-button
           type="primary"
           danger
           ghost
           @click="deleteRouting"
-          v-if="activeRouting?.operationId"
+          v-if="activeRouting?.matModelId"
         >
-          <DeleteOutlined /> 删除物料参数配置</a-button
-        >
+          <template #icon><DeleteOutlined /></template>删除模板
+        </a-button>
       </a-space>
     </div>
+
     <a-row :gutter="12">
-      <!-- 左侧工序列表 -->
+      <!-- 左侧：模板列表 -->
       <a-col :span="5">
-        <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
-          <a-list :data-source="routings" :split="false">
-            <template #renderItem="{ item }">
-              <div
-                :class="[
-                  'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
-                  activeRoutingId === item.key
-                    ? 'bg-blue-50 border-blue-500'
-                    : 'bg-white border-transparent hover:bg-neutral-50',
-                ]"
-                @click="activeRoutingId = item.key"
-              >
-                <div class="flex justify-between items-center mb-1">
-                  <div class="flex items-center font-medium">
-                    {{ item.operationName }}
+        <a-card :body-style="{ padding: '12px' }" class="shadow-sm">
+          <div :style="{ maxHeight: scrollHeight + 'px', overflowY: 'auto' }">
+            <a-list :data-source="routings" :split="false">
+              <template #renderItem="{ item }">
+                <div
+                  :class="[
+                    'p-3 rounded-lg cursor-pointer transition-all mb-2 border',
+                    activeRoutingId === item.key
+                      ? 'bg-blue-50 border-blue-500 shadow-sm'
+                      : 'bg-white border-transparent hover:bg-gray-50',
+                  ]"
+                  @click="activeRoutingId = item.key"
+                >
+                  <div class="font-medium text-gray-800">
+                    {{ item.matModelName || "未命名模板" }}
+                  </div>
+                  <div class="text-xs text-gray-400 mt-1">
+                    ID: {{ item.matModelId || "待生成" }}
                   </div>
                 </div>
-                <div
-                  class="text-xs text-neutral-500 truncate"
-                  :title="item.operationName"
-                >
-                  {{ item.operationName }}
-                </div>
-              </div>
-            </template>
-          </a-list>
+              </template>
+            </a-list>
+          </div>
         </a-card>
       </a-col>
 
-      <!-- 右侧配置 -->
-      <a-col :span="19">
-        <a-card
-          v-if="activeRouting"
-          :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
-        >
-          <div class="mb-8">
-            <div class="flex justify-between items-center mb-3">
+      <!-- 右侧：配置详情 -->
+      <a-col
+        :span="19"
+        :style="{ maxHeight: scrollHeight + 'px', overflowY: 'auto' }"
+      >
+        <a-card v-if="activeRouting" class="shadow-sm">
+          <a-form ref="formRef" :model="activeRouting" layout="vertical">
+            <div class="mb-6">
               <h4
                 class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
               >
-                参数配置
+                模板基础信息
               </h4>
-              <a-button size="small" @click="addParam(material)">
-                <template #icon><plus-outlined /></template>添加参数
+              <a-row :gutter="16">
+                <a-col :span="12">
+                  <a-form-item
+                    label="模板名称"
+                    name="matModelName"
+                    :rules="[{ required: true, message: '请输入模板名称' }]"
+                  >
+                    <a-input
+                      v-model:value="activeRouting.matModelName"
+                      placeholder="如：铝板参数模板"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
+            </div>
+
+            <div class="mb-2 flex justify-between items-center">
+              <h4
+                class="flex items-center font-bold border-l-4 border-blue-500 pl-2"
+              >
+                参数项定义
+              </h4>
+              <a-button type="dashed" size="small" @click="addParam">
+                <template #icon><PlusOutlined /></template>添加参数项
               </a-button>
             </div>
-            <div class="bg-neutral-50 p-4 rounded-lg">
-              <div
-                v-for="(param, index) in params"
-                :key="index"
-                class="flex items-center gap-2 mb-3 last:mb-0"
-              >
-                <a-input
-                  v-model:value="param.name"
-                  placeholder="参数名称"
-                  style="width: 120px"
-                />
-                <a-input
-                  v-model:value="param.unit"
-                  placeholder="单位"
-                  style="width: 80px"
-                />
-                <a-select v-model:value="param.type" style="width: 110px">
-                  <a-select-option value="number">数字类型</a-select-option>
-                  <a-select-option value="text">文本类型</a-select-option>
-                  <a-select-option value="select">下拉选择</a-select-option>
-                </a-select>
 
-                <div class="flex">
-                  <a-input-number
-                    v-if="param.type !== 'select'"
-                    v-model:value="param.defaultValue"
-                    :step="0.01"
-                    placeholder="默认值"
-                    style="width: 200px"
-                  />
+            <a-table
+              :data-source="activeRouting.matParameter"
+              :columns="paramColumns"
+              :pagination="false"
+              size="small"
+              bordered
+              row-key="id"
+            >
+              <template #bodyCell="{ column, record, index }">
+                <!-- 参数名称 -->
+                <template v-if="column.key === 'matParameterId'">
                   <a-select
-                    v-else
-                    mode="tags"
-                    v-model:value="param.options"
-                    placeholder="输入选项并回车"
-                    style="width: 200px"
-                    :token-separators="[',']"
-                  ></a-select>
-                </div>
+                    v-model:value="record.matParameterId"
+                    size="small"
+                    style="width: 100%"
+                    :options="matParameterOptionsList"
+                  >
+                  </a-select>
+                </template>
 
-                <a-button
-                  type="text"
-                  danger
-                  @click="deleteParam(material, index)"
-                >
-                  <template #icon><delete-outlined /></template>
-                </a-button>
-              </div>
-              <div
-                v-if="params.length === 0"
-                class="text-center text-neutral-400 py-4"
-              >
-                暂无参数，请点击右上角添加
-              </div>
-            </div>
-          </div>
+                <!-- 类型选择 -->
+                <template v-if="column.key === 'dataType'">
+                  <a-select
+                    v-model:value="record.dataType"
+                    size="small"
+                    class="w-full"
+                  >
+                    <a-select-option value="数字类型">数字类型</a-select-option>
+                    <a-select-option value="文本类型">文本类型</a-select-option>
+                    <a-select-option value="下拉类型">下拉类型</a-select-option>
+                  </a-select>
+                </template>
+
+                <!-- 默认值处理 -->
+                <template v-if="column.key === 'defaultValue'">
+                  <!-- <template v-if="record.type === 'select'">
+                    <a-select
+                      v-model:value="record.options"
+                      mode="tags"
+                      placeholder="输入选项并回车"
+                      size="small"
+                      class="w-full"
+                    />
+                  </template> -->
+                  <!-- <template v-else-if="record.type === 'number'"> -->
+                  <a-form-item
+                    :rules="[{ required: true, message: '请输入默认值' }]"
+                    :name="['matParameter', index, 'defaultValue']"
+                    :no-style="true"
+                  >
+                    <a-input-number
+                      v-model:value="record.defaultValue"
+                      placeholder="默认值"
+                      size="small"
+                      class="w-full"
+                      style="width: 100%"
+                  /></a-form-item>
+                  <!-- </template> -->
+                  <!-- <template v-else>
+                    <a-input
+                      v-model:value="record.defaultValue"
+                      placeholder="默认文字"
+                      size="small"
+                    />
+                  </template> -->
+                </template>
+                <template v-else-if="column.key === 'isReadOnly'">
+                  <a-switch
+                    v-model:checked="record.isReadOnly"
+                    placeholder="是否只读"
+                    size="small"
+                  />
+                </template>
+
+                <!-- 删除操作 -->
+                <template v-if="column.key === 'action'">
+                  <a-button
+                    type="text"
+                    danger
+                    size="small"
+                    @click="deleteParam(record,index)"
+                  >
+                    <template #icon><DeleteOutlined /></template>
+                  </a-button>
+                </template>
+              </template>
+            </a-table>
+          </a-form>
         </a-card>
+        <a-empty
+          v-else
+          description="请从左侧选择或新增一个参数模板"
+          class="mt-20"
+        />
       </a-col>
     </a-row>
   </div>
@@ -154,179 +212,221 @@ import {
 } from "@ant-design/icons-vue";
 import { nanoid } from "nanoid";
 import {
-  saveOperationApi,
-  listOperationApi,
-  getOperationApi,
-  deleteOperationApi,
-  listRoutingApi,
+  saveMatModelApi,
+  listMatModelApi,
+  getMatModelApi,
+  deleteMatModelApi,
 } from "@/api/quotation";
 
-/* -------------------- 窗口高度 -------------------- */
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+
+/* -------------------- 接口定义 -------------------- */
+interface ParameterItem {
+  matModelId?: string;
+  matParameterId: number;
+  dataType: string;
+  description?: string;
+  defaultValue?: any;
+  isReadOnly: boolean;
+  options?: string[];
+}
+
+interface RoutingTemplate {
+  matModelId?: string;
+  matModelName: string;
+  // operationType: number;
+  matParameter: ParameterItem[];
+  key: string;
+}
+
+/* -------------------- 响应式变量 -------------------- */
+const formRef = ref();
 const innerHeight = ref(window.innerHeight);
+const routings = ref<RoutingTemplate[]>([]);
+const activeRoutingId = ref<string>();
+const activeRouting = ref<RoutingTemplate | null>(null);
+const tempActiveRoutingId = ref<string>();
+
+const scrollHeight = computed(() => innerHeight.value - 380);
+
+const paramColumns = [
+  { title: "参数名称", key: "matParameterId", width: "20%" },
+  { title: "输入类型", key: "dataType", width: "20%" },
+  { title: "默认值", key: "defaultValue", width: "35%" },
+  { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
+  { title: "操作", key: "action", width: "10%", align: "center" },
+];
+
+/* -------------------- 生命周期 -------------------- */
 const updateHeight = () => (innerHeight.value = window.innerHeight);
-onMounted(() => window.addEventListener("resize", updateHeight));
+onMounted(() => {
+  window.addEventListener("resize", updateHeight);
+  fetchOperations();
+});
 onUnmounted(() => window.removeEventListener("resize", updateHeight));
 
-const tableHeight = computed(() => innerHeight.value - 385);
+/* -------------------- 核心业务方法 -------------------- */
 
-/* -------------------- 数据模型 -------------------- */
-interface ConditionRule {
-  rowKey?: string;
-  conditionName: string;
-  fromMatParameterId: number;
-  conFlag: string;
-  startValue: number;
-  endValue: number;
-  toMatParameterId: number;
-  digit: number;
-  price: number;
-  amount: number;
-}
+// 获取列表
+const fetchOperations = async (selectId?: string) => {
+  try {
+    const res = await listMatModelApi({});
+    routings.value = (res?.list || []).map((r: any) => ({
+      ...r,
+      key: r.matModelId,
+      matParameter: r.matParameter || [], // 确保后端返回或初始化参数列表
+    }));
 
-interface Routing {
-  operationId?: string;
-  operationName: string;
-  operationType: number;
-  routingIds?: string;
-  defaultPrice?: number;
-  condition: ConditionRule[];
-  key?: string;
-}
-
-const params = ref([]);
-
-const routings = ref<Routing[]>([]);
-const activeRoutingId = ref<string>();
-
-const activeRouting = ref(<Routing | null>null);
-
-/* -------------------- 业务方法 -------------------- */
-const addRouting = () => {
-  const id = "OP" + Date.now();
-  routings.value.push({
-    operationId: "",
-    operationName: "新工序",
-    operationType: 1,
-    condition: [],
-    key: id,
-  });
-  activeRoutingId.value = id;
+    if (selectId) {
+      activeRoutingId.value = tempActiveRoutingId.value;
+    } else if (routings.value.length > 0) {
+      activeRoutingId.value = routings.value[0].key;
+    }
+  } catch (err) {
+    message.error("获取模板列表失败");
+  }
 };
 
-function addParam(material) {
-  params.value.push({
-    name: "",
-    unit: "",
-    type: "number",
-    defaultValue: 0,
-    options: [],
-  });
-}
+// 新增模板
+const addRouting = () => {
+  const tempId = "TMP_" + nanoid(8);
+  const newTemplate: RoutingTemplate = {
+    matModelName: "新参数模板",
+    // operationType: 1,
+    matParameter: [],
+    key: tempId,
+  };
+  routings.value.push(newTemplate);
+  activeRoutingId.value = tempId;
+};
 
-function deleteParam(material, index) {
+// 新增参数项
+const addParam = () => {
+  if (!activeRouting.value) return;
+  activeRouting.value.matParameter.push({
+    matParameterId: 1,
+    dataType: "数字类型",
+    isReadOnly: false,
+    defaultValue: 1,
+    // options: [],
+  });
+};
+
+// 删除参数项
+const deleteParam = (record: ParameterItem, index: number) => {
   Modal.confirm({
     title: "确认删除",
-    content: "确定要删除该参数项吗？",
+    content: "确定要从模板中移除此参数项吗？",
+    cancelText: "取消",
+    okText: "确定",
+    onCancel() {
+      return;
+    },
     onOk() {
-      params.value.splice(index, 1);
-      message.success("参数已删除");
+      activeRouting.value?.matParameter.splice(index, 1);
+      if(record.matModelId){
+        deleteMatModelApi({
+          matModelId: activeRouting.value?.matModelId,
+          matParameterId: record.matParameterId
+        }).then((res: any) => {
+          message.success(res.msg);
+        }).catch(() => {
+          message.error("删除参数项失败");
+        });
+      }
+
     },
   });
-}
-const formRef = ref();
-const saveRouting = () => {
-  const payload: any = params.value;
+};
+
+// 保存模板
+const saveRouting = async () => {
+  if (!activeRouting.value) return;
+
   try {
-    formRef.value
-      .validate()
-      .then(() => {
-        saveOperationApi(payload).then((res: any) => {
-          if (res.code === 0) {
-            message.success(res.msg);
-            fetchOperations(true, res.list?.operationId);
-          } else {
-            message.error(res.msg);
-          }
-        });
-      })
-      .catch(() => {
-        message.warning("请完善工序信息后再保存");
-      });
-  } catch {
-    message.error("保存失败");
+    await formRef.value.validate();
+    const payload: any = { ...activeRouting.value };
+    payload.matParameter = payload.matParameter.map((param: any) => ({
+      matParameterId: param.matParameterId,
+      dataType: param.dataType,
+      description: param.description,
+      defaultValue: param.defaultValue,
+      isReadOnly: param.isReadOnly ? 1 : 0,
+      options: param.options,
+    }));
+    delete payload?.key;
+    const res: any = await saveMatModelApi(payload);
+    if (res.code === 0) {
+      tempActiveRoutingId.value = res.list?.matModelId;
+      message.success("保存成功");
+      fetchOperations(res.list?.matModelId || activeRouting.value.matModelId);
+    }
+  } catch (error) {
+    message.warning("保存失败");
   }
 };
+
+// 删除模板
 const deleteRouting = () => {
-  if (!activeRoutingId.value) {
-    message.warning("请先选择要删除的工序");
+  if (!activeRouting.value?.matModelId) {
+    // 如果是还没保存到后端的，直接从本地列表移除
+    const idx = routings.value.findIndex(
+      (r) => r.key === activeRoutingId.value
+    );
+    routings.value.splice(idx, 1);
+    activeRoutingId.value = routings.value[0]?.key;
     return;
   }
-  deleteOperationApi({ operationId: activeRoutingId.value }).then(
-    (res: any) => {
+
+  Modal.confirm({
+    title: "高危操作",
+    content: "删除此模板将影响所有引用该模板的计算逻辑，确定删除吗？",
+    okType: "danger",
+    cancelText: "取消",
+    okText: "删除",
+    async onOk() {
+      const res: any = await deleteMatModelApi({
+        matModelId: activeRouting.value?.matModelId,
+      });
       if (res.code === 0) {
-        message.success(res.msg);
+        message.success("模板已删除");
         fetchOperations();
-      } else {
-        message.error(res.msg);
+      }
+    },
+  });
+};
+
+/* -------------------- 监听切换 -------------------- */
+watch(activeRoutingId, async (newVal) => {
+  if (!newVal) {
+    activeRouting.value = null;
+    return;
+  }
+
+  const found: any = routings.value.find((r) => r.key == newVal);
+  if (found) {
+    activeRouting.value = found;
+    // 如果是已有数据且未加载过详情，请求详情接口
+    if (found.matModelId) {
+      const res = await getMatModelApi({ matModelId: found.matModelId });
+      if (res?.list) {
+        activeRouting.value = { ...found, ...res.list };
       }
     }
-  );
-};
-const fetchOperations = async (refresh = false, id?: any) => {
-  const res = await listOperationApi({});
-  routings.value = await (res?.list || []).map((r: any) => ({
-    ...r,
-    key: r.operationId,
-    condition: (r.condition || []).map((c: any) => ({
-      ...c,
-      rowKey: nanoid(),
-    })),
-  }));
-  if (refresh) {
-    activeRoutingId.value = id;
-    return;
   }
-  activeRoutingId.value = routings.value[0]?.operationId;
-};
-
-watch(activeRoutingId, (newVal) => {
-  if (!newVal) return;
-
-  // 先按 key 查（UI 行为）
-  const localRouting = routings.value.find((r) => {
-    return r.key == newVal;
-  });
-
-  if (localRouting) {
-    activeRouting.value = localRouting;
-
-    // 只有已有 operationId 才请求接口
-    if (localRouting.operationId) {
-      getOperationApi({ operationId: localRouting.operationId }).then(
-        (res: any) => {
-          activeRouting.value = {
-            ...localRouting,
-            ...res.list,
-          };
-        }
-      );
-    }
-  }
-});
-const routingOptionsList = ref([]);
-function getRoutingOptionsList() {
-  listRoutingApi({}).then((res: any) => {
-    routingOptionsList.value = res.list || [];
-  });
-}
-onMounted(() => {
-  fetchOperations();
-  getRoutingOptionsList();
 });
 </script>
 
 <style scoped>
+.shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
 .bg-blue-50 {
   background-color: #eff6ff;
+}
+:deep(.ant-table-thead > tr > th) {
+  background-color: #fafafa;
 }
 </style>

@@ -90,11 +90,11 @@
               <a-col :span="6">
                 <a-form-item
                   label="关联工艺"
-                  name="routingIds"
+                  name="routingJson"
                   :rules="[{ required: true, message: '请选择关联工艺' }]"
                 >
                   <a-select
-                    v-model:value="activeRouting.routingIds"
+                    v-model:value="activeRouting.routingJson"
                     style="width: 100%"
                     :options="routingOptionsList"
                     :fieldNames="{ label: 'routingName', value: 'routingId' }"
@@ -114,8 +114,8 @@
                     v-model:value="activeRouting.operationType"
                     style="width: 100%"
                   >
-                    <a-select-option :value="2">工序</a-select-option>
-                    <a-select-option :value="1">表面处理</a-select-option>
+                    <a-select-option :value="1">工序</a-select-option>
+                    <a-select-option :value="2">表面处理</a-select-option>
                   </a-select>
                 </a-form-item>
               </a-col>
@@ -136,7 +136,7 @@
               <a-col :span="12">
                 <a-form-item label="备注">
                   <a-textarea
-                    v-model:value="activeRouting.ItemMemo"
+                    v-model:value="activeRouting.itemMemo"
                     style="width: 100%"
                     :rows="2"
                   />
@@ -196,11 +196,8 @@
                     v-model:value="record.fromMatParameterId"
                     size="small"
                     style="width: 100%"
+                    :options="matParameterOptionsList"
                   >
-                    <a-select-option :value="1">厚度</a-select-option>
-                    <a-select-option :value="2">长度</a-select-option>
-                    <a-select-option :value="3">宽度</a-select-option>
-                    <a-select-option :value="4">面积</a-select-option>
                   </a-select>
                 </template>
               </a-table-column>
@@ -213,11 +210,11 @@
                     size="small"
                     class="w-full"
                   >
-                    <a-select-option value=">">&gt; 大于</a-select-option>
-                    <a-select-option value=">=">&gt;= 大于等于</a-select-option>
-                    <a-select-option value="<">&lt; 小于</a-select-option>
-                    <a-select-option value="<=">&lt;= 小于等于</a-select-option>
-                    <a-select-option value="=">= 等于</a-select-option>
+                    <a-select-option value=">">&gt;</a-select-option>
+                    <a-select-option value=">=">&gt;= </a-select-option>
+                    <a-select-option value="<">&lt; </a-select-option>
+                    <a-select-option value="<=">&lt;= </a-select-option>
+                    <a-select-option value="=">= </a-select-option>
                   </a-select>
                 </template>
               </a-table-column>
@@ -260,11 +257,8 @@
                     v-model:value="record.toMatParameterId"
                     size="small"
                     class="w-full"
+                    :options="matParameterOptionsList"
                   >
-                    <a-select-option :value="1">米</a-select-option>
-                    <a-select-option :value="2">平方米</a-select-option>
-                    <a-select-option :value="3">件</a-select-option>
-                    <a-select-option :value="4">小时</a-select-option>
                   </a-select>
                 </template>
               </a-table-column>
@@ -346,7 +340,7 @@ import {
   PlusOutlined,
   DeleteOutlined,
   SaveOutlined,
-  ControlOutlined
+  ControlOutlined,
 } from "@ant-design/icons-vue";
 import { nanoid } from "nanoid";
 import {
@@ -356,7 +350,9 @@ import {
   deleteOperationApi,
   listRoutingApi,
 } from "@/api/quotation";
-
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 /* -------------------- 窗口高度 -------------------- */
 const innerHeight = ref(window.innerHeight);
 const updateHeight = () => (innerHeight.value = window.innerHeight);
@@ -383,7 +379,7 @@ interface Routing {
   operationId?: string;
   operationName: string;
   operationType: number;
-  routingIds?: string;
+  routingJson?: string;
   defaultPrice?: number;
   condition: ConditionRule[];
   key?: string;
@@ -411,7 +407,7 @@ const addCondition = (op: Routing) => {
   op.condition.push({
     conditionName: "",
     fromMatParameterId: 1,
-    conFlag: "BETWEEN",
+    conFlag: ">",
     startValue: 0,
     endValue: 0,
     toMatParameterId: 1,

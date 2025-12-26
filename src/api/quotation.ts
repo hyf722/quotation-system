@@ -1,10 +1,26 @@
 /*
  * @Description: 
  * @Date: 2025-12-23 17:44:11
- * @LastEditTime: 2025-12-24 14:15:30
+ * @LastEditTime: 2025-12-25 18:27:13
  * @FilePath: \quotation-system\src\api\quotation.ts
  */
 import request from '../utils/axios';
+
+
+/**
+ * 获取选择API数据
+ * 该函数用于调用后端接口获取物料模型选择数据
+ * 
+ * @param data - 请求参数对象，包含查询条件等信息
+ * @returns 返回API请求的响应结果
+ */
+export function getSelectApi(data: any) {
+  return request({
+    url: "/quotation/base/matModel/getSelect.do",
+    method: "get",
+    data,
+  });
+}
 
 
 
@@ -127,6 +143,115 @@ export function getRoutingApi(params: any) {
 export function deleteRoutingApi(params: any) {
     return request({
         url: "/quotation/base/routing/delete.do",
+        method: "get",
+        params,
+    });
+}
+
+
+
+/**
+ * 获取材料模型列表API
+ * 用于请求获取材料模型的基础数据列表
+ * @param params - 请求参数对象，包含查询条件
+ * @returns 返回API请求的Promise对象
+ */
+export function listMatModelApi(params: any) {
+    return request({
+        url: "/quotation/base/matModel/list.do",
+        method: "get",
+        params,
+    });
+}
+
+/**
+ * 保存材料模型API接口
+ * 调用后端接口保存材料模型数据
+ * 
+ * @param data - 要保存的材料模型数据，类型为any
+ * @returns 返回API请求的响应结果
+ */
+export function saveMatModelApi(data: any) {
+  return request({
+    url: "/quotation/base/matModel/saveModel.do",
+    method: "post",
+    data,
+  });
+}
+
+
+/**
+ * 获取材料模型API数据
+ * 该函数用于调用后端接口获取材料模型相关数据
+ * 
+ * @param params - 请求参数对象，包含查询条件
+ * @returns 返回请求结果的Promise对象
+ */
+export function getMatModelApi(params: any) {
+    return request({
+        url: "/quotation/base/matModel/get.do",
+        method: "get",
+        params,
+    });
+}
+
+
+/**
+ * 删除材料模型API接口
+ * 用于调用后端删除材料模型的接口
+ * 
+ * @param params - 删除材料模型所需的参数对象
+ * @returns 返回API请求的响应结果
+ */
+export function deleteMatModelApi(params: any) {
+    return request({
+        url: "/quotation/base/matModel/delete.do",
+        method: "get",
+        params,
+    });
+}
+
+
+
+
+/**
+ * 获取材料分组列表API
+ * 调用后端接口获取材料分组信息列表
+ * @param params - 请求参数对象，包含查询条件
+ * @returns 返回请求结果的Promise对象
+ */
+export function matGroupListApi(params: any) {
+    return request({
+        url: "/quotation/base/material/matGroupList.do",
+        method: "get",
+        params,
+    });
+}
+
+/**
+ * 保存材料组API接口
+ * 调用后端接口保存材料组信息
+ * @param data - 需要保存的材料组数据
+ * @returns 返回API请求的响应结果
+ */
+export function saveMatGroupApi(data: any) {
+  return request({
+    url: "/quotation/base/material/saveMatGroup.do",
+    method: "post",
+    data,
+  });
+}
+
+/**
+ * 删除材料组API接口
+ * 调用后端接口删除指定的材料组信息
+ * 
+ * @param params - 请求参数对象，包含删除操作所需的相关参数
+ * @returns 返回请求结果的Promise对象
+ */
+export function deleteMatGroupApi(params: any) {
+    return request({
+        url: "/quotation/base/material/deleteMatGroup.do",
         method: "get",
         params,
     });
