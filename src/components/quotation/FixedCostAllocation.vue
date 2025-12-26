@@ -21,6 +21,7 @@
               <a-select
                 v-model:value="product.managementCostType"
                 style="width: 80px"
+                show-search
               >
                 <a-select-option value="fixed">元</a-select-option>
                 <a-select-option value="percent">%</a-select-option>
@@ -45,6 +46,7 @@
               <a-select
                 v-model:value="product.depreciationType"
                 style="width: 80px"
+                show-search
               >
                 <a-select-option value="fixed">元</a-select-option>
                 <a-select-option value="percent">%</a-select-option>
@@ -69,6 +71,7 @@
               <a-select
                 v-model:value="product.otherCostType"
                 style="width: 80px"
+                show-search
               >
                 <a-select-option value="fixed">元</a-select-option>
                 <a-select-option value="percent">%</a-select-option>

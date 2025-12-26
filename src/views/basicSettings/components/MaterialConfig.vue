@@ -89,35 +89,30 @@
               style="display: flex; justify-self: flex-end"
               v-if="activeMaterial"
             >
-              <a-button
-                size="small"
-                type="dashed"
-                @click="addParam(activeMaterial)"
-              >
+              <a-button size="small" type="dashed" @click="addMat">
                 <plus-outlined /> 添加物料
               </a-button>
             </div>
             <div v-if="activeMaterial">
               <a-table
-                :data-source="activeMaterial?.params"
+                :data-source="activeMaterial?.matCodeList"
                 :pagination="false"
                 size="small"
                 bordered
-                row-key="matCode"
+                row-key="docCode"
               >
-                <a-table-column title="物料编号" data-index="matCode">
-                  <template #default="{ record }"
-                    ><a-input v-model:value="record.matCode" size="small"
-                  /></template>
+                <a-table-column title="物料编号" data-index="docCode">
                 </a-table-column>
-                <a-table-column
-                  title="物料名称"
-                  data-index="matName"
-                  width="80px"
-                >
-                  <template #default="{ record }"
-                    ><a-input v-model:value="record.matName" size="small"
-                  /></template>
+                <a-table-column title="物料名称" data-index="matName">
+                </a-table-column>
+                <a-table-column title="单位" data-index="baseUom">
+                </a-table-column>
+                <a-table-column title="规格" data-index="special">
+                </a-table-column>
+                <a-table-column title="利润率" data-index="profitRate">
+                </a-table-column>
+
+                <a-table-column title="工艺编号" data-index="routingJson">
                 </a-table-column>
                 <a-table-column title="操作" width="60px" align="center">
                   <template #default="{ index }">
@@ -125,7 +120,7 @@
                       <a-button
                         type="text"
                         size="small"
-                        @click="activeMaterial.params.splice(index, 1)"
+                        @click="activeMaterial.matCodeList.splice(index, 1)"
                       >
                         <edit-outlined />
                       </a-button>
@@ -134,7 +129,7 @@
                         type="text"
                         danger
                         size="small"
-                        @click="activeMaterial.params.splice(index, 1)"
+                        @click="activeMaterial.matCodeList.splice(index, 1)"
                       >
                         <delete-outlined />
                       </a-button>
@@ -183,6 +178,23 @@
             placeholder="请输入名称"
           />
         </a-form-item>
+        <a-form-item
+          label="物料组类型"
+          name="matGroupType"
+          :rules="[{ required: true, message: '请输入类型' }]"
+        >
+          <a-select
+            v-model:value="newMaterialForm.matGroupType"
+            placeholder="请选择"
+            allow-clear
+            show-search
+          >
+            <a-select-option value="成品">成品</a-select-option>
+            <a-select-option value="材料">材料</a-select-option>
+            <a-select-option value="服务">服务</a-select-option>
+            <a-select-option value="虚拟">虚拟</a-select-option>
+          </a-select>
+        </a-form-item>
         <a-form-item label="备注">
           <a-input
             v-model:value="newMaterialForm.itemMemo"
@@ -192,204 +204,7 @@
       </a-form>
     </a-modal>
 
-    <!-- 物料配置弹窗 -->
-    <a-modal
-      v-model:open="isMatVisible"
-      :title="typeMat === 'edit' ? '编辑物料' : '添加新物料'"
-      :ok-text="typeMat === 'edit' ? '确认编辑' : '确认添加'"
-      cancel-text="取消"
-      @ok="handleAddNewMat"
-    >
-      <div v-if="activeMaterial">
-        <a-form layout="vertical">
-          <!-- 基本信息 -->
-          <section class="mb-8">
-            <h4
-              class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-            >
-              基本信息
-            </h4>
-            <a-row :gutter="24">
-              <a-col :span="8">
-                <a-form-item label="物料名称" required>
-                  <a-input v-model:value="activeMaterial.matGroupName" />
-                </a-form-item>
-              </a-col>
-              <a-col :span="8">
-                <a-form-item label="物料编码">
-                  <a-input v-model:value="activeMaterial.matGroup" />
-                </a-form-item>
-              </a-col>
-              <a-col :span="8">
-                <a-form-item label="默认单位">
-                  <a-select v-model:value="activeMaterial.defaultUnit">
-                    <a-select-option value="mm">毫米</a-select-option>
-                    <a-select-option value="m">米</a-select-option>
-                  </a-select>
-                </a-form-item>
-              </a-col>
-            </a-row>
-          </section>
-
-          <!-- 动态参数项 -->
-          <section class="mb-8">
-            <div class="flex justify-between items-center mb-4">
-              <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-                动态参数项配置
-              </h4>
-              <a-button
-                size="small"
-                type="dashed"
-                @click="addParam(activeMaterial)"
-              >
-                <plus-outlined /> 添加参数
-              </a-button>
-            </div>
-            <a-table
-              :data-source="activeMaterial.params"
-              :pagination="false"
-              size="small"
-              bordered
-              row-key="name"
-            >
-              <a-table-column title="参数名称" data-index="name">
-                <template #default="{ record }"
-                  ><a-input v-model:value="record.name" size="small"
-                /></template>
-              </a-table-column>
-              <a-table-column title="单位" data-index="unit" width="80px">
-                <template #default="{ record }"
-                  ><a-input v-model:value="record.unit" size="small"
-                /></template>
-              </a-table-column>
-              <a-table-column title="类型" data-index="type" width="120px">
-                <template #default="{ record }">
-                  <a-select
-                    v-model:value="record.type"
-                    size="small"
-                    class="w-full"
-                  >
-                    <a-select-option value="number">数字</a-select-option>
-                    <a-select-option value="string">文本</a-select-option>
-                  </a-select>
-                </template>
-              </a-table-column>
-              <a-table-column title="默认值" data-index="defaultValue">
-                <template #default="{ record }"
-                  ><a-input v-model:value="record.defaultValue" size="small"
-                /></template>
-              </a-table-column>
-              <a-table-column title="操作" width="60px" align="center">
-                <template #default="{ index }">
-                  <a-button
-                    type="text"
-                    danger
-                    size="small"
-                    @click="activeMaterial.params.splice(index, 1)"
-                  >
-                    <delete-outlined />
-                  </a-button>
-                </template>
-              </a-table-column>
-            </a-table>
-          </section>
-
-          <!-- 工艺项配置 -->
-          <section
-            class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
-          >
-            <div class="flex justify-between items-center mb-4">
-              <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-                工艺项配置
-              </h4>
-              <a-button
-                size="small"
-                type="primary"
-                ghost
-                @click="addProcesses(activeMaterial)"
-              >
-                <template #icon><plus-outlined /></template>添加工艺
-              </a-button>
-            </div>
-            <a-row :gutter="[16, 16]">
-              <a-col
-                v-for="(process, index) in activeMaterial.processes"
-                :key="index"
-                :xs="24"
-                :sm="12"
-                :md="8"
-              >
-                <div
-                  class="p-3 bg-white rounded border border-gray-200 shadow-sm"
-                >
-                  <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs font-bold text-gray-400"
-                      >环节 {{ index + 1 }}</span
-                    >
-                    <a-button
-                      type="text"
-                      danger
-                      size="small"
-                      @click="deleteProcesses(activeMaterial, index)"
-                    >
-                      <delete-outlined />
-                    </a-button>
-                  </div>
-                  <a-form-item label="工艺名称" class="mb-2">
-                    <a-select
-                      v-model:value="process.id"
-                      placeholder="选择工艺"
-                      size="small"
-                    >
-                      <a-select-option value="p1">激光切割</a-select-option>
-                      <a-select-option value="p2">数控折弯</a-select-option>
-                    </a-select>
-                  </a-form-item>
-                  <a-form-item label="成本(元)" class="mb-0">
-                    <a-input-number
-                      v-model:value="process.cost"
-                      class="w-full"
-                      size="small"
-                      :min="0"
-                    />
-                  </a-form-item>
-                </div>
-              </a-col>
-            </a-row>
-          </section>
-
-          <!-- 公式配置 -->
-          <section
-            class="mb-8 bg-blue-50 p-6 rounded-lg border border-blue-100"
-          >
-            <h4 class="font-bold mb-4">计算公式配置</h4>
-            <div
-              v-for="(formula, fIndex) in activeMaterial.formulas"
-              :key="fIndex"
-              class="mb-4 last:mb-0"
-            >
-              <div class="text-xs font-bold text-blue-600 mb-1">
-                {{ formula.name }}
-              </div>
-              <a-input
-                v-model:value="formula.value"
-                :placeholder="formula.placeholder"
-              />
-              <div class="mt-2 flex gap-2">
-                <a-tag
-                  v-for="v in formula.variables"
-                  :key="v"
-                  color="blue"
-                  class="cursor-pointer"
-                  @click="formula.value += v"
-                  >{{ v }}</a-tag
-                >
-              </div>
-            </div>
-          </section>
-        </a-form>
-      </div>
-    </a-modal>
+    <matModel v-model:visible="isMatVisible" />
   </div>
 </template>
 
@@ -411,6 +226,9 @@ import {
   matGroupListApi,
   saveMatGroupApi,
   deleteMatGroupApi,
+  matCodeListApi,
+  getMatCodeApi,
+  deleteMatCodeApi,
 } from "@/api/quotation";
 
 /* -------------------- 基础状态 -------------------- */
@@ -430,6 +248,7 @@ const newMaterialForm = reactive({
   itemMemo: "",
   rowId: "",
   parentRowId: "",
+  matGroupType: "产品",
 });
 
 // 原始数据列表（由 API 返回）
@@ -446,7 +265,7 @@ function buildTree(list: any[]): any[] {
       ...item,
       children: item.children || [],
       isLeaf: !item.hasNode,
-      params: item.params || [],
+      matCodeList: item.matCodeList || [],
       processes: item.processes || [],
       formulas: item.formulas || [],
     });
@@ -504,7 +323,7 @@ const onLoadData = (treeNode: any) => {
         ...item,
         isLeaf: !item.hasNode,
         children: [],
-        params: item.params || [],
+        matCodeList: item.matCodeList || [],
         processes: item.processes || [],
         formulas: item.formulas || [],
       }));
@@ -529,8 +348,8 @@ const activeMaterial = computed(() => {
 
 /* -------------------- 业务方法 -------------------- */
 // 获取数据列表
-const getMatGroupList = (parentRowId) => {
-  matGroupListApi({ parentRowId: parentRowId }).then((res: any) => {
+const getMatGroupList = () => {
+  matGroupListApi().then((res: any) => {
     rawMaterialList.value = res.list || [];
   });
 };
@@ -538,7 +357,18 @@ const getMatGroupList = (parentRowId) => {
 // 树选中切换
 const onTreeSelect = (keys: string[]) => {
   selectedKeys.value = keys;
+  getMatCodeList();
 };
+
+function getMatCodeList() {
+  const key = activeMaterial.value?.matGroup;
+  matCodeListApi({ matGroup: key }).then((res: any) => {
+    // 处理返回的数据
+    if (activeMaterial.value) {
+      activeMaterial.value.matCodeList = res.list || [];
+    }
+  });
+}
 
 const typeMatGroup = ref<"add" | "edit">("add");
 // 新增物料按钮
@@ -563,6 +393,7 @@ const editMatGroup = () => {
   newMaterialForm.matGroup = node.matGroup;
   newMaterialForm.rowId = node.rowId;
   newMaterialForm.parentRowId = node.parentRowId;
+  newMaterialForm.matGroupType = node.matGroupType || "产品";
   isAddModalVisible.value = true;
 };
 
@@ -611,10 +442,9 @@ const submitNewMaterial = (matGroup?: any) => {
     itemMemo: newMaterialForm.itemMemo,
     matGroup: newMaterialForm.matGroup || `MG-${Date.now()}`,
     parentRowId: newMaterialForm.parentRowId || "",
+    matGroupType: newMaterialForm.matGroupType,
     rowId: newMaterialForm.rowId || "",
   };
-  console.log(activeMaterial);
-
   if (activeMaterial.value) {
     payload.parentRowId = activeMaterial.value.rowId;
   }
@@ -622,58 +452,19 @@ const submitNewMaterial = (matGroup?: any) => {
   saveMatGroupApi(payload).then((res: any) => {
     message.success(res.msg);
     isAddModalVisible.value = false;
-    getMatGroupList();
+    if (typeMatGroup.value === "add") {
+      getMatGroupList();
+    }
   });
 };
 
-// 保存配置
-const saveConfig = () => {
-  if (!activeMaterial.value) return;
-  // 这里调用保存接口，将 activeMaterial.value 发送给后端
-  saveMatGroupApi(activeMaterial.value).then(() => {
-    message.success(`物料 ${activeMaterial.value.matGroupName} 配置已保存`);
-  });
-};
-
-// 重置配置
-const resetConfig = () => {
-  Modal.confirm({
-    title: "确认重置",
-    content: "未保存的内容将丢失，是否重置？",
-    onOk: () => getMatGroupList(),
-  });
-};
-
-// 参数增删
-const addParam = (mat: any) => {
-  if (!mat.params) mat.params = [];
-  mat.params.push({ name: "", unit: "", type: "number", defaultValue: "" });
-};
-
-// 工艺增删
-const addProcesses = (mat: any) => {
-  if (!mat.processes) mat.processes = [];
-  mat.processes.push({ id: undefined, cost: 0 });
-};
-
-const deleteProcesses = (mat: any, index: number) => {
-  mat.processes.splice(index, 1);
-};
-
+import matModel from "./MatModel.vue";
 // 物料表
 
 const isMatVisible = ref(false);
-const typeMat = ref<"add" | "edit">("add");
 
-const handleAddNewMat = () => {
-  materialFormRef.value
-    .validate()
-    .then(() => {
-      submitNewMaterial();
-    })
-    .catch((error: any) => {
-      console.log("验证失败:", error);
-    });
+const addMat = () => {
+  isMatVisible.value = true;
 };
 
 onMounted(() => {

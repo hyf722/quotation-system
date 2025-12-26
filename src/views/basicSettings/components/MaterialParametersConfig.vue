@@ -117,6 +117,7 @@
                     v-model:value="record.matParameterId"
                     size="small"
                     style="width: 100%"
+                    show-search
                     :options="matParameterOptionsList"
                   >
                   </a-select>
@@ -128,6 +129,7 @@
                     v-model:value="record.dataType"
                     size="small"
                     class="w-full"
+                    show-search
                   >
                     <a-select-option value="数字类型">数字类型</a-select-option>
                     <a-select-option value="文本类型">文本类型</a-select-option>

@@ -1,0 +1,417 @@
+<template>
+  <!-- 物料配置弹窗 -->
+  <a-modal
+    width="60%"
+    :open="props.visible"
+    :title="typeMat === 'edit' ? '编辑物料' : '添加新物料'"
+    :ok-text="typeMat === 'edit' ? '确认编辑' : '确认添加'"
+    cancel-text="取消"
+    @ok="handleAddNewMat"
+    @cancel="handleCancel"
+  >
+    <a-form layout="vertical" :model="matForm" ref="matFormRef">
+      <!-- 基本信息 -->
+      <section class="mb-8">
+        <h4
+          class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+        >
+          基本信息
+        </h4>
+        <a-row :gutter="24">
+          <a-col :span="8">
+            <a-form-item
+              label="物料名称"
+              name="matName"
+              :rules="[{ required: true, message: '请输入物料名称' }]"
+            >
+              <a-input v-model:value="matForm.matName" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="8">
+            <a-form-item
+              label="物料编码"
+              name="matCode"
+              :rules="[{ required: true, message: '请输入物料编码' }]"
+            >
+              <a-input v-model:value="matForm.matCode" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="8">
+            <a-form-item
+              label="默认单位"
+              name="baseUom"
+              :rules="[{ required: true, message: '请选择默认单位' }]"
+            >
+              <a-select
+                v-model:value="matForm.baseUom"
+                placeholder="请选择"
+                :options="matParameterOptionsList"
+                show-search
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
+      </section>
+
+      <!-- 动态参数项 -->
+      <section class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+            参数模板配置
+          </h4>
+          <a-form-item
+            name="matModelId"
+            :rules="[{ required: true, message: '请选择参数模板' }]"
+          >
+            <a-select
+              v-model:value="matForm.matModelId"
+              placeholder="请选择"
+              allow-clear
+              style="width: 300px"
+              :options="matMatModeOption"
+              show-search
+            >
+            </a-select>
+          </a-form-item>
+        </div>
+        <a-table
+          :data-source="matParameter"
+          :pagination="false"
+          size="small"
+          bordered
+          row-key="matParameterId"
+        >
+          <a-table-column title="参数名称" data-index="matParameterId">
+            <template #default="{ record }">
+              <a-select
+                v-model:value="record.matParameterId"
+                size="small"
+                style="width: 100%"
+                :options="matParameterOptionsList"
+                disabled
+                show-search
+              >
+              </a-select
+            ></template>
+          </a-table-column>
+          <a-table-column title="输入类型" data-index="type">
+            <template #default="{ record }">
+              <a-select
+                v-model:value="record.dataType"
+                size="small"
+                class="w-full"
+                disabled
+                show-search
+              >
+                <a-select-option value="数字类型">数字类型</a-select-option>
+                <a-select-option value="文本类型">文本类型</a-select-option>
+                <a-select-option value="下拉类型">下拉类型</a-select-option>
+              </a-select>
+            </template>
+          </a-table-column>
+          <a-table-column title="默认值" data-index="defaultValue">
+            <template #default="{ record }"
+              ><a-input
+                disabled
+                v-model:value="record.defaultValue"
+                size="small"
+            /></template>
+          </a-table-column>
+          <a-table-column title="是否只读" data-index="isReadOnly">
+            <template #default="{ record }">
+              <a-switch
+                v-model:checked="record.isReadOnly"
+                placeholder="是否只读"
+                size="small"
+                disabled
+            /></template>
+          </a-table-column>
+        </a-table>
+      </section>
+
+      <!-- 工艺项配置 -->
+      <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+            工艺项配置
+          </h4>
+          <a-button size="small" type="primary" ghost @click="addProcesses">
+            <template #icon><plus-outlined /></template>添加工艺
+          </a-button>
+        </div>
+        <a-row :gutter="[16, 16]">
+          <a-col
+            v-for="(process, index) in routingJson"
+            :key="index"
+            :xs="24"
+            :sm="12"
+            :md="8"
+          >
+            <div class="p-3 bg-white rounded border border-gray-200 shadow-sm">
+              <div class="flex justify-between items-end mb-2">
+                <a-form-item label="工艺名称" class="mb-2" :no-style="true">
+                  <a-select
+                    v-model:value="process.id"
+                    placeholder="选择工艺"
+                    size="small"
+                    :options="getProcessOptions(process.id)"
+                    show-search
+                  >
+                  </a-select>
+                </a-form-item>
+                <a-button
+                  type="text"
+                  danger
+                  size="small"
+                  @click="deleteProcesses(index)"
+                >
+                  <delete-outlined />
+                </a-button>
+              </div>
+            </div>
+          </a-col>
+        </a-row>
+      </section>
+
+      <!-- 公式配置 -->
+      <section class="mb-8 bg-blue-50 p-6 rounded-lg border border-blue-100">
+        <h4 class="font-bold mb-4">计算公式配置</h4>
+        <a-input
+          :value="matForm.computationalFormula"
+          :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
+          readonly
+        />
+        <div class="mt-2 flex gap-2">
+          <a-tag
+            v-for="v in computationalFormulaList"
+            :key="v.value"
+            color="blue"
+            class="cursor-pointer"
+            @click="getComputeComputationalFormulaValue(v)"
+            >{{ v.label }}</a-tag
+          >
+          <div class=" flex gap-2">
+            <a-button size="small" @click="removeLastFormulaToken"
+              >回退</a-button
+            >
+            <a-button size="small" danger @click="clearFormula">清空</a-button>
+          </div>
+        </div>
+      </section>
+    </a-form>
+  </a-modal>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref, computed, watch } from "vue";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons-vue";
+import { message } from "ant-design-vue";
+import {
+  listRoutingApi,
+  listMatModelApi,
+  getMatModelApi,
+  saveMatCodeApi,
+} from "@/api/quotation";
+
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+
+const props = defineProps<{
+  visible: boolean;
+}>();
+const emit = defineEmits<{
+  (e: "update:visible", value: boolean): void;
+}>();
+
+const handleCancel = () => {
+  emit("update:visible", false);
+};
+const matForm = ref({
+  matName: "",
+  matCode: "",
+  baseUom: matParameterOptionsList.value[0]?.value || "",
+  matModelId: null,
+  special: "",
+  routingJson: [],
+  computationalFormula: "",
+});
+const typeMat = ref<"add" | "edit">("add");
+const matFormRef = ref<any>(null);
+const handleAddNewMat = () => {
+    matFormRef.value
+      .validate()
+      .then(() => {
+        // 提交表单数据
+        console.log("验证成功:", matForm.value);
+        const payload = {
+          ...matForm.value,
+          routingJson: routingJson.value.map((item: any) => item.id),
+        };
+        saveMatCodeApi(payload).then((res: any) => {
+          message.success("物料保存成功");
+        });
+        emit("update:visible", false);
+      })
+      .catch((error: any) => {
+        console.log("验证失败:", error);
+      });
+};
+const matMatModeOption = ref<any>([]);
+function getMatMatModeOption() {
+  listMatModelApi().then((res: any) => {
+    matMatModeOption.value = res.list.map((item: any) => ({
+      ...item,
+      label: item.matModelName,
+      value: item.matModelId,
+    }));
+    if (!matForm.value.matModelId && matMatModeOption.value.length > 0) {
+      matForm.value.matModelId = matMatModeOption.value[0]?.matModelId;
+    }
+  });
+}
+
+watch(
+  () => props.visible,
+  (newVal) => {
+    if (newVal) {
+      getMatMatModeOption();
+    }
+  }
+);
+
+const matParameter = ref<any>([]);
+const routingJson = ref<any[]>([]);
+const routingOptions = ref([]);
+watch(
+  () => matForm.value.matModelId,
+  (newVal) => {
+    if (newVal) {
+      getMatModelApi({ matModelId: newVal }).then((res: any) => {
+        matParameter.value =
+          res.list.matParameter.map((item: any) => {
+            return {
+              ...item,
+              isReadOnly: item.isReadOnly ? true : false,
+            };
+          }) || [];
+      });
+    } else {
+      matParameter.value = [];
+    }
+    listRoutingApi().then((res: any) => {
+      routingOptions.value = res.list.map((item: any) => ({
+        ...item,
+        label: item.routingName,
+        value: item.routingId,
+      }));
+    });
+  }
+);
+
+const selectedProcessIds = computed(() => {
+  return routingJson.value.map((p: any) => p.id).filter(Boolean);
+});
+
+const getProcessOptions = (currentId?: string) => {
+  return routingOptions.value.map((opt: any) => ({
+    ...opt,
+    disabled:
+      selectedProcessIds.value.includes(opt.value) && opt.value !== currentId,
+  }));
+};
+
+const availableProcessOptions = computed(() => {
+  const selectedIds = routingJson.value.map((p: any) => p.id).filter(Boolean);
+
+  return routingOptions.value.filter(
+    (opt: any) => !selectedIds.includes(opt.value)
+  );
+});
+
+const addProcesses = () => {
+  if (!routingJson.value) {
+    routingJson.value = [];
+  }
+
+  // 已无可选工艺
+  if (availableProcessOptions.value.length === 0) {
+    message.warning("所有工艺已添加，不能重复添加");
+    return;
+  }
+
+  routingJson.value.push({
+    id: availableProcessOptions.value[0]?.value,
+  });
+};
+
+const deleteProcesses = (index: number) => {
+  routingJson.value.splice(index, 1);
+};
+// 计算公式配置
+
+// 真正用于计算（后端 / 公式引擎）
+const computationalFormulaExpression = ref("");
+
+// 仅用于页面展示
+const computationalFormulaDisplay = ref("");
+
+const computationalFormulaList = computed(() => {
+  const symbols = [
+    ...matParameterOptionsList.value,
+    {
+      label: "+",
+      value: "+",
+    },
+    {
+      label: "-",
+      value: "-",
+    },
+    {
+      label: "*",
+      value: "*",
+    },
+    {
+      label: "/",
+      value: "/",
+    },
+    { label: "/10", value: "/10" },
+
+    { label: "/100", value: "/100" },
+    {
+      label: "/1000",
+      value: "/1000",
+    },
+  ];
+
+  return symbols;
+});
+
+watch(computationalFormulaExpression, (val) => {
+  matForm.value.computationalFormula = val;
+});
+
+function getComputeComputationalFormulaValue(v: any) {
+  computationalFormulaExpression.value += v.value;
+  computationalFormulaDisplay.value += v.label;
+}
+
+function removeLastFormulaToken() {
+  computationalFormulaExpression.value =
+    computationalFormulaExpression.value.slice(0, -1);
+
+  computationalFormulaDisplay.value = computationalFormulaDisplay.value.slice(
+    0,
+    -1
+  );
+}
+
+function clearFormula() {
+  computationalFormulaExpression.value = "";
+  computationalFormulaDisplay.value = "";
+}
+
+onMounted(() => {
+  //
+});
+</script>

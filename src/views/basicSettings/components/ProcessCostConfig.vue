@@ -1,11 +1,11 @@
 <template>
-  <div class="p-4 bg-gray-50 ">
+  <div class="p-4 bg-gray-50">
     <div
       class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
     >
       <div>
         <h2 class="text-xl font-bold flex items-center">
-          <OneToOneOutlined  class="text-blue-500 mr-2" />工艺配置管理
+          <OneToOneOutlined class="text-blue-500 mr-2" />工艺配置管理
         </h2>
         <p class="text-sm text-gray-500">工艺规则配置</p>
       </div>
@@ -149,6 +149,7 @@
                         label: 'operationName',
                         value: 'operationId',
                       }"
+                      show-search
                     >
                     </a-select>
                   </a-form-item>
@@ -259,7 +260,7 @@ import {
   DeleteOutlined,
   ExclamationCircleOutlined,
   SaveOutlined,
-  OneToOneOutlined
+  OneToOneOutlined,
 } from "@ant-design/icons-vue";
 import {
   saveRoutingApi,

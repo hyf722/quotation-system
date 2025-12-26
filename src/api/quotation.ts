@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2025-12-23 17:44:11
- * @LastEditTime: 2025-12-25 18:27:13
+ * @LastEditTime: 2025-12-26 18:34:26
  * @FilePath: \quotation-system\src\api\quotation.ts
  */
 import request from '../utils/axios';
@@ -255,4 +255,61 @@ export function deleteMatGroupApi(params: any) {
         method: "get",
         params,
     });
+}
+
+
+/**
+ * 获取材料编码列表API
+ * 用于请求材料基础信息中的材料编码列表数据
+ * @param params - 请求参数对象，包含查询条件
+ * @returns 返回API请求的Promise对象
+ */
+export function matCodeListApi(params: any) {
+    return request({
+        url: "/quotation/base/material/matCodeList.do",
+        method: "get",
+        params,
+    });
+}
+
+
+/**
+ * 获取材料编码API接口
+ * 调用后端接口获取材料编码相关信息
+ * 
+ * @param params - 请求参数对象，包含查询条件
+ * @returns 返回API请求的Promise结果
+ */
+export function getMatCodeApi(params: any) {
+    return request({
+        url: "/quotation/base/material/getMatCode.do",
+        method: "get",
+        params,
+    });
+}
+
+
+/**
+ * 删除材料编码API接口
+ * 调用后端接口删除指定的材料编码信息
+ * 
+ * @param params - 请求参数对象，包含需要删除的材料编码相关信息
+ * @returns 返回API请求的响应结果
+ */
+export function deleteMatCodeApi(params: any) {
+    return request({
+        url: "/quotation/base/material/deleteMatCode.do",
+        method: "get",
+        params,
+    });
+}
+
+
+
+export function saveMatCodeApi(data: any) {
+  return request({
+    url: "/quotation/base/material/saveMatCode.do",
+    method: "post",
+    data,
+  });
 }

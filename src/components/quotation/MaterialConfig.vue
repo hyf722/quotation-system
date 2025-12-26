@@ -26,6 +26,7 @@
 
         <template v-else-if="column.key === 'name'">
           <a-select
+            show-search
             v-model:value="record.name"
             style="width: 120px"
             @change="handleMaterialTypeChange(record)"
@@ -147,6 +148,7 @@
 
         <template v-else-if="column.key === 'method'">
           <a-select
+            show-search
             v-model:value="record.method"
             style="width: 120px"
             @change="calculateCost(record)"

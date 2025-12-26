@@ -100,6 +100,7 @@
                     :fieldNames="{ label: 'routingName', value: 'routingId' }"
                     :mode="'tags'"
                     :max-tag-count="3"
+                    show-search
                   >
                   </a-select>
                 </a-form-item>
@@ -113,6 +114,7 @@
                   <a-select
                     v-model:value="activeRouting.operationType"
                     style="width: 100%"
+                    show-search
                   >
                     <a-select-option :value="1">工序</a-select-option>
                     <a-select-option :value="2">表面处理</a-select-option>
@@ -197,6 +199,7 @@
                     size="small"
                     style="width: 100%"
                     :options="matParameterOptionsList"
+                    show-search
                   >
                   </a-select>
                 </template>
@@ -209,6 +212,7 @@
                     v-model:value="record.conFlag"
                     size="small"
                     class="w-full"
+                    show-search
                   >
                     <a-select-option value=">">&gt;</a-select-option>
                     <a-select-option value=">=">&gt;= </a-select-option>
@@ -258,6 +262,7 @@
                     size="small"
                     class="w-full"
                     :options="matParameterOptionsList"
+                    show-search
                   >
                   </a-select>
                 </template>
