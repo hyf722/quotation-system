@@ -139,16 +139,6 @@
 
                 <!-- 默认值处理 -->
                 <template v-if="column.key === 'defaultValue'">
-                  <!-- <template v-if="record.type === 'select'">
-                    <a-select
-                      v-model:value="record.options"
-                      mode="tags"
-                      placeholder="输入选项并回车"
-                      size="small"
-                      class="w-full"
-                    />
-                  </template> -->
-                  <!-- <template v-else-if="record.type === 'number'"> -->
                   <a-form-item
                     :rules="[{ required: true, message: '请输入默认值' }]"
                     :name="['matParameter', index, 'defaultValue']"
@@ -161,14 +151,6 @@
                       class="w-full"
                       style="width: 100%"
                   /></a-form-item>
-                  <!-- </template> -->
-                  <!-- <template v-else>
-                    <a-input
-                      v-model:value="record.defaultValue"
-                      placeholder="默认文字"
-                      size="small"
-                    />
-                  </template> -->
                 </template>
                 <template v-else-if="column.key === 'isReadOnly'">
                   <a-switch
@@ -177,20 +159,49 @@
                     size="small"
                   />
                 </template>
-
                 <!-- 删除操作 -->
                 <template v-if="column.key === 'action'">
                   <a-button
                     type="text"
                     danger
                     size="small"
-                    @click="deleteParam(record,index)"
+                    @click="deleteParam(record, index)"
                   >
                     <template #icon><DeleteOutlined /></template>
                   </a-button>
                 </template>
               </template>
             </a-table>
+
+            <!-- 公式配置 -->
+            <section
+              class="mt-6 bg-blue-50 p-6 rounded-lg border border-blue-100"
+            >
+              <h4 class="font-bold mb-4">计算公式配置</h4>
+              <a-input
+                :value="activeRouting.formulaReality"
+                :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
+                readonly
+              />
+              <div class="mt-2 flex gap-2">
+                <a-tag
+                  v-for="v in computationalFormulaList"
+                  :key="v.value"
+                  color="blue"
+                  class="cursor-pointer"
+                  @click="getComputeComputationalFormulaValue(v)"
+                  >{{ v.label }}</a-tag
+                >
+                <div class="flex gap-2">
+                  <a-button size="small" @click="removeLastFormulaToken"
+                    >回退</a-button
+                  >
+                  <a-button size="small" danger @click="clearFormula"
+                    >清空</a-button
+                  >
+                </div>
+              </div>
+            </section>
           </a-form>
         </a-card>
         <a-empty
@@ -240,6 +251,8 @@ interface RoutingTemplate {
   matModelName: string;
   // operationType: number;
   matParameter: ParameterItem[];
+  formulaReality?: string;
+  formulaShow?: string;
   key: string;
 }
 
@@ -248,7 +261,7 @@ const formRef = ref();
 const innerHeight = ref(window.innerHeight);
 const routings = ref<RoutingTemplate[]>([]);
 const activeRoutingId = ref<string>();
-const activeRouting = ref<RoutingTemplate | null>(null);
+const activeRouting = ref<RoutingTemplate>({} as any);
 const tempActiveRoutingId = ref<string>();
 
 const scrollHeight = computed(() => innerHeight.value - 380);
@@ -328,17 +341,18 @@ const deleteParam = (record: ParameterItem, index: number) => {
     },
     onOk() {
       activeRouting.value?.matParameter.splice(index, 1);
-      if(record.matModelId){
+      if (record.matModelId) {
         deleteMatModelApi({
           matModelId: activeRouting.value?.matModelId,
-          matParameterId: record.matParameterId
-        }).then((res: any) => {
-          message.success(res.msg);
-        }).catch(() => {
-          message.error("删除参数项失败");
-        });
+          matParameterId: record.matParameterId,
+        })
+          .then((res: any) => {
+            message.success(res.msg);
+          })
+          .catch(() => {
+            message.error("删除参数项失败");
+          });
       }
-
     },
   });
 };
@@ -403,13 +417,14 @@ const deleteRouting = () => {
 /* -------------------- 监听切换 -------------------- */
 watch(activeRoutingId, async (newVal) => {
   if (!newVal) {
-    activeRouting.value = null;
+    activeRouting.value = {} as any;
     return;
   }
 
   const found: any = routings.value.find((r) => r.key == newVal);
   if (found) {
     activeRouting.value = found;
+    clearFormula();
     // 如果是已有数据且未加载过详情，请求详情接口
     if (found.matModelId) {
       const res = await getMatModelApi({ matModelId: found.matModelId });
@@ -419,6 +434,90 @@ watch(activeRoutingId, async (newVal) => {
     }
   }
 });
+
+// 真正用于计算（后端 / 公式引擎）
+const computationalFormulaExpression = ref("");
+
+// 仅用于页面展示
+const computationalFormulaDisplay = ref("");
+
+const displayParamOptions = computed<Array<{ label: string; value: string }>>(
+  () => {
+    if (!activeRouting.value?.matParameter?.length) return [];
+
+    const optionMap = new Map(
+      matParameterOptionsList.value.map((o: any) => [
+        o.value,
+        { label: o.label, value: o.value },
+      ])
+    );
+
+    return activeRouting.value.matParameter
+      .map((p: any) => optionMap.get(p.matParameterId))
+      .filter(Boolean) as Array<{ label: string; value: string }>;
+  }
+);
+
+const computationalFormulaList = computed(() => {
+  const option = displayParamOptions.value;
+  console.log(option, "option");
+  const symbols = [
+    ...option,
+    {
+      label: "+",
+      value: "+",
+    },
+    {
+      label: "-",
+      value: "-",
+    },
+    {
+      label: "*",
+      value: "*",
+    },
+    {
+      label: "/",
+      value: "/",
+    },
+    { label: "/10", value: "/10" },
+
+    { label: "/100", value: "/100" },
+    {
+      label: "/1000",
+      value: "/1000",
+    },
+  ];
+  //根据value去重
+  const uniqueSymbols = Array.from(
+    new Map(symbols.map((item) => [item.value, item])).values()
+  );
+  return uniqueSymbols;
+});
+
+watch(computationalFormulaDisplay, (val) => {
+  activeRouting.value.formulaReality = val;
+  activeRouting.value.formulaShow = computationalFormulaExpression.value;
+});
+
+function getComputeComputationalFormulaValue(v: any) {
+  computationalFormulaExpression.value += v.value;
+  computationalFormulaDisplay.value += v.label;
+}
+
+function removeLastFormulaToken() {
+  computationalFormulaExpression.value =
+    computationalFormulaExpression.value.slice(0, -1);
+
+  computationalFormulaDisplay.value = computationalFormulaDisplay.value.slice(
+    0,
+    -1
+  );
+}
+
+function clearFormula() {
+  computationalFormulaExpression.value = "";
+  computationalFormulaDisplay.value = "";
+}
 </script>
 
 <style scoped>

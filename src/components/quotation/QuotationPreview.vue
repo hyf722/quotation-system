@@ -1,6 +1,6 @@
 <template>
-  <a-affix :offset-top="80">
-    <a-card title="报价预览" class="preview-card" :bordered="false">
+  <a-affix :offset-top="10">
+    <a-card title="报价预览" class="preview-card" :bordered="false" :body-style="{ padding: '0' }" >
       <template #extra>
         <a-space>
           <a-button size="small" @click="handlePrint">
@@ -13,7 +13,7 @@
         </a-space>
       </template>
 
-      <div class="preview-content" ref="printContent">
+      <div class="preview-content mb-2" ref="printContent" >
         <!-- 报价单头部 -->
         <div>
           <h2 class="preview-header">兴磊金属拉手报价单</h2>
@@ -128,7 +128,7 @@
         </div>
 
         <!-- 签名栏 -->
-        <div class="preview-section signature-section">
+        <!-- <div class="preview-section signature-section">
           <a-row :gutter="16">
             <a-col :span="12">
               <div class="signature-item">
@@ -143,7 +143,7 @@
               </div>
             </a-col>
           </a-row>
-        </div>
+        </div> -->
       </div>
     </a-card>
   </a-affix>
@@ -253,7 +253,7 @@ const handleExport = () => {
 }
 
 .preview-content {
-  max-height: calc(100vh - 200px);
+  max-height: calc(100vh - 250px);
   overflow-y: auto;
   padding: 16px;
   background: white;

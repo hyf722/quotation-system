@@ -43,7 +43,6 @@
           <div :style="{ height: tableHeight + 'px', overflowY: 'auto' }">
             <a-tree
               block-node
-              :load-data="onLoadData"
               :tree-data="filteredTreeData"
               :field-names="{
                 title: 'matGroupName',
@@ -81,57 +80,86 @@
         <a-card
           :bordered="false"
           class="shadow-sm"
-          :style="{ height: tableHeight + 48 + 'px', overflowY: 'auto' }"
+          :style="{ height: tableHeight + 59 + 'px', overflowY: 'auto' }"
         >
-          <section class="mb-8">
+          <section>
             <div
               class="mb-4 flex"
               style="display: flex; justify-self: flex-end"
               v-if="activeMaterial"
             >
+              <a-input
+                v-model:value="filterName"
+                type="search"
+                placeholder="全表搜索"
+                clearable
+                size="small"
+                style="width: 200px; margin-right: 8px"
+                allow-clear
+                ><template #prefix>
+                  <SearchOutlined /></template
+              ></a-input>
+
               <a-button size="small" type="dashed" @click="addMat">
                 <plus-outlined /> 添加物料
               </a-button>
             </div>
             <div v-if="activeMaterial">
               <a-table
-                :data-source="activeMaterial?.matCodeList"
+                :data-source="filteredData"
                 :pagination="false"
                 size="small"
                 bordered
-                row-key="docCode"
+                row-key="matCode"
+                :scroll="{ y: tableHeight - 70 }"
+                :customRow="customRow"
               >
-                <a-table-column title="物料编号" data-index="docCode">
-                </a-table-column>
-                <a-table-column title="物料名称" data-index="matName">
-                </a-table-column>
-                <a-table-column title="单位" data-index="baseUom">
-                </a-table-column>
-                <a-table-column title="规格" data-index="special">
-                </a-table-column>
-                <a-table-column title="利润率" data-index="profitRate">
+                <a-table-column title="物料编号" data-index="matCode">
+                  <template #default="{ text }">
+                    <span v-html="renderText(text)"></span>
+                  </template>
                 </a-table-column>
 
-                <a-table-column title="工艺编号" data-index="routingJson">
+                <a-table-column title="物料名称" data-index="matName">
+                  <template #default="{ text }">
+                    <span v-html="renderText(text)"></span>
+                  </template>
                 </a-table-column>
-                <a-table-column title="操作" width="60px" align="center">
-                  <template #default="{ index }">
-                    <div class="flex justify-center">
+
+                <a-table-column title="规格" data-index="special">
+                  <template #default="{ text }">
+                    <span v-html="renderText(text)"></span>
+                  </template>
+                </a-table-column>
+
+                <a-table-column title="单位" data-index="baseUom">
+                </a-table-column>
+                <a-table-column title="利润率" data-index="profitRate" />
+
+                <a-table-column title="操作" width="120" align="center">
+                  <template #default="{ record }">
+                    <div class="flex justify-center gap-1">
                       <a-button
                         type="text"
                         size="small"
-                        @click="activeMaterial.matCodeList.splice(index, 1)"
+                        @click.stop="viewRow(record)"
                       >
-                        <edit-outlined />
+                        <EyeOutlined />
                       </a-button>
-
+                      <a-button
+                        type="text"
+                        size="small"
+                        @click.stop="editRow(record)"
+                      >
+                        <EditOutlined />
+                      </a-button>
                       <a-button
                         type="text"
                         danger
                         size="small"
-                        @click="activeMaterial.matCodeList.splice(index, 1)"
+                        @click.stop="deleteRow(record)"
                       >
-                        <delete-outlined />
+                        <DeleteOutlined />
                       </a-button>
                     </div>
                   </template>
@@ -158,16 +186,6 @@
       @ok="handleAddNewMaterial"
     >
       <a-form layout="vertical" ref="materialFormRef" :model="newMaterialForm">
-        <!-- <a-form-item
-          label="物料组编号"
-          name="matGroup"
-          :rules="[{ required: true, message: '请输入编号' }]"
-        >
-          <a-input
-            v-model:value="newMaterialForm.matGroup"
-            placeholder="请输入编号"
-          />
-        </a-form-item> -->
         <a-form-item
           label="物料组名称"
           name="matGroupName"
@@ -204,32 +222,39 @@
       </a-form>
     </a-modal>
 
-    <matModel v-model:visible="isMatVisible" />
+    <matModel
+      v-model:visible="isMatVisible"
+      :matGroup="activeMaterial"
+      :rowData="rowData"
+      :type="typeMat"
+      @updatedList="getMatCodeList"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from "vue";
 import { message, Modal } from "ant-design-vue";
 import {
   PlusOutlined,
-  SaveOutlined,
-  ReloadOutlined,
   DeleteOutlined,
   BoxPlotOutlined,
-  ClusterOutlined,
-  SubnodeOutlined,
-  PlusSquareOutlined,
   EditOutlined,
+  EyeOutlined,
+  SearchOutlined,
 } from "@ant-design/icons-vue";
 import {
-  matGroupListApi,
+  getMatGroupTreeApi,
   saveMatGroupApi,
   deleteMatGroupApi,
   matCodeListApi,
   getMatCodeApi,
   deleteMatCodeApi,
 } from "@/api/quotation";
+
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
 /* -------------------- 基础状态 -------------------- */
 const innerHeight = ref(window.innerHeight);
@@ -264,7 +289,6 @@ function buildTree(list: any[]): any[] {
     nodeMap.set(item.rowId, {
       ...item,
       children: item.children || [],
-      isLeaf: !item.hasNode,
       matCodeList: item.matCodeList || [],
       processes: item.processes || [],
       formulas: item.formulas || [],
@@ -315,7 +339,7 @@ const onLoadData = (treeNode: any) => {
   }
 
   // 3. 请求子节点数据
-  return matGroupListApi({ parentRowId: node.rowId })
+  return getMatGroupTreeApi({ parentRowId: node.rowId })
     .then((res: any) => {
       const list = res.list || [];
       // 4. 构造成 Tree 需要的节点
@@ -349,7 +373,7 @@ const activeMaterial = computed(() => {
 /* -------------------- 业务方法 -------------------- */
 // 获取数据列表
 const getMatGroupList = () => {
-  matGroupListApi().then((res: any) => {
+  getMatGroupTreeApi().then((res: any) => {
     rawMaterialList.value = res.list || [];
   });
 };
@@ -462,9 +486,72 @@ import matModel from "./MatModel.vue";
 // 物料表
 
 const isMatVisible = ref(false);
-
+const typeMat = ref<"add" | "edit" | "view">("add");
 const addMat = () => {
   isMatVisible.value = true;
+  typeMat.value = "add";
+};
+const rowData = ref<any>(null);
+function editRow(row: any) {
+  isMatVisible.value = true;
+  rowData.value = row;
+  typeMat.value = "edit";
+}
+
+const deleteRow = (row: any) => {
+  deleteMatCodeApi({ docCode: row.docCode }).then((res: any) => {
+    if (res.code === 0) {
+      message.success(res.msg);
+      getMatCodeList();
+    } else {
+      message.error(res.msg);
+    }
+  });
+};
+
+const viewRow = (row: any) => {
+  isMatVisible.value = true;
+  rowData.value = row;
+  typeMat.value = "view";
+};
+
+// 全表搜索
+const filterName = ref("");
+const tableData = computed(() => {
+  return activeMaterial.value?.matCodeList ?? [];
+});
+
+const filteredData = computed(() => {
+  const keyword = filterName.value.trim().toLowerCase();
+  if (!keyword) return tableData.value;
+
+  const searchFields = ["matCode", "matName", "special"];
+
+  return tableData.value.filter((row) =>
+    searchFields.some((key) =>
+      String(row[key] ?? "")
+        .toLowerCase()
+        .includes(keyword)
+    )
+  );
+});
+
+const renderText = (text: string) => {
+  if (!filterName.value) return text;
+  const reg = new RegExp(filterName.value, "gi");
+  return String(text).replace(
+    reg,
+    (match) =>
+      `<span style="background-color: #ffeb3b; font-weight: 600; padding: 0 2px;">${match}</span>`
+  );
+};
+
+const customRow = (record: any) => {
+  return {
+    onClick: () => {
+      viewRow(record);
+    },
+  };
 };
 
 onMounted(() => {
@@ -478,5 +565,11 @@ onMounted(() => {
 }
 :deep(.ant-tree-selected) {
   background-color: #e6f7ff !important;
+}
+
+.keyword-highlight {
+  background-color: #ffeb3b;
+  font-weight: 600;
+  padding: 0 2px;
 }
 </style>

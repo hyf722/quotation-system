@@ -6,7 +6,6 @@
     :title="typeMat === 'edit' ? '编辑物料' : '添加新物料'"
     :ok-text="typeMat === 'edit' ? '确认编辑' : '确认添加'"
     cancel-text="取消"
-    @ok="handleAddNewMat"
     @cancel="handleCancel"
   >
     <a-form layout="vertical" :model="matForm" ref="matFormRef">
@@ -24,7 +23,10 @@
               name="matName"
               :rules="[{ required: true, message: '请输入物料名称' }]"
             >
-              <a-input v-model:value="matForm.matName" />
+              <a-input
+                v-model:value="matForm.matName"
+                :disabled="typeMat === 'view' ? true : false"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="8">
@@ -33,7 +35,10 @@
               name="matCode"
               :rules="[{ required: true, message: '请输入物料编码' }]"
             >
-              <a-input v-model:value="matForm.matCode" />
+              <a-input
+                v-model:value="matForm.matCode"
+                :disabled="typeMat === 'view' ? true : false"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="8">
@@ -47,6 +52,46 @@
                 placeholder="请选择"
                 :options="matParameterOptionsList"
                 show-search
+                :disabled="typeMat === 'view' ? true : false"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="8">
+            <a-form-item
+              label="规格"
+              name="special"
+              :rules="[{ required: true, message: '请输入规格' }]"
+            >
+              <a-input
+                v-model:value="matForm.special"
+                :disabled="typeMat === 'view' ? true : false"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="8">
+            <a-form-item
+              label="利润率"
+              name="profitRate"
+              :rules="[
+                { required: true, message: '请输入利润率' },
+                {
+                  type: 'number',
+                  min: 0,
+                  max: 100,
+                  message: '利润率范围为0-100',
+                },
+              ]"
+            >
+              <a-input-number
+                v-model:value="matForm.profitRate"
+                :min="0"
+                :max="100"
+                :precision="2"
+                :step="0.1"
+                style="width: 100%"
+                placeholder="请输入利润率"
+                addon-after="%"
+                :disabled="typeMat === 'view' ? true : false"
               />
             </a-form-item>
           </a-col>
@@ -70,6 +115,7 @@
               style="width: 300px"
               :options="matMatModeOption"
               show-search
+              :disabled="typeMat === 'view' ? true : false"
             >
             </a-select>
           </a-form-item>
@@ -135,7 +181,13 @@
           <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
             工艺项配置
           </h4>
-          <a-button size="small" type="primary" ghost @click="addProcesses">
+          <a-button
+            size="small"
+            type="primary"
+            ghost
+            v-if="typeMat !== 'view' ? true : false"
+            @click="addProcesses"
+          >
             <template #icon><plus-outlined /></template>添加工艺
           </a-button>
         </div>
@@ -156,6 +208,7 @@
                     size="small"
                     :options="getProcessOptions(process.id)"
                     show-search
+                    :disabled="typeMat === 'view' ? true : false"
                   >
                   </a-select>
                 </a-form-item>
@@ -172,33 +225,28 @@
           </a-col>
         </a-row>
       </section>
-
-      <!-- 公式配置 -->
-      <section class="mb-8 bg-blue-50 p-6 rounded-lg border border-blue-100">
-        <h4 class="font-bold mb-4">计算公式配置</h4>
-        <a-input
-          :value="matForm.computationalFormula"
-          :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
-          readonly
-        />
-        <div class="mt-2 flex gap-2">
-          <a-tag
-            v-for="v in computationalFormulaList"
-            :key="v.value"
-            color="blue"
-            class="cursor-pointer"
-            @click="getComputeComputationalFormulaValue(v)"
-            >{{ v.label }}</a-tag
-          >
-          <div class=" flex gap-2">
-            <a-button size="small" @click="removeLastFormulaToken"
-              >回退</a-button
-            >
-            <a-button size="small" danger @click="clearFormula">清空</a-button>
-          </div>
-        </div>
-      </section>
     </a-form>
+
+    <template #footer>
+      <div class="flex justify-end">
+        <a-button @click="handleCancel" class="mr-2">取消</a-button>
+        <a-button
+          v-if="typeMat === 'add'"
+          type="primary"
+          ghost
+          @click="handleAddNewMat(true)"
+        >
+          继续添加
+        </a-button>
+        <a-button
+          v-if="typeMat !== 'view' ? true : false"
+          type="primary"
+          @click="handleAddNewMat(false)"
+        >
+          {{ typeMat === "edit" ? "确认编辑" : "确认添加" }}
+        </a-button>
+      </div>
+    </template>
   </a-modal>
 </template>
 
@@ -211,6 +259,7 @@ import {
   listMatModelApi,
   getMatModelApi,
   saveMatCodeApi,
+  getMatCodeApi,
 } from "@/api/quotation";
 
 import { useSelectStore } from "@/stores/select";
@@ -219,43 +268,55 @@ const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
 const props = defineProps<{
   visible: boolean;
+  matGroup: any;
+  rowData: any;
+  type?: "add" | "edit" | "view";
 }>();
 const emit = defineEmits<{
   (e: "update:visible", value: boolean): void;
+  (e: "updatedList", value: boolean): void;
 }>();
 
 const handleCancel = () => {
+  matFormRef.value.resetFields();
   emit("update:visible", false);
 };
-const matForm = ref({
+const matForm = ref<any>({
   matName: "",
   matCode: "",
   baseUom: matParameterOptionsList.value[0]?.value || "",
   matModelId: null,
   special: "",
   routingJson: [],
-  computationalFormula: "",
+  matGroup: props.matGroup?.matGroup,
+  matGroupName: props.matGroup?.matGroupName,
+  profitRate: 0,
 });
-const typeMat = ref<"add" | "edit">("add");
+const typeMat = ref<"add" | "edit" | "view">("add");
 const matFormRef = ref<any>(null);
-const handleAddNewMat = () => {
-    matFormRef.value
-      .validate()
-      .then(() => {
-        // 提交表单数据
-        console.log("验证成功:", matForm.value);
-        const payload = {
-          ...matForm.value,
-          routingJson: routingJson.value.map((item: any) => item.id),
-        };
-        saveMatCodeApi(payload).then((res: any) => {
-          message.success("物料保存成功");
-        });
-        emit("update:visible", false);
-      })
-      .catch((error: any) => {
-        console.log("验证失败:", error);
+const handleAddNewMat = (isNext: any) => {
+  matFormRef.value
+    .validate()
+    .then(() => {
+      // 提交表单数据
+      const payload = {
+        ...matForm.value,
+        routingJson: routingJson.value.map((item: any) => item.id),
+        matGroup: props.matGroup?.matGroup,
+        matGroupName: props.matGroup?.matGroupName,
+      };
+      saveMatCodeApi(payload).then((res: any) => {
+        message.success("物料保存成功");
+        emit("updatedList", true);
       });
+      if (isNext) {
+        return;
+      }
+      emit("update:visible", false);
+    })
+    .catch((error: any) => {
+      console.log("验证失败:", error);
+    });
 };
 const matMatModeOption = ref<any>([]);
 function getMatMatModeOption() {
@@ -276,6 +337,43 @@ watch(
   (newVal) => {
     if (newVal) {
       getMatMatModeOption();
+      typeMat.value = props.type || "add";
+      if ((props.type === "edit" || props.type === "view") && props.rowData) {
+        getMatCodeApi({ docCode: props.rowData.docCode }).then((res: any) => {
+          matForm.value = {
+            docCode: res.list.docCode,
+            matName: res.list.matName,
+            matCode: res.list.matCode,
+            baseUom: res.list.baseUom,
+            matModelId: res.list.matModelId,
+            special: res.list.special,
+            profitRate: res.list.profitRate,
+          };
+          routingJson.value = res.list.routingJson.map((item: any) => ({
+            id: item,
+          }));
+          console.log(routingJson.value, "4444444");
+        });
+        // 编辑模式，填充表单数据
+      } else {
+        // 添加模式，重置表单
+        matForm.value = {
+          matName: "",
+          matCode: "",
+          baseUom: matParameterOptionsList.value[0]?.value || "",
+          matModelId: null,
+          special: "",
+          profitRate: 0,
+        };
+        routingJson.value = [];
+      }
+      listRoutingApi().then((res: any) => {
+        routingOptions.value = res.list.map((item: any) => ({
+          ...item,
+          label: item.routingName,
+          value: item.routingId,
+        }));
+      });
     }
   }
 );
@@ -299,13 +397,6 @@ watch(
     } else {
       matParameter.value = [];
     }
-    listRoutingApi().then((res: any) => {
-      routingOptions.value = res.list.map((item: any) => ({
-        ...item,
-        label: item.routingName,
-        value: item.routingId,
-      }));
-    });
   }
 );
 
@@ -349,67 +440,6 @@ const deleteProcesses = (index: number) => {
   routingJson.value.splice(index, 1);
 };
 // 计算公式配置
-
-// 真正用于计算（后端 / 公式引擎）
-const computationalFormulaExpression = ref("");
-
-// 仅用于页面展示
-const computationalFormulaDisplay = ref("");
-
-const computationalFormulaList = computed(() => {
-  const symbols = [
-    ...matParameterOptionsList.value,
-    {
-      label: "+",
-      value: "+",
-    },
-    {
-      label: "-",
-      value: "-",
-    },
-    {
-      label: "*",
-      value: "*",
-    },
-    {
-      label: "/",
-      value: "/",
-    },
-    { label: "/10", value: "/10" },
-
-    { label: "/100", value: "/100" },
-    {
-      label: "/1000",
-      value: "/1000",
-    },
-  ];
-
-  return symbols;
-});
-
-watch(computationalFormulaExpression, (val) => {
-  matForm.value.computationalFormula = val;
-});
-
-function getComputeComputationalFormulaValue(v: any) {
-  computationalFormulaExpression.value += v.value;
-  computationalFormulaDisplay.value += v.label;
-}
-
-function removeLastFormulaToken() {
-  computationalFormulaExpression.value =
-    computationalFormulaExpression.value.slice(0, -1);
-
-  computationalFormulaDisplay.value = computationalFormulaDisplay.value.slice(
-    0,
-    -1
-  );
-}
-
-function clearFormula() {
-  computationalFormulaExpression.value = "";
-  computationalFormulaDisplay.value = "";
-}
 
 onMounted(() => {
   //

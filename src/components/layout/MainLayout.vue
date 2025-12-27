@@ -15,8 +15,8 @@
     <a-layout-footer class="footer">
       <div class="footer-content">
         <div class="copyright footer-links">
-          <a  href="http://www.onbus.cn/" target="_blank"
-            >Power By YingChen ©盈晨软件 2006 - 2025</a
+          <a href="http://www.onbus.cn/" target="_blank"
+            >Power By OnBus ©巴士软件 2006 - 2026</a
           >
         </div>
       </div>
@@ -66,7 +66,6 @@ const handleTerms = () => {
   max-width: 1600px;
   margin: 0 auto;
 }
-
 
 .footer-links a {
   color: rgba(0, 0, 0, 0.65);

@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2025-12-23 17:44:11
- * @LastEditTime: 2025-12-26 18:34:26
+ * @LastEditTime: 2025-12-27 13:44:18
  * @FilePath: \quotation-system\src\api\quotation.ts
  */
 import request from '../utils/axios';
@@ -310,6 +310,15 @@ export function saveMatCodeApi(data: any) {
   return request({
     url: "/quotation/base/material/saveMatCode.do",
     method: "post",
+    data,
+  });
+}
+
+
+export function getMatGroupTreeApi(data: any) {
+  return request({
+    url: "/quotation/base/material/MatGroupTree.do",
+    method: "get",
     data,
   });
 }
