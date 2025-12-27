@@ -50,7 +50,7 @@
               <a-select
                 v-model:value="matForm.baseUom"
                 placeholder="请选择"
-                :options="matParameterOptionsList"
+                :options="matBaseUomOptionsList"
                 show-search
                 :disabled="typeMat === 'view' ? true : false"
               />
@@ -265,6 +265,7 @@ import {
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 
 const props = defineProps<{
   visible: boolean;
@@ -284,7 +285,7 @@ const handleCancel = () => {
 const matForm = ref<any>({
   matName: "",
   matCode: "",
-  baseUom: matParameterOptionsList.value[0]?.value || "",
+  baseUom: matBaseUomOptionsList.value[0]?.value || "",
   matModelId: null,
   special: "",
   routingJson: [],
@@ -360,7 +361,7 @@ watch(
         matForm.value = {
           matName: "",
           matCode: "",
-          baseUom: matParameterOptionsList.value[0]?.value || "",
+          baseUom: matBaseUomOptionsList.value[0]?.value || "",
           matModelId: null,
           special: "",
           profitRate: 0,

@@ -261,7 +261,7 @@
                     v-model:value="record.toMatParameterId"
                     size="small"
                     class="w-full"
-                    :options="matParameterOptionsList"
+                    :options="matBaseUomOptionsList"
                     show-search
                   >
                   </a-select>
@@ -358,6 +358,7 @@ import {
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 /* -------------------- 窗口高度 -------------------- */
 const innerHeight = ref(window.innerHeight);
 const updateHeight = () => (innerHeight.value = window.innerHeight);
@@ -374,7 +375,7 @@ interface ConditionRule {
   conFlag: string;
   startValue: number;
   endValue: number;
-  toMatParameterId: number;
+  toMatParameterId: string;
   digit: number;
   price: number;
   amount: number;
@@ -415,14 +416,14 @@ const addCondition = (op: Routing) => {
     conFlag: ">",
     startValue: 0,
     endValue: 0,
-    toMatParameterId: 1,
+    toMatParameterId: '米',
     digit: 1,
     price: 0,
     amount: 0,
   });
 };
 
-const removeCondition = (list: ConditionRule[], record: string) => {
+const removeCondition = (list: ConditionRule[], record: any) => {
   const idx = list.findIndex((i) => i.rowKey === record.rowKey);
   if (idx !== -1) list.splice(idx, 1);
   if (!record.formulaId) return;

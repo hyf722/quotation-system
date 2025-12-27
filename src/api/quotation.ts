@@ -322,3 +322,13 @@ export function getMatGroupTreeApi(data: any) {
     data,
   });
 }
+
+
+
+export function getMatBaseUomListApi(data: any) {
+  return request({
+    url: "/quotation/base/material/matBaseUomList.do",
+    method: "get",
+    data,
+  });
+}

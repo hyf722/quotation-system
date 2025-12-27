@@ -14,10 +14,10 @@
         <a-button type="primary" @click="addMatGroup">
           <template #icon><plus-outlined /></template>添加物料组
         </a-button>
-        <a-button @click="editMatGroup" v-if="activeMaterial">
+        <a-button @click="editMatGroup" v-if="activeMaterial?.rowId">
           <template #icon><edit-outlined /></template>编辑物料组
         </a-button>
-        <a-button danger @click="deleteMatGroup" v-if="activeMaterial">
+        <a-button danger @click="deleteMatGroup" v-if="activeMaterial?.rowId">
           <template #icon><delete-outlined /></template>删除物料组
         </a-button>
       </a-space>

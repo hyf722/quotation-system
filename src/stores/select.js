@@ -9,6 +9,7 @@ export const useSelectStore = defineStore('select', () => {
     const userSelect = ref({
 
     })
+    const userMatBaseUomOptions = ref([])
     const setMatModelOptions = (data) => {
         userSelect.value = data.map(item => ({
             label: item.matParameterName,
@@ -19,12 +20,23 @@ export const useSelectStore = defineStore('select', () => {
         return userSelect.value
     })
 
+    const setMatBaseUomOptions = (data) => {
+        userMatBaseUomOptions.value = data.map(item => ({
+            label: item.uomName,
+            value: item.uom
+        }))
+    }
+
+    const getMatBaseUomOptions = computed(() => {
+        return userMatBaseUomOptions.value
+    })
 
     return {
         // 状态
         userSelect,
         setMatModelOptions,
-        getMatModelOptions
-
+        getMatModelOptions,
+        setMatBaseUomOptions,
+        getMatBaseUomOptions
     }
 })
