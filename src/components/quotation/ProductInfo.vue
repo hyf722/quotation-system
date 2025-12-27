@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2025-12-25 14:38:57
+ * @LastEditTime: 2025-12-27 17:27:23
  * @FilePath: \quotation-system\src\components\quotation\ProductInfo.vue
 -->
 <template>
@@ -17,10 +17,14 @@
       <a-row :gutter="16">
         <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="产品型号" required>
-            <a-input
+            <a-select
+              show-search
               v-model:value="product.productModel"
               placeholder="请输入产品型号"
               allow-clear
+              :options="productModelOptions"
+              :field-names="{ label: 'matCode', value: 'matCode' }"
+              @change="onSelectChange"
             />
           </a-form-item>
         </a-col>
@@ -29,8 +33,8 @@
           <a-form-item label="产品名称" required>
             <a-input
               v-model:value="product.productName"
-              placeholder="请输入产品名称"
-              allow-clear
+              placeholder="自动带出"
+              disabled
             />
           </a-form-item>
         </a-col>
@@ -39,14 +43,47 @@
   </a-card>
 </template>
 
-<script setup>
-import { ref, computed } from "vue";
+<script setup lang="ts">
+import { ref, computed, onMounted } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { BankOutlined } from "@ant-design/icons-vue";
+import { getMatFiltrationListApi, getReadApi } from "@/api/quotation";
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
-console.log(props);
+
+const getMatFiltrationList = async () => {
+  const res = await getMatFiltrationListApi();
+  productModelOptions.value = res.list;
+};
+
+const productModelOptions = ref<any[]>([]);
+/* 选中型号 → 自动回填名称 */
+const onSelectChange = (matCode: string) => {
+  const record = productModelOptions.value.find(
+    (item: any) => item.matCode === matCode
+  );
+
+  if (record) {
+    product.productModel = record.matCode;
+    product.productName = record.matName;
+  } else {
+    product.productModel = "";
+    product.productName = "";
+  }
+  console.log(matCode);
+  
+  getRead(matCode);
+};
+
+const getRead = async (matCode: any) => {
+  const res = await getReadApi({ matCode: matCode });
+  console.log("Read Config:", res);
+};
+
+onMounted(async () => {
+  await getMatFiltrationList();
+});
 </script>

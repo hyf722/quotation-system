@@ -207,7 +207,7 @@
             allow-clear
             show-search
           >
-            <a-select-option value="成品">成品</a-select-option>
+            <a-select-option value="产品">产品</a-select-option>
             <a-select-option value="材料">材料</a-select-option>
             <a-select-option value="服务">服务</a-select-option>
             <a-select-option value="虚拟">虚拟</a-select-option>

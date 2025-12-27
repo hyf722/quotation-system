@@ -15,7 +15,7 @@
               v-model:activeKey="activeKey"
               type="editable-card"
               class="bgc"
-              hide-add="false"
+              :hide-add="false"
               @edit="onEdit"
               @change="onChange"
             >
@@ -50,9 +50,7 @@
             @click="handleSaveDraft"
             >保存草稿</a-button
           >
-          <a-button
-            type="primary"
-            @click="handleGenerateQuote"
+          <a-button type="primary" @click="handleGenerateQuote"
             >生成报价单</a-button
           >
         </div>
@@ -150,14 +148,7 @@ const handleGenerateQuote = () => {
   message.success("报价单已生成");
 };
 
-import { getDocumentsApi } from "@/api/index";
-
-onMounted(() => {
-  console.log("QuotationEntry mounted");
-  getDocumentsApi().then((res) => {
-    console.log("res:", res);
-  });
-});
+onMounted(() => {});
 </script>
 
 <style scoped>

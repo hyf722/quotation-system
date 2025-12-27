@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2025-12-27 14:15:07
+ * @LastEditTime: 2025-12-27 17:13:15
  * @FilePath: \quotation-system\src\components\quotation\CustomerInformation.vue
 -->
 <template>
@@ -17,13 +17,14 @@
       <a-row :gutter="16">
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="客户名称" required>
-            <a-select
+            <!-- <a-select
               v-model:value="store.customerName"
               placeholder="请选择客户"
               show-search
               allow-clear
               :options="customerOptions"
-            />
+            /> -->
+            <a-input v-model:value="store.customerName" />
           </a-form-item>
         </a-col>
 
