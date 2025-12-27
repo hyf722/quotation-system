@@ -1,790 +1,575 @@
 <template>
-  <div class="">
-    <!-- 页面标题与操作区 -->
+  <div class="p-4 bg-gray-50">
+    <!-- 1. 顶部操作栏 -->
     <div
-      class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
+      class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
     >
       <div>
-        <h2 class="text-xl font-bold text-neutral-800 flex items-center">
-          <experiment-outlined class="text-primary mr-2" />物料参数配置管理
+        <h2 class="text-xl font-bold flex items-center">
+          <BoxPlotOutlined class="text-blue-500 mr-2" />物料配置管理
         </h2>
-        <p class="text-sm text-neutral-500 mt-1">
-          配置铝板、岩板、底座等物料的参数项、计算逻辑及默认值
-        </p>
+        <p class="text-sm text-gray-500">配置物料的参数项、计算逻辑及默认值</p>
       </div>
-      <a-button type="primary" @click="addNewMaterial">
-        <template #icon><plus-outlined /></template>
-        添加新物料
-      </a-button>
+      <a-space>
+        <a-button type="primary" @click="addMatGroup">
+          <template #icon><plus-outlined /></template>添加物料组
+        </a-button>
+        <a-button @click="editMatGroup" v-if="activeMaterial?.rowId">
+          <template #icon><edit-outlined /></template>编辑物料组
+        </a-button>
+        <a-button danger @click="deleteMatGroup" v-if="activeMaterial?.rowId">
+          <template #icon><delete-outlined /></template>删除物料组
+        </a-button>
+      </a-space>
     </div>
 
-    <!-- 物料列表与配置区 -->
+    <!-- 2. 主内容区 -->
     <a-row :gutter="12">
-      <!-- 左侧物料列表 -->
-      <a-col :span="24" :lg="6">
+      <!-- 左侧：物料树形列表 -->
+      <a-col :span="5">
         <a-card
+          size="small"
           :bordered="false"
-          class="shadow-sm h-full"
+          class="shadow-sm"
           :body-style="{ padding: '12px' }"
         >
-          <template #title>
-            <span class="font-bold flex items-center">
-              <unordered-list-outlined class="text-primary mr-2" />物料列表
-            </span>
-          </template>
-
-          <a-list :data-source="materials" :split="false">
-            <template #renderItem="{ item }">
-              <div
-                :class="[
-                  'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
-                  activeMaterialId === item.id
-                    ? 'bg-blue-50 border-blue-500'
-                    : 'bg-white border-transparent hover:bg-neutral-50',
-                ]"
-                @click="activeMaterialId = item.id"
-              >
-                <div class="flex justify-between items-center mb-1">
-                  <div class="flex items-center font-medium">
-                    <component
-                      :is="getIconComponent(item.icon)"
-                      class="text-primary mr-2"
-                    />
-                    {{ item.name }}
-                  </div>
-                  <a-tag :color="item.configured ? 'blue' : 'default'">
-                    {{ item.configured ? "已配置" : "未配置" }}
-                  </a-tag>
-                </div>
+          <a-input-search
+            v-model:value="searchTreeText"
+            placeholder="搜索物料名称"
+            style="margin-bottom: 12px"
+            size="small"
+            allow-clear
+          />
+          <div :style="{ height: tableHeight + 'px', overflowY: 'auto' }">
+            <a-tree
+              block-node
+              :tree-data="filteredTreeData"
+              :field-names="{
+                title: 'matGroupName',
+                key: 'rowId',
+                children: 'children',
+              }"
+              v-model:selectedKeys="selectedKeys"
+              v-model:expandedKeys="expandedKeys"
+              @select="onTreeSelect"
+            >
+              <template #title="node">
                 <div
-                  class="text-xs text-neutral-500 truncate"
-                  :title="item.description"
+                  class="tree-node-item group flex justify-between items-center w-full pr-2"
                 >
-                  {{ item.description }}
+                  <span class="flex items-center">
+                    <component
+                      :is="
+                        node.children?.length
+                          ? 'cluster-outlined'
+                          : 'subnode-outlined'
+                      "
+                      class="mr-1 text-blue-500 text-xs"
+                    />
+                    {{ node.matGroupName }}
+                  </span>
                 </div>
-              </div>
-            </template>
-          </a-list>
+              </template>
+            </a-tree>
+          </div>
         </a-card>
       </a-col>
 
-      <!-- 右侧配置表单 -->
-      <a-col :span="24" :lg="18">
+      <!-- 3. 右侧：配置表单 -->
+      <a-col :span="19">
         <a-card
           :bordered="false"
           class="shadow-sm"
-          :body-style="{ padding: '24px' }"
+          :style="{ height: tableHeight + 59 + 'px', overflowY: 'auto' }"
         >
-          <template v-for="material in materials" :key="material.id">
-            <div v-if="activeMaterialId === material.id">
-              <!-- 头部操作栏 -->
-              <div
-                class="flex justify-between items-center mb-6 pb-4 border-b border-neutral-100"
+          <section>
+            <div
+              class="mb-4 flex"
+              style="display: flex; justify-self: flex-end"
+              v-if="activeMaterial"
+            >
+              <a-input
+                v-model:value="filterName"
+                type="search"
+                placeholder="全表搜索"
+                clearable
+                size="small"
+                style="width: 200px; margin-right: 8px"
+                allow-clear
+                ><template #prefix>
+                  <SearchOutlined /></template
+              ></a-input>
+
+              <a-button size="small" type="dashed" @click="addMat">
+                <plus-outlined /> 添加物料
+              </a-button>
+            </div>
+            <div v-if="activeMaterial">
+              <a-table
+                :data-source="filteredData"
+                :pagination="false"
+                size="small"
+                bordered
+                row-key="matCode"
+                :scroll="{ y: tableHeight - 70 }"
+                :customRow="customRow"
               >
-                <h3
-                  class="text-lg font-bold text-neutral-800 flex items-center mb-0"
-                >
-                  <component
-                    :is="getIconComponent(material.icon)"
-                    class="text-primary mr-2"
-                  />
-                  {{ material.name }}参数配置
-                </h3>
-                <a-space>
-                  <a-button type="primary" @click="saveConfig(material.name)">
-                    <template #icon><save-outlined /></template>保存配置
-                  </a-button>
-                  <a-button @click="resetConfig">
-                    <template #icon><reload-outlined /></template>重置
-                  </a-button>
-                </a-space>
-              </div>
+                <a-table-column title="物料编号" data-index="matCode">
+                  <template #default="{ text }">
+                    <span v-html="renderText(text)"></span>
+                  </template>
+                </a-table-column>
 
-              <a-form layout="vertical">
-                <!-- 基本信息 -->
-                <div class="mb-8">
-                  <h4
-                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
-                  >
-                    <info-circle-outlined class="text-primary mr-2" />基本信息
-                  </h4>
-                  <a-row :gutter="24">
-                    <a-col :span="12">
-                      <a-form-item label="物料名称" required>
-                        <a-input v-model:value="material.name" />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
-                      <a-form-item label="物料编码" required>
-                        <a-input v-model:value="material.code" />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="8">
-                      <a-form-item label="默认单位">
-                        <a-select v-model:value="material.defaultUnit">
-                          <a-select-option
-                            v-for="unit in material.units"
-                            :key="unit.value"
-                            :value="unit.value"
-                          >
-                            {{ unit.label }}
-                          </a-select-option>
-                        </a-select>
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="8" v-if="material.density !== undefined">
-                      <a-form-item label="默认密度(kg/m³)">
-                        <a-input-number
-                          v-model:value="material.density"
-                          :step="0.01"
-                          style="width: 100%"
-                        />
-                      </a-form-item>
-                    </a-col>
-                    <a-col
-                      :span="8"
-                      v-if="material.defaultThickness !== undefined"
-                    >
-                      <a-form-item label="默认厚度(mm)">
-                        <a-input-number
-                          v-model:value="material.defaultThickness"
-                          :step="0.01"
-                          style="width: 100%"
-                        />
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
-                </div>
+                <a-table-column title="物料名称" data-index="matName">
+                  <template #default="{ text }">
+                    <span v-html="renderText(text)"></span>
+                  </template>
+                </a-table-column>
 
-                <!-- 参数配置 -->
-                <div class="mb-8">
-                  <div class="flex justify-between items-center mb-4">
-                    <h4
-                      class="text-base font-medium text-neutral-800 flex items-center"
-                    >
-                      <control-outlined class="text-primary mr-2" />参数项配置
-                    </h4>
-                    <a-button size="small" @click="addParam(material)">
-                      <template #icon><plus-outlined /></template>添加参数
-                    </a-button>
-                  </div>
+                <a-table-column title="规格" data-index="special">
+                  <template #default="{ text }">
+                    <span v-html="renderText(text)"></span>
+                  </template>
+                </a-table-column>
 
-                  <div class="bg-neutral-50 p-4 rounded-lg">
-                    <div
-                      v-for="(param, index) in material.params"
-                      :key="index"
-                      class="flex items-center gap-2 mb-3 last:mb-0"
-                    >
-                      <a-input
-                        v-model:value="param.name"
-                        placeholder="参数名称"
-                        style="width: 120px"
-                      />
-                      <a-input
-                        v-model:value="param.unit"
-                        placeholder="单位"
-                        style="width: 80px"
-                      />
-                      <a-select v-model:value="param.type" style="width: 110px">
-                        <a-select-option value="number"
-                          >数字类型</a-select-option
-                        >
-                        <a-select-option value="text">文本类型</a-select-option>
-                        <a-select-option value="select"
-                          >下拉选择</a-select-option
-                        >
-                      </a-select>
+                <a-table-column title="单位" data-index="baseUom">
+                </a-table-column>
+                <a-table-column title="利润率" data-index="profitRate" />
 
-                      <div class="flex">
-                        <a-input-number
-                          v-if="param.type !== 'select'"
-                          v-model:value="param.defaultValue"
-                          :step="0.01"
-                          placeholder="默认值"
-                          style="width: 200px"
-                        />
-                        <a-select
-                          v-else
-                          mode="tags"
-                          v-model:value="param.options"
-                          placeholder="输入选项并回车"
-                          style="width: 200px"
-                          :token-separators="[',']"
-                        ></a-select>
-                      </div>
-
+                <a-table-column title="操作" width="120" align="center">
+                  <template #default="{ record }">
+                    <div class="flex justify-center gap-1">
+                      <a-button
+                        type="text"
+                        size="small"
+                        @click.stop="viewRow(record)"
+                      >
+                        <EyeOutlined />
+                      </a-button>
+                      <a-button
+                        type="text"
+                        size="small"
+                        @click.stop="editRow(record)"
+                      >
+                        <EditOutlined />
+                      </a-button>
                       <a-button
                         type="text"
                         danger
-                        @click="deleteParam(material, index)"
+                        size="small"
+                        @click.stop="deleteRow(record)"
                       >
-                        <template #icon><delete-outlined /></template>
+                        <DeleteOutlined />
                       </a-button>
                     </div>
-                    <div
-                      v-if="material.params.length === 0"
-                      class="text-center text-neutral-400 py-4"
-                    >
-                      暂无参数，请点击右上角添加
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 工艺配置 -->
-                <div class="mb-8">
-                  <div class="flex justify-between items-center mb-4">
-                    <h4
-                      class="text-base font-medium text-neutral-800 flex items-center"
-                    >
-                      <SettingOutlined class="text-primary mr-2" />工艺项配置
-                    </h4>
-                    <a-button size="small" @click="addProcesses(material)">
-                      <template #icon><plus-outlined /></template>添加工艺
-                    </a-button>
-                  </div>
-                  <div class="bg-neutral-50 p-4 rounded-lg">
-                    <a-row :gutter="[16, 16]">
-                      <a-col
-                        v-for="(process, index) in material.processes"
-                        :key="index"
-                        class="flex items-center gap-2 mb-3 last:mb-0"
-                        :xs="24"
-                        :sm="12"
-                        :md="6"
-                      >
-                        <div class="custom-process-item">
-                          <div class="process-header">
-                            <a-select
-                              v-model:value="process.id"
-                              placeholder="工艺名称"
-                              style="width: 200px"
-                            />
-                            <a-button
-                              type="link"
-                              danger
-                              size="small"
-                              @click="deleteProcesses(material, index)"
-                            >
-                              <template #icon><delete-outlined /></template>
-                            </a-button>
-                          </div>
-
-                          <a-space
-                            direction="vertical"
-                            style="width: 100%"
-                            :size="8"
-                          >
-                            <a-input-number
-                              v-model:value="process.cost"
-                              placeholder="成本(元)"
-                              :min="0"
-                              :step="0.01"
-                              style="width: 100%"
-                            />
-                          </a-space>
-                        </div>
-                      </a-col>
-                    </a-row>
-                    <div
-                      v-if="
-                        !material.processes || material.processes.length === 0
-                      "
-                      class="text-center text-neutral-400 py-4"
-                    >
-                      暂无工艺，请点击右上角添加
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 计算公式配置 -->
-                <div class="mb-8">
-                  <h4
-                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
-                  >
-                    <calculator-outlined
-                      class="text-primary mr-2"
-                    />计算公式配置
-                  </h4>
-                  <div
-                    class="bg-blue-50/50 p-4 rounded-lg border border-blue-100"
-                  >
-                    <div
-                      v-for="(formula, fIndex) in material.formulas"
-                      :key="fIndex"
-                      class="mb-4 last:mb-0"
-                    >
-                      <div class="mb-1 text-sm font-medium text-neutral-700">
-                        {{ formula.name }}
-                      </div>
-                      <a-input-group compact>
-                        <a-input
-                          v-model:value="formula.value"
-                          :placeholder="formula.placeholder"
-                          style="width: calc(100% - 0px)"
-                        />
-                      </a-input-group>
-                      <div
-                        v-if="formula.variables"
-                        class="mt-2 flex flex-wrap gap-2"
-                      >
-                        <span class="text-xs text-neutral-500 self-center"
-                          >可用变量：</span
-                        >
-                        <a-tag
-                          v-for="variable in formula.variables"
-                          :key="variable"
-                          class="cursor-pointer hover:opacity-80 m-0"
-                          color="blue"
-                          @click="insertVariable(formula, variable)"
-                        >
-                          {{ variable }}
-                        </a-tag>
-                      </div>
-                    </div>
-                    <div class="mt-3 text-xs text-neutral-400">
-                      <info-circle-outlined
-                        class="mr-1"
-                      />变量说明：可使用参数名称作为变量，支持 + - × ÷ ( )
-                      运算符
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 单价配置 -->
-                <div class="mb-8">
-                  <h4
-                    class="text-base font-medium text-neutral-800 mb-4 flex items-center"
-                  >
-                    <pay-circle-outlined class="text-primary mr-2" />单价配置
-                  </h4>
-                  <a-row :gutter="24">
-                    <a-col :span="12">
-                      <a-form-item :label="`默认单价(${material.price.unit})`">
-                        <a-input-number
-                          v-model:value="material.price.defaultValue"
-                          :step="0.01"
-                          style="width: 100%"
-                        />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
-                      <a-form-item label="价格计算方式">
-                        <a-select v-model:value="material.price.calculation">
-                          <a-select-option value="weight"
-                            >按重量计算</a-select-option
-                          >
-                          <a-select-option value="area"
-                            >按面积计算</a-select-option
-                          >
-                          <a-select-option value="piece"
-                            >按件计算</a-select-option
-                          >
-                        </a-select>
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
-                </div>
-              </a-form>
+                  </template>
+                </a-table-column>
+              </a-table>
             </div>
-          </template>
+
+            <a-empty
+              v-else
+              description="请在左侧选择一个物料或工艺以开始配置"
+              class="mt-20"
+            />
+          </section>
         </a-card>
       </a-col>
     </a-row>
 
-    <!-- 新建物料弹窗 -->
+    <!-- 新建弹窗 -->
     <a-modal
       v-model:open="isAddModalVisible"
-      title="添加新物料"
+      :title="typeMatGroup === 'edit' ? '编辑物料组' : '添加新物料组'"
+      :ok-text="typeMatGroup === 'edit' ? '确认编辑' : '确认添加'"
+      cancel-text="取消"
       @ok="handleAddNewMaterial"
     >
-      <a-form layout="vertical">
-        <a-form-item label="物料名称" required>
+      <a-form layout="vertical" ref="materialFormRef" :model="newMaterialForm">
+        <a-form-item
+          label="物料组名称"
+          name="matGroupName"
+          :rules="[{ required: true, message: '请输入名称' }]"
+        >
           <a-input
-            v-model:value="newMaterialForm.name"
-            placeholder="请输入新物料名称"
+            v-model:value="newMaterialForm.matGroupName"
+            placeholder="请输入名称"
+          />
+        </a-form-item>
+        <a-form-item
+          label="物料组类型"
+          name="matGroupType"
+          :rules="[{ required: true, message: '请输入类型' }]"
+        >
+          <a-select
+            v-model:value="newMaterialForm.matGroupType"
+            placeholder="请选择"
+            allow-clear
+            show-search
+          >
+            <a-select-option value="产品">产品</a-select-option>
+            <a-select-option value="材料">材料</a-select-option>
+            <a-select-option value="服务">服务</a-select-option>
+            <a-select-option value="虚拟">虚拟</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item label="备注">
+          <a-input
+            v-model:value="newMaterialForm.itemMemo"
+            placeholder="请输入名称"
           />
         </a-form-item>
       </a-form>
     </a-modal>
+
+    <matModel
+      v-model:visible="isMatVisible"
+      :matGroup="activeMaterial"
+      :rowData="rowData"
+      :type="typeMat"
+      @updatedList="getMatCodeList"
+    />
   </div>
 </template>
 
-<script setup>
-import { ref, reactive, h } from "vue";
+<script setup lang="ts">
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from "vue";
 import { message, Modal } from "ant-design-vue";
 import {
-  ExperimentOutlined,
   PlusOutlined,
-  UnorderedListOutlined,
-  BankOutlined,
-  AppstoreOutlined,
-  CodeSandboxOutlined,
-  SafetyCertificateOutlined,
-  DropboxOutlined,
-  SaveOutlined,
-  ReloadOutlined,
-  InfoCircleOutlined,
-  ControlOutlined,
   DeleteOutlined,
-  CalculatorOutlined,
-  PayCircleOutlined,
-  SettingOutlined,
-  DownOutlined,
+  BoxPlotOutlined,
+  EditOutlined,
+  EyeOutlined,
+  SearchOutlined,
 } from "@ant-design/icons-vue";
+import {
+  getMatGroupTreeApi,
+  saveMatGroupApi,
+  deleteMatGroupApi,
+  matCodeListApi,
+  getMatCodeApi,
+  deleteMatCodeApi,
+} from "@/api/quotation";
 
-const activeMaterialId = ref("aluminum");
-const showAdvanced = ref(false);
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+
+/* -------------------- 基础状态 -------------------- */
+const innerHeight = ref(window.innerHeight);
+const updateHeight = () => (innerHeight.value = window.innerHeight);
+onMounted(() => window.addEventListener("resize", updateHeight));
+onUnmounted(() => window.removeEventListener("resize", updateHeight));
+const tableHeight = computed(() => innerHeight.value - 430);
+
+const searchTreeText = ref("");
+const selectedKeys = ref<string[]>([]);
+const expandedKeys = ref<string[]>([]);
 const isAddModalVisible = ref(false);
-const newMaterialForm = reactive({ name: "" });
+const newMaterialForm = reactive({
+  matGroup: "",
+  matGroupName: "",
+  itemMemo: "",
+  rowId: "",
+  parentRowId: "",
+  matGroupType: "产品",
+});
 
-const iconMap = {
-  "fa-industry": BankOutlined,
-  "fa-th": AppstoreOutlined,
-  "fa-cube": CodeSandboxOutlined,
-  "fa-shield": SafetyCertificateOutlined,
-  "fa-box": DropboxOutlined,
-  "fa-plus-square": PlusOutlined,
-};
+// 原始数据列表（由 API 返回）
+const rawMaterialList = ref<any[]>([]);
 
-const getIconComponent = (iconName) => {
-  return iconMap[iconName] || AppstoreOutlined;
-};
+/* -------------------- 树结构处理 -------------------- */
+// 核心：构建树形结构
+function buildTree(list: any[]): any[] {
+  const nodeMap = new Map();
+  const tree: any[] = [];
 
-const materials = ref([
-  {
-    id: "aluminum",
-    name: "铝板",
-    icon: "fa-industry",
-    configured: true,
-    description: "参数：长、宽、厚 | 算法：重量计算",
-    code: "AL-001",
-    defaultUnit: "mm",
-    units: [
-      { value: "mm", label: "毫米(mm)" },
-      { value: "cm", label: "厘米(cm)" },
-      { value: "m", label: "米(m)" },
-    ],
-    density: 2700,
-    params: [
-      { name: "长", unit: "mm", type: "number", defaultValue: 0 },
-      { name: "宽", unit: "mm", type: "number", defaultValue: 0 },
-      { name: "厚", unit: "mm", type: "number", defaultValue: 0 },
-    ],
-    formulas: [
-      {
-        name: "重量计算公式",
-        value: "长 × 宽 × 厚 × 密度 / 1000000000",
-        placeholder: "如：长 × 宽 × 厚 × 密度",
-      },
-      {
-        name: "成本计算公式",
-        value: "重量 × 单价",
-        placeholder: "如：重量 × 单价",
-        variables: ["重量", "单价"],
-      },
-    ],
-    price: { unit: "元/kg", defaultValue: 28.5, calculation: "weight" },
-    advanced: {
-      minOrder: 1,
-      lossRate: 5,
-      enabled: true,
-      sortWeight: 10,
-      notes: "铝板默认使用6063材质，密度2700kg/m³",
-    },
-    processes: [
-      { name: "切割", cost: 5.0 },
-      { name: "打孔", cost: 3.5 },
-    ],
-  },
-  {
-    id: "rock",
-    name: "岩板",
-    icon: "fa-th",
-    configured: true,
-    description: "参数：长、宽 | 算法：面积计算",
-    code: "RK-001",
-    defaultUnit: "mm",
-    units: [
-      { value: "mm", label: "毫米(mm)" },
-      { value: "cm", label: "厘米(cm)" },
-      { value: "m", label: "米(m)" },
-    ],
-    defaultThickness: 12,
-    params: [
-      { name: "长", unit: "mm", type: "number", defaultValue: 0 },
-      { name: "宽", unit: "mm", type: "number", defaultValue: 0 },
-      {
-        name: "颜色",
-        unit: "",
-        type: "select",
-        options: ["白色", "黑色", "灰色"],
-      },
-    ],
-    formulas: [
-      {
-        name: "面积计算公式",
-        value: "长 × 宽 / 1000000",
-        placeholder: "如：长 × 宽 / 1000000",
-      },
-      {
-        name: "成本计算公式",
-        value: "面积 × 单价",
-        placeholder: "如：面积 × 单价",
-        variables: ["面积", "单价"],
-      },
-    ],
-    price: { unit: "元/㎡", defaultValue: 380, calculation: "area" },
-    advanced: {
-      minOrder: 1,
-      lossRate: 8,
-      enabled: true,
-      sortWeight: 20,
-      notes: "岩板默认厚度12mm，支持多种颜色选择",
-    },
-  },
-  {
-    id: "base",
-    name: "底座",
-    icon: "fa-cube",
-    configured: true,
-    description: "参数：数量 | 算法：数量×单价",
-    code: "DZ-001",
-    defaultUnit: "个",
-    units: [
-      { value: "个", label: "个" },
-      { value: "套", label: "套" },
-    ],
-    materialType: "铝合金",
-    params: [
-      { name: "数量", unit: "个", type: "number", defaultValue: 1 },
-      {
-        name: "型号",
-        unit: "",
-        type: "select",
-        options: ["A型", "B型", "C型"],
-      },
-    ],
-    formulas: [
-      {
-        name: "成本计算公式",
-        value: "数量 × 单价",
-        placeholder: "如：数量 × 单价",
-        variables: ["数量", "单价"],
-      },
-    ],
-    price: { unit: "元/个", defaultValue: 15.8, calculation: "piece" },
-    advanced: {
-      minOrder: 2,
-      lossRate: 3,
-      enabled: true,
-      sortWeight: 30,
-      notes: "底座默认铝合金材质，支持A型/B型/C型三种型号",
-    },
-  },
-  {
-    id: "steel",
-    name: "不锈钢板",
-    icon: "fa-shield",
-    configured: false,
-    description: "参数：无 | 算法：无",
-    code: "BX-001",
-    defaultUnit: "mm",
-    units: [
-      { value: "mm", label: "毫米(mm)" },
-      { value: "cm", label: "厘米(cm)" },
-      { value: "m", label: "米(m)" },
-    ],
-    density: 7930,
-    params: [
-      { name: "长", unit: "mm", type: "number", defaultValue: 0 },
-      { name: "宽", unit: "mm", type: "number", defaultValue: 0 },
-      { name: "厚", unit: "mm", type: "number", defaultValue: 0 },
-    ],
-    formulas: [
-      {
-        name: "重量计算公式",
-        value: "长 × 宽 × 厚 × 密度 / 1000000000",
-        placeholder: "如：长 × 宽 × 厚 × 密度",
-      },
-      {
-        name: "成本计算公式",
-        value: "重量 × 单价",
-        placeholder: "如：重量 × 单价",
-        variables: ["重量", "单价"],
-      },
-    ],
-    price: { unit: "元/kg", defaultValue: 38.5, calculation: "weight" },
-    advanced: {
-      minOrder: 1,
-      lossRate: 5,
-      enabled: false,
-      sortWeight: 40,
-      notes: "不锈钢板默认使用304材质，密度7930kg/m³",
-    },
-  },
-  {
-    id: "package",
-    name: "包装材料",
-    icon: "fa-box",
-    configured: false,
-    description: "参数：无 | 算法：无",
-    code: "BZ-001",
-    defaultUnit: "套",
-    units: [
-      { value: "套", label: "套" },
-      { value: "个", label: "个" },
-      { value: "㎡", label: "平方米" },
-    ],
-    packageType: "纸箱",
-    params: [{ name: "数量", unit: "套", type: "number", defaultValue: 1 }],
-    formulas: [
-      {
-        name: "成本计算公式",
-        value: "数量 × 单价",
-        placeholder: "如：数量 × 单价",
-        variables: ["数量", "单价"],
-      },
-    ],
-    price: { unit: "元/套", defaultValue: 8.5, calculation: "piece" },
-    advanced: {
-      minOrder: 1,
-      lossRate: 2,
-      enabled: false,
-      sortWeight: 50,
-      notes: "包装材料默认包含纸箱+珍珠棉，按套计价",
-    },
-  },
-]);
-
-function addParam(material) {
-  material.params.push({
-    name: "",
-    unit: "",
-    type: "number",
-    defaultValue: 0,
-    options: [],
-  });
-}
-
-function deleteParam(material, index) {
-  Modal.confirm({
-    title: "确认删除",
-    content: "确定要删除该参数项吗？",
-    onOk() {
-      material.params.splice(index, 1);
-      message.success("参数已删除");
-    },
-  });
-}
-
-function addProcesses(material) {
-  material.processes = material.processes || [];
-  material.processes.push({
-    name: "",
-    cost: 0,
-  });
-}
-
-function deleteProcesses(material, index) {
-  Modal.confirm({
-    title: "确认删除",
-    content: "确定要删除该工艺项吗？",
-    onOk() {
-      material.processes.splice(index, 1);
-      message.success("工艺已删除");
-    },
-  });
-}
-
-function insertVariable(formula, variable) {
-  // Append variable to the formula value
-  // Note: Simple concatenation. In a real rich text editor, this would be more complex.
-  formula.value = (formula.value || "") + variable + " ";
-}
-
-function saveConfig(materialName) {
-  message.loading({ content: "保存中...", key: "save" });
-  setTimeout(() => {
-    message.success({
-      content: `${materialName} 配置已保存成功！`,
-      key: "save",
+  list.forEach((item) => {
+    nodeMap.set(item.rowId, {
+      ...item,
+      children: item.children || [],
+      matCodeList: item.matCodeList || [],
+      processes: item.processes || [],
+      formulas: item.formulas || [],
     });
-  }, 500);
-}
-
-function resetConfig() {
-  Modal.confirm({
-    title: "确认重置",
-    content: "确定要重置当前物料的配置吗？",
-    onOk() {
-      // Mock reset logic
-      message.success("配置已重置");
-    },
   });
+
+  list.forEach((item) => {
+    const node = nodeMap.get(item.rowId);
+    if (item.parentRowId && nodeMap.has(item.parentRowId)) {
+      nodeMap.get(item.parentRowId).children.push(node);
+    } else {
+      tree.push(node);
+    }
+  });
+
+  return tree;
 }
 
-function addNewMaterial() {
-  newMaterialForm.name = "";
-  isAddModalVisible.value = true;
-}
+// 过滤后的树数据
+const filteredTreeData = computed(() => {
+  const tree = buildTree(rawMaterialList.value);
+  if (!searchTreeText.value) return tree;
 
-function handleAddNewMaterial() {
-  if (!newMaterialForm.name) {
-    message.warning("请输入物料名称");
-    return;
+  const search = (nodes: any[]) => {
+    return nodes.filter((node) => {
+      const match = node.matGroupName.includes(searchTreeText.value);
+      if (node.children?.length) {
+        node.children = search(node.children);
+        return match || node.children.length > 0;
+      }
+      return match;
+    });
+  };
+  return search(JSON.parse(JSON.stringify(tree)));
+});
+
+const onLoadData = (treeNode: any) => {
+  const node = treeNode.dataRef;
+
+  // 1. 已加载过子节点，直接返回
+  if (node.children && node.children.length > 0) {
+    return Promise.resolve();
   }
 
-  const newMaterial = {
-    id: newMaterialForm.name.toLowerCase().replace(/\s/g, "-"),
-    name: newMaterialForm.name,
-    icon: "fa-plus-square",
-    configured: false,
-    description: "参数：无 | 算法：无",
-    code: "",
-    defaultUnit: "mm",
-    units: [
-      { value: "mm", label: "毫米(mm)" },
-      { value: "cm", label: "厘米(cm)" },
-      { value: "m", label: "米(m)" },
-    ],
-    params: [],
-    formulas: [],
-    price: { unit: "元/件", defaultValue: 0, calculation: "piece" },
-    advanced: {
-      minOrder: 1,
-      lossRate: 0,
-      enabled: false,
-      sortWeight: 100,
-      notes: "",
+  // 2. 没有 rowId（理论上不会发生，防御）
+  if (!node.rowId) {
+    return Promise.resolve();
+  }
+
+  // 3. 请求子节点数据
+  return getMatGroupTreeApi({ parentRowId: node.rowId })
+    .then((res: any) => {
+      const list = res.list || [];
+      // 4. 构造成 Tree 需要的节点
+      const children = list.map((item: any) => ({
+        ...item,
+        isLeaf: !item.hasNode,
+        children: [],
+        matCodeList: item.matCodeList || [],
+        processes: item.processes || [],
+        formulas: item.formulas || [],
+      }));
+
+      // 5. 挂载到当前节点（关键）,去重 chuang
+      node.children = children;
+      // 6. 同步进 rawMaterialList（保证右侧联动可查）
+      rawMaterialList.value.push(...children);
+    })
+    .catch((err: any) => {
+      console.error("Failed to load child nodes:", err);
+    });
+};
+
+// 计算当前选中的物料对象（左右联动核心）
+const activeMaterial = computed(() => {
+  const findNode = (id: string): any => {
+    return rawMaterialList.value.find((item) => item.rowId === id);
+  };
+  return selectedKeys.value.length ? findNode(selectedKeys.value[0]) : null;
+});
+
+/* -------------------- 业务方法 -------------------- */
+// 获取数据列表
+const getMatGroupList = () => {
+  getMatGroupTreeApi().then((res: any) => {
+    rawMaterialList.value = res.list || [];
+  });
+};
+
+// 树选中切换
+const onTreeSelect = (keys: string[]) => {
+  selectedKeys.value = keys;
+  getMatCodeList();
+};
+
+function getMatCodeList() {
+  const key = activeMaterial.value?.matGroup;
+  matCodeListApi({ matGroup: key }).then((res: any) => {
+    // 处理返回的数据
+    if (activeMaterial.value) {
+      activeMaterial.value.matCodeList = res.list || [];
+    }
+  });
+}
+
+const typeMatGroup = ref<"add" | "edit">("add");
+// 新增物料按钮
+const addMatGroup = () => {
+  typeMatGroup.value = "add";
+  newMaterialForm.matGroupName = "";
+  newMaterialForm.matGroup = "";
+  newMaterialForm.itemMemo = "";
+  isAddModalVisible.value = true;
+};
+
+const editMatGroup = () => {
+  const node = activeMaterial.value;
+
+  typeMatGroup.value = "edit";
+  if (!node.rowId) {
+    message.warning("请先选择一个物料组进行编辑");
+    return;
+  }
+  newMaterialForm.matGroupName = node.matGroupName;
+  newMaterialForm.itemMemo = node.itemMemo || "";
+  newMaterialForm.matGroup = node.matGroup;
+  newMaterialForm.rowId = node.rowId;
+  newMaterialForm.parentRowId = node.parentRowId;
+  newMaterialForm.matGroupType = node.matGroupType || "产品";
+  isAddModalVisible.value = true;
+};
+
+const deleteMatGroup = () => {
+  const node = activeMaterial.value;
+
+  Modal.confirm({
+    title: "确认删除",
+    content: `确定要删除物料组 "${node.matGroupName}" 吗？此操作不可撤销。`,
+    cancelText: "取消",
+    okText: "确认删除",
+    okType: "danger",
+    onOk: () => {
+      if (!node.rowId) {
+        message.warning("请先选择一个物料组进行删除");
+        return;
+      }
+      deleteMatGroupApi({ rowId: node.rowId }).then((res: any) => {
+        if (res.code === 0) {
+          message.success(res.msg);
+          getMatGroupList();
+        } else {
+          message.error(res.msg);
+        }
+      });
+    },
+  });
+};
+
+const materialFormRef = ref();
+// 提交新增
+const handleAddNewMaterial = () => {
+  materialFormRef.value
+    .validate()
+    .then(() => {
+      submitNewMaterial();
+    })
+    .catch((error: any) => {
+      console.log("验证失败:", error);
+    });
+};
+
+const submitNewMaterial = (matGroup?: any) => {
+  const payload: any = {
+    matGroupName: newMaterialForm.matGroupName,
+    itemMemo: newMaterialForm.itemMemo,
+    matGroup: newMaterialForm.matGroup || `MG-${Date.now()}`,
+    parentRowId: newMaterialForm.parentRowId || "",
+    matGroupType: newMaterialForm.matGroupType,
+    rowId: newMaterialForm.rowId || "",
+  };
+  if (activeMaterial.value) {
+    payload.parentRowId = activeMaterial.value.rowId;
+  }
+
+  saveMatGroupApi(payload).then((res: any) => {
+    message.success(res.msg);
+    isAddModalVisible.value = false;
+    if (typeMatGroup.value === "add") {
+      getMatGroupList();
+    }
+  });
+};
+
+import matModel from "./MatModel.vue";
+// 物料表
+
+const isMatVisible = ref(false);
+const typeMat = ref<"add" | "edit" | "view">("add");
+const addMat = () => {
+  isMatVisible.value = true;
+  typeMat.value = "add";
+};
+const rowData = ref<any>(null);
+function editRow(row: any) {
+  isMatVisible.value = true;
+  rowData.value = row;
+  typeMat.value = "edit";
+}
+
+const deleteRow = (row: any) => {
+  deleteMatCodeApi({ docCode: row.docCode }).then((res: any) => {
+    if (res.code === 0) {
+      message.success(res.msg);
+      getMatCodeList();
+    } else {
+      message.error(res.msg);
+    }
+  });
+};
+
+const viewRow = (row: any) => {
+  isMatVisible.value = true;
+  rowData.value = row;
+  typeMat.value = "view";
+};
+
+// 全表搜索
+const filterName = ref("");
+const tableData = computed(() => {
+  return activeMaterial.value?.matCodeList ?? [];
+});
+
+const filteredData = computed(() => {
+  const keyword = filterName.value.trim().toLowerCase();
+  if (!keyword) return tableData.value;
+
+  const searchFields = ["matCode", "matName", "special"];
+
+  return tableData.value.filter((row) =>
+    searchFields.some((key) =>
+      String(row[key] ?? "")
+        .toLowerCase()
+        .includes(keyword)
+    )
+  );
+});
+
+const renderText = (text: string) => {
+  if (!filterName.value) return text;
+  const reg = new RegExp(filterName.value, "gi");
+  return String(text).replace(
+    reg,
+    (match) =>
+      `<span style="background-color: #ffeb3b; font-weight: 600; padding: 0 2px;">${match}</span>`
+  );
+};
+
+const customRow = (record: any) => {
+  return {
+    onClick: () => {
+      viewRow(record);
     },
   };
-  materials.value.push(newMaterial);
-  activeMaterialId.value = newMaterial.id;
-  isAddModalVisible.value = false;
-  message.success(`新物料「${newMaterialForm.name}」已添加！`);
-}
+};
+
+onMounted(() => {
+  getMatGroupList();
+});
 </script>
 
 <style scoped>
-/* Ant Design overrides if needed */
-.ant-card {
-  border-radius: 8px;
-}
 .shadow-sm {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+:deep(.ant-tree-selected) {
+  background-color: #e6f7ff !important;
 }
 
-.custom-process-item {
-  padding: 12px;
-  background: #fafafa;
-  border-radius: 6px;
-  border: 1px solid #f0f0f0;
-}
-
-.process-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+.keyword-highlight {
+  background-color: #ffeb3b;
+  font-weight: 600;
+  padding: 0 2px;
 }
 </style>

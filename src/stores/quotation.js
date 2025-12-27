@@ -47,7 +47,6 @@ export const useQuotationStore = defineStore('quotation', () => {
          quoteAmount: ref(0),
 
          // ---- 计算 ----
-
          totalMaterialCost: computed(() =>
             product.materials.value.reduce((sum, m) => sum + (m.cost || 0), 0)
          ),

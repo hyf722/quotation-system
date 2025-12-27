@@ -1,55 +1,61 @@
 <template>
-  <div class="quotation-entry">
-    <CustomerInformation class="mb-2" />
-    <a-row :gutter="24">
-      <!-- 左侧录入区 -->
-      <a-col :xs="24" :lg="16">
-        <a-space
-          class="bgc"
-          direction="vertical"
-          :size="16"
-          style="width: 100%"
+  <div>
+    <div class="quotation-entry">
+      <a-row :gutter="24">
+        <!-- 左侧录入区 -->
+        <a-col
+          :xs="24"
+          :lg="16"
+          style="height: calc(100vh - 200px); overflow-y: auto"
         >
-          <!-- 多产品 Tabs -->
-          <a-tabs
-            v-model:activeKey="activeKey"
-            type="editable-card"
-            @edit="onEdit"
-            @change="onChange"
-            hide-add="false"
+          <a-space direction="vertical" :size="16" style="width: 100%">
+            <CustomerInformation />
+            <!-- 多产品 Tabs -->
+            <a-tabs
+              v-model:activeKey="activeKey"
+              type="editable-card"
+              class="bgc"
+              :hide-add="false"
+              @edit="onEdit"
+              @change="onChange"
+            >
+              <a-tab-pane v-for="tab in tabs" :key="tab.key" :tab="tab.title">
+                <ProductInfo class="mb-2" :productIndex="tab.index" />
+                <MaterialConfig class="mb-2" :productIndex="tab.index" />
+                <ProcessConfig class="mb-2" :productIndex="tab.index" />
+                <FixedCostAllocation :productIndex="tab.index" />
+                <!-- <QuotationSettings class="mb-2" :productIndex="tab.index" /> -->
+              </a-tab-pane>
+            </a-tabs>
+          </a-space>
+        </a-col>
+
+        <!-- 右侧预览区 -->
+        <a-col :xs="24" :lg="8">
+          <QuotationPreview
+            :productIndex="tabs.findIndex((tab) => tab.key === activeKey)"
+          />
+        </a-col>
+      </a-row>
+    </div>
+    <div style="position: fixed; bottom: 50px; width: 100%; z-index: 99">
+      <a-card :bordered="false" :body-style="{ padding: 0 }">
+        <div style="text-align: center" class="p-2">
+          <a-button style="margin-right: 8px" @click="handleReset"
+            >重置表单</a-button
           >
-            <a-tab-pane v-for="tab in tabs" :key="tab.key" :tab="tab.title">
-              <ProductInfo class="mb-2 box" :productIndex="tab.index" />
-              <MaterialConfig class="mb-2 box" :productIndex="tab.index" />
-              <ProcessConfig class="mb-2 box" :productIndex="tab.index" />
-              <FixedCostAllocation class="mb-2 box" :productIndex="tab.index" />
-              <QuotationSettings class="mb-2" :productIndex="tab.index" />
-            </a-tab-pane>
-          </a-tabs>
-
-          <!-- 操作按钮 -->
-          <div class="action-buttons">
-            <a-space>
-              <a-button @click="handleReset">重置表单</a-button>
-              <a-button type="default" @click="handleSaveDraft"
-                >保存草稿</a-button
-              >
-              <a-button type="primary" @click="handleGenerateQuote"
-                >生成报价单</a-button
-              >
-            </a-space>
-          </div>
-        </a-space>
-      </a-col>
-
-      <!-- 右侧预览区 -->
-      <a-col :xs="24" :lg="8">
-        <QuotationPreview
-          :productIndex="tabs.findIndex((tab) => tab.key === activeKey)"
-        />
-      </a-col>
-    </a-row>
-
+          <a-button
+            style="margin-right: 8px"
+            type="default"
+            @click="handleSaveDraft"
+            >保存草稿</a-button
+          >
+          <a-button type="primary" @click="handleGenerateQuote"
+            >生成报价单</a-button
+          >
+        </div>
+      </a-card>
+    </div>
     <!-- 批量导入模态框 -->
     <BatchImportModal />
 
@@ -142,14 +148,7 @@ const handleGenerateQuote = () => {
   message.success("报价单已生成");
 };
 
-import { getDocumentsApi } from "@/api/index";
-
-onMounted(() => {
-  console.log("QuotationEntry mounted");
-  getDocumentsApi().then((res) => {
-    console.log("res:", res);
-  });
-});
+onMounted(() => {});
 </script>
 
 <style scoped>
@@ -171,7 +170,7 @@ onMounted(() => {
 }
 
 .mb-2 {
-  margin-bottom: 10px;
+  margin-bottom: 20px;
 }
 
 .box {
@@ -179,16 +178,7 @@ onMounted(() => {
   margin-bottom: 20px; /* 控制间距 */
 }
 
-.box::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -20px; /* 放在 margin-bottom 的位置 */
-  width: 100%;
-  height: 20px; /* 与 margin-bottom 一样高 */
-  background: #f5f5f5; /* 你想要的颜色 */
-  pointer-events: none;
-  padding: 5px;
+:deep(.ant-form-item) {
+  margin-bottom: 12px;
 }
-
 </style>

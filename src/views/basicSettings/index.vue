@@ -1,24 +1,28 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2025-12-16 11:26:56
+ * @LastEditTime: 2025-12-25 15:42:40
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
   <div class="basic-settings">
     <div class="content-box">
       <a-tabs v-model:activeKey="activeKey">
-        <a-tab-pane key="product" tab="产品管理">
+        <!-- <a-tab-pane key="product" tab="产品管理">
           <ProductCreate />
-        </a-tab-pane>
-        <a-tab-pane key="material" tab="材料库管理">
+        </a-tab-pane> -->
+        <a-tab-pane key="material" tab="物料管理">
           <MaterialConfig />
         </a-tab-pane>
-        <a-tab-pane key="process" tab="工艺成本配置">
+        <a-tab-pane key="process" tab="工艺配置">
           <ProcessCostConfig />
         </a-tab-pane>
-        <a-tab-pane key="settings" tab="系统设置">
-          <SystemSettings />
+        <a-tab-pane key="operation" tab="工序配置">
+          <OperationsConfig />
+        </a-tab-pane>
+        <a-tab-pane key="settings" tab="物料参数配置">
+          <MaterialParametersConfig />
+          <!-- <SystemSettings /> -->
         </a-tab-pane>
       </a-tabs>
     </div>
@@ -31,9 +35,11 @@ import SystemSettings from "./components/SystemSettings.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessCostConfig from "./components/ProcessCostConfig.vue";
 import ProductCreate from "./components/ProductCreate.vue";
+import OperationsConfig from "./components/OperationsConfig.vue";
+import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
 
 // 默认选中标签页
-const activeKey = ref("product");
+const activeKey = ref("material");
 </script>
 
 <style scoped>

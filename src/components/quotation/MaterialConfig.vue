@@ -2,8 +2,10 @@
 <template>
   <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
     <div class="flex justify-between items-center mb-4">
-      <h4 class="text-base font-medium text-neutral-800 flex items-center">
-        <ImportOutlined class="text-primary mr-2" />物料信息
+      <h4
+        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+      >
+        物料信息
       </h4>
       <a-button size="small" @click="handleAddMaterial">
         <template #icon><plus-outlined /></template>添加物料
@@ -13,7 +15,6 @@
       :columns="columns"
       :data-source="product.materials"
       :pagination="false"
-      :scroll="{ x: 1200 }"
       row-key="id"
       size="small"
     >
@@ -24,6 +25,7 @@
 
         <template v-else-if="column.key === 'name'">
           <a-select
+            show-search
             v-model:value="record.name"
             style="width: 120px"
             @change="handleMaterialTypeChange(record)"
@@ -120,51 +122,12 @@
           </div>
         </template>
 
-        <template v-else-if="column.key === 'price'">
-          <a-input-number
-            v-if="record.type !== 'base'"
-            v-model:value="record.price"
-            :placeholder="getPricePlaceholder(record.name)"
-            :min="0"
-            :step="0.01"
-            style="width: 100px"
-            @change="calculateCost(record)"
-          />
-          <a-input-number
-            v-else
-            v-model:value="record.price"
-            :placeholder="getPricePlaceholder(record.name)"
-            :min="1"
-            :step="1"
-            style="width: 100px"
-            @change="calculateCost(record)"
-            :precision="0"
-            :parser="(v) => v.replace(/\D/g, '')"
-          />
-        </template>
-
         <template v-else-if="column.key === 'method'">
-          <a-select
+          <a-input
             v-model:value="record.method"
-            style="width: 120px"
-            @change="calculateCost(record)"
-          >
-            <template v-if="record.name === '铝板'">
-              <a-select-option value="weight">重量计算</a-select-option>
-              <a-select-option value="custom">自定义公式</a-select-option>
-            </template>
-            <template v-else-if="record.name === '岩板'">
-              <a-select-option value="area">面积计算</a-select-option>
-              <a-select-option value="custom">自定义公式</a-select-option>
-            </template>
-            <template v-else-if="record.name === '底座'">
-              <a-select-option value="quantity">数量计算</a-select-option>
-              <a-select-option value="custom">自定义公式</a-select-option>
-            </template>
-            <template v-else>
-              <a-select-option value="custom">自定义公式</a-select-option>
-            </template>
-          </a-select>
+            placeholder="参数3"
+            style="width: 100%"
+          />
         </template>
 
         <template v-else-if="column.key === 'cost'">
@@ -238,8 +201,8 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "name", width: 120 },
-  { title: "尺寸/规格参数", key: "params", width: 380 },
-  { title: "单价", key: "price", width: 100 },
+  { title: "尺寸/规格参数", key: "params", },
+  // { title: "单价", key: "price", width: 100 },
   { title: "计算方式", key: "method", width: 120 },
   { title: "成本(元)", key: "cost", width: 100, align: "right" },
   {

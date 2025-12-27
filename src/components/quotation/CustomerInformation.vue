@@ -1,27 +1,30 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2025-12-16 14:39:45
+ * @LastEditTime: 2025-12-27 17:13:15
  * @FilePath: \quotation-system\src\components\quotation\CustomerInformation.vue
 -->
 <template>
   <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
     <div class="flex justify-between items-center mb-4">
-      <h4 class="text-base font-medium text-neutral-800 flex items-center">
-        <control-outlined class="text-primary mr-2" />基本信息
+      <h4
+        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+      >
+        基本信息
       </h4>
     </div>
     <a-form layout="vertical">
       <a-row :gutter="16">
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="客户名称" required>
-            <a-select
+            <!-- <a-select
               v-model:value="store.customerName"
               placeholder="请选择客户"
               show-search
               allow-clear
               :options="customerOptions"
-            />
+            /> -->
+            <a-input v-model:value="store.customerName" />
           </a-form-item>
         </a-col>
 
