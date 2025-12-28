@@ -293,13 +293,13 @@ const fetchOperations = async (selectId?: string) => {
       key: r.matModelId,
       matParameter: r.matParameter || [], // 确保后端返回或初始化参数列表
     }));
-
     if (selectId) {
       activeRoutingId.value = tempActiveRoutingId.value;
     } else if (routings.value.length > 0) {
       activeRoutingId.value = routings.value[0].key;
     }
   } catch (err) {
+    console.log(err);
     message.error("获取模板列表失败");
   }
 };
@@ -429,7 +429,16 @@ watch(activeRoutingId, async (newVal) => {
     if (found.matModelId) {
       const res = await getMatModelApi({ matModelId: found.matModelId });
       if (res?.list) {
-        activeRouting.value = { ...found, ...res.list };
+        res.list.matParameter = res.list.matParameter?.map((item: any) => {
+          return {
+            ...item,
+            isReadOnly: item.isReadOnly === 1 ? true : false,
+          };
+        });
+        activeRouting.value = {
+          ...found,
+          ...res.list,
+        };
       }
     }
   }

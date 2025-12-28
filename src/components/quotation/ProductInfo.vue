@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2025-12-27 17:27:23
+ * @LastEditTime: 2025-12-28 20:23:54
  * @FilePath: \quotation-system\src\components\quotation\ProductInfo.vue
 -->
 <template>
@@ -48,6 +48,7 @@ import { ref, computed, onMounted } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { BankOutlined } from "@ant-design/icons-vue";
 import { getMatFiltrationListApi, getReadApi } from "@/api/quotation";
+import { map } from "xe-utils";
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
@@ -73,14 +74,22 @@ const onSelectChange = (matCode: string) => {
     product.productModel = "";
     product.productName = "";
   }
-  console.log(matCode);
-  
   getRead(matCode);
 };
 
 const getRead = async (matCode: any) => {
   const res = await getReadApi({ matCode: matCode });
   console.log("Read Config:", res);
+  store.setMaterials(res.list, props.productIndex);
+  const customProcesses: any[] = [];
+
+  res.list?.forEach((item: any) => {
+    if (Array.isArray(item.routingJson)) {
+      customProcesses.push(...item.routingJson);
+    }
+  });
+
+  store.setCustomProcesses(customProcesses, props.productIndex);
 };
 
 onMounted(async () => {

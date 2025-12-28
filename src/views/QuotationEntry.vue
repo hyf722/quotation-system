@@ -24,7 +24,7 @@
                 <MaterialConfig class="mb-2" :productIndex="tab.index" />
                 <ProcessConfig class="mb-2" :productIndex="tab.index" />
                 <FixedCostAllocation :productIndex="tab.index" />
-                <!-- <QuotationSettings class="mb-2" :productIndex="tab.index" /> -->
+                <QuotationSettings class="mb-2" :productIndex="tab.index" />
               </a-tab-pane>
             </a-tabs>
           </a-space>

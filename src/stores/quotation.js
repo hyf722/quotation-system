@@ -54,9 +54,9 @@ export const useQuotationStore = defineStore('quotation', () => {
          totalProcessCost: computed(() => {
             const base = product.processes.value
                .filter(p => p.enabled)
-               .reduce((s, p) => s + (p.cost || 0), 0)
+               .reduce((s, p) => s + (p?.cost || 0), 0)
             const custom = product.customProcesses.value
-               .reduce((s, p) => s + (p.cost || 0), 0)
+               .reduce((s, p) => s + (p?.cost || 0), 0)
             return base + custom
          }),
 
@@ -149,6 +149,16 @@ export const useQuotationStore = defineStore('quotation', () => {
 
    // ---- 多产品管理 ----
 
+   function setMaterials(apiList, index) {
+      if (!apiList || !Array.isArray(apiList)) return
+      // 将接口返回的 list 映射为新的产品对象数组
+      products.value[index].materials = apiList
+   }
+
+   function setCustomProcesses(apiList, index) {
+      products.value[index].customProcesses = apiList
+   }
+
    function addProduct() {
       const newId = Math.max(...products.value.map(p => p.id), 0) + 1
       products.value.push(createProduct(newId))
@@ -184,5 +194,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       validityPeriod,
       quoteNo,
       validityDate,
+      setMaterials,
+      setCustomProcesses
    }
 })

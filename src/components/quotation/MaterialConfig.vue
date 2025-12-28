@@ -23,10 +23,11 @@
           {{ index + 1 }}
         </template>
 
-        <template v-else-if="column.key === 'name'">
-          <a-select
+        <template v-else-if="column.key === 'matName'">
+          {{ record.matName }}
+          <!-- <a-select
             show-search
-            v-model:value="record.name"
+            v-model:value="record.matName"
             style="width: 120px"
             @change="handleMaterialTypeChange(record)"
           >
@@ -37,88 +38,32 @@
             >
               {{ item.label }}
             </a-select-option>
-          </a-select>
+          </a-select> -->
         </template>
 
-        <template v-else-if="column.key === 'params'">
-          <div class="params-inputs">
-            <template v-if="record.type === 'aluminum'">
-              <a-input-number
-                v-model:value="record.params.inLength"
-                placeholder="长(mm)"
-                :min="0"
-                style="width: 22%"
-                @change="calculateCost(record)"
-              />
-              <a-input-number
-                v-model:value="record.params.width"
-                placeholder="宽(mm)"
-                :min="0"
-                style="width: 22%"
-                @change="calculateCost(record)"
-              />
-              <a-input-number
-                v-model:value="record.params.thickness"
-                placeholder="厚(mm)"
-                :min="0"
-                style="width: 22%"
-                @change="calculateCost(record)"
-              />
-              <a-input-number
-                v-model:value="record.params.density"
-                placeholder="密度(kg/m³)"
-                :min="0"
-                style="width: 22%"
-                @change="calculateCost(record)"
-              />
-            </template>
-
-            <template v-else-if="record.type === 'stone'">
-              <a-input-number
-                v-model:value="record.params.inLength"
-                placeholder="长(mm)"
-                :min="0"
-                style="width: 46%"
-                @change="calculateCost(record)"
-              />
-              <a-input-number
-                v-model:value="record.params.width"
-                placeholder="宽(mm)"
-                :min="0"
-                style="width: 46%"
-                @change="calculateCost(record)"
-              />
-            </template>
-
-            <template v-else-if="record.type === 'base'">
-              <a-input-number
-                v-model:value="record.params.quantity"
-                placeholder="数量(个)"
-                :min="0"
-                style="width: 94%"
-                @change="calculateCost(record)"
-                :precision="0"
-                :parser="(v) => v.replace(/\D/g, '')"
-              />
-            </template>
-
-            <template v-else>
-              <a-input
-                v-model:value="record.params.param1"
-                placeholder="参数1"
-                style="width: 29.9%"
-              />
-              <a-input
-                v-model:value="record.params.param2"
-                placeholder="参数2"
-                style="width: 29.9%"
-              />
-              <a-input
-                v-model:value="record.params.param3"
-                placeholder="参数3"
-                style="width: 29.9%"
-              />
-            </template>
+        <template v-else-if="column.key === 'parameterJson'">
+          <div
+            class="params-inputs"
+            style="display: flex; justify-content: flex-start"
+          >
+            <div
+              v-for="item in record.parameterJson"
+              :style="`width: calc(100% / ${record.parameterJson.length} - 10px)`"
+            >
+              <div style="display: flex; align-items: center">
+                <div style="color: #959595; margin-right: 6px">
+                  {{
+                    getMatParameterOptionsListName(item.matParameterId) + ":"
+                  }}
+                </div>
+                <a-input
+                  v-model:value="item.matParameterId"
+                  :placeholder="`参数`"
+                  :disabled="item.isReadOnly === 1 ? true : false"
+                  @blur="calculateCost(record)"
+                />
+              </div>
+            </div>
           </div>
         </template>
 
@@ -167,11 +112,11 @@
             <a-table-summary-cell :index="0" :col-span="5">
               <strong>材料总成本</strong>
             </a-table-summary-cell>
-            <a-table-summary-cell :index="5" align="right">
+            <!-- <a-table-summary-cell :index="5" align="right">
               <strong class="total-cost"
                 >¥{{ product.totalMaterialCost.toFixed(2) }}</strong
               >
-            </a-table-summary-cell>
+            </a-table-summary-cell> -->
             <a-table-summary-cell :index="6" />
           </a-table-summary-row>
         </a-table-summary>
@@ -181,7 +126,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import {
@@ -196,12 +141,13 @@ const props = defineProps({
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
+
 const emit = defineEmits(["show-batch-import"]);
 
 const columns = [
   { title: "序号", key: "index", width: 60, align: "center" },
-  { title: "材料名称", key: "name", width: 120 },
-  { title: "尺寸/规格参数", key: "params", },
+  { title: "材料名称", key: "matName", width: 120 },
+  { title: "尺寸/规格参数", key: "parameterJson" },
   // { title: "单价", key: "price", width: 100 },
   { title: "计算方式", key: "method", width: 120 },
   { title: "成本(元)", key: "cost", width: 100, align: "right" },
@@ -247,49 +193,21 @@ const handleDeleteMaterial = (id) => {
   });
 };
 
-const handleMaterialTypeChange = (record) => {
-  // 根据材料类型重置参数和计算方式
-  switch (record.name) {
-    case "aluminum":
-    case "铝板":
-      record.params = { inLength: "", width: "", thickness: "", density: "" };
-      record.method = "weight";
-      break;
-    case "stone":
-    case "岩板":
-      record.params = { inLength: "", width: "" };
-      record.method = "area";
-      break;
-    case "base":
-    case "底座":
-      record.params = { quantity: "" };
-      record.method = "quantity";
-      break;
-    default:
-      record.params = { param1: "", param2: "", param3: "" };
-      record.method = "custom";
-  }
-  record.cost = 0;
-};
-
 const calculateCost = (record) => {
   record.cost = calculateMaterialCost(record);
   product.updateMaterial(record.id, { cost: record.cost });
 };
 
-const getPricePlaceholder = (materialName) => {
-  const placeholders = {
-    铝板: "密度/单价",
-    岩板: "单价(元/㎡)",
-    底座: "单价(元/个)",
-    其他: "单价",
-  };
-  return placeholders[materialName] || "单价";
-};
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
-const showBatchImport = () => {
-  emit("show-batch-import");
-};
+function getMatParameterOptionsListName(id) {
+  const record = matParameterOptionsList.value.find(
+    (item) => item.value === id
+  );
+  return record ? record.label : "";
+}
 </script>
 
 <style scoped>
