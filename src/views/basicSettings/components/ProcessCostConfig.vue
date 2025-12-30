@@ -66,10 +66,7 @@
 
       <!-- 右侧配置 -->
       <a-col :span="19">
-        <a-card
-          v-if="currentRouting"
-          :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
-        >
+        <a-card v-if="currentRouting">
           <!-- 工艺基本信息 -->
           <h4
             class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -107,143 +104,143 @@
                 <PlusOutlined /> 添加工序
               </a-button>
             </div>
-
-            <div
-              v-for="(op, opIndex) in currentRouting.advanced"
-              :key="op.operationId"
-              class="rounded p-4 mb-4 bg-gray-50"
-            >
-              <div class="flex justify-between mb-2">
-                <strong
-                  >{{ getOperationOptionsIdToName(op.operationId) || "新工序"
-                  }}{{ `(${op.operationId || ""})` }}</strong
-                >
-                <a-space>
-                  <a-button
-                    size="small"
-                    danger
-                    type="text"
-                    @click="removeOperation(opIndex, op)"
+            <div :style="{ maxHeight: tableHeight -180 + 'px', overflowY: 'auto' }">
+              <div
+                v-for="(op, opIndex) in currentRouting.advanced"
+                :key="op.operationId"
+                class="rounded p-4 mb-4 bg-gray-50"
+              >
+                <div class="flex justify-between mb-2">
+                  <strong
+                    >{{ getOperationOptionsIdToName(op.operationId) || "新工序"
+                    }}{{ `(${op.operationId || ""})` }}</strong
                   >
-                    <template #icon>
-                      <DeleteOutlined />
-                    </template>
-                  </a-button>
-                </a-space>
-              </div>
-
-              <!-- 工序基础信息 -->
-              <a-row :gutter="12">
-                <a-col :span="6">
-                  <a-form-item
-                    label="工序名称"
-                    :name="['advanced', opIndex, 'operationId']"
-                    :rules="[{ required: true, message: '请选择工序名称' }]"
-                  >
-                    <a-select
-                      v-model:value="op.operationId"
-                      style="width: 100%"
-                      placeholder="请选择工序名称"
-                      :options="operationOptionsList"
-                      :fieldNames="{
-                        label: 'operationName',
-                        value: 'operationId',
-                      }"
-                      show-search
+                  <a-space>
+                    <a-button
+                      size="small"
+                      danger
+                      type="text"
+                      @click="removeOperation(opIndex, op)"
                     >
-                    </a-select>
-                  </a-form-item>
-                </a-col>
-                <a-col :span="6">
+                      <template #icon>
+                        <DeleteOutlined />
+                      </template>
+                    </a-button>
+                  </a-space>
+                </div>
+
+                <!-- 工序基础信息 -->
+                <a-row :gutter="12">
+                  <a-col :span="6">
+                    <a-form-item
+                      label="工序名称"
+                      :name="['advanced', opIndex, 'operationId']"
+                      :rules="[{ required: true, message: '请选择工序名称' }]"
+                    >
+                      <a-select
+                        v-model:value="op.operationId"
+                        style="width: 100%"
+                        placeholder="请选择工序名称"
+                        :options="operationOptionsList"
+                        :fieldNames="{
+                          label: 'operationName',
+                          value: 'operationId',
+                        }"
+                        show-search
+                      >
+                      </a-select>
+                    </a-form-item>
+                  </a-col>
+                  <!-- <a-col :span="6">
                   <a-form-item label="缺省值">
                     <a-input-number
                       v-model:value="op.defaultValue"
                       placeholder="如铝材的密度：0.00000285"
                     />
                   </a-form-item>
-                </a-col>
-                <a-col :span="3">
-                  <a-form-item label="启用">
-                    <a-switch
-                      v-model:checked="op.inActived"
-                      :checked-children="'是'"
-                      :un-checked-children="'否'"
+                </a-col> -->
+
+                  <a-col :span="6">
+                    <a-form-item
+                      label="公式"
+                      :name="['advanced', opIndex, 'formulaExpression']"
                     >
-                    </a-switch>
-                  </a-form-item>
-                </a-col>
-                <a-col :span="4">
-                  <a-form-item>
-                    <template #label>
-                      <span>
-                        用户交互
-                        <a-popover placement="topRight">
-                          <template #content>
-                            <p
+                      <a-input
+                        v-model:value="op.formulaExpression"
+                        placeholder="单支单价=材料尺寸/单价*尺寸"
+                      />
+                    </a-form-item>
+                  </a-col>
+                  <a-col :span="3">
+                    <a-form-item label="启用">
+                      <a-switch
+                        v-model:checked="op.inActived"
+                        :checked-children="'是'"
+                        :un-checked-children="'否'"
+                      >
+                      </a-switch>
+                    </a-form-item>
+                  </a-col>
+                  <a-col :span="4">
+                    <a-form-item>
+                      <template #label>
+                        <span>
+                          用户交互
+                          <a-popover placement="topRight">
+                            <template #content>
+                              <p
+                                style="
+                                  width: 200px;
+                                  font-size: 12px;
+                                  color: #959595;
+                                "
+                              >
+                                在前端页面是否与用户交互，如果需要交互。
+                                需要交互，则当用户选中该项目后才累加价格；
+                                不需要交互，则计算价格时必须每次都累加此项价格。
+                              </p>
+                            </template>
+                            <ExclamationCircleOutlined
                               style="
-                                width: 200px;
                                 font-size: 12px;
                                 color: #959595;
+                                margin-left: 4px;
                               "
-                            >
-                              在前端页面是否与用户交互，如果需要交互。
-                              需要交互，则当用户选中该项目后才累加价格；
-                              不需要交互，则计算价格时必须每次都累加此项价格。
-                            </p>
-                          </template>
-                          <ExclamationCircleOutlined
-                            style="
-                              font-size: 12px;
-                              color: #959595;
-                              margin-left: 4px;
-                            "
-                          />
-                        </a-popover>
-                      </span>
-                    </template>
+                            />
+                          </a-popover>
+                        </span>
+                      </template>
 
-                    <a-switch
-                      v-model:checked="op.isUserInterface"
-                      checked-children="是"
-                      un-checked-children="否"
-                    />
-                  </a-form-item>
-                </a-col>
-                <a-col :span="2">
-                  <a-form-item label="只读">
-                    <a-checkbox v-model:checked="op.isReadOnly"> </a-checkbox>
-                  </a-form-item>
-                </a-col>
+                      <a-switch
+                        v-model:checked="op.isUserInterface"
+                        checked-children="是"
+                        un-checked-children="否"
+                      />
+                    </a-form-item>
+                  </a-col>
+                  <a-col :span="2">
+                    <a-form-item label="只读">
+                      <a-checkbox v-model:checked="op.isReadOnly"> </a-checkbox>
+                    </a-form-item>
+                  </a-col>
 
-                <a-col :span="3">
-                  <a-form-item label="必录">
-                    <a-checkbox v-model:checked="op.isKeyInput"> </a-checkbox>
-                  </a-form-item>
-                </a-col>
+                  <a-col :span="3">
+                    <a-form-item label="必录">
+                      <a-checkbox v-model:checked="op.isKeyInput"> </a-checkbox>
+                    </a-form-item>
+                  </a-col>
 
-                <a-col :span="12">
-                  <a-form-item
-                    label="公式"
-                    :name="['advanced', opIndex, 'formulaExpression']"
-                    :rules="[{ required: true, message: '请输入公式' }]"
-                  >
-                    <a-input
-                      v-model:value="op.formulaExpression"
-                      placeholder="单支单价=材料尺寸/单价*尺寸"
-                    />
-                  </a-form-item>
-                </a-col>
-
-                <a-col :span="24">
-                  <a-form-item label="备注">
-                    <a-textarea
-                      v-model:value="op.itemMemo"
-                      placeholder="请输入备注"
-                      :rows="2"
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
+                  <a-col :span="24">
+                    <a-form-item label="备注">
+                      <a-textarea
+                        v-model:value="op.itemMemo"
+                        placeholder="请输入备注"
+                        :rows="2"
+                      />
+                    </a-form-item>
+                  </a-col>
+                </a-row>
+              </div>
             </div>
           </a-form>
         </a-card>

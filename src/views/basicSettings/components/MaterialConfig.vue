@@ -17,7 +17,7 @@
         <a-button @click="editMatGroup" v-if="activeMaterial?.rowId">
           <template #icon><edit-outlined /></template>编辑物料组
         </a-button>
-        <a-button danger @click="deleteMatGroup" v-if="activeMaterial?.rowId">
+        <a-button danger @click="deleteMatGroup">
           <template #icon><delete-outlined /></template>删除物料组
         </a-button>
       </a-space>
@@ -96,8 +96,7 @@
                 size="small"
                 style="width: 200px; margin-right: 8px"
                 allow-clear
-                ><template #prefix>
-                  <SearchOutlined /></template
+                ><template #prefix> <SearchOutlined /></template
               ></a-input>
 
               <a-button size="small" type="dashed" @click="addMat">
@@ -364,9 +363,19 @@ const onLoadData = (treeNode: any) => {
 
 // 计算当前选中的物料对象（左右联动核心）
 const activeMaterial = computed(() => {
-  const findNode = (id: string): any => {
-    return rawMaterialList.value.find((item) => item.rowId === id);
+  const findNode = (id: string, list = rawMaterialList.value): any | null => {
+    for (const item of list) {
+      if (item.rowId === id) {
+        return item;
+      }
+      if (item.children?.length) {
+        const found = findNode(id, item.children);
+        if (found) return found;
+      }
+    }
+    return null;
   };
+
   return selectedKeys.value.length ? findNode(selectedKeys.value[0]) : null;
 });
 
@@ -423,7 +432,6 @@ const editMatGroup = () => {
 
 const deleteMatGroup = () => {
   const node = activeMaterial.value;
-
   Modal.confirm({
     title: "确认删除",
     content: `确定要删除物料组 "${node.matGroupName}" 吗？此操作不可撤销。`,

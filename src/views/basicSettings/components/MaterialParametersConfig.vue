@@ -14,7 +14,6 @@
         <a-button
           type="primary"
           @click="addRouting"
-          v-if="activeRouting?.matModelId"
         >
           <template #icon><PlusOutlined /></template>新增模板
         </a-button>
@@ -132,8 +131,8 @@
                     show-search
                   >
                     <a-select-option value="数字类型">数字类型</a-select-option>
-                    <a-select-option value="文本类型">文本类型</a-select-option>
-                    <a-select-option value="下拉类型">下拉类型</a-select-option>
+                    <!-- <a-select-option value="文本类型">文本类型</a-select-option>
+                    <a-select-option value="下拉类型">下拉类型</a-select-option> -->
                   </a-select>
                 </template>
 

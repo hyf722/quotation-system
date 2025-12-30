@@ -91,7 +91,6 @@
                 <a-form-item
                   label="关联工艺"
                   name="routingJson"
-                  :rules="[{ required: true, message: '请选择关联工艺' }]"
                 >
                   <a-select
                     v-model:value="activeRouting.routingJson"
@@ -261,7 +260,7 @@
                     v-model:value="record.toMatParameterId"
                     size="small"
                     class="w-full"
-                    :options="matBaseUomOptionsList"
+                    :options="matParameterOptionsList"
                     show-search
                   >
                   </a-select>
@@ -416,7 +415,7 @@ const addCondition = (op: Routing) => {
     conFlag: ">",
     startValue: 0,
     endValue: 0,
-    toMatParameterId: '米',
+    toMatParameterId: 1,
     digit: 1,
     price: 0,
     amount: 0,

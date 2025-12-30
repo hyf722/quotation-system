@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2025-12-23 17:44:11
- * @LastEditTime: 2025-12-27 17:05:42
+ * @LastEditTime: 2025-12-29 14:25:59
  * @FilePath: \quotation-system\src\api\quotation.ts
  */
 import request from '../utils/axios';
@@ -348,6 +348,15 @@ export function getMatFiltrationListApi(data: any) {
 export function getReadApi(params: any) {
   return request({
     url: "/quotation/form/config/getRead.do",
+    method: "get",
+    params,
+  });
+}
+
+
+export function getMatCodeSelectApi(params: any) {
+  return request({
+    url: "/quotation/base/material/matCodeSelect.do",
     method: "get",
     params,
   });

@@ -67,9 +67,9 @@
           </div>
         </template>
 
-        <template v-else-if="column.key === 'method'">
+        <template v-else-if="column.key === 'formulaShow'">
           <a-input
-            v-model:value="record.method"
+            v-model:value="record.formulaShow"
             placeholder="参数3"
             style="width: 100%"
           />
@@ -149,7 +149,7 @@ const columns = [
   { title: "材料名称", key: "matName", width: 120 },
   { title: "尺寸/规格参数", key: "parameterJson" },
   // { title: "单价", key: "price", width: 100 },
-  { title: "计算方式", key: "method", width: 120 },
+  { title: "计算方式", key: "formulaShow", width: 120 },
   { title: "成本(元)", key: "cost", width: 100, align: "right" },
   {
     title: "操作",
@@ -167,7 +167,7 @@ const handleAddMaterial = () => {
     name: "铝板",
     params: { inLength: "", width: "", thickness: "", density: "" },
     price: 0,
-    method: "weight",
+    formulaShow: "weight",
     cost: 0,
   });
 };

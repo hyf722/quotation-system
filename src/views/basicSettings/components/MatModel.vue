@@ -1,7 +1,7 @@
 <template>
   <!-- 物料配置弹窗 -->
   <a-modal
-    width="60%"
+    width="69%"
     :open="props.visible"
     :title="typeMat === 'edit' ? '编辑物料' : '添加新物料'"
     :ok-text="typeMat === 'edit' ? '确认编辑' : '确认添加'"
@@ -58,18 +58,6 @@
           </a-col>
           <a-col :span="8">
             <a-form-item
-              label="规格"
-              name="special"
-              :rules="[{ required: true, message: '请输入规格' }]"
-            >
-              <a-input
-                v-model:value="matForm.special"
-                :disabled="typeMat === 'view' ? true : false"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="8">
-            <a-form-item
               label="利润率"
               name="profitRate"
               :rules="[
@@ -95,84 +83,141 @@
               />
             </a-form-item>
           </a-col>
-        </a-row>
-      </section>
+          <a-col :span="8">
+            <a-form-item label="规格" name="special">
+              <a-input
+                v-model:value="matForm.special"
+                :disabled="typeMat === 'view' ? true : false"
+              />
+            </a-form-item>
+          </a-col>
 
-      <!-- 动态参数项 -->
-      <section class="mb-8">
-        <div class="flex justify-between items-center mb-4">
-          <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-            参数模板配置
-          </h4>
-          <a-form-item
-            name="matModelId"
-            :rules="[{ required: true, message: '请选择参数模板' }]"
-          >
-            <a-select
-              v-model:value="matForm.matModelId"
-              placeholder="请选择"
-              allow-clear
-              style="width: 300px"
-              :options="matMatModeOption"
-              show-search
-              :disabled="typeMat === 'view' ? true : false"
-            >
-            </a-select>
-          </a-form-item>
-        </div>
-        <a-table
-          :data-source="matParameter"
-          :pagination="false"
-          size="small"
-          bordered
-          row-key="matParameterId"
-        >
-          <a-table-column title="参数名称" data-index="matParameterId">
-            <template #default="{ record }">
+          <a-col :span="8">
+            <a-form-item lname="matModelId">
+              <template #label>
+                <span>
+                  参数模板
+                  <a-popover placement="bottom">
+                    <template #content>
+                      <!-- 动态参数项 -->
+                      <section class="mb-8" style="width: 600px">
+                        <div class="flex justify-between items-center">
+                          <h4
+                            class="font-bold border-l-4 border-blue-500 pl-2 mb-0"
+                          >
+                            参数模板配置
+                          </h4>
+                          <a-form-item
+                            name="matModelId"
+                            :rules="[
+                              { required: true, message: '请选择参数模板' },
+                            ]"
+                          >
+                          </a-form-item>
+                        </div>
+                        <a-table
+                          :data-source="matParameter"
+                          :pagination="false"
+                          size="small"
+                          bordered
+                          row-key="matParameterId"
+                        >
+                          <a-table-column
+                            title="参数名称"
+                            data-index="matParameterId"
+                          >
+                            <template #default="{ record }">
+                              <a-select
+                                v-model:value="record.matParameterId"
+                                size="small"
+                                style="width: 100%"
+                                :options="matParameterOptionsList"
+                                disabled
+                                show-search
+                              >
+                              </a-select
+                            ></template>
+                          </a-table-column>
+                          <a-table-column title="输入类型" data-index="type">
+                            <template #default="{ record }">
+                              <a-select
+                                v-model:value="record.special"
+                                size="small"
+                                class="w-full"
+                                disabled
+                                show-search
+                              >
+                                <a-select-option value="数字类型"
+                                  >数字类型</a-select-option
+                                >
+                                <a-select-option value="文本类型"
+                                  >文本类型</a-select-option
+                                >
+                                <a-select-option value="下拉类型"
+                                  >下拉类型</a-select-option
+                                >
+                              </a-select>
+                            </template>
+                          </a-table-column>
+                          <a-table-column
+                            title="默认值"
+                            data-index="defaultValue"
+                          >
+                            <template #default="{ record }"
+                              ><a-input
+                                disabled
+                                v-model:value="record.defaultValue"
+                                size="small"
+                            /></template>
+                          </a-table-column>
+                          <a-table-column
+                            title="是否只读"
+                            data-index="isReadOnly"
+                          >
+                            <template #default="{ record }">
+                              <a-switch
+                                v-model:checked="record.isReadOnly"
+                                placeholder="是否只读"
+                                size="small"
+                                disabled
+                            /></template>
+                          </a-table-column>
+                        </a-table>
+                      </section>
+                    </template>
+                    <ExclamationCircleOutlined
+                      style="font-size: 12px; color: #959595; margin-left: 4px"
+                    />
+                  </a-popover>
+                </span>
+              </template>
               <a-select
-                v-model:value="record.matParameterId"
-                size="small"
-                style="width: 100%"
-                :options="matParameterOptionsList"
-                disabled
+                v-model:value="matForm.matModelId"
+                placeholder="请选择"
+                allow-clear
+                :options="matMatModeOption"
                 show-search
+                :disabled="typeMat === 'view' ? true : false"
               >
-              </a-select
-            ></template>
-          </a-table-column>
-          <a-table-column title="输入类型" data-index="type">
-            <template #default="{ record }">
-              <a-select
-                v-model:value="record.dataType"
-                size="small"
-                class="w-full"
-                disabled
-                show-search
-              >
-                <a-select-option value="数字类型">数字类型</a-select-option>
-                <a-select-option value="文本类型">文本类型</a-select-option>
-                <a-select-option value="下拉类型">下拉类型</a-select-option>
               </a-select>
-            </template>
-          </a-table-column>
-          <a-table-column title="默认值" data-index="defaultValue">
-            <template #default="{ record }"
-              ><a-input
-                disabled
-                v-model:value="record.defaultValue"
-                size="small"
-            /></template>
-          </a-table-column>
-          <a-table-column title="是否只读" data-index="isReadOnly">
-            <template #default="{ record }">
-              <a-switch
-                v-model:checked="record.isReadOnly"
-                placeholder="是否只读"
-                size="small"
-                disabled
-            /></template>
-          </a-table-column>
-        </a-table>
+            </a-form-item>
+          </a-col>
+          <a-col :span="24">
+            <a-form-item label="适用产品" name="matCodeFilter">
+              <a-select
+                mode="tags"
+                v-model:value="matForm.matCodeFilter"
+                placeholder="请选择"
+                allow-clear
+                :options="matFiltrationOption"
+                show-search
+                :disabled="typeMat === 'view' ? true : false"
+                :maxLength="8"
+              >
+              </a-select>
+            </a-form-item>
+          </a-col>
+        </a-row>
       </section>
 
       <!-- 工艺项配置 -->
@@ -225,6 +270,133 @@
           </a-col>
         </a-row>
       </section>
+
+      <!-- 工艺项配置 -->
+      <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+            物料清单配置
+          </h4>
+          <a-button
+            size="small"
+            type="primary"
+            ghost
+            v-if="typeMat !== 'view' ? true : false"
+            @click="addBomItem"
+          >
+            <template #icon><plus-outlined /></template>添加物料
+          </a-button>
+        </div>
+        <a-form v-model="matForm">
+          <a-table
+            :data-source="matForm.matBom"
+            :pagination="false"
+            size="small"
+            bordered
+            row-key="matCode"
+          >
+            <a-table-column title="物料名称" data-index="matCode">
+              <template #default="{ record, index }">
+                <!-- <a-form-item
+                  :name="{ record, matCode: record.matCode }"
+                  :rules="[{ required: true, message: '请选择物料名称' }]"
+                > -->
+                <a-select
+                  v-model:value="record.matCode"
+                  size="small"
+                  style="width: 200px"
+                  show-search
+                  :default-active-first-option="false"
+                  :show-arrow="false"
+                  :filter-option="false"
+                  :not-found-content="null"
+                  :options="matCodeSelectOptions"
+                  :fieldNames="{ label: 'matName', value: 'matCode' }"
+                  @change="handleChange($event, index)"
+                >
+                  <!-- @search="handleSearch($event, index)" -->
+                </a-select>
+                <!-- </a-form-item> -->
+              </template>
+            </a-table-column>
+            <a-table-column title="规格" data-index="special">
+              <template #default="{ record }">
+                <a-input
+                  v-model:value="record.special"
+                  size="small"
+                  class="w-full"
+                  disabled
+                  show-search
+                >
+                </a-input>
+              </template>
+            </a-table-column>
+            <a-table-column title="单位" data-index="uom">
+              <template #default="{ record }">
+                <a-select
+                  v-model:value="record.uom"
+                  placeholder="请选择"
+                  :options="matBaseUomOptionsList"
+                  show-search
+                  disabled
+                  size="small"
+                  style="width: 100px"
+                />
+              </template>
+            </a-table-column>
+            <a-table-column title="用量" data-index="useDigit">
+              <template #default="{ record }">
+                <a-input-number
+                  v-model:value="record.useDigit"
+                  :min="0"
+                  :max="100"
+                  :precision="0"
+                  :step="1"
+                  style="width: 80px"
+                  placeholder="用量"
+                  size="small"
+                ></a-input-number>
+              </template>
+            </a-table-column>
+            <a-table-column title="废品率" data-index="scrapRate">
+              <template #default="{ record }">
+                <a-input-number
+                  v-model:value="record.scrapRate"
+                  :min="0"
+                  :max="100"
+                  :precision="2"
+                  :step="0.1"
+                  style="width: 120px"
+                  placeholder="废品率"
+                  addon-after="%"
+                  size="small"
+                ></a-input-number>
+              </template>
+            </a-table-column>
+            <a-table-column title="备注" data-index="itemMemo">
+              <template #default="{ record }">
+                <a-input
+                  v-model:value="record.itemMemo"
+                  placeholder="请输入备注"
+                  size="small"
+                ></a-input>
+              </template>
+            </a-table-column>
+            <a-table-column title="操作" data-index="action" width="80px">
+              <template #default="{ index }">
+                <a-button
+                  type="text"
+                  danger
+                  size="small"
+                  @click="matForm.matBom.splice(index, 1)"
+                >
+                  <delete-outlined />
+                </a-button>
+              </template>
+            </a-table-column>
+          </a-table>
+        </a-form>
+      </section>
     </a-form>
 
     <template #footer>
@@ -252,7 +424,11 @@
 
 <script setup lang="ts">
 import { onMounted, ref, computed, watch } from "vue";
-import { PlusOutlined, DeleteOutlined } from "@ant-design/icons-vue";
+import {
+  PlusOutlined,
+  DeleteOutlined,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import {
   listRoutingApi,
@@ -260,6 +436,8 @@ import {
   getMatModelApi,
   saveMatCodeApi,
   getMatCodeApi,
+  getMatFiltrationListApi,
+  getMatCodeSelectApi,
 } from "@/api/quotation";
 
 import { useSelectStore } from "@/stores/select";
@@ -292,6 +470,8 @@ const matForm = ref<any>({
   matGroup: props.matGroup?.matGroup,
   matGroupName: props.matGroup?.matGroupName,
   profitRate: 0,
+  matBom: [],
+  matCodeFilter: [],
 });
 const typeMat = ref<"add" | "edit" | "view">("add");
 const matFormRef = ref<any>(null);
@@ -335,7 +515,7 @@ function getMatMatModeOption() {
 
 watch(
   () => props.visible,
-  (newVal) => {
+  async (newVal) => {
     if (newVal) {
       getMatMatModeOption();
       typeMat.value = props.type || "add";
@@ -349,6 +529,8 @@ watch(
             matModelId: res.list.matModelId,
             special: res.list.special,
             profitRate: res.list.profitRate,
+            matBom: res.list.matBom || [],
+            matCodeFilter: res.list.matCodeFilter || [],
           };
           routingJson.value = res.list.routingJson.map((item: any) => ({
             id: item,
@@ -365,6 +547,8 @@ watch(
           matModelId: null,
           special: "",
           profitRate: 0,
+          matBom: [],
+          matCodeFilter: [],
         };
         routingJson.value = [];
       }
@@ -375,6 +559,8 @@ watch(
           value: item.routingId,
         }));
       });
+      getMatCodeSelect();
+      getMatFiltrationOption();
     }
   }
 );
@@ -440,9 +626,78 @@ const addProcesses = () => {
 const deleteProcesses = (index: number) => {
   routingJson.value.splice(index, 1);
 };
+
+const matFiltrationOption = ref<any>([]);
+function getMatFiltrationOption() {
+  getMatFiltrationListApi().then((res: any) => {
+    matFiltrationOption.value = res.list.map((item: any) => ({
+      ...item,
+      label: item.matCode,
+      value: item.matName,
+    }));
+  });
+}
+
+// const matForm.matBom = ref<any>([]);
+
+const addBomItem = () => {
+  matForm.value.matBom.push({
+    matCode: null,
+    special: "",
+    uom: null,
+    useDigit: 0,
+    scrapRate: 0,
+    isReadOnly: "",
+    itemMemo: "",
+  });
+};
+
+const matCodeSelectOptions = ref<any>([]);
+
+function getMatCodeSelect() {
+  getMatCodeSelectApi({ matCode: matForm.value.matCode, search: "" }).then(
+    (res: any) => {
+      matCodeSelectOptions.value = res.list;
+    }
+  );
+}
+
+function handleSearch(val: string, index: any) {
+  matForm.value.matBom[index].matCode = val;
+  fetch(val, (d: any[]) => (matCodeSelectOptions.value = d));
+}
+
+function handleChange(val: string, index: any) {
+  // fetch(val, (d: any[]) => (matCodeSelectOptions.value = d));
+  matForm.value.matBom[index] = matCodeSelectOptions.value.find(
+    (item: any) => item.matCode === val
+  ) || {
+    matCode: val,
+    special: "",
+    uom: null,
+    useDigit: 0,
+    scrapRate: 0,
+    isReadOnly: "",
+    itemMemo: "",
+  };
+}
+
+function fetch(val: string, callback: (data: any[]) => void) {
+  getMatCodeSelectApi({ matCode: matForm.value.matCode, search: val }).then(
+    (res: any) => {
+      const data = res.list.map((item: any) => ({
+        ...item,
+        label: item.matName,
+        value: item.matCode,
+      }));
+      callback(data);
+    }
+  );
+}
 // 计算公式配置
 
 onMounted(() => {
+  // getMatFiltrationOption();
   //
 });
 </script>

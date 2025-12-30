@@ -1,16 +1,16 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2025-12-25 15:42:40
+ * @LastEditTime: 2025-12-29 16:33:17
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
   <div class="basic-settings">
     <div class="content-box">
       <a-tabs v-model:activeKey="activeKey">
-        <!-- <a-tab-pane key="product" tab="产品管理">
+        <a-tab-pane key="product" tab="产品管理">
           <ProductCreate />
-        </a-tab-pane> -->
+        </a-tab-pane>
         <a-tab-pane key="material" tab="物料管理">
           <MaterialConfig />
         </a-tab-pane>
@@ -39,7 +39,7 @@ import OperationsConfig from "./components/OperationsConfig.vue";
 import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
 
 // 默认选中标签页
-const activeKey = ref("material");
+const activeKey = ref("product");
 </script>
 
 <style scoped>
