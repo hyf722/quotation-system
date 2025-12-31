@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2025-11-25 17:48:16
- * @LastEditTime: 2025-12-24 18:33:48
+ * @LastEditTime: 2025-12-31 10:43:41
  * @FilePath: \quotation-system\src\main.js
  */
 import { createApp } from 'vue'
@@ -18,6 +18,16 @@ import 'vxe-pc-ui/es/style.css'
 import VxeUITable from 'vxe-table'
 import 'vxe-table/es/style.css'
 
+
+import $ from 'jquery'
+import lodash from 'lodash'
+import Nzh from 'nzh'
+
+// hiprint 依赖全局变量（这是它老库的硬要求）
+window.$ = $
+window.jQuery = $
+window._ = lodash
+window.Nzh = Nzh
 
 const app = createApp(App)
 const pinia = createPinia()

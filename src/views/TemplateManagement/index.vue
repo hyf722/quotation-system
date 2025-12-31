@@ -44,6 +44,7 @@
         </template>
       </a-table>
     </a-card>
+    <CostBasisTableModel v-model:visible="visible" @cancel="cancel" />
   </div>
 </template>
 
@@ -72,10 +73,6 @@ const templates = ref([
   },
 ]);
 
-const handleCreateTemplate = () => {
-  message.info("新建模板功能开发中");
-};
-
 const handleUseTemplate = (record) => {
   message.success(`已应用模板: ${record.name}`);
 };
@@ -87,6 +84,19 @@ const handleEditTemplate = (record) => {
 const handleDeleteTemplate = (record) => {
   message.success(`已删除模板: ${record.name}`);
 };
+
+import CostBasisTableModel from "./components/CostBasisTableModel.vue";
+
+const visible = ref(false);
+
+const handleCreateTemplate = () => {
+  visible.value = true;
+  message.info("新建模板功能开发中");
+};
+
+function cancel() {
+  visible.value = false;
+}
 </script>
 
 <style scoped>
