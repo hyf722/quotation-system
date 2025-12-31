@@ -24,19 +24,19 @@ const routes = [
          {
             path: 'quotation-entry',
             name: 'QuotationEntry',
-            component: () => import('@/views/QuotationEntry.vue'),
+            component: () => import('@/views/QuotationEntry/index.vue'),
             meta: { title: '报价录入' }
          },
          {
             path: 'template-management',
             name: 'TemplateManagement',
-            component: () => import('@/views/TemplateManagement.vue'),
+            component: () => import('@/views/TemplateManagement/index.vue'),
             meta: { title: '模板管理' }
          },
          {
             path: 'quotation-records',
             name: 'QuotationRecords',
-            component: () => import('@/views/QuotationRecords.vue'),
+            component: () => import('@/views/QuotationRecords/index.vue'),
             meta: { title: '报价记录' }
          },
          {

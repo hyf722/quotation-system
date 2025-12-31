@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2025-12-23 17:44:11
- * @LastEditTime: 2025-12-29 14:25:59
+ * @LastEditTime: 2025-12-30 17:35:25
  * @FilePath: \quotation-system\src\api\quotation.ts
  */
 import request from '../utils/axios';
@@ -222,7 +222,7 @@ export function deleteMatModelApi(params: any) {
  */
 export function matGroupListApi(params: any) {
     return request({
-        url: "/quotation/base/material/matGroupList.do",
+        url: "/quotation/base/matGroup/matGroupList.do",
         method: "get",
         params,
     });
@@ -236,7 +236,7 @@ export function matGroupListApi(params: any) {
  */
 export function saveMatGroupApi(data: any) {
   return request({
-    url: "/quotation/base/material/saveMatGroup.do",
+    url: "/quotation/base/matGroup/saveMatGroup.do",
     method: "post",
     data,
   });
@@ -251,7 +251,7 @@ export function saveMatGroupApi(data: any) {
  */
 export function deleteMatGroupApi(params: any) {
     return request({
-        url: "/quotation/base/material/deleteMatGroup.do",
+        url: "/quotation/base/matGroup/deleteMatGroup.do",
         method: "get",
         params,
     });
@@ -317,7 +317,7 @@ export function saveMatCodeApi(data: any) {
 
 export function getMatGroupTreeApi(data: any) {
   return request({
-    url: "/quotation/base/material/MatGroupTree.do",
+    url: "/quotation/base/matGroup/MatGroupTree.do",
     method: "get",
     data,
   });
@@ -337,7 +337,7 @@ export function getMatBaseUomListApi(data: any) {
 
 export function getMatFiltrationListApi(data: any) {
   return request({
-    url: "/quotation/base/material/MatFiltrationList.do",
+    url: "/quotation/base/matGroup/MatFiltrationList.do",
     method: "get",
     data,
   });

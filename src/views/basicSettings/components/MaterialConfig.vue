@@ -134,7 +134,15 @@
                 <a-table-column title="单位" data-index="baseUom">
                 </a-table-column>
                 <a-table-column title="利润率" data-index="profitRate" />
-
+                <a-table-column title="工艺" data-index="baseUom">
+                  <template #default="{ record }">
+                    <span
+                      ><a @click.stop="handleProcessesClick">{{
+                        record.processes?.length || 0
+                      }}</a></span
+                    >
+                  </template>
+                </a-table-column>
                 <a-table-column title="操作" width="120" align="center">
                   <template #default="{ record }">
                     <div class="flex justify-center gap-1">
@@ -212,6 +220,24 @@
             <a-select-option value="虚拟">虚拟</a-select-option>
           </a-select>
         </a-form-item>
+
+        <a-form-item
+          label="绑定工艺"
+          name="matGroupType"
+          :rules="[{ required: true, message: '绑定工艺' }]"
+        >
+          <a-select
+            v-model:value="newMaterialForm.matGroupType"
+            placeholder="请选择"
+            allow-clear
+            show-search
+          >
+            <a-select-option value="产品">产品</a-select-option>
+            <a-select-option value="材料">材料</a-select-option>
+            <a-select-option value="服务">服务</a-select-option>
+            <a-select-option value="虚拟">虚拟</a-select-option>
+          </a-select>
+        </a-form-item>
         <a-form-item label="备注">
           <a-input
             v-model:value="newMaterialForm.itemMemo"
@@ -228,6 +254,8 @@
       :type="typeMat"
       @updatedList="getMatCodeList"
     />
+
+    <CostBasisTable v-model:visible="isCostBasisTableVisible"></CostBasisTable>
   </div>
 </template>
 
@@ -560,6 +588,13 @@ const customRow = (record: any) => {
       viewRow(record);
     },
   };
+};
+import CostBasisTable from "./CostBasisTableModel.vue";
+const isCostBasisTableVisible = ref();
+const handleProcessesClick = (record: any) => {
+  isCostBasisTableVisible.value = true;
+  // Handle the click event for processes count
+  console.log("Processes clicked for record:", record);
 };
 
 onMounted(() => {

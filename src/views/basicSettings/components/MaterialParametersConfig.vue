@@ -11,10 +11,7 @@
         <p class="text-sm text-gray-500">管理不同物料分类的参数录入模板</p>
       </div>
       <a-space>
-        <a-button
-          type="primary"
-          @click="addRouting"
-        >
+        <a-button type="primary" @click="addRouting">
           <template #icon><PlusOutlined /></template>新增模板
         </a-button>
         <a-button type="primary" @click="saveRouting">
@@ -158,6 +155,21 @@
                     size="small"
                   />
                 </template>
+
+                <template v-if="column.key === 'isShowOnSalesQuotationPage'">
+                  <a-switch
+                    v-model:checked="record.isShowOnSalesQuotationPage"
+                    placeholder="报价页面显示"
+                    size="small"
+                /></template>
+
+                <template v-if="column.key === 'isShowOnCostParameterPage'">
+                  <a-switch
+                    v-model:checked="record.isShowOnCostParameterPage"
+                    placeholder="成本页面显示"
+                    size="small"
+                /></template>
+
                 <!-- 删除操作 -->
                 <template v-if="column.key === 'action'">
                   <a-button
@@ -242,7 +254,8 @@ interface ParameterItem {
   description?: string;
   defaultValue?: any;
   isReadOnly: boolean;
-  options?: string[];
+  isShowOnSalesQuotationPage?: boolean;
+  isShowOnCostParameterPage?: boolean;
 }
 
 interface RoutingTemplate {
@@ -267,9 +280,11 @@ const scrollHeight = computed(() => innerHeight.value - 380);
 
 const paramColumns = [
   { title: "参数名称", key: "matParameterId", width: "20%" },
-  { title: "输入类型", key: "dataType", width: "20%" },
-  { title: "默认值", key: "defaultValue", width: "35%" },
+  { title: "输入类型", key: "dataType", width: "10%" },
+  { title: "默认值", key: "defaultValue", width: "25%" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
+  { title: "报价页面显示", key: "isShowOnSalesQuotationPage", width: "15%", align: "center" },
+  { title: "成本页面显示", key: "isShowOnCostParameterPage", width: "15%", align: "center" },
   { title: "操作", key: "action", width: "10%", align: "center" },
 ];
 
@@ -324,7 +339,8 @@ const addParam = () => {
     dataType: "数字类型",
     isReadOnly: false,
     defaultValue: 1,
-    // options: [],
+    isShowOnSalesQuotationPage: false,
+    isShowOnCostParameterPage: false,
   });
 };
 
