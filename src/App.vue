@@ -12,7 +12,7 @@
 
 <script setup>
 import { computed, onMounted } from "vue";
-import { getSelectApi, getMatBaseUomListApi } from "@/api/quotation";
+import { getSelectApi, getMatBaseUomListApi } from "@/api/quotation/index";
 import { useSelectStore } from "@/stores/select.js";
 const selectStore = useSelectStore();
 
@@ -24,9 +24,11 @@ const getSelect = () => {
     .catch((err) => {
       console.error("Failed to fetch material model options:", err);
     });
-    getMatBaseUomListApi().then((res) => {
+  getMatBaseUomListApi()
+    .then((res) => {
       selectStore.setMatBaseUomOptions(res.list || []);
-    }).catch((err) => {
+    })
+    .catch((err) => {
       console.error("Failed to fetch material base UOM options:", err);
     });
 };

@@ -270,7 +270,7 @@ import {
   listRoutingApi,
   deleteRoutingApi,
   listOperationApi,
-} from "@/api/quotation";
+} from "@/api/quotation/index";
 import { nanoid } from "nanoid";
 
 // 当前选中的工艺 ID
@@ -409,7 +409,9 @@ function deleteRouting() {
   }
 
   // 先找到当前选中项在 routings 中的索引（严格比较 key）
-  const idx = routings.value.findIndex((r: any) => r.key === currentRouting.value.key);
+  const idx = routings.value.findIndex(
+    (r: any) => r.key === currentRouting.value.key
+  );
 
   deleteRoutingApi({ routingId: currentRouting.value.routingId })
     .then(() => {
@@ -434,8 +436,12 @@ function deleteRouting() {
         }
       } else {
         // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
-        routings.value = routings.value.filter((r: any) => r.key !== currentRouting.value.key);
-        activeRoutingId.value = routings.value.length ? routings.value[0].key : null;
+        routings.value = routings.value.filter(
+          (r: any) => r.key !== currentRouting.value.key
+        );
+        activeRoutingId.value = routings.value.length
+          ? routings.value[0].key
+          : null;
       }
     })
     .catch(() => {

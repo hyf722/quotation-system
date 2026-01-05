@@ -139,7 +139,8 @@
                     <span v-for="value in record.routing"
                       ><a @click.stop="handleProcessesClick(value, record)">{{
                         value.routingName
-                      }}</a><span>/</span></span
+                      }}</a
+                      ><span>/</span></span
                     >
                   </template>
                 </a-table-column>
@@ -278,7 +279,7 @@ import {
   deleteMatCodeApi,
   getBaseSelectApi,
   listRoutingApi,
-} from "@/api/quotation";
+} from "@/api/quotation/index";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -609,7 +610,6 @@ const handleProcessesClick = (routingData: any, rowData: any) => {
     record: rowData,
   });
 };
-
 
 const matTypeOption = ref<any>([
   { label: "制造", value: "制造" },

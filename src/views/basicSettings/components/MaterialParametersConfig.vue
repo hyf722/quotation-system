@@ -252,7 +252,7 @@ import {
   listMatModelApi,
   getMatModelApi,
   deleteMatModelApi,
-} from "@/api/quotation";
+} from "@/api/quotation/index";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -290,7 +290,6 @@ const activeRouting = ref<RoutingTemplate>({} as any);
 
 const scrollHeight = computed(() => innerHeight.value - 380);
 
-
 const paramColumns = [
   { title: "参数名称", key: "parameterId", width: "15%" },
   { title: "数据库字段名", key: "fieldId", width: "15%" },
@@ -325,7 +324,11 @@ const fetchOperations = async (selectId?: string) => {
     const res = await listMatModelApi({});
     routings.value = (res?.list || []).map((r: any) => ({
       ...r,
-      key: String(r.parameterGroupId ?? r.parameterGroupId === 0 ? r.parameterGroupId : nanoid()),
+      key: String(
+        r.parameterGroupId ?? r.parameterGroupId === 0
+          ? r.parameterGroupId
+          : nanoid()
+      ),
       parameter: r.parameter || [], // 确保后端返回或初始化参数列表
     }));
     if (selectId) {
@@ -415,7 +418,8 @@ const saveRouting = async () => {
     delete payload?.key;
     const res: any = await saveMatModelApi(payload);
     if (res.code === 0) {
-      const newModelId = res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;
+      const newModelId =
+        res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;
       message.success("保存成功");
       // 直接用 newModelId（转为字符串）刷新并选中
       await fetchOperations(newModelId);
@@ -495,7 +499,9 @@ watch(activeRoutingId, async (newVal) => {
     clearFormula();
     // 如果是已有数据且未加载过详情，请求详情接口
     if (found.parameterGroupId) {
-      const res = await getMatModelApi({ parameterGroupId: found.parameterGroupId });
+      const res = await getMatModelApi({
+        parameterGroupId: found.parameterGroupId,
+      });
       if (res?.list) {
         res.list.parameter = res.list.parameter?.map((item: any) => {
           return {
@@ -606,7 +612,7 @@ const selectedParameterIds = computed(() => {
 });
 
 // 2) 为某一行动态返回带 disabled 属性的 options
-function getFilteredOptions(currentValue:any) {
+function getFilteredOptions(currentValue: any) {
   // 如果候选项为空，直接返回空数组
   const opts =
     matParameterOptionsList && matParameterOptionsList.value
@@ -637,7 +643,7 @@ const fieldOptions = [
   { label: "cv10", value: "cv10" },
 ];
 
-function getFieldOptions(currentValue:any) {
+function getFieldOptions(currentValue: any) {
   return fieldOptions.map((opt) => {
     const isSelectedByOther =
       activeRouting.value.parameter.map((p) => p.fieldId).includes(opt.value) &&

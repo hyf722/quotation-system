@@ -1,0 +1,53 @@
+/*
+ * @Description: 
+ * @Date: 2026-01-05 10:04:10
+ * @LastEditTime: 2026-01-05 10:06:40
+ * @FilePath: \quotation-system\src\api\quotation\mat-group.ts
+ */
+import request from "@/utils/axios.ts";
+
+
+/** 材料分组列表 */
+export function matGroupListApi(params: any) {
+  return request({
+    url: "/quotation/base/matGroup/matGroupList.do",
+    method: "get",
+    params,
+  });
+}
+
+/** 保存材料组 */
+export function saveMatGroupApi(data: any) {
+  return request({
+    url: "/quotation/base/matGroup/saveMatGroup.do",
+    method: "post",
+    data,
+  });
+}
+
+/** 删除材料组 */
+export function deleteMatGroupApi(params: any) {
+  return request({
+    url: "/quotation/base/matGroup/deleteMatGroup.do",
+    method: "get",
+    params,
+  });
+}
+
+/** 材料组树 */
+export function getMatGroupTreeApi(data: any) {
+  return request({
+    url: "/quotation/base/matGroup/MatGroupTree.do",
+    method: "get",
+    data,
+  });
+}
+
+/** 材料过滤列表 */
+export function getMatFiltrationListApi(data: any) {
+  return request({
+    url: "/quotation/base/matGroup/MatFiltrationList.do",
+    method: "get",
+    data,
+  });
+}

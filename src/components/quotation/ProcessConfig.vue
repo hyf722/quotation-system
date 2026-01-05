@@ -30,7 +30,7 @@
             style="width: 200px"
             show-search
             :options="routingOptionsList"
-            @change="routingChange(routing.routingId,index)"
+            @change="routingChange(routing.routingId, index)"
           />
           <small class="text-blue-400 ml-2"
             >(ID: {{ routing.routingId }})</small
@@ -139,7 +139,7 @@ import {
   listRoutingApi,
   deleteRoutingApi,
   listOperationApi,
-} from "@/api/quotation";
+} from "@/api/quotation/index";
 const routingOptionsList = ref([]);
 const fetchRouting = async (refresh = false, id?: any) => {
   const res = await listRoutingApi({});
@@ -152,8 +152,8 @@ const fetchRouting = async (refresh = false, id?: any) => {
 // 计算当前工艺总成本
 const totalProcessCost = computed(() => {
   let sum = 0;
-  product.customProcesses?.forEach((routing:any) => {
-    routing.operationJson?.forEach((op:any) => {
+  product.customProcesses?.forEach((routing: any) => {
+    routing.operationJson?.forEach((op: any) => {
       sum += Number(op.defaultPrice) || 0;
     });
   });
@@ -170,7 +170,7 @@ const handleAddRouting = () => {
   });
 };
 
-const handleDeleteRouting = (index:any) => {
+const handleDeleteRouting = (index: any) => {
   Modal.confirm({
     title: "确认删除",
     content: "确定要删除该主工序及其下所有子工序吗？",
@@ -180,24 +180,21 @@ const handleDeleteRouting = (index:any) => {
   });
 };
 
-
-function routingChange(routingId:any, index:any) {
+function routingChange(routingId: any, index: any) {
   const selected = routingOptionsList.value.find(
-    (item:any) => item.value === routingId
+    (item: any) => item.value === routingId
   );
   if (!selected) return;
 
   // 获取该 Routing 下的操作列表
-  getRoutingApi({ routingId }).then((res:any) => {
+  getRoutingApi({ routingId }).then((res: any) => {
     // product.customProcesses[index].routingName = selected.label;
-    product.customProcesses[index].operationJson = res.list.map(
-      (op: any) => ({
-        operationId: op.operationId,
-        operationName: op.operationName,
-        defaultPrice: op.defaultPrice || 0,
-        conditionJson: op.conditionJson || [],
-      })
-    );
+    product.customProcesses[index].operationJson = res.list.map((op: any) => ({
+      operationId: op.operationId,
+      operationName: op.operationName,
+      defaultPrice: op.defaultPrice || 0,
+      conditionJson: op.conditionJson || [],
+    }));
   });
 }
 

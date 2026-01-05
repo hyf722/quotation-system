@@ -58,7 +58,7 @@
 import { ref, watch } from "vue";
 import { message } from "ant-design-vue";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons-vue";
-import { getCostBaseListApi, getCostBaseSaveApi } from "@/api/quotation";
+import { getCostBaseListApi, getCostBaseSaveApi } from "@/api/quotation/index";
 
 /** 弹窗可控 */
 const props = defineProps<{ visible: boolean; record: any; routing: any }>();

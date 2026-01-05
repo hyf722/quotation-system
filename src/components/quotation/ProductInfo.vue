@@ -47,7 +47,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { BankOutlined } from "@ant-design/icons-vue";
-import { getMatFiltrationListApi, getReadApi } from "@/api/quotation";
+import { getMatFiltrationListApi, getReadApi } from "@/api/quotation/index";
 import { map } from "xe-utils";
 const props = defineProps({
   productIndex: { type: Number, required: true },
