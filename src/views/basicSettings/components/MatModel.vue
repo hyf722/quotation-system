@@ -188,7 +188,7 @@
               </a-select>
             </template>
           </a-table-column>
-          <a-table-column title="数据库字段名" data-index="fieldId">
+          <!-- <a-table-column title="数据库字段名" data-index="fieldId">
             <template #default="{ record }">
               <a-select
                 v-model:value="record.fieldId"
@@ -200,7 +200,7 @@
                 allow-clear
               />
             </template>
-          </a-table-column>
+          </a-table-column> -->
 
           <a-table-column title="输入类型" data-index="type">
             <template #default="{ record }">
@@ -488,8 +488,8 @@ import {
 import { message } from "ant-design-vue";
 import {
   listRoutingApi,
-  listMatModelApi,
-  getMatModelApi,
+  parameterGroupListApi,
+  getParameterGroupApi,
   saveMatCodeApi,
   getMatCodeApi,
   getMatFiltrationListApi,
@@ -573,7 +573,7 @@ const handleAddNewMat = (isNext: any) => {
 };
 const matMatModeOption = ref<any>([]);
 function getMatMatModeOption() {
-  listMatModelApi().then((res: any) => {
+  parameterGroupListApi().then((res: any) => {
     matMatModeOption.value = res.list.map((item: any) => ({
       ...item,
       label: item.modelName,
@@ -649,7 +649,7 @@ watch(
   () => matForm.value.modelId,
   (newVal) => {
     if (newVal) {
-      getMatModelApi({ modelId: newVal }).then((res: any) => {
+      getParameterGroupApi({ modelId: newVal }).then((res: any) => {
         parameter.value =
           res.list.parameter.map((item: any) => {
             return {

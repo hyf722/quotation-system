@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:03:25
- * @LastEditTime: 2026-01-05 10:03:33
+ * @LastEditTime: 2026-01-05 11:47:21
  * @FilePath: \quotation-system\src\api\quotation\parameter-group.ts
  */
 import request from "@/utils/axios.ts";
@@ -17,7 +17,7 @@ export function getSelectApi(data: any) {
 }
 
 /** 材料模型列表 */
-export function listMatModelApi(params: any) {
+export function parameterGroupListApi(params: any) {
   return request({
     url: "/quotation/base/parameterGroup/list.do",
     method: "get",
@@ -26,7 +26,7 @@ export function listMatModelApi(params: any) {
 }
 
 /** 保存材料模型 */
-export function saveMatModelApi(data: any) {
+export function parameterGroupSaveModelApi(data: any) {
   return request({
     url: "/quotation/base/parameterGroup/saveModel.do",
     method: "post",
@@ -35,7 +35,7 @@ export function saveMatModelApi(data: any) {
 }
 
 /** 获取材料模型 */
-export function getMatModelApi(params: any) {
+export function getParameterGroupApi(params: any) {
   return request({
     url: "/quotation/base/parameterGroup/get.do",
     method: "get",
@@ -44,7 +44,7 @@ export function getMatModelApi(params: any) {
 }
 
 /** 删除材料模型 */
-export function deleteMatModelApi(params: any) {
+export function deleteParameterGroupApi(params: any) {
   return request({
     url: "/quotation/base/parameterGroup/delete.do",
     method: "get",

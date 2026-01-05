@@ -248,10 +248,10 @@ import {
 } from "@ant-design/icons-vue";
 import { nanoid } from "nanoid";
 import {
-  saveMatModelApi,
-  listMatModelApi,
-  getMatModelApi,
-  deleteMatModelApi,
+  parameterGroupSaveModelApi,
+  parameterGroupListApi,
+  getParameterGroupApi,
+  deleteParameterGroupApi,
 } from "@/api/quotation/index";
 
 import { useSelectStore } from "@/stores/select";
@@ -292,7 +292,7 @@ const scrollHeight = computed(() => innerHeight.value - 380);
 
 const paramColumns = [
   { title: "参数名称", key: "parameterId", width: "15%" },
-  { title: "数据库字段名", key: "fieldId", width: "15%" },
+  // { title: "数据库字段名", key: "fieldId", width: "15%" },
   { title: "输入类型", key: "dataType", width: "10%" },
   { title: "默认值", key: "defaultValue", width: "15%" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
@@ -321,7 +321,7 @@ onUnmounted(() => window.removeEventListener("resize", updateHeight));
 // 获取列表
 const fetchOperations = async (selectId?: string) => {
   try {
-    const res = await listMatModelApi({});
+    const res = await parameterGroupListApi({});
     routings.value = (res?.list || []).map((r: any) => ({
       ...r,
       key: String(
@@ -382,7 +382,7 @@ const deleteParam = (record: ParameterItem, index: number) => {
     onOk() {
       activeRouting.value?.parameter.splice(index, 1);
       if (record.parameterGroupId) {
-        deleteMatModelApi({
+        deleteParameterGroupApi({
           parameterGroupId: activeRouting.value?.parameterGroupId,
           parameterId: record.parameterId,
         })
@@ -416,7 +416,7 @@ const saveRouting = async () => {
       fieldId: param.fieldId,
     }));
     delete payload?.key;
-    const res: any = await saveMatModelApi(payload);
+    const res: any = await parameterGroupSaveModelApi(payload);
     if (res.code === 0) {
       const newModelId =
         res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;
@@ -451,7 +451,7 @@ const deleteRouting = () => {
       const idx = routings.value.findIndex(
         (r: any) => r.key === activeRouting.value.key
       );
-      const res: any = await deleteMatModelApi({
+      const res: any = await deleteParameterGroupApi({
         parameterGroupId: activeRouting.value?.parameterGroupId,
       });
       if (res.code === 0) {
@@ -499,7 +499,7 @@ watch(activeRoutingId, async (newVal) => {
     clearFormula();
     // 如果是已有数据且未加载过详情，请求详情接口
     if (found.parameterGroupId) {
-      const res = await getMatModelApi({
+      const res = await getParameterGroupApi({
         parameterGroupId: found.parameterGroupId,
       });
       if (res?.list) {
