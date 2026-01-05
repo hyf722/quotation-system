@@ -136,10 +136,10 @@
                 <a-table-column title="利润率" data-index="profitRate" />
                 <a-table-column title="工艺" data-index="baseUom">
                   <template #default="{ record }">
-                    <span
-                      ><a @click.stop="handleProcessesClick">{{
-                        record.processes?.length || 0
-                      }}</a></span
+                    <span v-for="value in record.routing"
+                      ><a @click.stop="handleProcessesClick(value, record)">{{
+                        value.routingName
+                      }}</a><span>/</span></span
                     >
                   </template>
                 </a-table-column>
@@ -213,29 +213,24 @@
             placeholder="请选择"
             allow-clear
             show-search
+            :options="matTypeOption"
           >
-            <a-select-option value="产品">产品</a-select-option>
-            <a-select-option value="材料">材料</a-select-option>
-            <a-select-option value="服务">服务</a-select-option>
-            <a-select-option value="虚拟">虚拟</a-select-option>
           </a-select>
         </a-form-item>
 
         <a-form-item
           label="绑定工艺"
-          name="matGroupType"
+          name="routingJson"
           :rules="[{ required: true, message: '绑定工艺' }]"
         >
           <a-select
-            v-model:value="newMaterialForm.matGroupType"
+            v-model:value="newMaterialForm.routingJson"
             placeholder="请选择"
+            mode="multiple"
             allow-clear
             show-search
+            :options="routingOption"
           >
-            <a-select-option value="产品">产品</a-select-option>
-            <a-select-option value="材料">材料</a-select-option>
-            <a-select-option value="服务">服务</a-select-option>
-            <a-select-option value="虚拟">虚拟</a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="备注">
@@ -255,7 +250,11 @@
       @updatedList="getMatCodeList"
     />
 
-    <CostBasisTable v-model:visible="isCostBasisTableVisible"></CostBasisTable>
+    <CostBasisTable
+      v-model:visible="isCostBasisTableVisible"
+      :record="currentRecord"
+      :routing="currentRouting"
+    ></CostBasisTable>
   </div>
 </template>
 
@@ -277,6 +276,8 @@ import {
   matCodeListApi,
   getMatCodeApi,
   deleteMatCodeApi,
+  getBaseSelectApi,
+  listRoutingApi,
 } from "@/api/quotation";
 
 import { useSelectStore } from "@/stores/select";
@@ -301,6 +302,7 @@ const newMaterialForm = reactive({
   rowId: "",
   parentRowId: "",
   matGroupType: "产品",
+  routingJson: [],
 });
 
 // 原始数据列表（由 API 返回）
@@ -455,6 +457,7 @@ const editMatGroup = () => {
   newMaterialForm.rowId = node.rowId;
   newMaterialForm.parentRowId = node.parentRowId;
   newMaterialForm.matGroupType = node.matGroupType || "产品";
+  newMaterialForm.routingJson = node.routing || [];
   isAddModalVisible.value = true;
 };
 
@@ -504,6 +507,7 @@ const submitNewMaterial = (matGroup?: any) => {
     parentRowId: newMaterialForm.parentRowId || "",
     matGroupType: newMaterialForm.matGroupType,
     rowId: newMaterialForm.rowId || "",
+    routingJson: newMaterialForm.routingJson,
   };
   if (activeMaterial.value) {
     payload.parentRowId = activeMaterial.value.rowId;
@@ -591,14 +595,49 @@ const customRow = (record: any) => {
 };
 import CostBasisTable from "./CostBasisTableModel.vue";
 const isCostBasisTableVisible = ref();
-const handleProcessesClick = (record: any) => {
+
+const currentRouting = ref<any>(null);
+const currentRecord = ref<any>(null);
+
+const handleProcessesClick = (routingData: any, rowData: any) => {
+  currentRouting.value = routingData;
+  currentRecord.value = rowData;
   isCostBasisTableVisible.value = true;
-  // Handle the click event for processes count
-  console.log("Processes clicked for record:", record);
+
+  console.log("Processes clicked:", {
+    routing: routingData,
+    record: rowData,
+  });
 };
+
+
+const matTypeOption = ref<any>([
+  { label: "制造", value: "制造" },
+  { label: "采购", value: "采购" },
+  { label: "委外", value: "委外" },
+]);
+
+async function getBaseSelect() {
+  const res = await getBaseSelectApi();
+  matTypeOption.value = res.list;
+}
+
+const routingOption = ref<any>([]);
+async function getRoutingList() {
+  listRoutingApi({}).then((res: any) => {
+    routingOption.value = res.list.map((item: any) => {
+      return {
+        label: item.routingName,
+        value: item.routingId,
+      };
+    });
+  });
+}
 
 onMounted(() => {
   getMatGroupList();
+  getBaseSelect();
+  getRoutingList();
 });
 </script>
 

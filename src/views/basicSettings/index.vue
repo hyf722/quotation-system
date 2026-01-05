@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2025-12-30 08:53:46
+ * @LastEditTime: 2026-01-05 09:49:31
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
@@ -22,7 +22,9 @@
         </a-tab-pane>
         <a-tab-pane key="settings" tab="物料参数配置">
           <MaterialParametersConfig />
-          <!-- <SystemSettings /> -->
+        </a-tab-pane>
+        <a-tab-pane key="dropdown" tab="下拉配置">
+          <DropdownConfig />
         </a-tab-pane>
       </a-tabs>
     </div>
@@ -37,6 +39,7 @@ import ProcessCostConfig from "./components/ProcessCostConfig.vue";
 import ProductCreate from "./components/ProductCreate.vue";
 import OperationsConfig from "./components/OperationsConfig.vue";
 import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
+import DropdownConfig from "./components/DropdownConfig.vue";
 
 // 默认选中标签页
 const activeKey = ref("material");

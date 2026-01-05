@@ -88,10 +88,7 @@
                 </a-form-item>
               </a-col>
               <a-col :span="6">
-                <a-form-item
-                  label="关联工艺"
-                  name="routingJson"
-                >
+                <a-form-item label="关联工艺" name="routingJson">
                   <a-select
                     v-model:value="activeRouting.routingJson"
                     style="width: 100%"
@@ -194,7 +191,7 @@
               <a-table-column title="取值条件" width="150px">
                 <template #default="{ record }">
                   <a-select
-                    v-model:value="record.fromMatParameterId"
+                    v-model:value="record.fromParameterId"
                     size="small"
                     style="width: 100%"
                     :options="matParameterOptionsList"
@@ -257,7 +254,7 @@
               <a-table-column title="计量单位" width="120px">
                 <template #default="{ record }">
                   <a-select
-                    v-model:value="record.toMatParameterId"
+                    v-model:value="record.toParameterId"
                     size="small"
                     class="w-full"
                     :options="matParameterOptionsList"
@@ -370,11 +367,11 @@ const tableHeight = computed(() => innerHeight.value - 385);
 interface ConditionRule {
   rowKey?: string;
   conditionName: string;
-  fromMatParameterId: number;
+  fromParameterId: number;
   conFlag: string;
   startValue: number;
   endValue: number;
-  toMatParameterId: string;
+  toParameterId: string;
   digit: number;
   price: number;
   amount: number;
@@ -411,11 +408,11 @@ const addRouting = () => {
 const addCondition = (op: Routing) => {
   op.condition.push({
     conditionName: "",
-    fromMatParameterId: 1,
+    fromParameterId: 1,
     conFlag: ">",
     startValue: 0,
     endValue: 0,
-    toMatParameterId: 1,
+    toParameterId: 1,
     digit: 1,
     price: 0,
     amount: 0,
@@ -438,25 +435,24 @@ const removeCondition = (list: ConditionRule[], record: any) => {
   });
 };
 const formRef = ref();
-const saveRouting = () => {
+const saveRouting = async () => {
   const payload: any = activeRouting.value;
   delete payload?.key;
   try {
-    formRef.value
-      .validate()
-      .then(() => {
-        saveOperationApi(payload).then((res: any) => {
-          if (res.code === 0) {
-            message.success(res.msg);
-            fetchOperations(true, res.list?.operationId);
-          } else {
-            message.error(res.msg);
-          }
-        });
-      })
-      .catch(() => {
-        message.warning("请完善工序信息后再保存");
-      });
+    const is = await formRef.value.validate();
+    if (!is) {
+      message.warning("请完善工序信息后再保存");
+      return;
+    }
+    const res: any = await saveOperationApi(payload);
+    if (res.code === 0) {
+      const newId = res.list?.operationId ?? activeRouting.value?.operationId;
+      message.success(res.msg);
+
+      await fetchOperations(true, String(newId));
+    } else {
+      message.error(res.msg);
+    }
   } catch {
     message.error("保存失败");
   }
@@ -466,35 +462,68 @@ const deleteRouting = () => {
     message.warning("请先选择要删除的工序");
     return;
   }
+  if (activeRouting.value.operationId) {
+  }
+  const idx = routings.value.findIndex(
+    (r: any) => r.key === activeRouting.value.key
+  );
   deleteOperationApi({ operationId: activeRoutingId.value }).then(
     (res: any) => {
       if (res.code === 0) {
         message.success(res.msg);
-        fetchOperations();
+
+        if (idx >= 0) {
+          // 移除指定索引项
+          routings.value.splice(idx, 1);
+
+          // 计算新的选中索引：优先选原位置的下一项 (same idx)，若不存在则选前一项 (idx-1)
+          let newIndex: number;
+          if (idx < routings.value.length) {
+            newIndex = idx; // 删除后原下一个项现在位于 idx
+          } else {
+            newIndex = routings.value.length - 1; // 取最后一项（可能是前一项）
+          }
+
+          if (newIndex >= 0) {
+            activeRoutingId.value = routings.value[newIndex].key;
+          } else {
+            activeRoutingId.value = null;
+          }
+        } else {
+          // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
+          routings.value = routings.value.filter(
+            (r: any) => r.key !== activeRouting.value.key
+          );
+          activeRoutingId.value = routings.value.length
+            ? routings.value[0].key
+            : null;
+        }
       } else {
         message.error(res.msg);
       }
     }
   );
 };
-const fetchOperations = async (refresh = false, id?: any) => {
+const fetchOperations = async (refresh = false, selectId?: any) => {
   const res = await listOperationApi({});
   routings.value = await (res?.list || []).map((r: any) => ({
     ...r,
-    key: r.operationId,
+    key: String(
+      r.operationId ?? r.operationId === 0 ? r.operationId : nanoid()
+    ),
     condition: (r.condition || []).map((c: any) => ({
       ...c,
       rowKey: nanoid(),
     })),
   }));
-  if (refresh) {
-    activeRoutingId.value = id;
+  if (selectId) {
+    activeRoutingId.value = String(selectId);
     return;
   }
-  activeRoutingId.value = routings.value[0]?.operationId;
+  activeRoutingId.value = routings.value[0]?.key;
 };
 
-watch(activeRoutingId, (newVal) => {
+watch(activeRoutingId, async (newVal) => {
   if (!newVal) return;
 
   // 先按 key 查（UI 行为）
@@ -507,14 +536,17 @@ watch(activeRoutingId, (newVal) => {
 
     // 只有已有 operationId 才请求接口
     if (localRouting.operationId) {
-      getOperationApi({ operationId: localRouting.operationId }).then(
-        (res: any) => {
-          activeRouting.value = {
-            ...localRouting,
-            ...res.list,
-          };
-        }
-      );
+      const res = await getOperationApi({
+        operationId: localRouting.operationId,
+      });
+
+      if (res?.list) {
+        activeRouting.value = {
+          ...localRouting,
+          ...res.list,
+          key: String(res.list.operationId ?? localRouting.key),
+        };
+      }
     }
   }
 });

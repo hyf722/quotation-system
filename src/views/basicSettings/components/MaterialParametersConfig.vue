@@ -22,7 +22,7 @@
           danger
           ghost
           @click="deleteRouting"
-          v-if="activeRouting?.matModelId"
+          v-if="activeRouting?.parameterGroupId"
         >
           <template #icon><DeleteOutlined /></template>删除模板
         </a-button>
@@ -46,10 +46,10 @@
                   @click="activeRoutingId = item.key"
                 >
                   <div class="font-medium text-gray-800">
-                    {{ item.matModelName || "未命名模板" }}
+                    {{ item.parameterGroupName || "未命名模板" }}
                   </div>
                   <div class="text-xs text-gray-400 mt-1">
-                    ID: {{ item.matModelId || "待生成" }}
+                    ID: {{ item.parameterGroupId || "待生成" }}
                   </div>
                 </div>
               </template>
@@ -75,11 +75,11 @@
                 <a-col :span="12">
                   <a-form-item
                     label="模板名称"
-                    name="matModelName"
+                    name="parameterGroupName"
                     :rules="[{ required: true, message: '请输入模板名称' }]"
                   >
                     <a-input
-                      v-model:value="activeRouting.matModelName"
+                      v-model:value="activeRouting.parameterGroupName"
                       placeholder="如：铝板参数模板"
                     />
                   </a-form-item>
@@ -99,7 +99,7 @@
             </div>
 
             <a-table
-              :data-source="activeRouting.matParameter"
+              :data-source="activeRouting.parameter"
               :columns="paramColumns"
               :pagination="false"
               size="small"
@@ -108,17 +108,29 @@
             >
               <template #bodyCell="{ column, record, index }">
                 <!-- 参数名称 -->
-                <template v-if="column.key === 'matParameterId'">
+                <template v-if="column.key === 'parameterId'">
                   <a-select
-                    v-model:value="record.matParameterId"
+                    v-model:value="record.parameterId"
                     size="small"
                     style="width: 100%"
                     show-search
-                    :options="matParameterOptionsList"
+                    :options="getFilteredOptions(record.parameterId)"
+                    placeholder="请选择参数"
+                    allow-clear
                   >
                   </a-select>
                 </template>
-
+                <template v-if="column.key === 'fieldId'">
+                  <a-select
+                    v-model:value="record.fieldId"
+                    size="small"
+                    class="w-full"
+                    show-search
+                    placeholder="请选择数据库字段名"
+                    :options="getFieldOptions(record.fieldId)"
+                  >
+                  </a-select>
+                </template>
                 <!-- 类型选择 -->
                 <template v-if="column.key === 'dataType'">
                   <a-select
@@ -137,7 +149,7 @@
                 <template v-if="column.key === 'defaultValue'">
                   <a-form-item
                     :rules="[{ required: true, message: '请输入默认值' }]"
-                    :name="['matParameter', index, 'defaultValue']"
+                    :name="['parameter', index, 'defaultValue']"
                     :no-style="true"
                   >
                     <a-input-number
@@ -248,21 +260,22 @@ const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
 /* -------------------- 接口定义 -------------------- */
 interface ParameterItem {
-  matModelId?: string;
-  matParameterId: number;
+  parameterGroupId?: string;
+  parameterId: number;
   dataType: string;
   description?: string;
   defaultValue?: any;
   isReadOnly: boolean;
   isShowOnSalesQuotationPage?: boolean;
   isShowOnCostParameterPage?: boolean;
+  fieldId?: string;
 }
 
 interface RoutingTemplate {
-  matModelId?: string;
-  matModelName: string;
+  parameterGroupId?: string;
+  parameterGroupName: string;
   // operationType: number;
-  matParameter: ParameterItem[];
+  parameter: ParameterItem[];
   formulaReality?: string;
   formulaShow?: string;
   key: string;
@@ -272,19 +285,30 @@ interface RoutingTemplate {
 const formRef = ref();
 const innerHeight = ref(window.innerHeight);
 const routings = ref<RoutingTemplate[]>([]);
-const activeRoutingId = ref<string>();
+const activeRoutingId = ref<any>();
 const activeRouting = ref<RoutingTemplate>({} as any);
-const tempActiveRoutingId = ref<string>();
 
 const scrollHeight = computed(() => innerHeight.value - 380);
 
+
 const paramColumns = [
-  { title: "参数名称", key: "matParameterId", width: "20%" },
+  { title: "参数名称", key: "parameterId", width: "15%" },
+  { title: "数据库字段名", key: "fieldId", width: "15%" },
   { title: "输入类型", key: "dataType", width: "10%" },
-  { title: "默认值", key: "defaultValue", width: "25%" },
+  { title: "默认值", key: "defaultValue", width: "15%" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
-  { title: "报价页面显示", key: "isShowOnSalesQuotationPage", width: "15%", align: "center" },
-  { title: "成本页面显示", key: "isShowOnCostParameterPage", width: "15%", align: "center" },
+  {
+    title: "报价页面显示",
+    key: "isShowOnSalesQuotationPage",
+    width: "15%",
+    align: "center",
+  },
+  {
+    title: "成本页面显示",
+    key: "isShowOnCostParameterPage",
+    width: "15%",
+    align: "center",
+  },
   { title: "操作", key: "action", width: "10%", align: "center" },
 ];
 
@@ -295,20 +319,17 @@ onMounted(() => {
   fetchOperations();
 });
 onUnmounted(() => window.removeEventListener("resize", updateHeight));
-
-/* -------------------- 核心业务方法 -------------------- */
-
 // 获取列表
 const fetchOperations = async (selectId?: string) => {
   try {
     const res = await listMatModelApi({});
     routings.value = (res?.list || []).map((r: any) => ({
       ...r,
-      key: r.matModelId,
-      matParameter: r.matParameter || [], // 确保后端返回或初始化参数列表
+      key: String(r.parameterGroupId ?? r.parameterGroupId === 0 ? r.parameterGroupId : nanoid()),
+      parameter: r.parameter || [], // 确保后端返回或初始化参数列表
     }));
     if (selectId) {
-      activeRoutingId.value = tempActiveRoutingId.value;
+      activeRoutingId.value = String(selectId);
     } else if (routings.value.length > 0) {
       activeRoutingId.value = routings.value[0].key;
     }
@@ -322,9 +343,9 @@ const fetchOperations = async (selectId?: string) => {
 const addRouting = () => {
   const tempId = "TMP_" + nanoid(8);
   const newTemplate: RoutingTemplate = {
-    matModelName: "新参数模板",
+    parameterGroupName: "新参数模板",
     // operationType: 1,
-    matParameter: [],
+    parameter: [],
     key: tempId,
   };
   routings.value.push(newTemplate);
@@ -334,13 +355,14 @@ const addRouting = () => {
 // 新增参数项
 const addParam = () => {
   if (!activeRouting.value) return;
-  activeRouting.value.matParameter.push({
-    matParameterId: 1,
+  activeRouting.value.parameter.push({
+    parameterId: getFilteredOptions(0).find((f) => !f.disabled)?.value,
     dataType: "数字类型",
     isReadOnly: false,
     defaultValue: 1,
     isShowOnSalesQuotationPage: false,
     isShowOnCostParameterPage: false,
+    fieldId: getFieldOptions(0).find((f) => !f.disabled)?.value,
   });
 };
 
@@ -355,11 +377,11 @@ const deleteParam = (record: ParameterItem, index: number) => {
       return;
     },
     onOk() {
-      activeRouting.value?.matParameter.splice(index, 1);
-      if (record.matModelId) {
+      activeRouting.value?.parameter.splice(index, 1);
+      if (record.parameterGroupId) {
         deleteMatModelApi({
-          matModelId: activeRouting.value?.matModelId,
-          matParameterId: record.matParameterId,
+          parameterGroupId: activeRouting.value?.parameterGroupId,
+          parameterId: record.parameterId,
         })
           .then((res: any) => {
             message.success(res.msg);
@@ -379,20 +401,24 @@ const saveRouting = async () => {
   try {
     await formRef.value.validate();
     const payload: any = { ...activeRouting.value };
-    payload.matParameter = payload.matParameter.map((param: any) => ({
-      matParameterId: param.matParameterId,
+    payload.parameter = payload.parameter.map((param: any) => ({
+      parameterId: param.parameterId,
       dataType: param.dataType,
       description: param.description,
       defaultValue: param.defaultValue,
       isReadOnly: param.isReadOnly ? 1 : 0,
       options: param.options,
+      isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
+      isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
+      fieldId: param.fieldId,
     }));
     delete payload?.key;
     const res: any = await saveMatModelApi(payload);
     if (res.code === 0) {
-      tempActiveRoutingId.value = res.list?.matModelId;
+      const newModelId = res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;
       message.success("保存成功");
-      fetchOperations(res.list?.matModelId || activeRouting.value.matModelId);
+      // 直接用 newModelId（转为字符串）刷新并选中
+      await fetchOperations(newModelId);
     }
   } catch (error) {
     message.warning("保存失败");
@@ -401,11 +427,11 @@ const saveRouting = async () => {
 
 // 删除模板
 const deleteRouting = () => {
-  if (!activeRouting.value?.matModelId) {
-    // 如果是还没保存到后端的，直接从本地列表移除
+  if (!activeRouting.value?.parameterGroupId) {
     const idx = routings.value.findIndex(
-      (r) => r.key === activeRoutingId.value
+      (r: any) => r.key === activeRouting.value.key
     );
+    // 如果是还没保存到后端的，直接从本地列表移除
     routings.value.splice(idx, 1);
     activeRoutingId.value = routings.value[0]?.key;
     return;
@@ -418,12 +444,39 @@ const deleteRouting = () => {
     cancelText: "取消",
     okText: "删除",
     async onOk() {
+      const idx = routings.value.findIndex(
+        (r: any) => r.key === activeRouting.value.key
+      );
       const res: any = await deleteMatModelApi({
-        matModelId: activeRouting.value?.matModelId,
+        parameterGroupId: activeRouting.value?.parameterGroupId,
       });
       if (res.code === 0) {
-        message.success("模板已删除");
-        fetchOperations();
+        if (idx >= 0) {
+          // 移除指定索引项
+          routings.value.splice(idx, 1);
+
+          // 计算新的选中索引：优先选原位置的下一项 (same idx)，若不存在则选前一项 (idx-1)
+          let newIndex: number;
+          if (idx < routings.value.length) {
+            newIndex = idx; // 删除后原下一个项现在位于 idx
+          } else {
+            newIndex = routings.value.length - 1; // 取最后一项（可能是前一项）
+          }
+
+          if (newIndex >= 0) {
+            activeRoutingId.value = routings.value[newIndex].key;
+          } else {
+            activeRoutingId.value = null;
+          }
+        } else {
+          // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
+          routings.value = routings.value.filter(
+            (r: any) => r.key !== activeRouting.value.key
+          );
+          activeRoutingId.value = routings.value.length
+            ? routings.value[0].key
+            : null;
+        }
       }
     },
   });
@@ -441,10 +494,10 @@ watch(activeRoutingId, async (newVal) => {
     activeRouting.value = found;
     clearFormula();
     // 如果是已有数据且未加载过详情，请求详情接口
-    if (found.matModelId) {
-      const res = await getMatModelApi({ matModelId: found.matModelId });
+    if (found.parameterGroupId) {
+      const res = await getMatModelApi({ parameterGroupId: found.parameterGroupId });
       if (res?.list) {
-        res.list.matParameter = res.list.matParameter?.map((item: any) => {
+        res.list.parameter = res.list.parameter?.map((item: any) => {
           return {
             ...item,
             isReadOnly: item.isReadOnly === 1 ? true : false,
@@ -453,6 +506,7 @@ watch(activeRoutingId, async (newVal) => {
         activeRouting.value = {
           ...found,
           ...res.list,
+          key: String(res.list.parameterGroupId ?? found.key),
         };
       }
     }
@@ -467,7 +521,7 @@ const computationalFormulaDisplay = ref("");
 
 const displayParamOptions = computed<Array<{ label: string; value: string }>>(
   () => {
-    if (!activeRouting.value?.matParameter?.length) return [];
+    if (!activeRouting.value?.parameter?.length) return [];
 
     const optionMap = new Map(
       matParameterOptionsList.value.map((o: any) => [
@@ -476,8 +530,8 @@ const displayParamOptions = computed<Array<{ label: string; value: string }>>(
       ])
     );
 
-    return activeRouting.value.matParameter
-      .map((p: any) => optionMap.get(p.matParameterId))
+    return activeRouting.value.parameter
+      .map((p: any) => optionMap.get(p.parameterId))
       .filter(Boolean) as Array<{ label: string; value: string }>;
   }
 );
@@ -541,6 +595,58 @@ function removeLastFormulaToken() {
 function clearFormula() {
   computationalFormulaExpression.value = "";
   computationalFormulaDisplay.value = "";
+}
+
+const selectedParameterIds = computed(() => {
+  if (!activeRouting.value?.parameter || !activeRouting.value?.parameter)
+    return [];
+  return activeRouting.value.parameter
+    .map((r) => r.parameterId)
+    .filter((id) => id !== undefined && id !== null && id !== "");
+});
+
+// 2) 为某一行动态返回带 disabled 属性的 options
+function getFilteredOptions(currentValue:any) {
+  // 如果候选项为空，直接返回空数组
+  const opts =
+    matParameterOptionsList && matParameterOptionsList.value
+      ? matParameterOptionsList.value
+      : [];
+  // 返回新的 options 数组，每次根据 selectedParameterIds 判断 disabled
+  return opts.map((opt) => {
+    const isSelectedByOther =
+      selectedParameterIds.value.includes(opt.value) &&
+      opt.value !== currentValue;
+    return {
+      ...opt,
+      disabled: !!isSelectedByOther,
+    };
+  });
+}
+
+const fieldOptions = [
+  { label: "cv1", value: "cv1" },
+  { label: "cv2", value: "cv2" },
+  { label: "cv3", value: "cv3" },
+  { label: "cv4", value: "cv4" },
+  { label: "cv5", value: "cv5" },
+  { label: "cv6", value: "cv6" },
+  { label: "cv7", value: "cv7" },
+  { label: "cv8", value: "cv8" },
+  { label: "cv9", value: "cv9" },
+  { label: "cv10", value: "cv10" },
+];
+
+function getFieldOptions(currentValue:any) {
+  return fieldOptions.map((opt) => {
+    const isSelectedByOther =
+      activeRouting.value.parameter.map((p) => p.fieldId).includes(opt.value) &&
+      opt.value !== currentValue;
+    return {
+      ...opt,
+      disabled: !!isSelectedByOther,
+    };
+  });
 }
 </script>
 

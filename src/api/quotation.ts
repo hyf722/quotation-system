@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2025-12-23 17:44:11
- * @LastEditTime: 2025-12-30 17:35:25
+ * @LastEditTime: 2026-01-04 14:18:42
  * @FilePath: \quotation-system\src\api\quotation.ts
  */
 import request from '../utils/axios';
@@ -359,5 +359,33 @@ export function getMatCodeSelectApi(params: any) {
     url: "/quotation/base/material/matCodeSelect.do",
     method: "get",
     params,
+  });
+}
+
+
+export function getBaseSelectApi(params: any) {
+  return request({
+    url: "/quotation/base/material/getBaseSelect.do",
+    method: "get",
+    params,
+  });
+}
+
+
+
+export function getCostBaseListApi(params: any) {
+  return request({
+    url: "/quotation/base/costBase/list.do",
+    method: "get",
+    params,
+  });
+}
+
+
+export function getCostBaseSaveApi(data: any) {
+  return request({
+    url: "/quotation/base/costBase/save.do",
+    method: "post",
+    data,
   });
 }

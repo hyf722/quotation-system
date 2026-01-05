@@ -104,7 +104,12 @@
                 <PlusOutlined /> 添加工序
               </a-button>
             </div>
-            <div :style="{ maxHeight: tableHeight -180 + 'px', overflowY: 'auto' }">
+            <div
+              :style="{
+                maxHeight: tableHeight - 180 + 'px',
+                overflowY: 'auto',
+              }"
+            >
               <div
                 v-for="(op, opIndex) in currentRouting.advanced"
                 :key="op.operationId"
@@ -372,7 +377,7 @@ const removeOperation = (index: number, op: any) => {
 
 const formRef = ref();
 
-const saveRouting = () => {
+const saveRouting = async () => {
   const payload = {
     ...currentRouting.value,
     advanced: currentRouting.value.advanced.map((op: any) => ({
@@ -385,60 +390,74 @@ const saveRouting = () => {
   };
   delete payload.key; // 删除本地 key 字段
 
-  formRef.value
-    .validate()
-    .then(() => {
-      saveRoutingApi(payload)
-        .then((res) => {
-          message.success("工艺保存成功");
-          // 重新获取列表，确保数据同步
-          fetchRouting(true, payload.routingId);
-        })
-        .catch((err) => {
-          message.error(err);
-        });
-    })
-    .catch((error) => {
-      console.log("error", error);
-      message.error("表单验证失败，请检查输入项");
-    });
+  const is = await formRef.value.validate();
+  if (!is) return;
+
+  const res: any = await saveRoutingApi(payload);
+  if (res.code === 0) {
+    const newModelId = res.list?.routingId ?? currentRouting.value.routingId;
+    message.success(res.msg);
+    // 重新获取列表，确保数据同步
+    await fetchRouting(true, newModelId);
+  }
 };
 
 function deleteRouting() {
   if (!currentRouting.value || !currentRouting.value.routingId) {
-    message.error("请选择要删除的工艺");
+    message.error("请选择要删除的工序");
     return;
   }
+
+  // 先找到当前选中项在 routings 中的索引（严格比较 key）
+  const idx = routings.value.findIndex((r: any) => r.key === currentRouting.value.key);
 
   deleteRoutingApi({ routingId: currentRouting.value.routingId })
     .then(() => {
       message.success("工艺删除成功");
-      // 删除本地数据
-      routings.value = routings.value.filter(
-        (r: any) => r.key !== currentRouting.value.key
-      );
-      // 重置当前选中工艺
-      activeRoutingId.value = routings.value[0]?.key || null;
+
+      if (idx >= 0) {
+        // 移除指定索引项
+        routings.value.splice(idx, 1);
+
+        // 计算新的选中索引：优先选原位置的下一项 (same idx)，若不存在则选前一项 (idx-1)
+        let newIndex: number;
+        if (idx < routings.value.length) {
+          newIndex = idx; // 删除后原下一个项现在位于 idx
+        } else {
+          newIndex = routings.value.length - 1; // 取最后一项（可能是前一项）
+        }
+
+        if (newIndex >= 0) {
+          activeRoutingId.value = routings.value[newIndex].key;
+        } else {
+          activeRoutingId.value = null;
+        }
+      } else {
+        // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
+        routings.value = routings.value.filter((r: any) => r.key !== currentRouting.value.key);
+        activeRoutingId.value = routings.value.length ? routings.value[0].key : null;
+      }
     })
     .catch(() => {
       message.error("工艺删除失败");
     });
 }
 
-const fetchRouting = async (refresh = false, id?: any) => {
+const fetchRouting = async (refresh = false, selectId?: any) => {
   const res = await listRoutingApi({});
   routings.value = await (res?.list || []).map((r: any) => ({
     ...r,
-    key: r.routingId,
+    key: String(r.routingId ?? r.routingId === 0 ? r.routingId : nanoid()),
   }));
-  if (refresh) {
-    activeRoutingId.value = id;
+  if (selectId) {
+    activeRoutingId.value = String(selectId);
     return;
+  } else if (routings.value.length > 0) {
+    activeRoutingId.value = routings.value[0]?.key;
   }
-  activeRoutingId.value = routings.value[0]?.routingId;
 };
 
-watch(activeRoutingId, (newVal) => {
+watch(activeRoutingId, async (newVal) => {
   if (!newVal) return;
   // 先按 key 查（UI 行为）
   const localRouting = routings.value.find((r: any) => {
@@ -450,19 +469,19 @@ watch(activeRoutingId, (newVal) => {
 
     // 只有已有 operationId 才请求接口
     if (localRouting.routingId) {
-      getRoutingApi({ routingId: localRouting.routingId }).then((res: any) => {
-        currentRouting.value = {
-          ...localRouting,
-          ...res.list,
-          advanced: (res.list?.advanced || []).map((op: any) => ({
-            ...op,
-            inActived: op.inActived === 1,
-            isUserInterface: op.isUserInterface === 1,
-            isReadOnly: op.isReadOnly === 1,
-            isKeyInput: op.isKeyInput === 1,
-          })),
-        };
-      });
+      const res = await getRoutingApi({ routingId: localRouting.routingId });
+      currentRouting.value = {
+        ...localRouting,
+        ...res.list,
+        advanced: (res.list?.advanced || []).map((op: any) => ({
+          ...op,
+          inActived: op.inActived === 1,
+          isUserInterface: op.isUserInterface === 1,
+          isReadOnly: op.isReadOnly === 1,
+          isKeyInput: op.isKeyInput === 1,
+        })),
+        key: String(res.list.routingId ?? found.key),
+      };
     }
   }
 });
