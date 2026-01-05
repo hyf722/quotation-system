@@ -248,7 +248,7 @@ import {
 } from "@ant-design/icons-vue";
 import { nanoid } from "nanoid";
 import {
-  parameterGroupSaveModelApi,
+  saveModelParameterGroupApi,
   parameterGroupListApi,
   getParameterGroupApi,
   deleteParameterGroupApi,
@@ -416,7 +416,7 @@ const saveRouting = async () => {
       fieldId: param.fieldId,
     }));
     delete payload?.key;
-    const res: any = await parameterGroupSaveModelApi(payload);
+    const res: any = await saveModelParameterGroupApi(payload);
     if (res.code === 0) {
       const newModelId =
         res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;

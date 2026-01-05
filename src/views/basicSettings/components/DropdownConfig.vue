@@ -117,6 +117,10 @@
           <a-input v-model:value="formModel.parameterName" />
         </a-form-item>
 
+        <a-form-item label="显示值" name="parameterId" v-if="false">
+          <a-input v-model:value="formModel.parameterId" />
+        </a-form-item>
+
         <a-form-item label="实际值" name="fieldId">
           <!-- <a-input v-model:value="formModel.fieldId" /> -->
           <a-select
@@ -147,7 +151,10 @@ import {
   DeleteOutlined,
   EditOutlined,
 } from "@ant-design/icons-vue";
-import { getSelectApi } from "@/api/quotation/index";
+import {
+  getSelectApi,
+  saveModelParameterGroupApi,
+} from "@/api/quotation/index";
 /* =======================
    状态
 ======================= */
@@ -279,9 +286,19 @@ const openEditModal = (record: any) => {
 
 const onSubmit = async () => {
   await formRef.value.validate();
-  message.success("保存成功");
-  modalVisible.value = false;
-  loadOptions(currentGroupCode.value);
+  const data = {
+    parameterId: formModel.parameterId,
+    parameterName: formModel.parameterName,
+    fieldId: formModel.fieldId,
+  };
+  const res = await saveModelParameterGroupApi([data]);
+  if (res.code === 0) {
+    message.success(res.msg);
+    modalVisible.value = false;
+    loadOptions(currentGroupCode.value);
+  } else {
+    message.error(res.msg);
+  }
 };
 
 const onDelete = async () => {

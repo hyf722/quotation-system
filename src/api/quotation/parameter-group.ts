@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:03:25
- * @LastEditTime: 2026-01-05 11:47:21
+ * @LastEditTime: 2026-01-05 11:48:28
  * @FilePath: \quotation-system\src\api\quotation\parameter-group.ts
  */
 import request from "@/utils/axios.ts";
@@ -26,9 +26,9 @@ export function parameterGroupListApi(params: any) {
 }
 
 /** 保存材料模型 */
-export function parameterGroupSaveModelApi(data: any) {
+export function saveModelParameterGroupApi(data: any) {
   return request({
-    url: "/quotation/base/parameterGroup/saveModel.do",
+    url: "/quotation/base/parameterGroup/saveSelect.do",
     method: "post",
     data,
   });
