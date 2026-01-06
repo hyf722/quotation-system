@@ -58,7 +58,7 @@
 import { ref, watch } from "vue";
 import { message } from "ant-design-vue";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons-vue";
-import { getCostBaseListApi, getCostBaseSaveApi } from "@/api/quotation/index";
+import { getCostBaseListApi, costBaseSaveApi } from "@/api/quotation/index";
 
 /** 弹窗可控 */
 const props = defineProps<{ visible: boolean; record: any; routing: any }>();
@@ -97,7 +97,7 @@ const addRow = async () => {
   delete row.batchCode;
   delete row.rowId;
   delete row._X_ROW_KEY;
-  const res = await getCostBaseSaveApi([row]);
+  const res = await costBaseSaveApi([row]);
   if (res.code === 0) {
     loadData();
   }
@@ -112,10 +112,13 @@ const removeRow = (i: number) => {
 };
 
 /** 保存 */
-const save = () => {
+const save = async () => {
+  const res = await costBaseSaveApi(tableData.value);
+  if (res.code === 0) {
+    message.success(res.msg || "保存成功");
+    close();
+  }
   emit("updatedList", tableData.value);
-  message.success("已保存");
-  close();
 };
 
 watch(

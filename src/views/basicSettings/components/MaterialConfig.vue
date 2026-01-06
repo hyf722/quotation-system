@@ -198,10 +198,12 @@
       :record="currentRecord"
       :routing="currentRouting"
     ></CostBasisTable>
+
+
     <MaterialModel
       v-model:visible="isAddModalVisible"
       :type="typeMatGroup"
-      :materialForm="newMaterialForm"
+      :materialForm="activeMaterial"
       @updatedList="getMatGroupList"
     />
   </div>

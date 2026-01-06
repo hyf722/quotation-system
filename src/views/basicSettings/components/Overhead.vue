@@ -27,6 +27,12 @@
             :pagination="false"
           >
             <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'defaultValue'">
+                <span v-if="record.isCalculatedBasedOnTheCostRate">
+                  {{ (record.defaultValue * 100).toFixed(1) }} %
+                </span>
+                <span v-else>{{ record.defaultValue }}</span>
+              </template>
               <template v-if="column.key === 'inActived'">
                 <a-switch v-model:checked="record.inActived" disabled />
               </template>
@@ -93,7 +99,22 @@
               name="defaultValue"
               :rules="[{ required: true, message: '请输入缺省值' }]"
             >
-              <a-input v-model:value="formModel.defaultValue" /> </a-form-item
+              <a-input-number
+                v-if="formModel.isCalculatedBasedOnTheCostRate"
+                v-model:value="formModel.defaultValue"
+                style="width: 100%"
+                :step="0.1"
+                :precision="1"
+                :min="0"
+                :max="1"
+                :formatter="(v) => `${(v * 100).toFixed(1)}%`"
+                :parser="(v) => parseFloat(v.replace('%', '')) / 100"
+                addon-after="%"
+              />
+              <a-input
+                v-else
+                v-model:value="formModel.defaultValue"
+              /> </a-form-item
           ></a-col>
           <a-col :span="18">
             <a-form-item label="备注" name="itemMemo">
@@ -258,7 +279,7 @@ async function onDelete(record: any) {
 const columns = [
   { title: "管理费用编号", dataIndex: "administrativeExpensesId" },
   { title: "管理费用名称", dataIndex: "administrativeExpensesName" },
-  { title: "缺省值", dataIndex: "defaultValue" },
+  { title: "缺省值", key: "defaultValue" },
   { title: "状态", key: "inActived" },
   {
     title: "管理费用是否按成本比例计算",

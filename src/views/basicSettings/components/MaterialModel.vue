@@ -20,6 +20,18 @@
         <a-row :gutter="24">
           <a-col :span="8">
             <a-form-item
+              label="物料组编号"
+              name="matGroup"
+              :rules="[{ required: true, message: '请输入物料组编号' }]"
+            >
+              <a-input
+                v-model:value="matForm.matGroup"
+                placeholder="请输入物料组编号"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="8">
+            <a-form-item
               label="物料组名称"
               name="matGroupName"
               :rules="[{ required: true, message: '请输入名称' }]"
@@ -286,10 +298,11 @@ const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 /* ------------- props & emits ------------- */
 const props = defineProps<{
   visible: boolean;
-  matGroup?: any;
+  materialForm?: any;
   rowData?: any;
   type?: "add" | "edit" | "view";
 }>();
+
 const emit = defineEmits<{
   (e: "update:visible", value: boolean): void;
   (e: "updatedList", value: boolean): void;
@@ -314,26 +327,19 @@ const matForm = ref<any>({
   routingJson: [],
   parameterGroupId: null,
   rowId: null,
-  parentRowId: null,
+  parentRowId: props.materialForm?.rowId || null,
   itemMemo: "",
 });
 
 const typeMat = ref<"add" | "edit" | "view">("add");
 
-/* computed helpers */
 const visible = computed(() => props.visible);
 const isView = computed(() => typeMat.value === "view");
-
-/* ------------- lifecycle & initial load ------------- */
-onMounted(() => {
-  // Nothing by default, we'll load on prop visible watch
-});
 
 watch(
   () => props.visible,
   async (newVal) => {
     if (!newVal) return;
-    // 每次打开 modal 先加载基础下拉项
     await Promise.all([
       getMatMatModeOption(),
       getRoutingOptions(),
@@ -368,12 +374,8 @@ watch(
               item.isShowOnSalesQuotationPage === 1 ? true : false,
             isShowOnCostParameterPage:
               item.isShowOnCostParameterPage === 1 ? true : false,
-            // 保证字段存在
             defaultValue: item.defaultValue ?? 0,
-            fieldId: item.fieldId ?? null,
           }));
-
-          // routingJson 后端返回的是 routingId 列表
           routingJson.value = (list.routingJson || []).map((id: any) => ({
             id,
           }));
@@ -391,7 +393,7 @@ watch(
         routingJson: [],
         parameterGroupId: null,
         rowId: null,
-        parentRowId: null,
+        parentRowId: props.materialForm?.rowId || null,
         itemMemo: "",
       };
       parameter.value = [];
@@ -463,7 +465,6 @@ watch(
         isShowOnCostParameterPage: item.isShowOnCostParameterPage
           ? true
           : false,
-        fieldId: item.fieldId ?? null,
         defaultValue: item.defaultValue ?? 0,
       }));
     } catch (err) {
@@ -581,9 +582,6 @@ async function handleAddNewMat(isNext: boolean) {
   const payload: any = {
     ...matForm.value,
     routingJson: routingJson.value.map((item: any) => item.id),
-    matGroup: props.matGroup?.matGroup,
-    matGroupName: props.matGroup?.matGroupName,
-    refDocCode: matForm.value.refDocCode || "",
     parameter: parameter.value.map((item: any) => ({
       parameterId: item.parameterId,
       dataType: item.dataType,
@@ -591,14 +589,10 @@ async function handleAddNewMat(isNext: boolean) {
       isReadOnly: item.isReadOnly ? 1 : 0,
       isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
       isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
-      fieldId: item.fieldId,
     })),
   };
 
   try {
-    console.log(payload);
-    
-    debugger
     await saveMatGroupApi(payload);
     message.success("物料保存成功");
     emit("updatedList", true);
