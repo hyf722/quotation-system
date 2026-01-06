@@ -142,13 +142,16 @@
         </a-row>
       </section>
       <!-- 参数项配置 -->
-      <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+      <section
+        class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
+        v-if="matForm.matType !== '采购'"
+      >
         <div class="flex justify-between items-center mb-4">
           <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
             参数项配置
 
             <a-select
-              v-model:value="matForm.modelId"
+              v-model:value="matForm.parameterGroupId"
               size="small"
               placeholder="请选择"
               :options="matMatModeOption"
@@ -277,7 +280,10 @@
       </section>
 
       <!-- 工艺项配置 -->
-      <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+      <section
+        class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
+        v-if="matForm.matType !== '采购'"
+      >
         <div class="flex justify-between items-center mb-4">
           <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
             工艺项配置
@@ -327,7 +333,7 @@
         </a-row>
       </section>
 
-      <!-- 工艺项配置 -->
+      <!-- 物料清单配置 -->
       <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
         <div class="flex justify-between items-center mb-4">
           <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
@@ -523,7 +529,7 @@ const matForm = ref<any>({
   matName: "",
   matCode: "",
   baseUom: matBaseUomOptionsList.value[0]?.value || "",
-  modelId: null,
+  parameterGroupId: null,
   special: "",
   routingJson: [],
   matGroup: props.matGroup?.matGroup,
@@ -576,11 +582,12 @@ function getMatMatModeOption() {
   parameterGroupListApi().then((res: any) => {
     matMatModeOption.value = res.list.map((item: any) => ({
       ...item,
-      label: item.modelName,
-      value: item.modelId,
+      label: item.parameterGroupName,
+      value: item.parameterGroupId,
     }));
-    if (!matForm.value.modelId && matMatModeOption.value.length > 0) {
-      matForm.value.modelId = matMatModeOption.value[0]?.modelId;
+    if (!matForm.value.parameterGroupId && matMatModeOption.value.length > 0) {
+      matForm.value.parameterGroupId =
+        matMatModeOption.value[0]?.parameterGroupId;
     }
   });
 }
@@ -598,7 +605,7 @@ watch(
             matName: res.list.matName,
             matCode: res.list.matCode,
             baseUom: res.list.baseUom,
-            modelId: res.list.modelId,
+            parameterGroupId: res.list.parameterGroupId,
             special: res.list.special,
             profitRate: res.list.profitRate,
             matBom: res.list.matBom || [],
@@ -619,7 +626,7 @@ watch(
           matName: "",
           matCode: "",
           baseUom: matBaseUomOptionsList.value[0]?.value || "",
-          modelId: null,
+          parameterGroupId: null,
           special: "",
           profitRate: 0,
           matBom: [],
@@ -646,10 +653,10 @@ const parameter = ref<any>([]);
 const routingJson = ref<any[]>([]);
 const routingOptions = ref([]);
 watch(
-  () => matForm.value.modelId,
+  () => matForm.value.parameterGroupId,
   (newVal) => {
     if (newVal) {
-      getParameterGroupApi({ modelId: newVal }).then((res: any) => {
+      getParameterGroupApi({ parameterGroupId: newVal }).then((res: any) => {
         parameter.value =
           res.list.parameter.map((item: any) => {
             return {
@@ -727,12 +734,10 @@ function getMatFiltrationOption() {
 // const matForm.matBom = ref<any>([]);
 function addParameterItem() {
   const firstAvailable = getFilteredOptions(0).find((item) => !item.disabled);
-  const firstField = getFieldOptions(0).find((item) => !item.disabled);
   if (!firstAvailable) {
     message.warning("暂无可用的参数项");
     return;
   }
-
   parameter.value.push({
     parameterId: firstAvailable.value,
     dataType: "数字类型",
@@ -740,7 +745,6 @@ function addParameterItem() {
     isReadOnly: false,
     isShowOnSalesQuotationPage: false,
     isShowOnCostParameterPage: false,
-    fieldId: firstField?.value || null,
   });
 }
 
@@ -817,31 +821,6 @@ function onDefaultValueBlur(record: any) {
   if (record.defaultValue === null || record.defaultValue === undefined) {
     record.defaultValue = 0;
   }
-}
-
-const fieldOptions = [
-  { label: "cv1", value: "cv1" },
-  { label: "cv2", value: "cv2" },
-  { label: "cv3", value: "cv3" },
-  { label: "cv4", value: "cv4" },
-  { label: "cv5", value: "cv5" },
-  { label: "cv6", value: "cv6" },
-  { label: "cv7", value: "cv7" },
-  { label: "cv8", value: "cv8" },
-  { label: "cv9", value: "cv9" },
-  { label: "cv10", value: "cv10" },
-];
-
-function getFieldOptions(currentValue: any) {
-  return fieldOptions.map((opt) => {
-    const isSelectedByOther =
-      parameter.value.map((p: any) => p.fieldId).includes(opt.value) &&
-      opt.value !== currentValue;
-    return {
-      ...opt,
-      disabled: !!isSelectedByOther,
-    };
-  });
 }
 
 // 计算公式配置

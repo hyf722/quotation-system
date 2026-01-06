@@ -1,0 +1,668 @@
+<template>
+  <!-- 物料配置弹窗 -->
+  <a-modal
+    width="69%"
+    :open="visible"
+    :title="typeMat === 'edit' ? '编辑物料组' : '添加新物料组'"
+    :ok-text="typeMat === 'edit' ? '确认编辑' : '确认添加'"
+    cancel-text="取消"
+    @cancel="handleCancel"
+    :destroy-on-close="true"
+  >
+    <a-form layout="vertical" :model="matForm" ref="matFormRef">
+      <!-- 基本信息 -->
+      <section class="mb-8">
+        <h4
+          class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+        >
+          基本信息
+        </h4>
+        <a-row :gutter="24">
+          <a-col :span="8">
+            <a-form-item
+              label="物料组名称"
+              name="matGroupName"
+              :rules="[{ required: true, message: '请输入名称' }]"
+            >
+              <a-input
+                v-model:value="matForm.matGroupName"
+                placeholder="请输入名称"
+              />
+            </a-form-item>
+          </a-col>
+
+          <a-col :span="8">
+            <a-form-item
+              label="物料组类型"
+              name="matGroupType"
+              :rules="[{ required: true, message: '请选择类型' }]"
+            >
+              <a-select
+                v-model:value="matForm.matGroupType"
+                placeholder="请选择"
+                allow-clear
+                show-search
+                :options="matTypeOption"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="8">
+            <a-form-item label="备注">
+              <a-input
+                v-model:value="matForm.itemMemo"
+                placeholder="请输入备注"
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
+      </section>
+
+      <!-- 参数项配置 -->
+      <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+            参数项配置
+            <a-select
+              v-model:value="matForm.parameterGroupId"
+              size="small"
+              placeholder="请选择参数模板"
+              :options="matMatModeOption"
+              show-search
+              :disabled="isView"
+              style="width: 220px; margin-left: 16px"
+            />
+          </h4>
+
+          <a-button
+            size="small"
+            type="primary"
+            ghost
+            v-if="!isView"
+            @click="addParameterItem"
+          >
+            <template #icon><plus-outlined /></template>添加参数项
+          </a-button>
+        </div>
+
+        <a-table
+          :data-source="parameter"
+          :pagination="false"
+          size="small"
+          bordered
+          row-key="parameterId"
+          v-if="parameter"
+        >
+          <a-table-column title="参数名称" data-index="parameterId">
+            <template #default="{ record }">
+              <a-select
+                v-model:value="record.parameterId"
+                size="small"
+                style="width: 100%"
+                :options="getFilteredOptions(record.parameterId)"
+                show-search
+                :disabled="isView"
+                placeholder="请选择参数"
+                allow-clear
+              />
+            </template>
+          </a-table-column>
+
+          <a-table-column title="输入类型" data-index="dataType">
+            <template #default="{ record }">
+              <a-select
+                v-model:value="record.dataType"
+                size="small"
+                class="w-full"
+                show-search
+                :disabled="isView"
+              >
+                <a-select-option value="数字类型">数字类型</a-select-option>
+              </a-select>
+            </template>
+          </a-table-column>
+
+          <a-table-column title="默认值" data-index="defaultValue">
+            <template #default="{ record }">
+              <a-input-number
+                v-model:value="record.defaultValue"
+                :min="0"
+                :precision="2"
+                :step="0.1"
+                style="width: 100%"
+                placeholder="默认值"
+                size="small"
+                @blur="() => onDefaultValueBlur(record)"
+                :disabled="isView || record.isReadOnly"
+              />
+            </template>
+          </a-table-column>
+
+          <a-table-column title="是否只读" data-index="isReadOnly" width="100">
+            <template #default="{ record }">
+              <a-switch
+                v-model:checked="record.isReadOnly"
+                size="small"
+                :disabled="isView"
+              />
+            </template>
+          </a-table-column>
+
+          <a-table-column
+            title="报价页面显示"
+            data-index="isShowOnSalesQuotationPage"
+            width="120"
+          >
+            <template #default="{ record }">
+              <a-switch
+                v-model:checked="record.isShowOnSalesQuotationPage"
+                size="small"
+                :disabled="isView"
+              />
+            </template>
+          </a-table-column>
+
+          <a-table-column
+            title="成本页面显示"
+            data-index="isShowOnCostParameterPage"
+            width="120"
+          >
+            <template #default="{ record }">
+              <a-switch
+                v-model:checked="record.isShowOnCostParameterPage"
+                size="small"
+                :disabled="isView"
+              />
+            </template>
+          </a-table-column>
+
+          <a-table-column
+            title="操作"
+            data-index="action"
+            width="80"
+            align="center"
+          >
+            <template #default="{ record }">
+              <a-button
+                type="text"
+                danger
+                size="small"
+                @click="deleteParameterItem(record)"
+                v-if="!isView"
+              >
+                <delete-outlined />
+              </a-button>
+            </template>
+          </a-table-column>
+        </a-table>
+      </section>
+
+      <!-- 工艺项配置 -->
+      <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+            工艺项配置
+          </h4>
+          <a-button
+            size="small"
+            type="primary"
+            ghost
+            v-if="!isView"
+            @click="addProcesses"
+          >
+            <template #icon><plus-outlined /></template>添加工艺
+          </a-button>
+        </div>
+
+        <a-row :gutter="[16, 16]">
+          <a-col
+            v-for="(process, index) in routingJson"
+            :key="process.key || index"
+            :xs="24"
+            :sm="12"
+            :md="8"
+          >
+            <div class="p-3 bg-white rounded border border-gray-200 shadow-sm">
+              <div class="flex justify-between items-end mb-2">
+                <a-form-item label="工艺名称" class="mb-2" :no-style="true">
+                  <a-select
+                    v-model:value="process.id"
+                    placeholder="选择工艺"
+                    size="small"
+                    :options="getProcessOptions(process.id)"
+                    show-search
+                    :disabled="isView"
+                    style="min-width: 150px"
+                    allow-clear
+                  />
+                </a-form-item>
+
+                <a-button
+                  type="text"
+                  danger
+                  size="small"
+                  @click="deleteProcesses(index)"
+                  v-if="!isView"
+                >
+                  <delete-outlined />
+                </a-button>
+              </div>
+            </div>
+          </a-col>
+        </a-row>
+      </section>
+    </a-form>
+
+    <template #footer>
+      <div class="flex justify-end">
+        <a-button @click="handleCancel" class="mr-2">取消</a-button>
+
+        <a-button
+          v-if="typeMat === 'add'"
+          type="primary"
+          ghost
+          @click="handleAddNewMat(true)"
+        >
+          继续添加
+        </a-button>
+
+        <a-button v-if="!isView" type="primary" @click="handleAddNewMat(false)">
+          {{ typeMat === "edit" ? "确认编辑" : "确认添加" }}
+        </a-button>
+      </div>
+    </template>
+  </a-modal>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref, computed, watch } from "vue";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons-vue";
+import { message, Modal } from "ant-design-vue";
+import {
+  listRoutingApi,
+  parameterGroupListApi,
+  getParameterGroupApi,
+  saveMatCodeApi,
+  getMatCodeApi,
+  getMatFiltrationListApi,
+  getMatCodeSelectApi,
+  getBaseSelectApi,
+} from "@/api/quotation/index";
+
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
+
+/* ------------- props & emits ------------- */
+const props = defineProps<{
+  visible: boolean;
+  matGroup?: any;
+  rowData?: any;
+  type?: "add" | "edit" | "view";
+}>();
+const emit = defineEmits<{
+  (e: "update:visible", value: boolean): void;
+  (e: "updatedList", value: boolean): void;
+}>();
+
+/* ------------- local reactive state ------------- */
+const parameter = ref<any[]>([]);
+const routingJson = ref<any[]>([]);
+const routingOptions = ref<any[]>([]);
+const matMatModeOption = ref<any[]>([]);
+const matTypeOption = ref<any[]>([
+  { label: "制造", value: "制造" },
+  { label: "采购", value: "采购" },
+  { label: "委外", value: "委外" },
+]);
+
+const matFormRef = ref<any>(null);
+const matForm = ref<any>({
+  matGroup: "",
+  matGroupName: "",
+  matGroupType: "",
+  routingJson: [],
+  parameterGroupId: null,
+  rowId: null,
+  parentRowId: null,
+  itemMemo: "",
+});
+
+const typeMat = ref<"add" | "edit" | "view">("add");
+
+/* computed helpers */
+const visible = computed(() => props.visible);
+const isView = computed(() => typeMat.value === "view");
+
+/* ------------- lifecycle & initial load ------------- */
+onMounted(() => {
+  // Nothing by default, we'll load on prop visible watch
+});
+
+watch(
+  () => props.visible,
+  async (newVal) => {
+    if (!newVal) return;
+    // 每次打开 modal 先加载基础下拉项
+    await Promise.all([
+      getMatMatModeOption(),
+      getRoutingOptions(),
+      getMatCodeSelect(),
+      getMatFiltrationOption(),
+      getBaseSelect(),
+    ]);
+
+    typeMat.value = props.type || "add";
+
+    if (props.type === "edit" || props.type === "view") {
+      // 编辑/查看：加载后端数据填充表单
+      if (props.rowData?.docCode) {
+        try {
+          const res = await getMatCodeApi({ docCode: props.rowData.docCode });
+          const list = res?.list || {};
+          matForm.value = {
+            docCode: list.docCode,
+            matName: list.matName,
+            matCode: list.matCode,
+            baseUom:
+              list.baseUom || matBaseUomOptionsList.value[0]?.value || "",
+            parameterGroupId: list.parameterGroupId,
+            special: list.special,
+            profitRate: list.profitRate,
+            matBom: list.matBom || [],
+            matCodeFilter: list.matCodeFilter || [],
+            matType: list.matType || "制造",
+            purchasePrice: list.purchasePrice || 0,
+            refDocCode: list.refDocCode || "",
+            itemMemo: list.itemMemo || "",
+          };
+
+          // parameter 需要映射到前端 format
+          parameter.value = (list.parameter || []).map((item: any) => ({
+            ...item,
+            // 转为布尔
+            isReadOnly: item.isReadOnly === 1 ? true : false,
+            isShowOnSalesQuotationPage:
+              item.isShowOnSalesQuotationPage === 1 ? true : false,
+            isShowOnCostParameterPage:
+              item.isShowOnCostParameterPage === 1 ? true : false,
+            // 保证字段存在
+            defaultValue: item.defaultValue ?? 0,
+            fieldId: item.fieldId ?? null,
+          }));
+
+          // routingJson 后端返回的是 routingId 列表
+          routingJson.value = (list.routingJson || []).map((id: any) => ({
+            id,
+          }));
+        } catch (err) {
+          console.error("加载物料详情失败", err);
+          message.error("加载物料详情失败");
+        }
+      }
+    } else {
+      // 添加模式：初始化默认表单
+      matForm.value = {
+        matGroup: props.matGroup?.matGroup || "",
+        matGroupName: "",
+        matGroupType: "",
+        routingJson: [],
+        parameterGroupId: null,
+        rowId: null,
+        parentRowId: null,
+        itemMemo: "",
+      };
+      parameter.value = [];
+      routingJson.value = [];
+    }
+  }
+);
+
+/* ------------- API / helper functions ------------- */
+
+async function getRoutingOptions() {
+  try {
+    const res = await listRoutingApi();
+    routingOptions.value = (res?.list || []).map((item: any) => ({
+      label: item.routingName,
+      value: item.routingId,
+    }));
+  } catch (err) {
+    console.error("获取工艺列表失败", err);
+  }
+}
+
+async function getMatMatModeOption() {
+  try {
+    const res = await parameterGroupListApi();
+    matMatModeOption.value = (res?.list || []).map((item: any) => ({
+      label: item.parameterGroupName,
+      value: item.parameterGroupId,
+    }));
+    // 默认选第一个
+    if (!matForm.value.parameterGroupId && matMatModeOption.value.length > 0) {
+      matForm.value.parameterGroupId = matMatModeOption.value[0].value;
+    }
+  } catch (err) {
+    console.error("获取参数模板列表失败", err);
+  }
+}
+
+async function getMatCodeSelect() {
+  try {
+    const res = await getMatCodeSelectApi({
+      matCode: matForm.value.matCode || "",
+      search: "",
+    });
+    // 只保存需要的数据
+    // matCodeSelectOptions.value = res.list || [];
+  } catch (err) {
+    console.error("getMatCodeSelect error", err);
+  }
+}
+
+async function getMatFiltrationOption() {
+  try {
+    const res = await getMatFiltrationListApi();
+    // matFiltrationOption.value = res.list.map(...)
+  } catch (err) {
+    console.error("getMatFiltrationOption error", err);
+  }
+}
+
+async function getBaseSelect() {
+  try {
+    const res = await getBaseSelectApi();
+    if (Array.isArray(res?.list) && res.list.length > 0) {
+      matTypeOption.value = res.list.map((i: any) => ({
+        label: i.label || i.value,
+        value: i.value,
+      }));
+    }
+  } catch (err) {
+    console.error("getBaseSelect error", err);
+  }
+}
+
+/* ------------- parameter group change ------------- */
+watch(
+  () => matForm.value.parameterGroupId,
+  async (newVal) => {
+    if (!newVal) {
+      parameter.value = [];
+      return;
+    }
+    try {
+      const res = await getParameterGroupApi({ parameterGroupId: newVal });
+      parameter.value = (res?.list?.parameter || []).map((item: any) => ({
+        ...item,
+        isReadOnly: item.isReadOnly ? true : false,
+        isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage
+          ? true
+          : false,
+        isShowOnCostParameterPage: item.isShowOnCostParameterPage
+          ? true
+          : false,
+        fieldId: item.fieldId ?? null,
+        defaultValue: item.defaultValue ?? 0,
+      }));
+    } catch (err) {
+      console.error("getParameterGroupApi error", err);
+      parameter.value = [];
+    }
+  },
+  { immediate: true }
+);
+
+/** 已选 parameterId 集合（排除空） */
+const selectedParameterIds = computed(() =>
+  parameter.value
+    .map((p: any) => p.parameterId)
+    .filter((v) => v !== undefined && v !== null && v !== "")
+);
+
+/** 返回给定行的 options（禁用已被其他行占用的项） */
+function getFilteredOptions(currentValue: any) {
+  const selected = new Set(selectedParameterIds.value);
+  return matParameterOptionsList.value.map((opt: any) => ({
+    ...opt,
+    disabled: selected.has(opt.value) && opt.value !== currentValue,
+  }));
+}
+
+/* ------------- 参数项增删 ------------- */
+function addParameterItem() {
+  const available = getFilteredOptions(null).find((i: any) => !i.disabled);
+
+  if (!available) {
+    message.warning("暂无可用的参数项");
+    return;
+  }
+  parameter.value.push({
+    parameterId: available.value,
+    dataType: "数字类型",
+    defaultValue: 0,
+    isReadOnly: false,
+    isShowOnSalesQuotationPage: false,
+    isShowOnCostParameterPage: false,
+  });
+}
+
+function deleteParameterItem(record: any) {
+  if (!record) return;
+  Modal.confirm({
+    title: "确认删除该参数项？",
+    okType: "danger",
+    onOk() {
+      const idx = parameter.value.indexOf(record);
+      if (idx > -1) parameter.value.splice(idx, 1);
+    },
+  });
+}
+
+function onDefaultValueBlur(record: any) {
+  if (record.defaultValue === null || record.defaultValue === undefined) {
+    record.defaultValue = 0;
+  }
+}
+
+/* ------------- 工艺项逻辑 ------------- */
+const selectedProcessIds = computed(() =>
+  routingJson.value.map((p: any) => p.id).filter(Boolean)
+);
+
+const getProcessOptions = (currentId?: string) => {
+  const selected = new Set(selectedProcessIds.value);
+  return routingOptions.value.map((opt: any) => ({
+    ...opt,
+    disabled: selected.has(opt.value) && opt.value !== currentId,
+  }));
+};
+
+const availableProcessOptions = computed(() => {
+  const selected = new Set(selectedProcessIds.value);
+  return routingOptions.value.filter((opt: any) => !selected.has(opt.value));
+});
+
+function addProcesses() {
+  if (!routingJson.value) routingJson.value = [];
+  const available = availableProcessOptions.value[0];
+  if (!available) {
+    message.warning("所有工艺已添加，不能重复添加");
+    return;
+  }
+  routingJson.value.push({ id: available.value, key: `tmp_${Date.now()}` });
+}
+
+function deleteProcesses(index: number) {
+  Modal.confirm({
+    title: "确认删除该工艺？",
+    okType: "danger",
+    onOk() {
+      routingJson.value.splice(index, 1);
+    },
+  });
+}
+
+/* ------------- 提交 / 取消 ------------- */
+function handleCancel() {
+  matFormRef.value?.resetFields?.();
+  emit("update:visible", false);
+}
+
+async function handleAddNewMat(isNext: boolean) {
+  try {
+    await matFormRef.value.validate();
+  } catch (err) {
+    message.warning("请完善表单后再提交");
+    return;
+  }
+
+  const payload: any = {
+    ...matForm.value,
+    routingJson: routingJson.value.map((item: any) => item.id),
+    matGroup: props.matGroup?.matGroup,
+    matGroupName: props.matGroup?.matGroupName,
+    refDocCode: matForm.value.refDocCode || "",
+    parameter: parameter.value.map((item: any) => ({
+      parameterId: item.parameterId,
+      dataType: item.dataType,
+      defaultValue: item.defaultValue,
+      isReadOnly: item.isReadOnly ? 1 : 0,
+      isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
+      isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
+      fieldId: item.fieldId,
+    })),
+  };
+
+  try {
+    await saveMatCodeApi(payload);
+    message.success("物料保存成功");
+    emit("updatedList", true);
+    if (!isNext) {
+      emit("update:visible", false);
+    } else {
+      // reset part of form for next addition
+      parameter.value = [];
+      routingJson.value = [];
+      matForm.value.matCode = "";
+      matForm.value.matName = "";
+    }
+  } catch (err) {
+    console.error("saveMatCodeApi error", err);
+    message.error("保存失败");
+  }
+}
+</script>
+
+<style scoped>
+.mb-8 {
+  margin-bottom: 2rem;
+}
+.bg-gray-50 {
+  background: #f9fafb;
+}
+.border-gray-100 {
+  border-color: #f3f4f6;
+}
+</style>

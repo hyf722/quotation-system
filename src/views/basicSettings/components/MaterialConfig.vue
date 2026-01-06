@@ -185,64 +185,6 @@
       </a-col>
     </a-row>
 
-    <!-- 新建弹窗 -->
-    <a-modal
-      v-model:open="isAddModalVisible"
-      :title="typeMatGroup === 'edit' ? '编辑物料组' : '添加新物料组'"
-      :ok-text="typeMatGroup === 'edit' ? '确认编辑' : '确认添加'"
-      cancel-text="取消"
-      @ok="handleAddNewMaterial"
-    >
-      <a-form layout="vertical" ref="materialFormRef" :model="newMaterialForm">
-        <a-form-item
-          label="物料组名称"
-          name="matGroupName"
-          :rules="[{ required: true, message: '请输入名称' }]"
-        >
-          <a-input
-            v-model:value="newMaterialForm.matGroupName"
-            placeholder="请输入名称"
-          />
-        </a-form-item>
-        <a-form-item
-          label="物料组类型"
-          name="matGroupType"
-          :rules="[{ required: true, message: '请输入类型' }]"
-        >
-          <a-select
-            v-model:value="newMaterialForm.matGroupType"
-            placeholder="请选择"
-            allow-clear
-            show-search
-            :options="matTypeOption"
-          >
-          </a-select>
-        </a-form-item>
-
-        <a-form-item
-          label="绑定工艺"
-          name="routingJson"
-          :rules="[{ required: true, message: '绑定工艺' }]"
-        >
-          <a-select
-            v-model:value="newMaterialForm.routingJson"
-            placeholder="请选择"
-            mode="multiple"
-            allow-clear
-            show-search
-            :options="routingOption"
-          >
-          </a-select>
-        </a-form-item>
-        <a-form-item label="备注">
-          <a-input
-            v-model:value="newMaterialForm.itemMemo"
-            placeholder="请输入名称"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
-
     <matModel
       v-model:visible="isMatVisible"
       :matGroup="activeMaterial"
@@ -256,6 +198,12 @@
       :record="currentRecord"
       :routing="currentRouting"
     ></CostBasisTable>
+    <MaterialModel
+      v-model:visible="isAddModalVisible"
+      :type="typeMatGroup"
+      :materialForm="newMaterialForm"
+      @updatedList="getMatGroupList"
+    />
   </div>
 </template>
 
@@ -280,6 +228,8 @@ import {
   getBaseSelectApi,
   listRoutingApi,
 } from "@/api/quotation/index";
+
+import MaterialModel from "./MaterialModel.vue";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -487,42 +437,6 @@ const deleteMatGroup = () => {
   });
 };
 
-const materialFormRef = ref();
-// 提交新增
-const handleAddNewMaterial = () => {
-  materialFormRef.value
-    .validate()
-    .then(() => {
-      submitNewMaterial();
-    })
-    .catch((error: any) => {
-      console.log("验证失败:", error);
-    });
-};
-
-const submitNewMaterial = (matGroup?: any) => {
-  const payload: any = {
-    matGroupName: newMaterialForm.matGroupName,
-    itemMemo: newMaterialForm.itemMemo,
-    matGroup: newMaterialForm.matGroup || `MG-${Date.now()}`,
-    parentRowId: newMaterialForm.parentRowId || "",
-    matGroupType: newMaterialForm.matGroupType,
-    rowId: newMaterialForm.rowId || "",
-    routingJson: newMaterialForm.routingJson,
-  };
-  if (activeMaterial.value) {
-    payload.parentRowId = activeMaterial.value.rowId;
-  }
-
-  saveMatGroupApi(payload).then((res: any) => {
-    message.success(res.msg);
-    isAddModalVisible.value = false;
-    if (typeMatGroup.value === "add") {
-      getMatGroupList();
-    }
-  });
-};
-
 import matModel from "./MatModel.vue";
 // 物料表
 
@@ -611,33 +525,8 @@ const handleProcessesClick = (routingData: any, rowData: any) => {
   });
 };
 
-const matTypeOption = ref<any>([
-  { label: "制造", value: "制造" },
-  { label: "采购", value: "采购" },
-  { label: "委外", value: "委外" },
-]);
-
-async function getBaseSelect() {
-  const res = await getBaseSelectApi();
-  matTypeOption.value = res.list;
-}
-
-const routingOption = ref<any>([]);
-async function getRoutingList() {
-  listRoutingApi({}).then((res: any) => {
-    routingOption.value = res.list.map((item: any) => {
-      return {
-        label: item.routingName,
-        value: item.routingId,
-      };
-    });
-  });
-}
-
 onMounted(() => {
   getMatGroupList();
-  getBaseSelect();
-  getRoutingList();
 });
 </script>
 
