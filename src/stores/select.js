@@ -13,7 +13,8 @@ export const useSelectStore = defineStore('select', () => {
     const setMatModelOptions = (data) => {
         userSelect.value = data.map(item => ({
             label: item.parameterName,
-            value: item.parameterId
+            value: item.parameterId,
+            fieldId: item.fieldId
         }))
     }
     const getMatModelOptions = computed(() => {

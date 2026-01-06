@@ -204,7 +204,6 @@
               <a-input
                 :value="activeRouting.formulaReality"
                 :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
-                readonly
               />
               <div class="mt-2 flex gap-2">
                 <a-tag
@@ -525,22 +524,26 @@ const computationalFormulaExpression = ref("");
 // 仅用于页面展示
 const computationalFormulaDisplay = ref("");
 
-const displayParamOptions = computed<Array<{ label: string; value: string }>>(
-  () => {
-    if (!activeRouting.value?.parameter?.length) return [];
+const displayParamOptions = computed<
+  Array<{ label: string; value: string; fieldId: string }>
+>(() => {
+  if (!activeRouting.value?.parameter?.length) return [];
 
-    const optionMap = new Map(
-      matParameterOptionsList.value.map((o: any) => [
-        o.value,
-        { label: o.label, value: o.value },
-      ])
-    );
+  const optionMap = new Map(
+    matParameterOptionsList.value.map((o: any) => [
+      o.value,
+      { label: o.label, value: o.value, fieldId: o.fieldId },
+    ])
+  );
 
-    return activeRouting.value.parameter
-      .map((p: any) => optionMap.get(p.parameterId))
-      .filter(Boolean) as Array<{ label: string; value: string }>;
-  }
-);
+  return activeRouting.value.parameter
+    .map((p: any) => optionMap.get(p.parameterId))
+    .filter(Boolean) as Array<{
+    label: string;
+    value: string;
+    fieldId: string;
+  }>;
+});
 
 const computationalFormulaList = computed(() => {
   const option = displayParamOptions.value;
@@ -584,11 +587,14 @@ watch(computationalFormulaDisplay, (val) => {
 });
 
 function getComputeComputationalFormulaValue(v: any) {
-  computationalFormulaExpression.value += v.value;
+  computationalFormulaExpression.value += v.fieldId || v.value;
   computationalFormulaDisplay.value += v.label;
 }
 
 function removeLastFormulaToken() {
+  if (computationalFormulaExpression.value.length === 0) {
+    clearFormula();
+  }
   computationalFormulaExpression.value =
     computationalFormulaExpression.value.slice(0, -1);
 
@@ -601,6 +607,8 @@ function removeLastFormulaToken() {
 function clearFormula() {
   computationalFormulaExpression.value = "";
   computationalFormulaDisplay.value = "";
+  activeRouting.value.formulaReality = "";
+  activeRouting.value.formulaShow = "";
 }
 
 const selectedParameterIds = computed(() => {
