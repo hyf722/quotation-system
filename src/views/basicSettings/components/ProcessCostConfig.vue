@@ -104,149 +104,295 @@
                 <PlusOutlined /> 添加工序
               </a-button>
             </div>
-            <div
-              :style="{
-                maxHeight: tableHeight - 180 + 'px',
-                overflowY: 'auto',
-              }"
-            >
-              <div
-                v-for="(op, opIndex) in currentRouting.advanced"
-                :key="op.operationId"
-                class="rounded p-4 mb-4 bg-gray-50"
-              >
-                <div class="flex justify-between mb-2">
-                  <strong
-                    >{{ getOperationOptionsIdToName(op.operationId) || "新工序"
-                    }}{{ `(${op.operationId || ""})` }}</strong
-                  >
-                  <a-space>
-                    <a-button
-                      size="small"
-                      danger
-                      type="text"
-                      @click="removeOperation(opIndex, op)"
-                    >
-                      <template #icon>
-                        <DeleteOutlined />
-                      </template>
-                    </a-button>
-                  </a-space>
-                </div>
 
-                <!-- 工序基础信息 -->
-                <a-row :gutter="12">
-                  <a-col :span="6">
-                    <a-form-item
-                      label="工序名称"
-                      :name="['advanced', opIndex, 'operationId']"
-                      :rules="[{ required: true, message: '请选择工序名称' }]"
-                    >
-                      <a-select
-                        v-model:value="op.operationId"
-                        style="width: 100%"
-                        placeholder="请选择工序名称"
-                        :options="operationOptionsList"
-                        :fieldNames="{
-                          label: 'operationName',
-                          value: 'operationId',
-                        }"
-                        show-search
-                      >
-                      </a-select>
-                    </a-form-item>
-                  </a-col>
-                  <!-- <a-col :span="6">
-                  <a-form-item label="缺省值">
-                    <a-input-number
-                      v-model:value="op.defaultValue"
-                      placeholder="如铝材的密度：0.00000285"
+            <a-table
+              :data-source="currentRouting.advanced"
+              :pagination="false"
+              row-key="operationId"
+              size="small"
+              bordered
+              :scroll="{ y: (tableHeight - 180) / 2 - 20 }"
+            >
+              <template #bodyCell="{ column, record, index }">
+                <!-- 工序名称 -->
+                <template v-if="column.key === 'operationId'">
+                  <a-form-item
+                    :name="['advanced', index, 'operationId']"
+                    :rules="[{ required: true, message: '请选择工序名称' }]"
+                    class="mb-0"
+                    :no-style="true"
+                  >
+                    <a-select
+                      v-model:value="record.operationId"
+                      placeholder="请选择工序名称"
+                      :options="operationOptionsList"
+                      :fieldNames="{
+                        label: 'operationName',
+                        value: 'operationId',
+                      }"
+                      show-search
+                      size="small"
                     />
                   </a-form-item>
-                </a-col> -->
+                </template>
 
-                  <a-col :span="6">
-                    <a-form-item
-                      label="公式"
-                      :name="['advanced', opIndex, 'formulaExpression']"
-                    >
-                      <a-input
-                        v-model:value="op.formulaExpression"
-                        placeholder="单支单价=材料尺寸/单价*尺寸"
-                      />
-                    </a-form-item>
-                  </a-col>
-                  <a-col :span="3">
-                    <a-form-item label="启用">
-                      <a-switch
-                        v-model:checked="op.inActived"
-                        :checked-children="'是'"
-                        :un-checked-children="'否'"
-                      >
-                      </a-switch>
-                    </a-form-item>
-                  </a-col>
-                  <a-col :span="4">
-                    <a-form-item>
-                      <template #label>
-                        <span>
-                          用户交互
-                          <a-popover placement="topRight">
-                            <template #content>
-                              <p
-                                style="
-                                  width: 200px;
-                                  font-size: 12px;
-                                  color: #959595;
-                                "
-                              >
-                                在前端页面是否与用户交互，如果需要交互。
-                                需要交互，则当用户选中该项目后才累加价格；
-                                不需要交互，则计算价格时必须每次都累加此项价格。
-                              </p>
-                            </template>
-                            <ExclamationCircleOutlined
-                              style="
-                                font-size: 12px;
-                                color: #959595;
-                                margin-left: 4px;
-                              "
-                            />
-                          </a-popover>
-                        </span>
+                <!-- 公式 -->
+                <template v-else-if="column.key === 'formulaExpression'">
+                  <a-form-item
+                    :name="['advanced', index, 'formulaExpression']"
+                    class="mb-0"
+                    :no-style="true"
+                  >
+                    <a-input
+                      v-model:value="record.formulaExpression"
+                      placeholder="单支单价=材料尺寸/单价*尺寸"
+                      size="small"
+                    />
+                  </a-form-item>
+                </template>
+
+                <!-- 启用 -->
+                <template v-else-if="column.key === 'inActived'">
+                  <a-switch
+                    v-model:checked="record.inActived"
+                    checked-children="是"
+                    un-checked-children="否"
+                    size="small"
+                  />
+                </template>
+
+                <!-- 用户交互 -->
+                <template v-else-if="column.key === 'isUserInterface'">
+                  <a-space>
+                    <a-switch
+                      v-model:checked="record.isUserInterface"
+                      checked-children="是"
+                      un-checked-children="否"
+                      size="small"
+                    />
+                    <a-popover placement="topRight">
+                      <template #content>
+                        <p
+                          style="width: 220px; font-size: 12px; color: #959595"
+                        >
+                          在前端页面是否与用户交互。
+                          需要交互：用户选中才累加价格；
+                          不需要交互：每次计算都累加。
+                        </p>
                       </template>
-
-                      <a-switch
-                        v-model:checked="op.isUserInterface"
-                        checked-children="是"
-                        un-checked-children="否"
+                      <ExclamationCircleOutlined
+                        style="font-size: 12px; color: #959595"
                       />
-                    </a-form-item>
-                  </a-col>
-                  <a-col :span="2">
-                    <a-form-item label="只读">
-                      <a-checkbox v-model:checked="op.isReadOnly"> </a-checkbox>
-                    </a-form-item>
-                  </a-col>
+                    </a-popover>
+                  </a-space>
+                </template>
 
-                  <a-col :span="3">
-                    <a-form-item label="必录">
-                      <a-checkbox v-model:checked="op.isKeyInput"> </a-checkbox>
-                    </a-form-item>
-                  </a-col>
+                <!-- 只读 -->
+                <template v-else-if="column.key === 'isReadOnly'">
+                  <a-checkbox
+                    v-model:checked="record.isReadOnly"
+                    size="small"
+                  />
+                </template>
 
-                  <a-col :span="24">
-                    <a-form-item label="备注">
-                      <a-textarea
-                        v-model:value="op.itemMemo"
-                        placeholder="请输入备注"
-                        :rows="2"
-                      />
-                    </a-form-item>
-                  </a-col>
-                </a-row>
-              </div>
+                <!-- 必录 -->
+                <template v-else-if="column.key === 'isKeyInput'">
+                  <a-checkbox
+                    v-model:checked="record.isKeyInput"
+                    size="small"
+                  />
+                </template>
+
+                <!-- 备注 -->
+                <template v-else-if="column.key === 'itemMemo'">
+                  <a-textarea
+                    v-model:value="record.itemMemo"
+                    :rows="1"
+                    placeholder="请输入备注"
+                    size="small"
+                  />
+                </template>
+
+                <!-- 操作 -->
+                <template v-else-if="column.key === 'action'" width="80">
+                  <a-button
+                    type="text"
+                    size="small"
+                    danger
+                    @click="removeOperation(index, record)"
+                  >
+                    <template #icon>
+                      <DeleteOutlined />
+                    </template>
+                  </a-button>
+                </template>
+              </template>
+
+              <!-- 表头 -->
+              <a-table-column
+                title="工序名称"
+                data-index="operationId"
+                key="operationId"
+                width="200"
+              />
+              <a-table-column
+                title="公式"
+                data-index="formulaExpression"
+                key="formulaExpression"
+                width="240"
+              />
+              <a-table-column
+                title="启用"
+                data-index="inActived"
+                key="inActived"
+                width="80"
+                align="center"
+              />
+              <a-table-column
+                title="用户交互"
+                data-index="isUserInterface"
+                key="isUserInterface"
+                width="140"
+                align="center"
+              />
+              <a-table-column
+                title="只读"
+                data-index="isReadOnly"
+                key="isReadOnly"
+                width="80"
+                align="center"
+              />
+              <a-table-column
+                title="必录"
+                data-index="isKeyInput"
+                key="isKeyInput"
+                width="80"
+                align="center"
+              />
+              <a-table-column
+                title="备注"
+                data-index="itemMemo"
+                key="itemMemo"
+                width="240"
+              />
+              <a-table-column
+                title="操作"
+                key="action"
+                width="80"
+                align="center"
+              />
+            </a-table>
+            <a-divider dashed style="margin: 10px" />
+
+            <!-- 条件规则 -->
+            <div class="flex justify-between items-center mb-2">
+              <h4
+                class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+              >
+                管理费用
+              </h4>
+              <a-button
+                size="small"
+                @click="addAdministrativeExpensesJson(currentRouting)"
+              >
+                <PlusOutlined /> 添加管理费用
+              </a-button>
             </div>
+
+            <a-table
+              :data-source="currentRouting.administrativeExpensesJson"
+              rowKey="rowKey"
+              :pagination="false"
+              size="small"
+              bordered
+              :scroll="{ y: (tableHeight - 180) / 2 - 20 }"
+            >
+              <!-- 序号 -->
+              <a-table-column
+                title="管理费用名称"
+                align="administrativeExpensesId"
+                width="200px"
+              >
+                <template #default="{ record, index }">
+                  <a-form-item
+                    :name="[
+                      'administrativeExpensesJson',
+                      index,
+                      'administrativeExpensesId',
+                    ]"
+                    :rules="[{ required: true, message: '请选择管理费用名称' }]"
+                    class="mb-0"
+                    :no-style="true"
+                  >
+                    <a-select
+                      v-model:value="record.administrativeExpensesId"
+                      placeholder="请选择管理费用名称"
+                      :options="
+                        getFilteredOptions(record.administrativeExpensesId)
+                      "
+                      :fieldNames="{
+                        label: 'administrativeExpensesName',
+                        value: 'administrativeExpensesId',
+                      }"
+                      show-search
+                      size="small"
+                      style="width: 100%"
+                      @change="handleChange(record, index)"
+                    />
+                  </a-form-item>
+                </template>
+              </a-table-column>
+              <a-table-column title="默认值">
+                <template #default="{ record, index }">
+                  <a-input
+                    v-model:value="record.defaultValue"
+                    disabled
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+              <a-table-column title="状态">
+                <template #default="{ record, index }">
+                  <a-switch v-model:checked="record.inActived" size="small" />
+                </template>
+              </a-table-column>
+              <a-table-column title="管理费用是否按成本比例计算">
+                <template #default="{ record, index }">
+                  <a-switch
+                    v-model:checked="record.isCalculatedBasedOnTheCostRate"
+                    disabled
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+              <a-table-column title="备注">
+                <template #default="{ record, index }">
+                  <a-input
+                    v-model:value="record.itemMemo"
+                    disabled
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+              <!-- 操作 -->
+              <a-table-column title="操作" width="60px" align="center">
+                <template #default="{ record }">
+                  <a-popconfirm
+                    title="确定删除此条规则吗？"
+                    @confirm="
+                      removeAdministrativeExpensesJson(
+                        currentRouting.administrativeExpensesJson,
+                        record
+                      )
+                    "
+                  >
+                    <a-button type="text" danger size="small">
+                      <template #icon><DeleteOutlined /></template>
+                    </a-button>
+                  </a-popconfirm>
+                </template>
+              </a-table-column>
+            </a-table>
           </a-form>
         </a-card>
       </a-col>
@@ -270,6 +416,7 @@ import {
   listRoutingApi,
   deleteRoutingApi,
   listOperationApi,
+  administrativeExpensesListApi,
 } from "@/api/quotation/index";
 import { nanoid } from "nanoid";
 
@@ -305,7 +452,10 @@ const routings = ref<any>([
 ]);
 
 // 获取当前选中的工艺对象
-const currentRouting = ref<any>(null);
+const currentRouting = ref<any>({
+  administrativeExpensesJson: [],
+  advanced: [],
+});
 
 /**
  * 新增工艺
@@ -382,11 +532,17 @@ const saveRouting = async () => {
     ...currentRouting.value,
     advanced: currentRouting.value.advanced.map((op: any) => ({
       ...op,
-      inActived: op.inActived ? 1 : 0,
+      inActived: op.inActived ? 0 : 1,
       isUserInterface: op.isUserInterface ? 1 : 0,
       isReadOnly: op.isReadOnly ? 1 : 0,
       isKeyInput: op.isKeyInput ? 1 : 0,
     })),
+    administrativeExpensesJson:
+      currentRouting.value.administrativeExpensesJson.map((item: any) => ({
+        administrativeExpensesId: item.administrativeExpensesId,
+        inActived: item.inActived ? 0 : 1,
+        sortBy: item.sortBy,
+      })),
   };
   delete payload.key; // 删除本地 key 字段
 
@@ -481,12 +637,20 @@ watch(activeRoutingId, async (newVal) => {
         ...res.list,
         advanced: (res.list?.advanced || []).map((op: any) => ({
           ...op,
-          inActived: op.inActived === 1,
+          inActived: op.inActived === 0 ? true : false,
           isUserInterface: op.isUserInterface === 1,
           isReadOnly: op.isReadOnly === 1,
           isKeyInput: op.isKeyInput === 1,
         })),
         key: String(res.list.routingId ?? found.key),
+        administrativeExpensesJson:
+          res.list.administrativeExpensesJson?.map((item: any) => {
+            return {
+              ...item,
+              inActived: item.inActived === 0 ? true : false,
+              rowKey: nanoid(),
+            };
+          }) || [],
       };
     }
   }
@@ -499,15 +663,77 @@ function getOperationOptionsList() {
   });
 }
 
-const getOperationOptionsIdToName = (key: any) => {
-  const foundOp = operationOptionsList.value.find(
-    (op: any) => op.operationId === key
-  );
-  return foundOp?.operationName;
+const addAdministrativeExpensesJson = (op: Routing) => {
+  op.administrativeExpensesJson.push({
+    administrativeExpensesId: null,
+    inActived: true,
+    isCalculatedBasedOnTheCostRate: false,
+    defaultValue: null,
+    itemMemo: "",
+  });
 };
+const removeAdministrativeExpensesJson = (
+  list: ConditionRule[],
+  record: any
+) => {
+  const index = list.findIndex((item) => item.rowKey === record.rowKey);
+  list.splice(index, 1);
+};
+
+const optionList = ref<any[]>([]);
+
+async function loadOptions() {
+  const res = await administrativeExpensesListApi();
+  optionList.value = res.list.map((item: any) => ({
+    ...item,
+    inActived: item.inActived === 1,
+    isCalculatedBasedOnTheCostRate: item.isCalculatedBasedOnTheCostRate === 1,
+  }));
+}
+
+function handleChange(record: any, index: number) {
+  const selectedOption = optionList.value.find(
+    (item) => item.administrativeExpensesId === record.administrativeExpensesId
+  );
+  if (selectedOption) {
+    record.defaultValue = selectedOption.defaultValue;
+    record.inActived = selectedOption.inActived;
+    record.isCalculatedBasedOnTheCostRate =
+      selectedOption.isCalculatedBasedOnTheCostRate;
+    record.itemMemo = selectedOption.itemMemo;
+  }
+}
+
+const selectedParameterIds = computed(() => {
+  if (
+    !currentRouting.value?.administrativeExpensesJson ||
+    !currentRouting.value?.administrativeExpensesJson
+  )
+    return [];
+  return currentRouting.value.administrativeExpensesJson
+    .map((r) => r.administrativeExpensesId)
+    .filter((id) => id !== undefined && id !== null && id !== "");
+});
+
+function getFilteredOptions(currentValue: any) {
+  // 如果候选项为空，直接返回空数组
+  const opts = optionList && optionList.value ? optionList.value : [];
+  // 返回新的 options 数组，每次根据 selectedParameterIds 判断 disabled
+  return opts.map((opt) => {
+    const isSelectedByOther =
+      selectedParameterIds.value.includes(opt.administrativeExpensesId) &&
+      opt.administrativeExpensesId !== currentValue;
+    return {
+      ...opt,
+      disabled: !!isSelectedByOther,
+    };
+  });
+}
+
 onMounted(() => {
   fetchRouting();
   getOperationOptionsList();
+  loadOptions();
 });
 </script>
 

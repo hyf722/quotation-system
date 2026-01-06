@@ -7,7 +7,7 @@
 <template>
   <div class="basic-settings">
     <div class="content-box">
-      <a-tabs v-model:activeKey="activeKey">
+      <a-tabs v-model:activeKey="activeKey" :destroyInactiveTabPane="true">
         <!-- <a-tab-pane key="product" tab="产品管理">
           <ProductCreate />
         </a-tab-pane> -->
