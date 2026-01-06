@@ -142,7 +142,7 @@
         </a-row>
       </section>
       <!-- 参数项配置 -->
-      <section
+      <!-- <section
         class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
         v-if="matForm.matType !== '采购'"
       >
@@ -191,19 +191,7 @@
               </a-select>
             </template>
           </a-table-column>
-          <!-- <a-table-column title="数据库字段名" data-index="fieldId">
-            <template #default="{ record }">
-              <a-select
-                v-model:value="record.fieldId"
-                size="small"
-                class="w-full"
-                show-search
-                placeholder="请选择数据库字段名"
-                :options="getFieldOptions(record.fieldId)"
-                allow-clear
-              />
-            </template>
-          </a-table-column> -->
+  
 
           <a-table-column title="输入类型" data-index="type">
             <template #default="{ record }">
@@ -214,8 +202,8 @@
                 show-search
               >
                 <a-select-option value="数字类型">数字类型</a-select-option>
-                <!-- <a-select-option value="文本类型">文本类型</a-select-option>
-                <a-select-option value="下拉类型">下拉类型</a-select-option> -->
+                <a-select-option value="文本类型">文本类型</a-select-option>
+                <a-select-option value="下拉类型">下拉类型</a-select-option>
               </a-select>
             </template>
           </a-table-column>
@@ -277,10 +265,10 @@
             </template>
           </a-table-column>
         </a-table>
-      </section>
+      </section> -->
 
       <!-- 工艺项配置 -->
-      <section
+      <!-- <section
         class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
         v-if="matForm.matType !== '采购'"
       >
@@ -331,7 +319,7 @@
             </div>
           </a-col>
         </a-row>
-      </section>
+      </section> -->
 
       <!-- 物料清单配置 -->
       <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
@@ -585,10 +573,10 @@ function getMatMatModeOption() {
       label: item.parameterGroupName,
       value: item.parameterGroupId,
     }));
-    if (!matForm.value.parameterGroupId && matMatModeOption.value.length > 0) {
-      matForm.value.parameterGroupId =
-        matMatModeOption.value[0]?.parameterGroupId;
-    }
+    // if (!matForm.value.parameterGroupId && matMatModeOption.value.length > 0) {
+    //   matForm.value.parameterGroupId =
+    //     matMatModeOption.value[0]?.parameterGroupId;
+    // }
   });
 }
 

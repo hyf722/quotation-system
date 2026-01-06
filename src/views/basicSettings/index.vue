@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-01-05 09:49:31
+ * @LastEditTime: 2026-01-06 10:53:25
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
@@ -26,6 +26,9 @@
         <a-tab-pane key="dropdown" tab="下拉配置">
           <DropdownConfig />
         </a-tab-pane>
+        <a-tab-pane key="overhead" tab="管理费用">
+          <Overhead />
+        </a-tab-pane>
       </a-tabs>
     </div>
   </div>
@@ -40,6 +43,7 @@ import ProductCreate from "./components/ProductCreate.vue";
 import OperationsConfig from "./components/OperationsConfig.vue";
 import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
 import DropdownConfig from "./components/DropdownConfig.vue";
+import Overhead from "./components/Overhead.vue";
 
 // 默认选中标签页
 const activeKey = ref("material");

@@ -1,0 +1,276 @@
+<template>
+  <div class="p-4 bg-gray-50">
+    <!-- 头部 -->
+    <div
+      class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
+    >
+      <div>
+        <h2 class="text-xl font-bold flex items-center">
+          <ControlOutlined class="text-blue-500 mr-2" />管理费用配置管理
+        </h2>
+        <p class="text-sm text-gray-500">管理费用统一管理</p>
+      </div>
+      <a-space>
+        <a-button type="primary" @click="openAddModal">
+          <PlusOutlined /> 新增管理费用项
+        </a-button>
+      </a-space>
+    </div>
+
+    <a-row :gutter="12">
+      <a-col :span="24">
+        <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
+          <a-table
+            :columns="columns"
+            :data-source="optionList"
+            row-key="id"
+            :pagination="false"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'inActived'">
+                <a-switch v-model:checked="record.inActived" disabled />
+              </template>
+              <template v-if="column.key === 'isCalculatedBasedOnTheCostRate'">
+                <a-switch
+                  v-model:checked="record.isCalculatedBasedOnTheCostRate"
+                  disabled
+                />
+              </template>
+              <template v-if="column.key === 'action'">
+                <a-button
+                  type="text"
+                  size="small"
+                  @click="openEditModal(record)"
+                >
+                  <template #icon><EditOutlined /></template>
+                </a-button>
+                <a-divider type="vertical" />
+                <a-popconfirm
+                  title="确定删除该下拉项？"
+                  @confirm="onDelete(record)"
+                >
+                  <a-button type="text" danger size="small">
+                    <template #icon><DeleteOutlined /></template>
+                  </a-button>
+                </a-popconfirm>
+              </template>
+            </template>
+          </a-table>
+        </a-card>
+      </a-col>
+    </a-row>
+
+    <!-- 新增 / 编辑 Modal -->
+    <a-modal
+      v-model:open="modalVisible"
+      :title="modalTitle"
+      width="31%"
+      @ok="onSubmit"
+      destroy-on-close
+      cancel-text="取消"
+      ok-text="保存"
+    >
+      <a-form
+        ref="formRef"
+        :model="formModel"
+        label-col="{ span: 6 }"
+        wrapper-col="{ span: 16 }"
+      >
+        <a-row :gutter="24">
+          <a-col :span="18">
+            <a-form-item
+              label="管理费用名称"
+              name="administrativeExpensesName"
+              :rules="[{ required: true, message: '请输入管理费用名称' }]"
+            >
+              <a-input
+                v-model:value="formModel.administrativeExpensesName"
+              /> </a-form-item
+          ></a-col>
+          <a-col :span="18">
+            <a-form-item
+              label="缺省值"
+              name="defaultValue"
+              :rules="[{ required: true, message: '请输入缺省值' }]"
+            >
+              <a-input v-model:value="formModel.defaultValue" /> </a-form-item
+          ></a-col>
+          <a-col :span="18">
+            <a-form-item label="备注" name="itemMemo">
+              <a-input v-model:value="formModel.itemMemo" /> </a-form-item
+          ></a-col>
+          <a-col :span="18">
+            <a-form-item label="状态" name="inActived">
+              <a-switch v-model:checked="formModel.inActived" /> </a-form-item
+          ></a-col>
+          <a-col :span="18">
+            <a-form-item name="isCalculatedBasedOnTheCostRate">
+              <template #label>
+                <span>
+                  管理费用是否按成本比例计算
+                  <a-popover placement="topRight">
+                    <template #content>
+                      <p style="width: 250px; font-size: 12px; color: #959595">
+                        关闭：表示此管理费用按固定值累加总的成本中<br />
+                        启用：表示在原材料的基础上按比例计算出管理费用后，再累加到总的成本中
+                      </p>
+                    </template>
+                    <ExclamationCircleOutlined
+                      style="font-size: 12px; color: #959595; margin-left: 4px"
+                    />
+                  </a-popover>
+                </span>
+              </template>
+              <a-switch
+                v-model:checked="formModel.isCalculatedBasedOnTheCostRate"
+              /> </a-form-item
+          ></a-col>
+        </a-row>
+      </a-form>
+    </a-modal>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive, onMounted, onUnmounted, computed } from "vue";
+import { message } from "ant-design-vue";
+import { ExclamationCircleOutlined } from "@ant-design/icons-vue";
+import {
+  PlusOutlined,
+  ControlOutlined,
+  DeleteOutlined,
+  EditOutlined,
+} from "@ant-design/icons-vue";
+import {
+  administrativeExpensesListApi,
+  administrativeExpensesSaveApi,
+  administrativeExpensesDeleteApi,
+} from "@/api/quotation/index";
+
+/* =======================
+   窗口高度（统一管理）
+======================= */
+const innerHeight = ref(window.innerHeight);
+
+function handleResize() {
+  innerHeight.value = window.innerHeight;
+}
+
+onMounted(() => window.addEventListener("resize", handleResize));
+onUnmounted(() => window.removeEventListener("resize", handleResize));
+
+const tableHeight = computed(() => innerHeight.value - 385);
+
+/* =======================
+   表格数据
+======================= */
+const optionList = ref<any[]>([]);
+
+async function loadOptions() {
+  const res = await administrativeExpensesListApi();
+  optionList.value = res.list.map((item: any) => ({
+    ...item,
+    inActived: item.inActived === 1,
+    isCalculatedBasedOnTheCostRate: item.isCalculatedBasedOnTheCostRate === 1,
+  }));
+}
+
+onMounted(loadOptions);
+
+/* =======================
+   Modal & Form
+======================= */
+const modalVisible = ref(false);
+const modalTitle = ref("");
+const formRef = ref();
+
+const formModel = reactive<any>({
+  administrativeExpensesId: null,
+  administrativeExpensesName: "",
+  defaultValue: "",
+  itemMemo: "",
+  inActived: false,
+  isCalculatedBasedOnTheCostRate: false,
+});
+
+/** 重置表单 */
+function resetForm() {
+  Object.assign(formModel, {
+    administrativeExpensesId: null,
+    administrativeExpensesName: "",
+    defaultValue: "",
+    itemMemo: "",
+    inActived: false,
+    isCalculatedBasedOnTheCostRate: false,
+  });
+}
+
+/** 新增 */
+function openAddModal() {
+  modalTitle.value = "新增管理费用项";
+  resetForm();
+  modalVisible.value = true;
+}
+
+/** 编辑 */
+function openEditModal(record: any) {
+  modalTitle.value = "编辑管理费用项";
+  Object.assign(formModel, record);
+  modalVisible.value = true;
+}
+
+/** 提交 */
+async function onSubmit() {
+  await formRef.value.validate();
+
+  const payload = {
+    ...formModel,
+    inActived: formModel.inActived ? 1 : 0,
+    isCalculatedBasedOnTheCostRate: formModel.isCalculatedBasedOnTheCostRate
+      ? 1
+      : 0,
+  };
+
+  const res = await administrativeExpensesSaveApi(payload);
+  if (res.code === 0) {
+    message.success(res.msg || "保存成功");
+    modalVisible.value = false;
+    loadOptions();
+  } else {
+    message.error(res.msg || "保存失败");
+  }
+}
+
+/* =======================
+   删除
+======================= */
+async function onDelete(record: any) {
+  await administrativeExpensesDeleteApi({
+    administrativeExpensesId: record.administrativeExpensesId,
+  });
+  message.success("删除成功");
+  loadOptions();
+}
+
+/* =======================
+   表格列
+======================= */
+const columns = [
+  { title: "管理费用编号", dataIndex: "administrativeExpensesId" },
+  { title: "管理费用名称", dataIndex: "administrativeExpensesName" },
+  { title: "缺省值", dataIndex: "defaultValue" },
+  { title: "状态", key: "inActived" },
+  {
+    title: "管理费用是否按成本比例计算",
+    key: "isCalculatedBasedOnTheCostRate",
+  },
+  { title: "备注", dataIndex: "itemMemo" },
+  { title: "操作", key: "action", width: 120 },
+];
+</script>
+
+<style scoped>
+.danger {
+  color: #ff4d4f;
+}
+</style>

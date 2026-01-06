@@ -255,16 +255,6 @@
     <template #footer>
       <div class="flex justify-end">
         <a-button @click="handleCancel" class="mr-2">取消</a-button>
-
-        <a-button
-          v-if="typeMat === 'add'"
-          type="primary"
-          ghost
-          @click="handleAddNewMat(true)"
-        >
-          继续添加
-        </a-button>
-
         <a-button v-if="!isView" type="primary" @click="handleAddNewMat(false)">
           {{ typeMat === "edit" ? "确认编辑" : "确认添加" }}
         </a-button>
@@ -281,7 +271,7 @@ import {
   listRoutingApi,
   parameterGroupListApi,
   getParameterGroupApi,
-  saveMatCodeApi,
+  saveMatGroupApi,
   getMatCodeApi,
   getMatFiltrationListApi,
   getMatCodeSelectApi,
@@ -347,8 +337,6 @@ watch(
     await Promise.all([
       getMatMatModeOption(),
       getRoutingOptions(),
-      getMatCodeSelect(),
-      getMatFiltrationOption(),
       getBaseSelect(),
     ]);
 
@@ -361,17 +349,11 @@ watch(
           const res = await getMatCodeApi({ docCode: props.rowData.docCode });
           const list = res?.list || {};
           matForm.value = {
-            docCode: list.docCode,
-            matName: list.matName,
-            matCode: list.matCode,
-            baseUom:
-              list.baseUom || matBaseUomOptionsList.value[0]?.value || "",
             parameterGroupId: list.parameterGroupId,
             special: list.special,
             profitRate: list.profitRate,
             matBom: list.matBom || [],
             matCodeFilter: list.matCodeFilter || [],
-            matType: list.matType || "制造",
             purchasePrice: list.purchasePrice || 0,
             refDocCode: list.refDocCode || "",
             itemMemo: list.itemMemo || "",
@@ -445,28 +427,6 @@ async function getMatMatModeOption() {
     }
   } catch (err) {
     console.error("获取参数模板列表失败", err);
-  }
-}
-
-async function getMatCodeSelect() {
-  try {
-    const res = await getMatCodeSelectApi({
-      matCode: matForm.value.matCode || "",
-      search: "",
-    });
-    // 只保存需要的数据
-    // matCodeSelectOptions.value = res.list || [];
-  } catch (err) {
-    console.error("getMatCodeSelect error", err);
-  }
-}
-
-async function getMatFiltrationOption() {
-  try {
-    const res = await getMatFiltrationListApi();
-    // matFiltrationOption.value = res.list.map(...)
-  } catch (err) {
-    console.error("getMatFiltrationOption error", err);
   }
 }
 
@@ -636,7 +596,10 @@ async function handleAddNewMat(isNext: boolean) {
   };
 
   try {
-    await saveMatCodeApi(payload);
+    console.log(payload);
+    
+    debugger
+    await saveMatGroupApi(payload);
     message.success("物料保存成功");
     emit("updatedList", true);
     if (!isNext) {
@@ -649,7 +612,7 @@ async function handleAddNewMat(isNext: boolean) {
       matForm.value.matName = "";
     }
   } catch (err) {
-    console.error("saveMatCodeApi error", err);
+    console.error("saveMatGroupApi error", err);
     message.error("保存失败");
   }
 }
