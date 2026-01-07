@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:03:25
- * @LastEditTime: 2026-01-06 13:51:41
+ * @LastEditTime: 2026-01-07 09:09:53
  * @FilePath: \quotation-system\src\api\quotation\parameter-group.ts
  */
 import request from "@/utils/axios.ts";
@@ -49,5 +49,15 @@ export function deleteParameterGroupApi(params: any) {
     url: "/quotation/base/parameterGroup/delete.do",
     method: "get",
     params,
+  });
+}
+
+
+
+export function saveSelectParameterGroupApi(data: any) {
+  return request({
+    url: "/quotation/base/parameterGroup/saveSelect.do",
+    method: "post",
+    data,
   });
 }

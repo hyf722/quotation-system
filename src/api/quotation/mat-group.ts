@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:04:10
- * @LastEditTime: 2026-01-05 10:06:40
+ * @LastEditTime: 2026-01-06 17:27:59
  * @FilePath: \quotation-system\src\api\quotation\mat-group.ts
  */
 import request from "@/utils/axios.ts";
@@ -49,5 +49,14 @@ export function getMatFiltrationListApi(data: any) {
     url: "/quotation/base/matGroup/MatFiltrationList.do",
     method: "get",
     data,
+  });
+}
+
+
+export function getMatGroupInfoApi(params: any) {
+  return request({
+    url: "/quotation/base/matGroup/getMatGroupInfo.do",
+    method: "get",
+    params,
   });
 }

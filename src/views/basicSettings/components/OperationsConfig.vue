@@ -14,7 +14,6 @@
           type="primary"
           @click="addRouting"
           style="margin-right: 4px"
-          v-if="activeRouting?.operationId"
         >
           <PlusOutlined /> 新增工序
         </a-button>

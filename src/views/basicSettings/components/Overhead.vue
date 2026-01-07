@@ -101,14 +101,11 @@
             >
               <a-input-number
                 v-if="formModel.isCalculatedBasedOnTheCostRate"
-                v-model:value="formModel.defaultValue"
-                style="width: 100%"
-                :step="0.1"
-                :precision="1"
+                :value="formModel.defaultValue * 100"
+                @change="(val) => (formModel.defaultValue = (val ?? 0) / 100)"
                 :min="0"
-                :max="1"
-                :formatter="(v) => `${(v * 100).toFixed(1)}%`"
-                :parser="(v) => parseFloat(v.replace('%', '')) / 100"
+                :max="100"
+                :precision="2"
                 addon-after="%"
               />
               <a-input
@@ -153,7 +150,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, computed } from "vue";
+import { ref, reactive, onMounted, onUnmounted, computed, watch } from "vue";
 import { message } from "ant-design-vue";
 import { ExclamationCircleOutlined } from "@ant-design/icons-vue";
 import {
@@ -272,6 +269,15 @@ async function onDelete(record: any) {
   message.success("删除成功");
   loadOptions();
 }
+
+watch(
+  () => formModel.value?.isCalculatedBasedOnTheCostRate,
+  (val) => {
+    if (!val) {
+      formModel.value.defaultValue = 0;
+    }
+  }
+);
 
 /* =======================
    表格列

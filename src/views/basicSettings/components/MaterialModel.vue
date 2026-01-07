@@ -18,7 +18,7 @@
           基本信息
         </h4>
         <a-row :gutter="24">
-          <a-col :span="8">
+          <a-col :span="6">
             <a-form-item
               label="物料组编号"
               name="matGroup"
@@ -27,10 +27,11 @@
               <a-input
                 v-model:value="matForm.matGroup"
                 placeholder="请输入物料组编号"
+                :disabled="typeMat === 'edit'"
               />
             </a-form-item>
           </a-col>
-          <a-col :span="8">
+          <a-col :span="6">
             <a-form-item
               label="物料组名称"
               name="matGroupName"
@@ -43,7 +44,7 @@
             </a-form-item>
           </a-col>
 
-          <a-col :span="8">
+          <a-col :span="6">
             <a-form-item
               label="物料组类型"
               name="matGroupType"
@@ -58,7 +59,7 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="8">
+          <a-col :span="6">
             <a-form-item label="备注">
               <a-input
                 v-model:value="matForm.itemMemo"
@@ -75,6 +76,7 @@
           <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
             参数项配置
             <a-select
+              v-if="typeMat === 'add'"
               v-model:value="matForm.parameterGroupId"
               size="small"
               placeholder="请选择参数模板"
@@ -95,7 +97,6 @@
             <template #icon><plus-outlined /></template>添加参数项
           </a-button>
         </div>
-
         <a-table
           :data-source="parameter"
           :pagination="false"
@@ -284,7 +285,7 @@ import {
   parameterGroupListApi,
   getParameterGroupApi,
   saveMatGroupApi,
-  getMatCodeApi,
+  getMatGroupInfoApi,
   getMatFiltrationListApi,
   getMatCodeSelectApi,
   getBaseSelectApi,
@@ -350,22 +351,15 @@ watch(
 
     if (props.type === "edit" || props.type === "view") {
       // 编辑/查看：加载后端数据填充表单
-      if (props.rowData?.docCode) {
+      if (props.materialForm?.matGroup) {
         try {
-          const res = await getMatCodeApi({ docCode: props.rowData.docCode });
+          const res = await getMatGroupInfoApi({
+            matGroup: props.materialForm.matGroup,
+          });
           const list = res?.list || {};
           matForm.value = {
-            parameterGroupId: list.parameterGroupId,
-            special: list.special,
-            profitRate: list.profitRate,
-            matBom: list.matBom || [],
-            matCodeFilter: list.matCodeFilter || [],
-            purchasePrice: list.purchasePrice || 0,
-            refDocCode: list.refDocCode || "",
-            itemMemo: list.itemMemo || "",
+            ...res?.list,
           };
-
-          // parameter 需要映射到前端 format
           parameter.value = (list.parameter || []).map((item: any) => ({
             ...item,
             // 转为布尔
@@ -379,6 +373,8 @@ watch(
           routingJson.value = (list.routingJson || []).map((id: any) => ({
             id,
           }));
+
+          console.log(parameter.value, "-----------------333");
         } catch (err) {
           console.error("加载物料详情失败", err);
           message.error("加载物料详情失败");
@@ -387,7 +383,7 @@ watch(
     } else {
       // 添加模式：初始化默认表单
       matForm.value = {
-        matGroup: props.matGroup?.matGroup || "",
+        matGroup: props.materialForm?.matGroup || "",
         matGroupName: "",
         matGroupType: "",
         routingJson: [],
@@ -451,7 +447,9 @@ watch(
   () => matForm.value.parameterGroupId,
   async (newVal) => {
     if (!newVal) {
-      parameter.value = [];
+      if (typeMat.value !== "edit") {
+        parameter.value = [];
+      }
       return;
     }
     try {
@@ -514,6 +512,8 @@ function deleteParameterItem(record: any) {
   Modal.confirm({
     title: "确认删除该参数项？",
     okType: "danger",
+    okText: "确定",
+    cancelText: "取消",
     onOk() {
       const idx = parameter.value.indexOf(record);
       if (idx > -1) parameter.value.splice(idx, 1);
@@ -589,9 +589,11 @@ async function handleAddNewMat(isNext: boolean) {
       isReadOnly: item.isReadOnly ? 1 : 0,
       isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
       isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
+      parameterGroupId: item.parameterGroupId,
     })),
   };
-
+  delete payload.parameterStr;
+  delete payload.routing;
   try {
     await saveMatGroupApi(payload);
     message.success("物料保存成功");

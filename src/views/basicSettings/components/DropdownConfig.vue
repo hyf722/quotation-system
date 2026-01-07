@@ -153,7 +153,7 @@ import {
 } from "@ant-design/icons-vue";
 import {
   getSelectApi,
-  saveModelParameterGroupApi,
+  saveSelectParameterGroupApi,
 } from "@/api/quotation/index";
 /* =======================
    状态
@@ -291,7 +291,7 @@ const onSubmit = async () => {
     parameterName: formModel.parameterName,
     fieldId: formModel.fieldId,
   };
-  const res = await saveModelParameterGroupApi([data]);
+  const res = await saveSelectParameterGroupApi([data]);
   if (res.code === 0) {
     message.success(res.msg);
     modalVisible.value = false;

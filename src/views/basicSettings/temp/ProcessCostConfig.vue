@@ -591,7 +591,27 @@ const addRouting = () => {
         itemMemo: "",
       },
     ],
+    administrativeExpensesJson: [],
   });
+  currentRouting.value = {
+    routingId: null,
+    key: newId,
+    routingName: "新工艺",
+    advanced: [
+      {
+        operationId: null,
+        operationName: "",
+        inActived: true, // 工序启用
+        isUserInterface: true, // 用户交互
+        isReadOnly: false, // 只读
+        isKeyInput: true, // 必录
+        formulaExpression: "",
+        defaultValue: null,
+        itemMemo: "",
+      },
+    ],
+    administrativeExpensesJson: [],
+  }
   activeRoutingId.value = newId;
 };
 
@@ -769,6 +789,7 @@ function getOperationOptionsList() {
 }
 
 const addAdministrativeExpensesJson = (op: Routing) => {
+
   op.administrativeExpensesJson.push({
     rowKey: nanoid(),
     administrativeExpensesId: null,

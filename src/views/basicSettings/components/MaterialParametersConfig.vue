@@ -202,7 +202,7 @@
             >
               <h4 class="font-bold mb-4">计算公式配置</h4>
               <a-input
-                :value="activeRouting.formulaReality"
+                :value="activeRouting.formulaShow"
                 :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
               />
               <div class="mt-2 flex gap-2">
@@ -285,7 +285,9 @@ const formRef = ref();
 const innerHeight = ref(window.innerHeight);
 const routings = ref<RoutingTemplate[]>([]);
 const activeRoutingId = ref<any>();
-const activeRouting = ref<RoutingTemplate>({} as any);
+const activeRouting = ref<RoutingTemplate>({
+  parameter: [],
+} as any);
 
 const scrollHeight = computed(() => innerHeight.value - 380);
 
@@ -379,7 +381,6 @@ const deleteParam = (record: ParameterItem, index: number) => {
       return;
     },
     onOk() {
-      activeRouting.value?.parameter.splice(index, 1);
       if (record.parameterGroupId) {
         deleteParameterGroupApi({
           parameterGroupId: activeRouting.value?.parameterGroupId,
@@ -387,10 +388,13 @@ const deleteParam = (record: ParameterItem, index: number) => {
         })
           .then((res: any) => {
             message.success(res.msg);
+            activeRouting.value?.parameter.splice(index, 1);
           })
           .catch(() => {
             message.error("删除参数项失败");
           });
+      } else {
+        activeRouting.value?.parameter.splice(index, 1);
       }
     },
   });
@@ -412,7 +416,6 @@ const saveRouting = async () => {
       options: param.options,
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
-      fieldId: param.fieldId,
     }));
     delete payload?.key;
     const res: any = await saveModelParameterGroupApi(payload);
@@ -506,6 +509,10 @@ watch(activeRoutingId, async (newVal) => {
           return {
             ...item,
             isReadOnly: item.isReadOnly === 1 ? true : false,
+            isShowOnCostParameterPage:
+              item.isShowOnCostParameterPage === 1 ? true : false,
+            isShowOnSalesQuotationPage:
+              item.isShowOnSalesQuotationPage === 1 ? true : false,
           };
         });
         activeRouting.value = {
@@ -582,8 +589,8 @@ const computationalFormulaList = computed(() => {
 });
 
 watch(computationalFormulaDisplay, (val) => {
-  activeRouting.value.formulaReality = val;
-  activeRouting.value.formulaShow = computationalFormulaExpression.value;
+  activeRouting.value.formulaShow = val;
+  activeRouting.value.formulaReality = computationalFormulaExpression.value;
 });
 
 function getComputeComputationalFormulaValue(v: any) {

@@ -14,7 +14,6 @@
           type="primary"
           @click="addRouting"
           style="margin-right: 4px"
-          v-if="currentRouting?.routingId"
         >
           <PlusOutlined /> 新增工艺
         </a-button>
@@ -664,6 +663,9 @@ function getOperationOptionsList() {
 }
 
 const addAdministrativeExpensesJson = (op: Routing) => {
+  if (!op.administrativeExpensesJson) {
+    op.administrativeExpensesJson = [];
+  }
   op.administrativeExpensesJson.push({
     administrativeExpensesId: null,
     inActived: true,

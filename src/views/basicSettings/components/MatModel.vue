@@ -43,9 +43,24 @@
           </a-col>
           <a-col :span="4">
             <a-form-item
-              label="默认单位"
+              label="销售单位"
+              name="salesUom"
+              :rules="[{ required: true, message: '请选择销售单位' }]"
+            >
+              <a-select
+                v-model:value="matForm.salesUom"
+                placeholder="请选择"
+                :options="matBaseUomOptionsList"
+                show-search
+                :disabled="typeMat === 'view' ? true : false"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="4">
+            <a-form-item
+              label="基本单位"
               name="baseUom"
-              :rules="[{ required: true, message: '请选择默认单位' }]"
+              :rules="[{ required: true, message: '请选择基本单位' }]"
             >
               <a-select
                 v-model:value="matForm.baseUom"
@@ -107,12 +122,8 @@
             </a-form-item>
           </a-col>
 
-          <a-col :span="8">
-            <a-form-item
-              label="单价"
-              name="purchasePrice"
-              :rules="[{ required: true, message: '请输入单价' }]"
-            >
+          <a-col :span="4">
+            <a-form-item label="单价" name="purchasePrice">
               <a-input-number
                 v-model:value="matForm.purchasePrice"
                 :min="0"
@@ -713,8 +724,8 @@ function getMatFiltrationOption() {
   getMatFiltrationListApi().then((res: any) => {
     matFiltrationOption.value = res.list.map((item: any) => ({
       ...item,
-      label: item.matCode,
-      value: item.matName,
+      label: item.matName,
+      value: item.matCode,
     }));
   });
 }
