@@ -114,7 +114,11 @@
           </a-col>
 
           <a-col :span="4">
-            <a-form-item label="规格" name="special">
+            <a-form-item
+              label="规格"
+              name="special"
+              :rules="[{ required: true, message: '请输入规格' }]"
+            >
               <a-input
                 v-model:value="matForm.special"
                 :disabled="typeMat === 'view' ? true : false"

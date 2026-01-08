@@ -7,9 +7,9 @@
       >
         物料信息
       </h4>
-      <a-button size="small" @click="handleAddMaterial">
+      <!-- <a-button size="small" @click="handleAddMaterial">
         <template #icon><plus-outlined /></template>添加物料
-      </a-button>
+      </a-button> -->
     </div>
     <a-table
       :columns="columns"
@@ -41,14 +41,14 @@
           </a-select> -->
         </template>
 
-        <template v-else-if="column.key === 'data'">
+        <template v-else-if="column.key === 'parameterField'">
           <div
             class="params-inputs"
             style="display: flex; justify-content: flex-start"
           >
             <div
-              v-for="item in record.data.parameterField"
-              :style="`width: calc(100% / ${record.data.parameterField.length} - 10px)`"
+              v-for="item in record.parameterField"
+              :style="`width: calc(100% / ${record.parameterField.length} - 10px)`"
             >
               <div style="display: flex; align-items: center">
                 <a-input
@@ -64,17 +64,13 @@
         </template>
 
         <template v-else-if="column.key === 'formulaShow'">
-          <a-input
-            v-model:value="record.formulaShow"
-            placeholder="参数3"
-            style="width: 100%"
-          />
+          {{ record.formulaShow }}
         </template>
-
+        <template v-else-if="column.key === 'purchasePrice'">
+          <span> {{ record.purchasePrice?.toFixed(3) }}</span>
+        </template>
         <template v-else-if="column.key === 'cost'">
-          <span class="cost-value">{{
-            Number(record.cost ?? 0).toFixed(2)
-          }}</span>
+          <span class="cost-value"> {{ record.cost?.toFixed(3) }}</span>
         </template>
 
         <template v-else-if="column.key === 'actions'">
@@ -122,7 +118,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch, reactive } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import {
@@ -136,26 +132,36 @@ const props = defineProps({
   productIndex: { type: Number, required: true },
 });
 const store = useQuotationStore();
-const product = store.products[props.productIndex];
+const product = reactive(store.products[props.productIndex]);
 
-console.log(product, "-------------435");
+watch(
+  () => product.bom,
+  (list) => {
+    list.forEach((record) => {
+      const cost = product.materialCost(record);
+      record.cost = cost;
+    });
+  },
+  { deep: true }
+);
 
 const emit = defineEmits(["show-batch-import"]);
 
 const columns = [
   { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName", width: 120 },
-  { title: "尺寸/规格参数", key: "data" },
+  { title: "尺寸/规格参数", key: "parameterField" },
   // { title: "单价", key: "price", width: 100 },
   { title: "计算方式", key: "formulaShow", width: 120 },
+  { title: "单价", key: "purchasePrice", width: 120 },
   { title: "成本(元)", key: "cost", width: 100, align: "right" },
-  {
-    title: "操作",
-    key: "actions",
-    width: 100,
-    align: "center",
-    fixed: "right",
-  },
+  // {
+  //   title: "操作",
+  //   key: "actions",
+  //   width: 100,
+  //   align: "center",
+  //   fixed: "right",
+  // },
 ];
 
 const handleAddMaterial = () => {

@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, reactive, computed } from 'vue'
 import dayjs from 'dayjs'
+import { calcByParameterField } from '@/utils/calcByParameterField.ts'
+
 
 export const useQuotationStore = defineStore('quotation', () => {
    const customerName = ref('')
@@ -26,7 +28,10 @@ export const useQuotationStore = defineStore('quotation', () => {
          // ---- 材料 ----
          bom: ref([]),
 
+
          // ---- 工艺 ----
+         routingOptions: ref([]),
+         specialOptions: ref([]),
          processes: ref([]),
          customProcesses: ref([]),
 
@@ -89,6 +94,10 @@ export const useQuotationStore = defineStore('quotation', () => {
          ),
 
          // ---- 方法（保持你的原有逻辑）----
+         materialCost(record) {
+            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice)
+            return result
+         },
 
          addMaterial(material) {
             const newId = Math.max(...product.bom.value.map(m => m.id), 0) + 1
@@ -145,9 +154,52 @@ export const useQuotationStore = defineStore('quotation', () => {
 
    // ---- 多产品管理 ----
 
+   function setRoutingOptions(product, index, routingList) {
+      if (!product || !Array.isArray(product.routingId)) return;
+
+      const routingOptions = routingList.filter(r =>
+         product.routingId.includes(r.value)
+      );
+      products.value[index].routingOptions = routingOptions;
+   }
+
+   function setSpecialOptions(product, index, specialList) {
+
+      if (!product || !Array.isArray(product.routingId)) return;
+
+      const specialOptions = specialList.filter(r =>
+         product.routingId.includes(r.value)
+      );
+      products.value[index].specialOptions = specialOptions;
+
+   }
+
+
+   function setProcesses(operationField, index, routingId) {
+      if (!operationField) return
+      const processes = operationField[routingId];
+      let firstSingleFound = false;
+
+      processes.forEach(proc => {
+         if (proc.isUserInterface === 1) {
+            if (!firstSingleFound) {
+               proc.checked = 1;      // 选中第一个单选
+               firstSingleFound = true;
+            } else {
+               proc.checked = 0;      // 其他单选项取消选中
+            }
+         } else {
+            proc.checked = 1;      // 其他复选选项全部选中
+         }
+      });
+
+
+      products.value[index].customProcesses = processes;
+   }
+
    function setMaterials(apiList, index) {
       if (!apiList || !Array.isArray(apiList)) return
-      // 将接口返回的 list 映射为新的产品对象数组
+
       products.value[index].bom = apiList
    }
 
@@ -191,6 +243,8 @@ export const useQuotationStore = defineStore('quotation', () => {
       quoteNo,
       validityDate,
       setMaterials,
-      setCustomProcesses
+      setCustomProcesses,
+      setProcesses,
+      setRoutingOptions
    }
 })

@@ -188,7 +188,7 @@ async function loadOptions() {
   const res = await administrativeExpensesListApi();
   optionList.value = res.list.map((item: any) => ({
     ...item,
-    inActived: item.inActived === 1,
+    inActived: item.inActived === 0 ? true : false,
     isCalculatedBasedOnTheCostRate: item.isCalculatedBasedOnTheCostRate === 1,
   }));
 }
@@ -243,7 +243,7 @@ async function onSubmit() {
 
   const payload = {
     ...formModel,
-    inActived: formModel.inActived ? 1 : 0,
+    inActived: formModel.inActived ? 0 : 1,
     isCalculatedBasedOnTheCostRate: formModel.isCalculatedBasedOnTheCostRate
       ? 1
       : 0,

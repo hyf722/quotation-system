@@ -76,7 +76,6 @@
           <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
             参数项配置
             <a-select
-              v-if="typeMat === 'add'"
               v-model:value="matForm.parameterGroupId"
               size="small"
               placeholder="请选择参数模板"
@@ -86,7 +85,7 @@
               style="width: 220px; margin-left: 16px"
             />
           </h4>
-
+          <!-- 
           <a-button
             size="small"
             type="primary"
@@ -95,7 +94,7 @@
             @click="addParameterItem"
           >
             <template #icon><plus-outlined /></template>添加参数项
-          </a-button>
+          </a-button> -->
         </div>
         <a-table
           :data-source="parameter"
@@ -113,7 +112,7 @@
                 style="width: 100%"
                 :options="getFilteredOptions(record.parameterId)"
                 show-search
-                :disabled="isView"
+                :disabled="true"
                 placeholder="请选择参数"
                 allow-clear
               />
@@ -127,7 +126,7 @@
                 size="small"
                 class="w-full"
                 show-search
-                :disabled="isView"
+                :disabled="true"
               >
                 <a-select-option value="数字类型">数字类型</a-select-option>
               </a-select>
@@ -139,7 +138,6 @@
               <a-input-number
                 v-model:value="record.defaultValue"
                 :min="0"
-                :precision="2"
                 :step="0.1"
                 style="width: 100%"
                 placeholder="默认值"
@@ -188,7 +186,7 @@
             </template>
           </a-table-column>
 
-          <a-table-column
+          <!-- <a-table-column
             title="操作"
             data-index="action"
             width="80"
@@ -205,7 +203,7 @@
                 <delete-outlined />
               </a-button>
             </template>
-          </a-table-column>
+          </a-table-column> -->
         </a-table>
       </section>
 
@@ -371,13 +369,11 @@ watch(
               item.isShowOnSalesQuotationPage === 1 ? true : false,
             isShowOnCostParameterPage:
               item.isShowOnCostParameterPage === 1 ? true : false,
-            defaultValue: item.defaultValue ?? 0,
+            defaultValue: item.defaultValue,
           }));
           routingJson.value = (list.routingJson || []).map((id: any) => ({
             id,
           }));
-
-          console.log(parameter.value, "-----------------333");
         } catch (err) {
           console.error("加载物料详情失败", err);
           message.error("加载物料详情失败");
@@ -466,8 +462,9 @@ watch(
         isShowOnCostParameterPage: item.isShowOnCostParameterPage
           ? true
           : false,
-        defaultValue: item.defaultValue ?? 0,
+        defaultValue: Number(item.defaultValue),
       }));
+      console.log(parameter.value, "-----------------333");
     } catch (err) {
       console.error("getParameterGroupApi error", err);
       parameter.value = [];

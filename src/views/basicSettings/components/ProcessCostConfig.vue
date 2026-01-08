@@ -337,11 +337,10 @@
               </a-table-column>
               <a-table-column title="默认值">
                 <template #default="{ record, index }">
-                  <a-input
-                    v-model:value="record.defaultValue"
-                    disabled
-                    size="small"
-                  />
+                  <span v-if="record.isCalculatedBasedOnTheCostRate">
+                    {{ (record.defaultValue * 100).toFixed(1) }} %
+                  </span>
+                  <span v-else>{{ record.defaultValue }}</span>
                 </template>
               </a-table-column>
               <a-table-column title="状态">
@@ -641,6 +640,8 @@ watch(activeRoutingId, async (newVal) => {
             return {
               ...item,
               inActived: item.inActived === 0 ? true : false,
+              isCalculatedBasedOnTheCostRate:
+                item.isCalculatedBasedOnTheCostRate === 1 ? true : false,
               rowKey: nanoid(),
             };
           }) || [],
@@ -682,8 +683,9 @@ async function loadOptions() {
   const res = await administrativeExpensesListApi();
   optionList.value = res.list.map((item: any) => ({
     ...item,
-    inActived: item.inActived === 1,
-    isCalculatedBasedOnTheCostRate: item.isCalculatedBasedOnTheCostRate === 1,
+    inActived: item.inActived === 0 ? true : false,
+    isCalculatedBasedOnTheCostRate:
+      item.isCalculatedBasedOnTheCostRate === 1 ? true : false,
   }));
 }
 
@@ -706,8 +708,11 @@ const selectedParameterIds = computed(() => {
     !currentRouting.value?.administrativeExpensesJson
   )
     return [];
-  return currentRouting.value.administrativeExpensesJson?.map((r:any) => r.administrativeExpensesId)
-    .filter((id:any) => id !== undefined && id !== null && id !== "") || [];
+  return (
+    currentRouting.value.administrativeExpensesJson
+      ?.map((r: any) => r.administrativeExpensesId)
+      .filter((id: any) => id !== undefined && id !== null && id !== "") || []
+  );
 });
 
 function getFilteredOptions(currentValue: any) {

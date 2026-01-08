@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-08 08:34:49
+ * @LastEditTime: 2026-01-08 18:04:36
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -32,10 +32,10 @@
           <a-form-item label="绑定工艺" required>
             <a-select
               show-search
-              v-model:value="product.productModel"
+              v-model:value="product.routingId"
               placeholder="请输入产品型号"
               allow-clear
-              :options="productModelOptions"
+              :options="product.routingOptions"
             />
           </a-form-item>
         </a-col>
@@ -81,13 +81,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { BankOutlined } from "@ant-design/icons-vue";
-import { getMatFiltrationListApi, getCostBaseApi } from "@/api/quotation/index";
+import {
+  getMatFiltrationListApi,
+  getCostBaseApi,
+  listRoutingApi,
+} from "@/api/quotation/index";
+
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
-const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 const props = defineProps({
   productIndex: { type: Number, required: true },
@@ -95,11 +100,18 @@ const props = defineProps({
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
 
+const routingList = ref<any[]>([]);
 const getMatFiltrationList = async () => {
   const res = await getMatFiltrationListApi();
   productModelOptions.value = res.list?.map((item: any) => ({
     value: item.matCode,
     label: `${item.matCode} - ${item.matName}`,
+    name: item.matName,
+  }));
+  const row = await listRoutingApi();
+  routingList.value = row.list?.map((item: any) => ({
+    value: item.routingId,
+    label: item.routingName,
   }));
 };
 
@@ -109,10 +121,9 @@ const onSelectChange = (matCode: string) => {
   const record = productModelOptions.value.find(
     (item: any) => item.value === matCode
   );
-
   if (record) {
     product.productModel = record.value;
-    product.productName = record.matName;
+    product.productName = record.name;
   } else {
     product.productModel = "";
     product.productName = "";
@@ -120,21 +131,37 @@ const onSelectChange = (matCode: string) => {
   getRead(matCode);
 };
 
+const operationField = ref<any[]>([]);
+const operationData = ref<any[]>([]);
 const getRead = async (matCode: any) => {
   const res = await getCostBaseApi({ matCode: matCode });
-  console.log("Read Config:", res);
+  operationField.value = res.list.product?.operationField || [];
+  operationData.value = res.list.product?.operationData || [];
   store.setMaterials(res.list.bom, props.productIndex);
-  
-  // const customProcesses: any[] = [];
-
-  // res.list?.forEach((item: any) => {
-  //   if (Array.isArray(item.routingJson)) {
-  //     customProcesses.push(...item.routingJson);
-  //   }
-  // });
-
-  // store.setCustomProcesses(customProcesses, props.productIndex);
+  store.setRoutingOptions(
+    res.list.product,
+    props.productIndex,
+    routingList.value
+  );
+  // getRouting();
 };
+
+watch(
+  () => product.routingOptions,
+  (newVal) => {
+    product.routingId = newVal[0].value;
+  },
+  { deep: true }
+);
+
+watch(
+  () => product.routingId,
+  (newVal) => {
+    store.setProcesses(operationField.value, props.productIndex, newVal);
+    store.setSpecialOptions(operationData.value, props.productIndex, newVal);
+  },
+  { deep: true }
+);
 
 onMounted(async () => {
   await getMatFiltrationList();

@@ -73,7 +73,7 @@
                 >
                 <a-table-summary-cell :index="1" align="right">
                   <span class="text-red-500 font-bold"
-                    >¥{{ product.totalMaterialCost?.toFixed(2) }}</span
+                    >¥{{ product.totalMaterialCost?.toFixed(3) }}</span
                   >
                 </a-table-summary-cell>
               </a-table-summary-row>
@@ -96,7 +96,7 @@
                 <a-table-summary-cell :index="0">工艺小计</a-table-summary-cell>
                 <a-table-summary-cell :index="1" align="right">
                   <span class="text-red-500 font-bold"
-                    >¥{{ totalProcessCost?.toFixed(2) }}</span
+                    >¥{{ totalProcessCost?.toFixed(3) }}</span
                   >
                 </a-table-summary-cell>
               </a-table-summary-row>
@@ -114,26 +114,26 @@
                 >¥{{
                   (
                     product.totalMaterialCost + product.totalProcessCost
-                  )?.toFixed(2)
+                  )?.toFixed(3)
                 }}</span
               >
             </div>
             <div class="summary-row">
               <span class="label">固定成本:</span>
               <span class="value"
-                >¥{{ product.totalFixedCost?.toFixed(2) }}</span
+                >¥{{ product.totalFixedCost?.toFixed(3) }}</span
               >
             </div>
             <div class="summary-row total">
               <span class="label">总成本:</span>
-              <span class="value">¥{{ product.totalCost?.toFixed(2) }}</span>
+              <span class="value">¥{{ product.totalCost?.toFixed(3) }}</span>
             </div>
             <div class="summary-row highlight">
               <span class="label"
                 >建议报价 (利润率 {{ product.profitRate }}%):</span
               >
               <span class="value"
-                >¥{{ product.suggestedQuote?.toFixed(2) }}</span
+                >¥{{ product.suggestedQuote?.toFixed(3) }}</span
               >
             </div>
           </div>
@@ -170,7 +170,7 @@ const materialData = computed(() => {
   const list = product.value?.bom || [];
   return list.map((m, index) => {
     // 拼接 parameterJson 中的参数作为显示文本
-    const paramsText = (m.data?.parameterField || [])
+    const paramsText = (m.parameterField || [])
       .map((p) => {
         return p[p.value];
       })
@@ -180,7 +180,7 @@ const materialData = computed(() => {
       key: m.id || index,
       matName: m.matName || "未命名材料",
       paramsText: paramsText || "-",
-      cost: Number(m.cost || 0)?.toFixed(2),
+      cost: Number(m.cost || 0)?.toFixed(3),
     };
   });
 });
@@ -203,7 +203,7 @@ const processData = computed(() => {
         key: op.operationId || Math.random(),
         // 显示格式：主工序 - 子工序
         name: `${routing.routingName || "工艺"} - ${op.operationName}`,
-        cost: Number(op.defaultPrice || 0)?.toFixed(2),
+        cost: Number(op.defaultPrice || 0)?.toFixed(3),
       });
     });
   });
