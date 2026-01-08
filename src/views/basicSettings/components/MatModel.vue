@@ -503,8 +503,6 @@ import {
 } from "@/api/quotation/index";
 
 import { useSelectStore } from "@/stores/select";
-import { add } from "xe-utils";
-import { anyType } from "ant-design-vue/es/_util/type";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
@@ -527,7 +525,8 @@ const handleCancel = () => {
 const matForm = ref<any>({
   matName: "",
   matCode: "",
-  baseUom: matBaseUomOptionsList.value[0]?.value || "",
+  baseUom: matBaseUomOptionsList.value[0]?.value || null,
+  salesUom: matBaseUomOptionsList.value[0]?.value || null,
   parameterGroupId: null,
   special: "",
   routingJson: [],
@@ -605,13 +604,14 @@ watch(
             matCode: res.list.matCode,
             baseUom: res.list.baseUom,
             parameterGroupId: res.list.parameterGroupId,
-            special: res.list.special,
+            special: res.list.special || "",
             profitRate: res.list.profitRate,
             matBom: res.list.matBom || [],
             matCodeFilter: res.list.matCodeFilter || [],
             matType: res.list.matType || "制造",
             purchasePrice: res.list.purchasePrice || 0,
             refDocCode: res.list.refDocCode || "",
+            salesUom: res.list.salesUom,
           };
           routingJson.value = res.list.routingJson.map((item: any) => ({
             id: item,
@@ -624,7 +624,8 @@ watch(
         matForm.value = {
           matName: "",
           matCode: "",
-          baseUom: matBaseUomOptionsList.value[0]?.value || "",
+          baseUom: matBaseUomOptionsList.value[0]?.value || null,
+          salesUom: matBaseUomOptionsList.value[0]?.value || null,
           parameterGroupId: null,
           special: "",
           profitRate: 0,
@@ -722,7 +723,7 @@ const deleteProcesses = (index: number) => {
 const matFiltrationOption = ref<any>([]);
 function getMatFiltrationOption() {
   getMatFiltrationListApi().then((res: any) => {
-    matFiltrationOption.value = res.list.map((item: any) => ({
+    matFiltrationOption.value = res.list?.map((item: any) => ({
       ...item,
       label: item.matName,
       value: item.matCode,

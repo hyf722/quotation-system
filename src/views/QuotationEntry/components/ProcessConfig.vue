@@ -143,7 +143,7 @@ import {
 const routingOptionsList = ref([]);
 const fetchRouting = async (refresh = false, id?: any) => {
   const res = await listRoutingApi({});
-  routingOptionsList.value = res.list.map((item: any) => ({
+  routingOptionsList.value = res.list?.map((item: any) => ({
     label: item.routingName,
     value: item.routingId,
   }));

@@ -44,7 +44,7 @@
             </a-form-item>
           </a-col>
 
-          <a-col :span="6">
+          <!-- <a-col :span="6">
             <a-form-item
               label="物料组类型"
               name="matGroupType"
@@ -58,7 +58,7 @@
                 :options="matTypeOption"
               />
             </a-form-item>
-          </a-col>
+          </a-col> -->
           <a-col :span="6">
             <a-form-item label="备注">
               <a-input
@@ -314,6 +314,9 @@ const parameter = ref<any[]>([]);
 const routingJson = ref<any[]>([]);
 const routingOptions = ref<any[]>([]);
 const matMatModeOption = ref<any[]>([]);
+const parameterGroupId = computed(() => {
+  return matMatModeOption.value[0].value;
+});
 const matTypeOption = ref<any[]>([
   { label: "制造", value: "制造" },
   { label: "采购", value: "采购" },
@@ -324,7 +327,7 @@ const matFormRef = ref<any>(null);
 const matForm = ref<any>({
   matGroup: "",
   matGroupName: "",
-  matGroupType: "",
+  // matGroupType: "",
   routingJson: [],
   parameterGroupId: null,
   rowId: null,
@@ -385,9 +388,9 @@ watch(
       matForm.value = {
         matGroup: props.materialForm?.matGroup || "",
         matGroupName: "",
-        matGroupType: "",
+        // matGroupType: "",
         routingJson: [],
-        parameterGroupId: null,
+        parameterGroupId: parameterGroupId.value,
         rowId: null,
         parentRowId: props.materialForm?.rowId || null,
         itemMemo: "",
@@ -504,6 +507,7 @@ function addParameterItem() {
     isReadOnly: false,
     isShowOnSalesQuotationPage: false,
     isShowOnCostParameterPage: false,
+    parameterGroupId: matForm.value.parameterGroupId,
   });
 }
 
@@ -597,7 +601,9 @@ async function handleAddNewMat(isNext: boolean) {
   try {
     await saveMatGroupApi(payload);
     message.success("物料保存成功");
+
     emit("updatedList", true);
+
     if (!isNext) {
       emit("update:visible", false);
     } else {

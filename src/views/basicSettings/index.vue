@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-01-06 10:53:25
+ * @LastEditTime: 2026-01-07 14:30:48
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
@@ -36,10 +36,10 @@
 
 <script setup>
 import { ref } from "vue";
-import SystemSettings from "./components/SystemSettings.vue";
+// import SystemSettings from "./components/SystemSettings.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessCostConfig from "./components/ProcessCostConfig.vue";
-import ProductCreate from "./components/ProductCreate.vue";
+// import ProductCreate from "./components/ProductCreate.vue";
 import OperationsConfig from "./components/OperationsConfig.vue";
 import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
 import DropdownConfig from "./components/DropdownConfig.vue";

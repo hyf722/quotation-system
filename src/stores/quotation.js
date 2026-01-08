@@ -24,11 +24,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          productName: ref(''),
 
          // ---- 材料 ----
-         materials: ref([
-            { id: 1, name: '铝板', type: 'aluminum', params: { inLength: '', width: '', thickness: '', density: '' }, formula: '!format2 inLength width thickness density price *', price: 0, method: 'weight', cost: 0 },
-            { id: 2, name: '岩板', type: 'stone', params: { inLength: '', width: '' }, formula: '!format2 inLength width price *', price: 0, method: 'area', cost: 0 },
-            { id: 3, name: '底座', type: 'base', params: { quantity: '' }, formula: '!format2 quantity price *', price: 0, method: 'quantity', cost: 0 }
-         ]),
+         bom: ref([]),
 
          // ---- 工艺 ----
          processes: ref([]),
@@ -48,7 +44,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          // ---- 计算 ----
          totalMaterialCost: computed(() =>
-            product.materials.value.reduce((sum, m) => sum + (m.cost || 0), 0)
+            product.bom.value.reduce((sum, m) => sum + (m.cost || 0), 0)
          ),
 
          totalProcessCost: computed(() => {
@@ -95,24 +91,24 @@ export const useQuotationStore = defineStore('quotation', () => {
          // ---- 方法（保持你的原有逻辑）----
 
          addMaterial(material) {
-            const newId = Math.max(...product.materials.value.map(m => m.id), 0) + 1
-            product.materials.value.push({ id: newId, ...material })
+            const newId = Math.max(...product.bom.value.map(m => m.id), 0) + 1
+            product.bom.value.push({ id: newId, ...material })
          },
 
          removeMaterial(id) {
-            const index = product.materials.value.findIndex(m => m.id === id)
-            if (index >= 0) product.materials.value.splice(index, 1)
+            const index = product.bom.value.findIndex(m => m.id === id)
+            if (index >= 0) product.bom.value.splice(index, 1)
          },
 
          copyMaterial(id) {
-            const item = product.materials.value.find(m => m.id === id)
+            const item = product.bom.value.find(m => m.id === id)
             if (!item) return
-            const newId = Math.max(...product.materials.value.map(m => m.id), 0) + 1
-            product.materials.value.push({ ...item, id: newId })
+            const newId = Math.max(...product.bom.value.map(m => m.id), 0) + 1
+            product.bom.value.push({ ...item, id: newId })
          },
 
          updateMaterial(id, data) {
-            const item = product.materials.value.find(m => m.id === id)
+            const item = product.bom.value.find(m => m.id === id)
             if (item) Object.assign(item, data)
          },
 
@@ -130,7 +126,7 @@ export const useQuotationStore = defineStore('quotation', () => {
             product.productModel.value = ''
             product.productName.value = ''
 
-            product.materials.value = JSON.parse(JSON.stringify(product.materials.value))
+            product.bom.value = JSON.parse(JSON.stringify(product.bom.value))
             product.processes.value = []
             product.customProcesses.value = []
 
@@ -152,7 +148,7 @@ export const useQuotationStore = defineStore('quotation', () => {
    function setMaterials(apiList, index) {
       if (!apiList || !Array.isArray(apiList)) return
       // 将接口返回的 list 映射为新的产品对象数组
-      products.value[index].materials = apiList
+      products.value[index].bom = apiList
    }
 
    function setCustomProcesses(apiList, index) {

@@ -13,7 +13,7 @@
     </div>
     <a-table
       :columns="columns"
-      :data-source="product.materials"
+      :data-source="product.bom"
       :pagination="false"
       row-key="id"
       size="small"
@@ -41,24 +41,20 @@
           </a-select> -->
         </template>
 
-        <template v-else-if="column.key === 'parameterJson'">
+        <template v-else-if="column.key === 'data'">
           <div
             class="params-inputs"
             style="display: flex; justify-content: flex-start"
           >
             <div
-              v-for="item in record.parameterJson"
-              :style="`width: calc(100% / ${record.parameterJson.length} - 10px)`"
+              v-for="item in record.data.parameterField"
+              :style="`width: calc(100% / ${record.data.parameterField.length} - 10px)`"
             >
               <div style="display: flex; align-items: center">
-                <div style="color: #959595; margin-right: 6px">
-                  {{
-                    getMatParameterOptionsListName(item.matParameterId) + ":"
-                  }}
-                </div>
                 <a-input
-                  v-model:value="item.matParameterId"
-                  :placeholder="`参数`"
+                  v-if="item.isShowOnSalesQuotationPage"
+                  v-model:value="item[item.value]"
+                  :placeholder="item.label"
                   :disabled="item.isReadOnly === 1 ? true : false"
                   @blur="calculateCost(record)"
                 />
@@ -142,12 +138,14 @@ const props = defineProps({
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
 
+console.log(product, "-------------435");
+
 const emit = defineEmits(["show-batch-import"]);
 
 const columns = [
   { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName", width: 120 },
-  { title: "尺寸/规格参数", key: "parameterJson" },
+  { title: "尺寸/规格参数", key: "data" },
   // { title: "单价", key: "price", width: 100 },
   { title: "计算方式", key: "formulaShow", width: 120 },
   { title: "成本(元)", key: "cost", width: 100, align: "right" },
@@ -178,7 +176,7 @@ const handleCopyMaterial = (id) => {
 };
 
 const handleDeleteMaterial = (id) => {
-  if (product.materials.length <= 1) {
+  if (product.bom.length <= 1) {
     message.warning("至少保留一条材料记录");
     return;
   }

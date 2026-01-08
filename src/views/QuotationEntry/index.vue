@@ -16,6 +16,7 @@
               type="editable-card"
               class="bgc"
               :hide-add="false"
+              :destroyInactiveTabPane="true"
               @edit="onEdit"
               @change="onChange"
             >
@@ -57,9 +58,8 @@
       </a-card>
     </div>
     <!-- 批量导入模态框 -->
-    <BatchImportModal />
-
     <!-- 批量设置工艺成本模态框 -->
+    <BatchImportModal />
     <BatchProcessCostModal />
   </div>
 </template>
@@ -68,15 +68,15 @@
 import { onMounted, ref } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
-import ProductInfo from "@/components/quotation/ProductInfo.vue";
-import MaterialConfig from "@/components/quotation/MaterialConfig.vue";
-import ProcessConfig from "@/components/quotation/ProcessConfig.vue";
-import FixedCostAllocation from "@/components/quotation/FixedCostAllocation.vue";
-import QuotationSettings from "@/components/quotation/QuotationSettings.vue";
-import QuotationPreview from "@/components/quotation/QuotationPreview.vue";
+import ProductInfo from "./components/ProductInfo.vue";
+import MaterialConfig from "./components/MaterialConfig.vue";
+import ProcessConfig from "./components/ProcessConfig.vue";
+import FixedCostAllocation from "./components/FixedCostAllocation.vue";
+import QuotationSettings from "./components/QuotationSettings.vue";
+import QuotationPreview from "./components/QuotationPreview.vue";
+import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
-import CustomerInformation from "@/components/quotation/CustomerInformation.vue";
 
 const quotationStore = useQuotationStore();
 

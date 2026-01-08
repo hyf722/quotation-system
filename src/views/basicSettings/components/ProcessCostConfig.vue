@@ -10,11 +10,7 @@
         <p class="text-sm text-gray-500">工艺规则配置</p>
       </div>
       <a-space>
-        <a-button
-          type="primary"
-          @click="addRouting"
-          style="margin-right: 4px"
-        >
+        <a-button type="primary" @click="addRouting" style="margin-right: 4px">
           <PlusOutlined /> 新增工艺
         </a-button>
         <a-button type="primary" @click="saveRouting" style="margin-right: 4px">
@@ -110,7 +106,6 @@
               row-key="operationId"
               size="small"
               bordered
-              :scroll="{ y: (tableHeight - 180) / 2 - 20 }"
             >
               <template #bodyCell="{ column, record, index }">
                 <!-- 工序名称 -->
@@ -304,7 +299,6 @@
               :pagination="false"
               size="small"
               bordered
-              :scroll="{ y: (tableHeight - 180) / 2 - 20 }"
             >
               <!-- 序号 -->
               <a-table-column
@@ -537,11 +531,11 @@ const saveRouting = async () => {
       isKeyInput: op.isKeyInput ? 1 : 0,
     })),
     administrativeExpensesJson:
-      currentRouting.value.administrativeExpensesJson.map((item: any) => ({
+      currentRouting.value.administrativeExpensesJson?.map((item: any) => ({
         administrativeExpensesId: item.administrativeExpensesId,
         inActived: item.inActived ? 0 : 1,
         sortBy: item.sortBy,
-      })),
+      })) || [],
   };
   delete payload.key; // 删除本地 key 字段
 
@@ -712,9 +706,8 @@ const selectedParameterIds = computed(() => {
     !currentRouting.value?.administrativeExpensesJson
   )
     return [];
-  return currentRouting.value.administrativeExpensesJson
-    .map((r) => r.administrativeExpensesId)
-    .filter((id) => id !== undefined && id !== null && id !== "");
+  return currentRouting.value.administrativeExpensesJson?.map((r:any) => r.administrativeExpensesId)
+    .filter((id:any) => id !== undefined && id !== null && id !== "") || [];
 });
 
 function getFilteredOptions(currentValue: any) {

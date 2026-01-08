@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:05:00
- * @LastEditTime: 2026-01-06 17:03:45
+ * @LastEditTime: 2026-01-07 14:41:01
  * @FilePath: \quotation-system\src\api\quotation\cost-base.ts
  */
 import request from "@/utils/axios.ts";
@@ -19,6 +19,16 @@ export function getCostBaseListApi(params: any) {
 export function costBaseSaveApi(data: any) {
   return request({
     url: "/quotation/base/costBase/save.do",
+    method: "post",
+    data,
+  });
+}
+
+
+
+export function getCostBaseApi(data: any) {
+  return request({
+    url: "/quotation/base/costBase/get.do",
     method: "post",
     data,
   });
