@@ -3,9 +3,6 @@
     <div v-if="loading" class="flex w-full items-center justify-center">
       <a-spin size="large" tip="加载数据中..." />
     </div>
-    <div v-else-if="!totalData.detailsList || totalData.detailsList.length === 0" class="flex w-full items-center justify-center">
-      <a-empty description="暂无报价单数据" />
-    </div>
     <a-card
       v-else
       :bordered="false"
@@ -179,6 +176,9 @@
               </a-row>
             </div>
           </div>
+        </div>
+        <div v-if="!totalData.detailsList || totalData?.detailsList?.length === 0" class="flex w-full items-center justify-center">
+          <a-empty description="暂无报价单产品数据" />
         </div>
 
         <a-divider />
