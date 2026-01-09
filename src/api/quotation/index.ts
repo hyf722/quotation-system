@@ -1,5 +1,5 @@
 /*
- * @Description: 
+ * @Description:
  * @Date: 2026-01-05 10:03:08
  * @LastEditTime: 2026-01-06 11:20:15
  * @FilePath: \quotation-system\src\api\quotation\index.ts
@@ -12,3 +12,4 @@ export * from "./material";
 export * from "./form-config";
 export * from "./cost-base";
 export * from "./administrative-expenses";
+export * from "./summary";

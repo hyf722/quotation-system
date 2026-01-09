@@ -1,5 +1,5 @@
 /*
- * @Description: 
+ * @Description:
  * @Date: 2025-12-15 10:59:38
  * @LastEditTime: 2025-12-16 10:34:28
  * @FilePath: \quotation-system\src\router\index.js
@@ -44,7 +44,13 @@ const routes = [
             name: 'BasicSettings',
             component: () => import('@/views/BasicSettings/index.vue'),
             meta: { title: '基础设置' }
-         }
+         },
+         {
+            path: 'quotation-summary',
+            name: 'QuotationSummary',
+            component: () => import('@/views/QuotationSummary.vue'),
+            meta: { title: '报价汇总' }
+         },
       ]
    },
    {

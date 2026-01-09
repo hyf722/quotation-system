@@ -4,28 +4,28 @@
       <a-row :gutter="24">
         <!-- 左侧录入区 -->
         <a-col
-          :xs="24"
-          :lg="16"
-          style="height: calc(100vh - 200px); overflow-y: auto"
+            :xs="24"
+            :lg="16"
+            style="height: calc(100vh - 200px); overflow-y: auto"
         >
           <a-space direction="vertical" :size="16" style="width: 100%">
-            <CustomerInformation />
+            <CustomerInformation/>
             <!-- 多产品 Tabs -->
             <a-tabs
-              v-model:activeKey="activeKey"
-              type="editable-card"
-              class="bgc"
-              :hide-add="false"
-              :destroyInactiveTabPane="true"
-              @edit="onEdit"
-              @change="onChange"
+                v-model:activeKey="activeKey"
+                type="editable-card"
+                class="bgc"
+                :hide-add="false"
+                :destroyInactiveTabPane="true"
+                @edit="onEdit"
+                @change="onChange"
             >
               <a-tab-pane v-for="tab in tabs" :key="tab.key" :tab="tab.title">
-                <ProductInfo class="mb-2" :productIndex="tab.index" />
-                <MaterialConfig class="mb-2" :productIndex="tab.index" />
-                <ProcessConfig class="mb-2" :productIndex="tab.index" />
-                <FixedCostAllocation :productIndex="tab.index" />
-                <QuotationSettings class="mb-2" :productIndex="tab.index" />
+                <ProductInfo class="mb-2" :productIndex="tab.index"/>
+                <MaterialConfig class="mb-2" :productIndex="tab.index"/>
+                <ProcessConfig class="mb-2" :productIndex="tab.index"/>
+                <FixedCostAllocation :productIndex="tab.index"/>
+                <QuotationSettings class="mb-2" :productIndex="tab.index"/>
               </a-tab-pane>
             </a-tabs>
           </a-space>
@@ -34,7 +34,7 @@
         <!-- 右侧预览区 -->
         <a-col :xs="24" :lg="8">
           <QuotationPreview
-            :productIndex="tabs.findIndex((tab) => tab.key === activeKey)"
+              :productIndex="tabs.findIndex((tab) => tab.key === activeKey)"
           />
         </a-col>
       </a-row>
@@ -52,22 +52,23 @@
             >保存草稿</a-button
           > -->
           <a-button type="primary" @click="handleGenerateQuote"
-            >生成报价单</a-button
+          >生成报价单
+          </a-button
           >
         </div>
       </a-card>
     </div>
     <!-- 批量导入模态框 -->
     <!-- 批量设置工艺成本模态框 -->
-    <BatchImportModal />
-    <BatchProcessCostModal />
+    <BatchImportModal/>
+    <BatchProcessCostModal/>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import { message, Modal } from "ant-design-vue";
-import { useQuotationStore } from "@/stores/quotation";
+import {onMounted, ref} from "vue";
+import {message, Modal} from "ant-design-vue";
+import {useQuotationStore} from "@/stores/quotation";
 import ProductInfo from "./components/ProductInfo.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessConfig from "./components/ProcessConfig.vue";
@@ -77,12 +78,12 @@ import QuotationPreview from "./components/QuotationPreview.vue";
 import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
-import { formSaveApi } from "@/api/quotation";
+import {formSaveApi} from "@/api/quotation";
 
 const quotationStore = useQuotationStore();
 
 // tabs 管理：key 用于 Tabs 绑定，index 对应产品在 store 中的索引或 id（视 store 实现）
-const tabs = ref([{ key: "product-0", title: "产品 1", index: 0 }]);
+const tabs = ref([{key: "product-0", title: "产品 1", index: 0}]);
 const activeKey = ref(tabs.value[0].key);
 let uid = 1;
 
@@ -205,12 +206,14 @@ const handleGenerateQuote = async () => {
   }
 };
 
-import { useRouter } from "vue-router";
+import {useRouter} from "vue-router";
+
 const router = useRouter();
 const handlePreviewQuote = (doccode) => {
-  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
+  router.push({name: "QuotationSummary", query: {doccode: doccode}});
 };
-onMounted(() => {});
+onMounted(() => {
+});
 </script>
 
 <style scoped>
