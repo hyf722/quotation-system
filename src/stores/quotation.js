@@ -51,15 +51,25 @@ export const useQuotationStore = defineStore('quotation', () => {
          totalMaterialCost: computed(() =>
             product.bom.value.reduce((sum, m) => sum + (m.cost || 0), 0)
          ),
-
          totalProcessCost: computed(() => {
-            const base = product.processes.value
-               .filter(p => p.enabled)
-               .reduce((s, p) => s + (p?.cost || 0), 0)
-            const custom = product.customProcesses.value
-               .reduce((s, p) => s + (p?.cost || 0), 0)
-            return base + custom
+            let custom = 0;
+
+            // 确保是数组
+            const processes = product.customProcesses.length === 0 ? [] : product.customProcesses.value
+            processes?.forEach((item) => {
+               if (item.checked === 1) {
+                  custom += Number(item.cost) || 0;
+               }
+            });
+            return custom
          }),
+
+         subtotal: computed(() => {
+            let custom = product.totalMaterialCost.value +
+               product.totalProcessCost.value
+            return custom
+         }
+         ),
 
          totalFixedCost: computed(() => {
 
@@ -163,15 +173,22 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].routingOptions = routingOptions;
    }
 
-   function setSpecialOptions(product, index, specialList) {
-
-      if (!product || !Array.isArray(product.routingId)) return;
-
-      const specialOptions = specialList.filter(r =>
-         product.routingId.includes(r.value)
+   function setSpecialOptions(operationData, index, routingId) {
+      if (!operationData) return;
+      const operationList = operationData[routingId]
+      const specialOptions = operationList.map(r => {
+         return { ...r, special: r.special, value: r.special }
+      }
       );
       products.value[index].specialOptions = specialOptions;
 
+   }
+
+   function updateProcessesDefaultValue(row, index) {
+      const processes = products.value[index].customProcesses
+      products.value[index].customProcesses = processes.map(proc => {
+         return { ...proc, cost: row[proc.value] }
+      })
    }
 
 
@@ -181,6 +198,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       let firstSingleFound = false;
 
       processes.forEach(proc => {
+         proc.cost = proc.defaultValue || 0;
          if (proc.isUserInterface === 1) {
             if (!firstSingleFound) {
                proc.checked = 1;      // 选中第一个单选
@@ -245,6 +263,8 @@ export const useQuotationStore = defineStore('quotation', () => {
       setMaterials,
       setCustomProcesses,
       setProcesses,
-      setRoutingOptions
+      setRoutingOptions,
+      setSpecialOptions,
+      updateProcessesDefaultValue
    }
 })

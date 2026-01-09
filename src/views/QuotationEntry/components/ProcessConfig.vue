@@ -52,7 +52,7 @@
           <div class="mt-2">
             <div class="text-xs text-gray-400 mb-1">费用（元）</div>
             <a-input-number
-              v-model:value="op.defaultValue"
+              v-model:value="op.cost"
               class="w-full"
               size="small"
               :min="0"
@@ -74,7 +74,7 @@
     >
       <span class="font-bold mr-4 text-blue-800">工艺总成本小计:</span>
       <span class="text-xl font-bold text-red-500"
-        >¥{{ totalProcessCost.toFixed(2) }}</span
+        >¥{{ totalProcessCost }}</span
       >
     </div>
   </a-card>
@@ -116,13 +116,19 @@ const fetchRouting = async (refresh = false, id?: any) => {
 
 // 计算当前工艺总成本
 const totalProcessCost = computed(() => {
-  let sum = 0;
-  product.customProcesses?.forEach((routing: any) => {
-    routing.operationJson?.forEach((op: any) => {
-      sum += Number(op.defaultPrice) || 0;
-    });
+  let custom = 0;
+
+  // 确保是数组
+  const processes = Array.isArray(product.customProcesses)
+    ? product.customProcesses
+    : [];
+
+  processes.forEach((item: any) => {
+    if (item.checked === 1) {
+      custom += Number(item.cost) || 0;
+    }
   });
-  return sum;
+  return custom.toFixed(3);
 });
 
 // 操作逻辑

@@ -83,7 +83,7 @@
 
         <!-- 3. 工艺清单 (处理嵌套的 routingJson -> operationJson) -->
         <div class="preview-section">
-          <h4 class="section-title">工艺清单</h4>
+          <h4 class="section-title">工序清单</h4>
           <a-table
             :columns="processColumns"
             :data-source="processData"
@@ -93,10 +93,10 @@
           >
             <template #summary>
               <a-table-summary-row>
-                <a-table-summary-cell :index="0">工艺小计</a-table-summary-cell>
+                <a-table-summary-cell :index="0">工序小计</a-table-summary-cell>
                 <a-table-summary-cell :index="1" align="right">
                   <span class="text-red-500 font-bold"
-                    >¥{{ totalProcessCost?.toFixed(3) }}</span
+                    >¥{{ product.totalProcessCost }}</span
                   >
                 </a-table-summary-cell>
               </a-table-summary-row>
@@ -110,13 +110,7 @@
           <div class="cost-summary-table">
             <div class="summary-row">
               <span class="label">材料 + 工艺:</span>
-              <span class="value"
-                >¥{{
-                  (
-                    product.totalMaterialCost + product.totalProcessCost
-                  )?.toFixed(3)
-                }}</span
-              >
+              <span class="value">¥{{ product.subtotal?.toFixed(3) }}</span>
             </div>
             <div class="summary-row">
               <span class="label">固定成本:</span>
@@ -155,8 +149,11 @@ const props = defineProps({
 });
 
 const store = useQuotationStore();
-const selectStore = useSelectStore();
 const product = computed(() => store.products[props.productIndex]);
+
+const subtotal = computed(() => {
+  return product.totalMaterialCost + product.totalProcessCost;
+});
 
 // --- 1. 材料数据处理 ---
 const materialColumns = [
@@ -196,16 +193,13 @@ const processData = computed(() => {
   const list = [];
 
   // 遍历 Routing (如：拉丝)
-  product.value.customProcesses.forEach((routing) => {
-    // 遍历 Operation (如：新工序)
-    (routing.operationJson || []).forEach((op) => {
+  product.value.customProcesses.forEach((op) => {
+    if (op.checked) {
       list.push({
-        key: op.operationId || Math.random(),
-        // 显示格式：主工序 - 子工序
-        name: `${routing.routingName || "工艺"} - ${op.operationName}`,
-        cost: Number(op.defaultPrice || 0)?.toFixed(3),
+        name: `${op.label || "工艺"}`,
+        cost: Number(op.cost || 0)?.toFixed(3),
       });
-    });
+    }
   });
 
   return list;

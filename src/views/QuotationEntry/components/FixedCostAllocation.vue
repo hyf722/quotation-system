@@ -3,7 +3,8 @@
     <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-      >固定成本
+      >
+        固定成本
       </h4>
     </div>
     <a-form layout="vertical">
@@ -28,7 +29,7 @@
               </a-select>
             </a-input-group>
             <div class="cost-hint">
-              实际成本: ¥{{ calculatedManagementCost.toFixed(2) }}
+              实际成本: ¥{{ calculatedManagementCost?.toFixed(2) }}
             </div>
           </a-form-item>
         </a-col>
@@ -92,7 +93,7 @@
             <div class="cost-summary">
               <div class="cost-item">
                 <span class="label">材料+工艺小计:</span>
-                <span class="value">¥{{ subtotal.toFixed(2) }}</span>
+                <span class="value">¥{{ product.subtotal?.toFixed(3) }}</span>
               </div>
               <div class="cost-item">
                 <span class="label">固定成本合计:</span>

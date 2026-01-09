@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-08 18:04:36
+ * @LastEditTime: 2026-01-08 18:40:00
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -39,12 +39,25 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="3">
+
+        <a-col :span="6">
+          <a-form-item label="规格" required>
+            <a-select
+              show-search
+              v-model:value="product.special"
+              placeholder="请输入规格"
+              allow-clear
+              :options="product.specialOptions"
+            />
+          </a-form-item>
+        </a-col>
+        <a-col :span="6"></a-col>
+        <a-col :span="6">
           <a-form-item label="数量" required>
             <a-input v-model:value="product.uomRate" placeholder="数量" />
           </a-form-item>
         </a-col>
-        <a-col :span="3">
+        <a-col :span="6">
           <a-form-item label="单位" required>
             <a-select
               v-model:value="product.uom"
@@ -55,7 +68,7 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="3">
+        <a-col :span="6">
           <a-form-item label="基本单位" required>
             <a-select
               v-model:value="product.baseUom"
@@ -66,7 +79,7 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="3">
+        <a-col :span="6">
           <a-form-item label="基本单位数量" required>
             <a-input
               v-model:value="product.baseUomRate"
@@ -155,12 +168,30 @@ watch(
 );
 
 watch(
+  () => product.specialOptions,
+  (newVal) => {
+    product.special = newVal[0].value;
+  },
+  { deep: true }
+);
+
+watch(
   () => product.routingId,
   (newVal) => {
     store.setProcesses(operationField.value, props.productIndex, newVal);
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
   },
   { deep: true }
+);
+
+watch(
+  () => product.special,
+  (newVal) => {
+    const record = product.specialOptions.find(
+      (item: any) => item.special === newVal
+    );
+    store.updateProcessesDefaultValue(record, props.productIndex);
+  }
 );
 
 onMounted(async () => {
