@@ -51,6 +51,7 @@
             @click="handleSaveDraft"
             >保存草稿</a-button
           >
+          <a-button style="margin-right: 8px" class="ml-9" type="primary" @click="handlePreviewQuote">预览报价单</a-button>
           <a-button type="primary" @click="handleGenerateQuote"
             >生成报价单</a-button
           >
@@ -77,7 +78,7 @@ import QuotationPreview from "./components/QuotationPreview.vue";
 import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
-
+import { useRouter } from "vue-router";
 const quotationStore = useQuotationStore();
 
 // tabs 管理：key 用于 Tabs 绑定，index 对应产品在 store 中的索引或 id（视 store 实现）
@@ -147,6 +148,13 @@ const handleSaveDraft = () => {
 const handleGenerateQuote = () => {
   message.success("报价单已生成");
 };
+
+const router = useRouter();
+
+// 点击预览报价单
+const handlePreviewQuote = () => {
+  router.push({ name: 'QuotationSummary' });
+}
 
 onMounted(() => {});
 </script>
