@@ -1,8 +1,8 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2025-12-27 17:13:15
- * @FilePath: \quotation-system\src\components\quotation\CustomerInformation.vue
+ * @LastEditTime: 2026-01-09 16:54:40
+ * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
   <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
@@ -15,7 +15,7 @@
     </div>
     <a-form layout="vertical">
       <a-row :gutter="16">
-        <a-col :xs="24" :sm="12" :md="6">
+        <a-col :span="6">
           <a-form-item label="客户名称" required>
             <!-- <a-select
               v-model:value="store.customerName"
@@ -24,11 +24,11 @@
               allow-clear
               :options="customerOptions"
             /> -->
-            <a-input v-model:value="store.customerName" />
+            <a-input v-model:value="store.cltName" />
           </a-form-item>
         </a-col>
 
-        <a-col :xs="24" :sm="12" :md="6">
+        <!-- <a-col :span="6">
           <a-form-item label="报价日期" required>
             <a-date-picker
               v-model:value="quoteDate"
@@ -36,9 +36,9 @@
               style="width: 100%"
             />
           </a-form-item>
-        </a-col>
+        </a-col> -->
 
-        <a-col :xs="24" :sm="12" :md="6">
+        <a-col :span="6">
           <a-form-item label="有效期(天)">
             <a-input-number
               v-model:value="store.validityPeriod"
@@ -49,19 +49,17 @@
           </a-form-item>
         </a-col>
 
-        <a-col :xs="24" :sm="12" :md="6">
+        <!-- <a-col :span="6">
           <a-form-item label="报价单号">
             <a-input :value="store.quoteNo" readonly />
           </a-form-item>
-        </a-col>
+        </a-col> -->
 
-        <a-col :span="24">
+        <a-col :span="12">
           <a-form-item label="客户定制要求">
-            <a-textarea
-              v-model:value="store.customRequirements"
+            <a-input
+              v-model:value="store.customerRequirements"
               placeholder="请输入客户的特殊要求或定制需求"
-              :rows="3"
-              allow-clear
             />
           </a-form-item>
         </a-col>

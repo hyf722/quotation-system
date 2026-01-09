@@ -74,7 +74,7 @@
     >
       <span class="font-bold mr-4 text-blue-800">工艺总成本小计:</span>
       <span class="text-xl font-bold text-red-500"
-        >¥{{ totalProcessCost }}</span
+        >¥{{ product.totalProcessCost }}</span
       >
     </div>
   </a-card>
@@ -113,23 +113,6 @@ const fetchRouting = async (refresh = false, id?: any) => {
     value: item.routingId,
   }));
 };
-
-// 计算当前工艺总成本
-const totalProcessCost = computed(() => {
-  let custom = 0;
-
-  // 确保是数组
-  const processes = Array.isArray(product.customProcesses)
-    ? product.customProcesses
-    : [];
-
-  processes.forEach((item: any) => {
-    if (item.checked === 1) {
-      custom += Number(item.cost) || 0;
-    }
-  });
-  return custom.toFixed(3);
-});
 
 // 操作逻辑
 const handleAddRouting = () => {

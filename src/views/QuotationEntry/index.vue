@@ -78,7 +78,8 @@ import QuotationPreview from "./components/QuotationPreview.vue";
 import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
-import { useRouter } from "vue-router";
+import { formSaveApi } from "@/api/quotation";
+
 const quotationStore = useQuotationStore();
 
 // tabs 管理：key 用于 Tabs 绑定，index 对应产品在 store 中的索引或 id（视 store 实现）
@@ -149,13 +150,11 @@ const handleGenerateQuote = () => {
   message.success("报价单已生成");
 };
 
+import { useRouter } from "vue-router";
 const router = useRouter();
-
-// 点击预览报价单
-const handlePreviewQuote = () => {
-  router.push({ name: 'QuotationSummary',query: { doccode: "BJD26010011" } });
-}
-
+const handlePreviewQuote = (doccode) => {
+  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
+};
 onMounted(() => {});
 </script>
 

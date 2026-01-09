@@ -5,9 +5,9 @@ import { calcByParameterField } from '@/utils/calcByParameterField.ts'
 
 
 export const useQuotationStore = defineStore('quotation', () => {
-   const customerName = ref('')
+   const cltName = ref('')
    const quoteDate = ref(dayjs().format('YYYY-MM-DD'))
-   const customRequirements = ref('')
+   const customerRequirements = ref('')
    const validityPeriod = ref(30)
    // 多产品列表
    const products = ref([
@@ -27,6 +27,8 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          // ---- 材料 ----
          bom: ref([]),
+         digit: ref(1),
+
 
 
          // ---- 工艺 ----
@@ -55,13 +57,17 @@ export const useQuotationStore = defineStore('quotation', () => {
             let custom = 0;
 
             // 确保是数组
-            const processes = product.customProcesses.length === 0 ? [] : product.customProcesses.value
+            const processes = Array.isArray(product.customProcesses.value)
+               ? product.customProcesses.value
+               : []
+
             processes?.forEach((item) => {
                if (item.checked === 1) {
                   custom += Number(item.cost) || 0;
                }
             });
-            return custom
+            const digit = product.digit.value
+            return custom * digit
          }),
 
          subtotal: computed(() => {
@@ -86,8 +92,9 @@ export const useQuotationStore = defineStore('quotation', () => {
 
                }
             });
-            console.log(custom,'-------4777565');
-            return custom
+            const digit = product.digit.value
+
+            return custom * digit
          }),
 
          totalCost: computed(() =>
@@ -103,7 +110,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          // ---- 方法（保持你的原有逻辑）----
          materialCost(record) {
-            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice)
+            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.digit.value)
             return result
          },
 
@@ -263,9 +270,9 @@ export const useQuotationStore = defineStore('quotation', () => {
       products,
       addProduct,
       removeProduct,
-      customerName,
+      cltName,
       quoteDate,
-      customRequirements,
+      customerRequirements,
       validityPeriod,
       quoteNo,
       validityDate,

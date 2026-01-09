@@ -7,7 +7,8 @@
 export function calcByParameterField(
   formulaReality: string,
   parameterField: any[],
-  purchasePrice: number = 1
+  purchasePrice: number = 1,
+  digit:  number = 1
 ): number {
   if (!formulaReality || !Array.isArray(parameterField)) return 0;
 
@@ -48,8 +49,7 @@ export function calcByParameterField(
 
   /* 5️⃣ 乘以单价 */
   const price = Number(purchasePrice) || 0;
-  const total = formulaResult * price;
-
+  const total = formulaResult * price *  digit;
   /* 6️⃣ 保留两位小数（财务场景建议） */
   return Number(total.toFixed(2));
 }

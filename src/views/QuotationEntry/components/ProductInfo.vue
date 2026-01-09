@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-09 15:53:30
+ * @LastEditTime: 2026-01-09 16:25:06
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -54,7 +54,7 @@
         <!-- <a-col :span="6"></a-col> -->
         <a-col :span="6">
           <a-form-item label="数量" required>
-            <a-input v-model:value="product.uomRate" placeholder="数量" />
+            <a-input v-model:value="product.digit" placeholder="数量" />
           </a-form-item>
         </a-col>
         <!-- <a-col :span="6">
@@ -82,7 +82,7 @@
         <a-col :span="6">
           <a-form-item label="基本单位数量" required>
             <a-input
-              v-model:value="product.baseUomRate"
+              v-model:value="product.basedigit"
               placeholder="基本单位数量"
               disabled
             />
@@ -146,20 +146,33 @@ const onSelectChange = (matCode: string) => {
 
 const operationField = ref<any[]>([]);
 const operationData = ref<any[]>([]);
+const listData = ref<any>({});
 const getRead = async (matCode: any) => {
   const res = await getCostBaseApi({ matCode: matCode });
-  operationField.value = res.list.product?.operationField || [];
-  operationData.value = res.list.product?.operationData || [];
-  store.setMaterials(res.list.bom, props.productIndex);
-  store.setRoutingOptions(
-    res.list.product,
-    props.productIndex,
-    routingList.value
-  );
-  store.setManagementCostList(res.list.product?.administrativeExpenses,props.productIndex,);
-  // getRouting();
+  listData.value = res.list;
+  setUpdate(listData.value);
 };
 
+function setUpdate(data: any) {
+  operationField.value = data.product?.operationField || [];
+  operationData.value = data.product?.operationData || [];
+  store.setMaterials(data.bom, props.productIndex);
+  store.setRoutingOptions(data.product, props.productIndex, routingList.value);
+  store.setManagementCostList(
+    data.product?.administrativeExpenses,
+    props.productIndex
+  );
+}
+
+// watch(
+//   () => product.digit,
+//   (newVal) => {
+//     console.log('----38383838383838');
+
+//     setUpdate(listData.value);
+//   },
+//   { deep: true }
+// );
 watch(
   () => product.routingOptions,
   (newVal) => {
