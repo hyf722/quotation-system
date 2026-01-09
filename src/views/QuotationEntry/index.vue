@@ -153,7 +153,7 @@ const router = useRouter();
 
 // 点击预览报价单
 const handlePreviewQuote = () => {
-  router.push({ name: 'QuotationSummary' });
+  router.push({ name: 'QuotationSummary',query: { doccode: "BJD26010011" } });
 }
 
 onMounted(() => {});

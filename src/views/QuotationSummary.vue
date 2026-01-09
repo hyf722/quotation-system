@@ -41,13 +41,13 @@
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">报价日期:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.docDate
+                  totalData.docDate || "-"
               }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">有效天数:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.effectiveDays
+                  totalData.effectiveDays || "-"
               }}</span>
             </div>
             <div class="flex w-full text-sm">
@@ -62,23 +62,29 @@
         <a-divider />
 
         <!-- 产品列表 -->
-        <div class="products-section">
+        <div class="products-section" v-if="totalData.detailsList">
           <div
-            v-for="(product, index) in store.products"
-            :key="product.id"
+            v-for="(product, index) in totalData.detailsList"
+            :key="product.rowId || index"
             class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 print:break-inside-avoid print:border-gray-300"
           >
-            <div class="mb-4 flex items-center border-b border-gray-200 pb-3">
-              <span
-                class="mr-3 rounded bg-blue-500 px-2.5 py-0.5 text-xs text-white"
+            <div class="mb-4 flex items-center justify-between border-b border-gray-200 pb-3">
+              <div class="flex items-center">
+                <span
+                  class="mr-3 rounded bg-blue-500 px-2.5 py-0.5 text-xs text-white"
                 >产品 {{ index + 1 }}</span
-              >
-              <span class="text-base font-semibold text-gray-800"
-                >{{ product.productName }}
-                <span v-if="product.productModel"
-                  >({{ product.productModel }})</span
+                >
+                <span class="text-base font-semibold text-gray-800"
+                >{{ product.matName }}
+                <span v-if="product.special"
+                >({{ product.special }})</span
                 >
               </span>
+              </div>
+              <div class="text-sm text-gray-600">
+                <span class="mr-4">数量: <span class="font-medium text-gray-900">{{ product.digit }} {{ product.uom }}</span></span>
+<!--                <span>单价: <span class="font-medium text-gray-900">¥{{ product.price }}</span></span>-->
+              </div>
             </div>
 
             <!-- 材料与工艺表格并排展示 -->
@@ -98,10 +104,11 @@
                     size="small"
                     bordered
                     :scroll="{ y: 300 }"
+                    row-key="name"
                   >
                     <template #footer>
                       <div class="text-right font-bold text-gray-600">
-                        小计: ¥{{ product.totalMaterialCost.toFixed(2) }}
+                        小计: ¥{{ Number(product.bomCost || 0).toFixed(2) }}
                       </div>
                     </template>
                   </a-table>
@@ -118,15 +125,16 @@
                   </h4>
                   <a-table
                     :columns="processColumns"
-                    :data-source="[]"
+                    :data-source="product.operationList || []"
                     :pagination="false"
                     size="small"
                     bordered
                     :scroll="{ y: 300 }"
+                    row-key="detailRowId"
                   >
                     <template #footer>
                       <div class="text-right font-bold text-gray-600">
-                        小计: ¥{{ product.totalProcessCost.toFixed(2) }}
+                        小计: ¥{{ Number(product.operationCost || 0).toFixed(2) }}
                       </div>
                     </template>
                   </a-table>
@@ -139,30 +147,26 @@
               class="mt-4 rounded border border-blue-200 bg-blue-50 px-6 py-3"
             >
               <a-row :gutter="24">
-                <a-col :span="6">
-                  <span class="mr-2 text-gray-600">固定成本:</span>
-                  <span class="font-semibold text-gray-800"
-                    >¥{{ product.totalFixedCost.toFixed(2) }}</span
-                  >
-                </a-col>
-                <a-col :span="6">
-                  <span class="mr-2 text-gray-600">总成本:</span>
-                  <span class="font-semibold text-gray-800"
-                    >¥{{ product.totalCost.toFixed(2) }}</span
-                  >
-                </a-col>
-                <a-col :span="6">
-                  <span class="mr-2 text-gray-600">利润率:</span>
-                  <span class="font-semibold text-gray-800"
-                    >{{ product.profitRate }}%</span
-                  >
+                <a-col :span="18" class="flex items-center gap-6">
+                   <div v-if="Number(product.surfaceTreatmentCost) > 0">
+                     <span class="mr-2 text-gray-600">表面处理费:</span>
+                     <span class="font-semibold text-gray-800">¥{{ Number(product.surfaceTreatmentCost).toFixed(2) }}</span>
+                   </div>
+                   <div v-if="Number(product.administrativeExpensesCost) > 0">
+                     <span class="mr-2 text-gray-600">管理费:</span>
+                     <span class="font-semibold text-gray-800">¥{{ Number(product.administrativeExpensesCost).toFixed(2) }}</span>
+                   </div>
+                   <div v-if="product.profitRate">
+                     <span class="mr-2 text-gray-600">利润率:</span>
+                     <span class="font-semibold text-gray-800">{{ product.profitRate }}%</span>
+                   </div>
                 </a-col>
                 <a-col :span="6" class="text-right">
                   <span class="mr-2 font-semibold text-orange-600"
-                    >报价金额:</span
+                    >金额:</span
                   >
                   <span class="text-lg font-semibold text-orange-600"
-                    >¥{{ product.quoteAmount.toFixed(2) }}</span
+                    >¥{{ Number(product.price || 0).toFixed(2) }}</span
                   >
                 </a-col>
               </a-row>
@@ -181,27 +185,9 @@
           </h3>
           <div class="bg-white">
             <a-descriptions :column="4" bordered size="middle">
-<!--              <a-descriptions-item label="产品数量"-->
-<!--                >{{ totalData.count }} 个</a-descriptions-item-->
-<!--              >-->
-<!--              <a-descriptions-item label="总材料成本"-->
-<!--                >¥{{ totalData.materialCost.toFixed(2) }}</a-descriptions-item-->
-<!--              >-->
-<!--              <a-descriptions-item label="总工艺成本"-->
-<!--                >¥{{ totalData.processCost.toFixed(2) }}</a-descriptions-item-->
-<!--              >-->
-<!--              <a-descriptions-item label="总固定成本"-->
-<!--                >¥{{ totalData.fixedCost.toFixed(2) }}</a-descriptions-item-->
-<!--              >-->
-
-<!--              <a-descriptions-item label="总成本" :span="2">-->
-<!--                <span class="text-base font-bold text-orange-400"-->
-<!--                  >¥{{ totalData.totalCost.toFixed(2) }}</span-->
-<!--                >-->
-<!--              </a-descriptions-item>-->
               <a-descriptions-item label="总报价金额" :span="2">
                 <span class="text-2xl font-bold text-orange-600"
-                  >¥{{ totalData.sumTotalMoney2 }}</span
+                  >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
                 >
               </a-descriptions-item>
             </a-descriptions>
@@ -215,7 +201,6 @@
 <script setup>
 import {computed, onMounted, ref} from "vue";
 import { useRouter } from "vue-router";
-import { useQuotationStore } from "@/stores/quotation";
 import { message } from "ant-design-vue";
 import { PrinterOutlined, DownloadOutlined } from "@ant-design/icons-vue";
 import {
@@ -223,17 +208,15 @@ import {
 } from "@/api/quotation/index";
 
 const router = useRouter();
-const store = useQuotationStore();
 
 const materialColumns = [
-  { title: "材料名称", dataIndex: "name", key: "name" },
-  { title: "规格参数", dataIndex: "params", key: "params" },
-  { title: "成本", dataIndex: "cost", key: "cost", align: "right", width: 80 },
+  { title: "项目", dataIndex: "name", key: "name" },
+  { title: "成本", dataIndex: "cost", key: "cost", align: "right", width: 100 },
 ];
 
 const processColumns = [
-  { title: "工艺名称", dataIndex: "name", key: "name" },
-  { title: "成本", dataIndex: "cost", key: "cost", align: "right", width: 80 },
+  { title: "工艺名称", dataIndex: "operationName", key: "operationName" },
+  { title: "成本", dataIndex: "amount", key: "amount", align: "right", width: 100 },
 ];
 
 onMounted(() => {
@@ -268,7 +251,10 @@ const getQuotationSummary = async () => {
 
 // 获取单个产品的材料显示数据
 const getMaterialData = (product) => {
-  console.log(product.materials)
+  // 如果没有详细材料列表，显示BOM总成本
+  if (Number(product.bomCost) > 0) {
+    return [{ name: '配件成本(BOM)', cost: Number(product.bomCost).toFixed(2) }];
+  }
   return [];
 };
 
