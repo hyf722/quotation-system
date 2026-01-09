@@ -580,6 +580,14 @@ const computationalFormulaList = computed(() => {
       label: "/1000",
       value: "/1000",
     },
+    {
+      label: "/1000000",
+      value: "/1000000",
+    },
+    {
+      label: "/1000000000",
+      value: "/1000000000",
+    },
   ];
   //根据value去重
   const uniqueSymbols = Array.from(

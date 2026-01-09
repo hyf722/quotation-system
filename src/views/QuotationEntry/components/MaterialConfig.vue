@@ -104,11 +104,11 @@
             <a-table-summary-cell :index="0" :col-span="5">
               <strong>材料总成本</strong>
             </a-table-summary-cell>
-            <!-- <a-table-summary-cell :index="5" align="right">
+            <a-table-summary-cell :index="5" align="right">
               <strong class="total-cost"
-                >¥{{ product.totalMaterialCost.toFixed(2) }}</strong
+                >¥{{ product.totalMaterialCost?.toFixed(2) }}</strong
               >
-            </a-table-summary-cell> -->
+            </a-table-summary-cell>
             <a-table-summary-cell :index="6" />
           </a-table-summary-row>
         </a-table-summary>

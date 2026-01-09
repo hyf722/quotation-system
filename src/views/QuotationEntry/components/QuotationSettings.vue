@@ -40,6 +40,7 @@
               v-model:value="product.quoteAmount"
               :min="0"
               :step="0.01"
+              :precision="3"
               style="width: 100%"
             >
               <template #prefix>¥</template>
@@ -69,7 +70,7 @@
           </a-form-item>
         </a-col>
 
-        <a-col :xs="24" :sm="12" :md="8">
+        <!-- <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="报价人员">
             <a-input
               v-model:value="product.quoterName"
@@ -97,7 +98,7 @@
               allow-clear
             />
           </a-form-item>
-        </a-col>
+        </a-col> -->
       </a-row>
 
       <!-- 成本利润分析 -->

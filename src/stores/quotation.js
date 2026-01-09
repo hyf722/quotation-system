@@ -36,7 +36,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          customProcesses: ref([]),
 
          // ---- 固定成本 ----
-         managementCost: ref(0),
+         managementCost: ref([]),
          managementCostType: ref('percent'),
          depreciationCost: ref(0),
          depreciationType: ref('percent'),
@@ -76,20 +76,18 @@ export const useQuotationStore = defineStore('quotation', () => {
             const subtotal =
                product.totalMaterialCost.value +
                product.totalProcessCost.value
+            let custom = 0;
+            const managementCost = product.managementCost.length === 0 ? [] : product.managementCost.value
+            managementCost.forEach(item => {
+               if (item.isCalculatedBasedOnTheCostRate) {
+                  custom += subtotal * Number(item[item.key])
+               } else {
+                  custom += Number(item[item.key]) || 0;
 
-            const mgmt = product.managementCostType.value === 'percent'
-               ? subtotal * product.managementCost.value / 100
-               : product.managementCost.value
-
-            const depr = product.depreciationType.value === 'percent'
-               ? subtotal * product.depreciationCost.value / 100
-               : product.depreciationCost.value
-
-            const othr = product.otherCostType.value === 'percent'
-               ? subtotal * product.otherCost.value / 100
-               : product.otherCost.value
-
-            return mgmt + depr + othr
+               }
+            });
+            console.log(custom,'-------4777565');
+            return custom
          }),
 
          totalCost: computed(() =>
@@ -164,6 +162,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
    // ---- 多产品管理 ----
 
+   // 工艺列表
    function setRoutingOptions(product, index, routingList) {
       if (!product || !Array.isArray(product.routingId)) return;
 
@@ -172,7 +171,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       );
       products.value[index].routingOptions = routingOptions;
    }
-
+   // 规格列表
    function setSpecialOptions(operationData, index, routingId) {
       if (!operationData) return;
       const operationList = operationData[routingId]
@@ -183,7 +182,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].specialOptions = specialOptions;
 
    }
-
+   // 更新工序默认值
    function updateProcessesDefaultValue(row, index) {
       const processes = products.value[index].customProcesses
       products.value[index].customProcesses = processes.map(proc => {
@@ -191,7 +190,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       })
    }
 
-
+   // 工序列表
    function setProcesses(operationField, index, routingId) {
       if (!operationField) return
       const processes = operationField[routingId];
@@ -214,7 +213,17 @@ export const useQuotationStore = defineStore('quotation', () => {
 
       products.value[index].customProcesses = processes;
    }
+   // 管理费用
+   function setManagementCostList(apiList, index) {
+      if (!apiList || !Array.isArray(apiList)) return
+      products.value[index].managementCost = apiList.map(item => {
 
+         return {
+            ...item,
+            [item.key]: item.defaultValue,
+         }
+      })
+   }
    function setMaterials(apiList, index) {
       if (!apiList || !Array.isArray(apiList)) return
 
@@ -265,6 +274,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       setProcesses,
       setRoutingOptions,
       setSpecialOptions,
-      updateProcessesDefaultValue
+      updateProcessesDefaultValue,
+      setManagementCostList,
    }
 })

@@ -9,78 +9,23 @@
     </div>
     <a-form layout="vertical">
       <a-row :gutter="16">
-        <a-col :xs="24" :md="8">
-          <a-form-item label="管理成本">
+        <a-col :span="8" v-for="item in product.managementCost">
+          <a-form-item :label="item.administrativeExpensesName">
             <a-input-group compact>
               <a-input-number
-                v-model:value="product.managementCost"
+                v-if="item.isCalculatedBasedOnTheCostRate"
+                :value="item[item.key] * 100"
+                @change="(val) => (item[item.key] = (val ?? 0) / 100)"
                 :min="0"
-                :step="0.01"
-                style="width: calc(100% - 80px)"
-                placeholder="管理成本"
+                :max="100"
+                :precision="2"
+                addon-after="%"
               />
-              <a-select
-                v-model:value="product.managementCostType"
-                style="width: 80px"
-                show-search
-              >
-                <a-select-option value="fixed">元</a-select-option>
-                <a-select-option value="percent">%</a-select-option>
-              </a-select>
+              <a-input v-else v-model:value="item[item.key]" />
             </a-input-group>
-            <div class="cost-hint">
+            <!-- <div class="cost-hint">
               实际成本: ¥{{ calculatedManagementCost?.toFixed(2) }}
-            </div>
-          </a-form-item>
-        </a-col>
-
-        <a-col :xs="24" :md="8">
-          <a-form-item label="设备折旧">
-            <a-input-group compact>
-              <a-input-number
-                v-model:value="product.depreciationCost"
-                :min="0"
-                :step="0.01"
-                style="width: calc(100% - 80px)"
-                placeholder="设备折旧"
-              />
-              <a-select
-                v-model:value="product.depreciationType"
-                style="width: 80px"
-                show-search
-              >
-                <a-select-option value="fixed">元</a-select-option>
-                <a-select-option value="percent">%</a-select-option>
-              </a-select>
-            </a-input-group>
-            <div class="cost-hint">
-              实际成本: ¥{{ calculatedDepreciationCost.toFixed(2) }}
-            </div>
-          </a-form-item>
-        </a-col>
-
-        <a-col :xs="24" :md="8">
-          <a-form-item label="其他成本">
-            <a-input-group compact>
-              <a-input-number
-                v-model:value="product.otherCost"
-                :min="0"
-                :step="0.01"
-                style="width: calc(100% - 80px)"
-                placeholder="其他成本"
-              />
-              <a-select
-                v-model:value="product.otherCostType"
-                style="width: 80px"
-                show-search
-              >
-                <a-select-option value="fixed">元</a-select-option>
-                <a-select-option value="percent">%</a-select-option>
-              </a-select>
-            </a-input-group>
-            <div class="cost-hint">
-              实际成本: ¥{{ calculatedOtherCost.toFixed(2) }}
-            </div>
+            </div> -->
           </a-form-item>
         </a-col>
       </a-row>

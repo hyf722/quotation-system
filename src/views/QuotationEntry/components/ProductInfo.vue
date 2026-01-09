@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-08 18:40:00
+ * @LastEditTime: 2026-01-09 15:53:30
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -51,13 +51,13 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="6"></a-col>
+        <!-- <a-col :span="6"></a-col> -->
         <a-col :span="6">
           <a-form-item label="数量" required>
             <a-input v-model:value="product.uomRate" placeholder="数量" />
           </a-form-item>
         </a-col>
-        <a-col :span="6">
+        <!-- <a-col :span="6">
           <a-form-item label="单位" required>
             <a-select
               v-model:value="product.uom"
@@ -87,7 +87,7 @@
               disabled
             />
           </a-form-item>
-        </a-col>
+        </a-col> -->
       </a-row>
     </a-form>
   </a-card>
@@ -156,6 +156,7 @@ const getRead = async (matCode: any) => {
     props.productIndex,
     routingList.value
   );
+  store.setManagementCostList(res.list.product?.administrativeExpenses,props.productIndex,);
   // getRouting();
 };
 
