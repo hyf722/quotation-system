@@ -191,9 +191,10 @@ export const useQuotationStore = defineStore('quotation', () => {
    }
    // 更新工序默认值
    function updateProcessesDefaultValue(row, index) {
+      const digit = products.value[index].digit
       const processes = products.value[index].customProcesses
       products.value[index].customProcesses = processes.map(proc => {
-         return { ...proc, cost: row[proc.value] }
+         return { ...proc, cost: row[proc.value] * digit }
       })
    }
 
