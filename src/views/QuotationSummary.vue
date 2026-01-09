@@ -1,6 +1,13 @@
 <template>
   <div class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 flex justify-center">
+    <div v-if="loading" class="flex w-full items-center justify-center">
+      <a-spin size="large" tip="加载数据中..." />
+    </div>
+    <div v-else-if="!totalData.detailsList || totalData.detailsList.length === 0" class="flex w-full items-center justify-center">
+      <a-empty description="暂无报价单数据" />
+    </div>
     <a-card
+      v-else
       :bordered="false"
       class="mx-auto max-w-[1600px] print:shadow-none print:[&_.ant-card-extra]:hidden"
     >
@@ -231,8 +238,10 @@ const docCode = computed(() => {
 
 // 报价单汇总数据
 const totalData = ref({});
+const loading = ref(false);
 
 const getQuotationSummary = async () => {
+  loading.value = true;
   try {
     const res = await getQuotationSummaryApi({docCode: docCode.value});
     if (res.code === 0) {
@@ -243,6 +252,8 @@ const getQuotationSummary = async () => {
     }
   } catch (error) {
     message.error("获取报价单详情失败");
+  } finally {
+    loading.value = false;
   }
 };
 
