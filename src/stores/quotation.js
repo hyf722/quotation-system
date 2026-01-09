@@ -27,6 +27,8 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          // ---- 材料 ----
          bom: ref([]),
+         uomRate: ref(1),
+
 
 
          // ---- 工艺 ----
@@ -55,13 +57,17 @@ export const useQuotationStore = defineStore('quotation', () => {
             let custom = 0;
 
             // 确保是数组
-            const processes = product.customProcesses.length === 0 ? [] : product.customProcesses.value
+            const processes = Array.isArray(product.customProcesses.value)
+               ? product.customProcesses.value
+               : []
+
             processes?.forEach((item) => {
                if (item.checked === 1) {
                   custom += Number(item.cost) || 0;
                }
             });
-            return custom
+            const uomRate = product.uomRate.value
+            return custom * uomRate
          }),
 
          subtotal: computed(() => {
@@ -86,8 +92,9 @@ export const useQuotationStore = defineStore('quotation', () => {
 
                }
             });
-            console.log(custom,'-------4777565');
-            return custom
+            const uomRate = product.uomRate.value
+
+            return custom * uomRate
          }),
 
          totalCost: computed(() =>
@@ -103,7 +110,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          // ---- 方法（保持你的原有逻辑）----
          materialCost(record) {
-            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice)
+            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.uomRate.value)
             return result
          },
 

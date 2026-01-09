@@ -145,6 +145,17 @@ watch(
   { deep: true }
 );
 
+watch(
+  () => product.uomRate,
+  (val) => {
+    product.bom.forEach((record) => {
+      const cost = product.materialCost(record);
+      record.cost = cost;
+    });
+  },
+  { deep: true }
+);
+
 const emit = defineEmits(["show-batch-import"]);
 
 const columns = [
