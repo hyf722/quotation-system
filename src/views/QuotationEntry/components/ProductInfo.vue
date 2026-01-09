@@ -54,7 +54,7 @@
         <!-- <a-col :span="6"></a-col> -->
         <a-col :span="6">
           <a-form-item label="数量" required>
-            <a-input v-model:value="product.uomRate" placeholder="数量" />
+            <a-input v-model:value="product.digit" placeholder="数量" />
           </a-form-item>
         </a-col>
         <!-- <a-col :span="6">
@@ -82,7 +82,7 @@
         <a-col :span="6">
           <a-form-item label="基本单位数量" required>
             <a-input
-              v-model:value="product.baseUomRate"
+              v-model:value="product.basedigit"
               placeholder="基本单位数量"
               disabled
             />
@@ -165,7 +165,7 @@ function setUpdate(data: any) {
 }
 
 // watch(
-//   () => product.uomRate,
+//   () => product.digit,
 //   (newVal) => {
 //     console.log('----38383838383838');
 

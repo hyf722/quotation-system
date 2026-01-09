@@ -5,9 +5,9 @@ import { calcByParameterField } from '@/utils/calcByParameterField.ts'
 
 
 export const useQuotationStore = defineStore('quotation', () => {
-   const customerName = ref('')
+   const cltName = ref('')
    const quoteDate = ref(dayjs().format('YYYY-MM-DD'))
-   const customRequirements = ref('')
+   const customerRequirements = ref('')
    const validityPeriod = ref(30)
    // 多产品列表
    const products = ref([
@@ -27,7 +27,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          // ---- 材料 ----
          bom: ref([]),
-         uomRate: ref(1),
+         digit: ref(1),
 
 
 
@@ -66,8 +66,8 @@ export const useQuotationStore = defineStore('quotation', () => {
                   custom += Number(item.cost) || 0;
                }
             });
-            const uomRate = product.uomRate.value
-            return custom * uomRate
+            const digit = product.digit.value
+            return custom * digit
          }),
 
          subtotal: computed(() => {
@@ -92,9 +92,9 @@ export const useQuotationStore = defineStore('quotation', () => {
 
                }
             });
-            const uomRate = product.uomRate.value
+            const digit = product.digit.value
 
-            return custom * uomRate
+            return custom * digit
          }),
 
          totalCost: computed(() =>
@@ -110,7 +110,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          // ---- 方法（保持你的原有逻辑）----
          materialCost(record) {
-            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.uomRate.value)
+            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.digit.value)
             return result
          },
 
@@ -270,9 +270,9 @@ export const useQuotationStore = defineStore('quotation', () => {
       products,
       addProduct,
       removeProduct,
-      customerName,
+      cltName,
       quoteDate,
-      customRequirements,
+      customerRequirements,
       validityPeriod,
       quoteNo,
       validityDate,

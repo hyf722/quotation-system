@@ -146,7 +146,7 @@ watch(
 );
 
 watch(
-  () => product.uomRate,
+  () => product.digit,
   (val) => {
     product.bom.forEach((record) => {
       const cost = product.materialCost(record);

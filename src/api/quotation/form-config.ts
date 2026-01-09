@@ -14,3 +14,12 @@ export function getReadApi(params: any) {
     params,
   });
 }
+
+
+export function formSaveApi(data: any) {
+  return request({
+    url: "/quotation/form/index/save.do",
+    method: "post",
+    data,
+  });
+}
