@@ -15,3 +15,12 @@ export function getQuotationSummaryApi(data: any) {
     params:data,
   });
 }
+/** 报价清单列表 */
+export function getQuotationListApi(data: any) {
+  return request({
+    url: "/quotation/form/index/list.do",
+    method: "get",
+    params:data,
+  });
+}
+
