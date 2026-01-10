@@ -134,10 +134,11 @@
                     <a-input-number
                       v-model:value="record.sortBy"
                       :min="0"
-                      :step="1"
+                      :step="10"
                       :precision="0"
                       placeholder="排序值"
                       size="small"
+                      @blur="() => fixSort(record)"
                     />
                   </a-form-item>
                 </template>
@@ -781,6 +782,19 @@ const scrollToBottom = () => {
     el.scrollTop = el.scrollHeight;
   });
 };
+
+function fixSort(record: any) {
+  const val = Number(record.sortBy);
+
+  if (Number.isNaN(val)) {
+    record.sortBy = 0;
+    return;
+  }
+
+  // 向下取 10 的倍数
+  record.sortBy = Math.floor(val / 10) * 10;
+}
+
 onMounted(() => {
   fetchRouting();
   getOperationOptionsList();
