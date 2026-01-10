@@ -37,6 +37,13 @@
               ¥{{ record.quoteAmount.toFixed(2) }}
             </span>
           </template>
+          <template v-else-if="column.key === 'matName'">
+            <template v-for="(name,index) in record.matName" :key="name" >
+              <span style="font-weight: 500">
+                {{name}}{{index===record.matName.length-1?'':'；'}}
+              </span>
+            </template>
+          </template>
 
           <template v-else-if="column.key === 'actions'">
             <a-space>
@@ -47,21 +54,21 @@
               >
                 查看
               </a-button>
-              <a-button
-                type="link"
-                size="small"
-                @click="handleCopyQuote(record)"
-              >
-                复制
-              </a-button>
-              <a-button
-                type="link"
-                danger
-                size="small"
-                @click="handleDeleteRecord(record)"
-              >
-                删除
-              </a-button>
+<!--              <a-button-->
+<!--                type="link"-->
+<!--                size="small"-->
+<!--                @click="handleCopyQuote(record)"-->
+<!--              >-->
+<!--                复制-->
+<!--              </a-button>-->
+<!--              <a-button-->
+<!--                type="link"-->
+<!--                danger-->
+<!--                size="small"-->
+<!--                @click="handleDeleteRecord(record)"-->
+<!--              >-->
+<!--                删除-->
+<!--              </a-button>-->
             </a-space>
           </template>
         </template>
@@ -71,25 +78,55 @@
 </template>
 
 <script setup>
-import { ref, reactive } from "vue";
+import {ref, reactive, onMounted, computed} from "vue";
 import { message } from "ant-design-vue";
 import { DownloadOutlined } from "@ant-design/icons-vue";
-
+import {
+  getQuotationListApi,
+} from "@/api/quotation/index";
 const loading = ref(false);
 const searchText = ref("");
 
+import {useRouter} from "vue-router";
+
+const router = useRouter();
+const handlePreviewQuote = (doccode) => {
+  router.push({name: "QuotationSummary", query: {doccode: doccode}});
+};
+
+onMounted(() => {
+  getQuotationList();
+});
+
+const getQuotationList = async () => {
+  try {
+    const res = await getQuotationListApi();
+    if (res.code === 0) {
+      console.log(res.list);
+      records.value = res.list;
+    } else {
+      message.error(res.msg);
+    }
+  } catch (error) {
+    message.error("获取报价单详情失败");
+  }
+};
+
 const columns = [
-  { title: "报价单号", dataIndex: "quoteNo", key: "quoteNo", width: 140 },
-  { title: "客户名称", dataIndex: "customerName", key: "customerName" },
-  { title: "产品名称", dataIndex: "productName", key: "productName" },
-  {
-    title: "报价金额",
-    dataIndex: "quoteAmount",
-    key: "quoteAmount",
-    align: "right",
-  },
-  { title: "报价日期", dataIndex: "quoteDate", key: "quoteDate" },
-  { title: "状态", dataIndex: "status", key: "status", width: 100 },
+  { title: "报价单号", dataIndex: "docCode", key: "docCode", width: 140 },
+  { title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 140 },
+  { title: "客户名称", dataIndex: "cltName", key: "cltName" },
+  { title: "产品名称", dataIndex: "matName", key: "matName" },
+  // {
+  //   title: "报价金额",
+  //   dataIndex: "quoteAmount",
+  //   key: "quoteAmount",
+  //   align: "right",
+  // },
+  { title: "报价日期", dataIndex: "docDate", key: "docDate" },
+  { title: "报价有效天数", dataIndex: "effectiveDays", key: "effectiveDays" },
+  { title: "备注", dataIndex: "hdmemo", key: "hdmemo" },
+  // { title: "状态", dataIndex: "status", key: "status", width: 100 },
   {
     title: "操作",
     key: "actions",
@@ -99,31 +136,12 @@ const columns = [
   },
 ];
 
-const records = ref([
-  {
-    id: 1,
-    quoteNo: "XL-20250126001",
-    customerName: "客户A",
-    productName: "不锈钢拉手",
-    quoteAmount: 1580.0,
-    quoteDate: "2025-01-26",
-    status: "已生成",
-  },
-  {
-    id: 2,
-    quoteNo: "XL-20250125002",
-    customerName: "客户B",
-    productName: "铝合金拉手",
-    quoteAmount: 2380.0,
-    quoteDate: "2025-01-25",
-    status: "已发送",
-  },
-]);
+const records = ref([]);
 
 const pagination = reactive({
   current: 1,
   pageSize: 10,
-  total: 2,
+  total: records?.value?.length || 10,
 });
 
 const getStatusColor = (status) => {
@@ -150,7 +168,9 @@ const handleTableChange = (pag) => {
 };
 
 const handleViewDetail = (record) => {
-  message.info(`查看详情: ${record.quoteNo}`);
+  // message.info(`查看详情: ${record.quoteNo}`);
+  console.log(record?.docCode);
+  handlePreviewQuote(record?.docCode||'');
 };
 
 const handleCopyQuote = (record) => {
@@ -168,7 +188,7 @@ const handleDeleteRecord = (record) => {
 }
 </style>
 <!--
- * @Description: 
+ * @Description:
  * @Date: 2025-11-25 17:48:48
  * @LastEditTime: 2025-11-26 08:53:20
  * @FilePath: \quotation-system\src\views\QuotationRecords.vue
