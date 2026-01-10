@@ -2,7 +2,7 @@
   <div class="p-4 bg-gray-50">
     <!-- 顶部操作栏 -->
     <div
-      class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
+      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
         <h2 class="text-xl font-bold flex items-center">
@@ -22,7 +22,7 @@
           danger
           ghost
           @click="deleteRouting"
-          v-if="activeRouting?.parameterGroupId"
+          :disabled="!activeRouting?.parameterGroupId"
         >
           <template #icon><DeleteOutlined /></template>删除模板
         </a-button>
@@ -32,8 +32,15 @@
     <a-row :gutter="12">
       <!-- 左侧：模板列表 -->
       <a-col :span="5">
-        <a-card :body-style="{ padding: '12px' }" class="shadow-sm">
-          <div :style="{ maxHeight: scrollHeight + 'px', overflowY: 'auto' }">
+        <a-card :on-header="false" :body-style="{ padding: '12px' }">
+          <div
+            :style="{
+              maxHeight: scrollHeight - 24 + 'px',
+              overflowY: 'auto',
+              paddingRight: '24px',
+            }"
+            ref="listRef"
+          >
             <a-list :data-source="routings" :split="false">
               <template #renderItem="{ item }">
                 <div
@@ -237,7 +244,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { message, Modal } from "ant-design-vue";
 import {
   PlusOutlined,
@@ -289,7 +296,7 @@ const activeRouting = ref<RoutingTemplate>({
   parameter: [],
 } as any);
 
-const scrollHeight = computed(() => innerHeight.value - 380);
+const scrollHeight = computed(() => innerHeight.value - 350);
 
 const paramColumns = [
   { title: "参数名称", key: "parameterId", width: "15%" },
@@ -354,6 +361,7 @@ const addRouting = () => {
   };
   routings.value.push(newTemplate);
   activeRoutingId.value = tempId;
+  scrollToBottom();
 };
 
 // 新增参数项
@@ -677,6 +685,16 @@ function getFieldOptions(currentValue: any) {
     };
   });
 }
+
+const listRef = ref<HTMLElement | null>(null);
+
+const scrollToBottom = () => {
+  nextTick(() => {
+    const el = listRef.value;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  });
+};
 </script>
 
 <style scoped>

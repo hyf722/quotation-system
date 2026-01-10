@@ -2,7 +2,7 @@
   <div class="p-4 bg-gray-50">
     <!-- 头部 -->
     <div
-      class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
+      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
         <h2 class="text-xl font-bold flex items-center">
@@ -177,7 +177,7 @@ function handleResize() {
 onMounted(() => window.addEventListener("resize", handleResize));
 onUnmounted(() => window.removeEventListener("resize", handleResize));
 
-const tableHeight = computed(() => innerHeight.value - 385);
+const tableHeight = computed(() => innerHeight.value - 350);
 
 /* =======================
    表格数据

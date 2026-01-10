@@ -2,7 +2,7 @@
   <div class="p-4 bg-gray-50">
     <!-- 1. 顶部操作栏 -->
     <div
-      class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
+      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
         <h2 class="text-xl font-bold flex items-center">
@@ -11,7 +11,7 @@
         <p class="text-sm text-gray-500">配置物料的参数项、计算逻辑及默认值</p>
       </div>
       <a-space>
-        <a-button type="primary" @click="addMatGroup">
+        <!-- <a-button type="primary" @click="addMatGroup">
           <template #icon><plus-outlined /></template>添加物料组
         </a-button>
         <a-button @click="editMatGroup" v-if="activeMaterial?.rowId">
@@ -19,6 +19,9 @@
         </a-button>
         <a-button danger @click="deleteMatGroup">
           <template #icon><delete-outlined /></template>删除物料组
+        </a-button> -->
+        <a-button type="primary" @click="addMat">
+          <plus-outlined /> 添加物料
         </a-button>
       </a-space>
     </div>
@@ -26,6 +29,7 @@
     <!-- 2. 主内容区 -->
     <a-row :gutter="12">
       <!-- 左侧：物料树形列表 -->
+
       <a-col :span="5">
         <a-card
           size="small"
@@ -33,13 +37,23 @@
           class="shadow-sm"
           :body-style="{ padding: '12px' }"
         >
-          <a-input-search
-            v-model:value="searchTreeText"
-            placeholder="搜索物料名称"
-            style="margin-bottom: 12px"
-            size="small"
-            allow-clear
-          />
+          <div style="display: flex">
+            <a-input-search
+              v-model:value="searchTreeText"
+              placeholder="搜索物料名称"
+              style="margin-bottom: 12px"
+              size="small"
+              allow-clear
+            />
+            <a-button
+              type="primary"
+              size="small"
+              style="margin-left: 2px"
+              @click="addMatGroupFather"
+            >
+              <template #icon><plus-outlined /></template>物料组
+            </a-button>
+          </div>
           <div :style="{ height: tableHeight + 'px', overflowY: 'auto' }">
             <a-tree
               block-node
@@ -67,7 +81,33 @@
                       class="mr-1 text-blue-500 text-xs"
                     />
                     {{ node.matGroupName }}
+                    <!-- {{ node }} -->
                   </span>
+                  <div v-if="node.selected">
+                    <a-button
+                      type="text"
+                      @click.stop="addMatGroup"
+                      size="small"
+                    >
+                      <template #icon><plus-outlined /></template>
+                    </a-button>
+                    <a-button
+                      @click.stop="editMatGroup"
+                      v-if="activeMaterial?.rowId"
+                      size="small"
+                      type="text"
+                    >
+                      <template #icon><edit-outlined /></template>
+                    </a-button>
+                    <a-button
+                      danger
+                      @click.stop="deleteMatGroup"
+                      size="small"
+                      type="text"
+                    >
+                      <template #icon><delete-outlined /></template>
+                    </a-button>
+                  </div>
                 </div>
               </template>
             </a-tree>
@@ -98,10 +138,6 @@
                 allow-clear
                 ><template #prefix> <SearchOutlined /></template
               ></a-input>
-
-              <a-button size="small" type="dashed" @click="addMat">
-                <plus-outlined /> 添加物料
-              </a-button>
             </div>
             <div v-if="activeMaterial">
               <a-table
@@ -199,7 +235,6 @@
       :routing="currentRouting"
     ></CostBasisTable>
 
-
     <MaterialModel
       v-model:visible="isAddModalVisible"
       :type="typeMatGroup"
@@ -242,7 +277,7 @@ const innerHeight = ref(window.innerHeight);
 const updateHeight = () => (innerHeight.value = window.innerHeight);
 onMounted(() => window.addEventListener("resize", updateHeight));
 onUnmounted(() => window.removeEventListener("resize", updateHeight));
-const tableHeight = computed(() => innerHeight.value - 430);
+const tableHeight = computed(() => innerHeight.value - 410);
 
 const searchTreeText = ref("");
 const selectedKeys = ref<string[]>([]);
@@ -386,7 +421,7 @@ function getMatCodeList() {
   });
 }
 
-const typeMatGroup = ref<"add" | "edit">("add");
+const typeMatGroup = ref<"add" | "edit" | "adds">("add");
 // 新增物料按钮
 const addMatGroup = () => {
   typeMatGroup.value = "add";
@@ -395,7 +430,13 @@ const addMatGroup = () => {
   newMaterialForm.itemMemo = "";
   isAddModalVisible.value = true;
 };
-
+const addMatGroupFather = () => {
+  typeMatGroup.value = "adds";
+  newMaterialForm.matGroupName = "";
+  newMaterialForm.matGroup = "";
+  newMaterialForm.itemMemo = "";
+  isAddModalVisible.value = true;
+};
 const editMatGroup = () => {
   const node = activeMaterial.value;
 

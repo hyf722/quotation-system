@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 bg-gray-50">
     <div
-      class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
+      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
         <h2 class="text-xl font-bold flex items-center">
@@ -10,11 +10,7 @@
         <p class="text-sm text-gray-500">工序规则配置</p>
       </div>
       <a-space>
-        <a-button
-          type="primary"
-          @click="addRouting"
-          style="margin-right: 4px"
-        >
+        <a-button type="primary" @click="addRouting" style="margin-right: 4px">
           <PlusOutlined /> 新增工序
         </a-button>
         <a-button type="primary" @click="saveRouting" style="margin-right: 4px"
@@ -25,7 +21,7 @@
           danger
           ghost
           @click="deleteRouting"
-          v-if="activeRouting?.operationId"
+          :disabled="!activeRouting?.operationId"
         >
           <DeleteOutlined /> 删除工序配置</a-button
         >
@@ -34,32 +30,41 @@
     <a-row :gutter="12">
       <!-- 左侧工序列表 -->
       <a-col :span="5">
-        <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
-          <a-list :data-source="routings" :split="false">
-            <template #renderItem="{ item }">
-              <div
-                :class="[
-                  'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
-                  activeRoutingId === item.key
-                    ? 'bg-blue-50 border-blue-500'
-                    : 'bg-white border-transparent hover:bg-neutral-50',
-                ]"
-                @click="activeRoutingId = item.key"
-              >
-                <div class="flex justify-between items-center mb-1">
-                  <div class="flex items-center font-medium">
+        <a-card :on-header="false" :body-style="{ padding: '12px' }">
+          <div
+            :style="{
+              maxHeight: tableHeight - 24 + 'px',
+              overflowY: 'auto',
+              paddingRight: '24px',
+            }"
+            ref="listRef"
+          >
+            <a-list :data-source="routings" :split="false">
+              <template #renderItem="{ item }">
+                <div
+                  :class="[
+                    'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
+                    activeRoutingId === item.key
+                      ? 'bg-blue-50 border-blue-500'
+                      : 'bg-white border-transparent hover:bg-neutral-50',
+                  ]"
+                  @click="activeRoutingId = item.key"
+                >
+                  <div class="flex justify-between items-center mb-1">
+                    <div class="flex items-center font-medium">
+                      {{ item.operationName }}
+                    </div>
+                  </div>
+                  <div
+                    class="text-xs text-neutral-500 truncate"
+                    :title="item.operationName"
+                  >
                     {{ item.operationName }}
                   </div>
                 </div>
-                <div
-                  class="text-xs text-neutral-500 truncate"
-                  :title="item.operationName"
-                >
-                  {{ item.operationName }}
-                </div>
-              </div>
-            </template>
-          </a-list>
+              </template>
+            </a-list>
+          </div>
         </a-card>
       </a-col>
 
@@ -67,7 +72,7 @@
       <a-col :span="19">
         <a-card
           v-if="activeRouting"
-          :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }"
+          :style="{ height: tableHeight + 'px', overflowY: 'auto' }"
         >
           <h4
             class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -334,7 +339,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { message } from "ant-design-vue";
 import {
   PlusOutlined,
@@ -360,7 +365,7 @@ const updateHeight = () => (innerHeight.value = window.innerHeight);
 onMounted(() => window.addEventListener("resize", updateHeight));
 onUnmounted(() => window.removeEventListener("resize", updateHeight));
 
-const tableHeight = computed(() => innerHeight.value - 385);
+const tableHeight = computed(() => innerHeight.value - 350);
 
 /* -------------------- 数据模型 -------------------- */
 interface ConditionRule {
@@ -402,6 +407,7 @@ const addRouting = () => {
     key: id,
   });
   activeRoutingId.value = id;
+  scrollToBottom();
 };
 
 const addCondition = (op: Routing) => {
@@ -555,6 +561,15 @@ function getRoutingOptionsList() {
     routingOptionsList.value = res.list || [];
   });
 }
+const listRef = ref<HTMLElement | null>(null);
+
+const scrollToBottom = () => {
+  nextTick(() => {
+    const el = listRef.value;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  });
+};
 onMounted(() => {
   fetchOperations();
   getRoutingOptionsList();

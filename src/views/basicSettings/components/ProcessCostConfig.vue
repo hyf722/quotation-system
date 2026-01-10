@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 bg-gray-50">
     <div
-      class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm"
+      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
         <h2 class="text-xl font-bold flex items-center">
@@ -21,7 +21,7 @@
           danger
           ghost
           @click="deleteRouting"
-          v-if="currentRouting?.routingId"
+          :disabled="!currentRouting?.routingId"
         >
           <DeleteOutlined /> 删除工艺配置
         </a-button>
@@ -30,37 +30,52 @@
     <a-row :gutter="12">
       <!-- 左侧工艺列表 -->
       <a-col :span="5">
-        <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
-          <a-list :data-source="routings" :split="false">
-            <template #renderItem="{ item }">
-              <div
-                :class="[
-                  'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
-                  activeRoutingId === item.key
-                    ? 'bg-blue-50 border-blue-500'
-                    : 'bg-white border-transparent hover:bg-neutral-50',
-                ]"
-                @click="activeRoutingId = item.key"
-              >
-                <div class="flex justify-between items-center mb-1">
-                  <div class="flex items-center font-medium">
+        <a-card :on-header="false" :body-style="{ padding: '12px' }">
+          <div
+            :style="{
+              maxHeight: tableHeight - 24 + 'px',
+              overflowY: 'auto',
+              paddingRight: '24px',
+            }"
+            ref="listRef"
+          >
+            <a-list :data-source="routings" :split="false">
+              <template #renderItem="{ item }">
+                <div
+                  :class="[
+                    'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
+                    activeRoutingId === item.key
+                      ? 'bg-blue-50 border-blue-500'
+                      : 'bg-white border-transparent hover:bg-neutral-50',
+                  ]"
+                  @click="activeRoutingId = item.key"
+                >
+                  <div class="flex justify-between items-center mb-1">
+                    <div class="flex items-center font-medium">
+                      {{ item.routingName }}
+                    </div>
+                  </div>
+                  <div
+                    class="text-xs text-neutral-500 truncate"
+                    :title="item.routingName"
+                  >
                     {{ item.routingName }}
                   </div>
                 </div>
-                <div
-                  class="text-xs text-neutral-500 truncate"
-                  :title="item.routingName"
-                >
-                  {{ item.routingName }}
-                </div>
-              </div>
-            </template>
-          </a-list>
+              </template>
+            </a-list>
+          </div>
         </a-card>
       </a-col>
 
       <!-- 右侧配置 -->
-      <a-col :span="19">
+      <a-col
+        :span="19"
+        :style="{
+          maxHeight: tableHeight + 'px',
+          overflowY: 'auto',
+        }"
+      >
         <a-card v-if="currentRouting">
           <!-- 工艺基本信息 -->
           <h4
@@ -109,6 +124,23 @@
             >
               <template #bodyCell="{ column, record, index }">
                 <!-- 工序名称 -->
+                <template v-if="column.key === 'sortBy'">
+                  <a-form-item
+                    :name="['advanced', index, 'sortBy']"
+                    :rules="[{ required: true, message: '请输入排序值' }]"
+                    class="mb-0"
+                    :no-style="true"
+                  >
+                    <a-input-number
+                      v-model:value="record.sortBy"
+                      :min="0"
+                      :step="1"
+                      :precision="0"
+                      placeholder="排序值"
+                      size="small"
+                    />
+                  </a-form-item>
+                </template>
                 <template v-if="column.key === 'operationId'">
                   <a-form-item
                     :name="['advanced', index, 'operationId']"
@@ -223,6 +255,12 @@
               </template>
 
               <!-- 表头 -->
+              <a-table-column
+                title="排序"
+                data-index="sortBy"
+                key="sortBy"
+                width="200"
+              />
               <a-table-column
                 title="工序名称"
                 data-index="operationId"
@@ -393,7 +431,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { message } from "ant-design-vue";
 import {
   PlusOutlined,
@@ -417,7 +455,7 @@ const activeRoutingId = ref<any>();
 
 // 动态计算右侧配置区的高度
 const tableHeight = computed(() => {
-  return window.innerHeight - 385; // 调整了偏移量以适应布局
+  return window.innerHeight - 350; // 调整了偏移量以适应布局
 });
 
 // 工艺及工序核心数据结构
@@ -438,6 +476,7 @@ const routings = ref<any>([
         formulaExpression: "长度 * 单价",
         defaultValue: 0.00000285,
         itemMemo: "默认激光切割参数",
+        sortBy: 1,
       },
     ],
   },
@@ -469,10 +508,13 @@ const addRouting = () => {
         formulaExpression: "",
         defaultValue: null,
         itemMemo: "",
+        sortBy: routings.value.length + 1,
       },
     ],
   });
   activeRoutingId.value = newId;
+
+  scrollToBottom();
 };
 
 /**
@@ -491,6 +533,7 @@ const addOperation = () => {
     formulaExpression: "",
     defaultValue: null,
     itemMemo: "",
+    sortBy: currentRouting.value.advanced.length + 1,
     // condition: [],
   });
 };
@@ -729,7 +772,15 @@ function getFilteredOptions(currentValue: any) {
     };
   });
 }
+const listRef = ref<HTMLElement | null>(null);
 
+const scrollToBottom = () => {
+  nextTick(() => {
+    const el = listRef.value;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  });
+};
 onMounted(() => {
   fetchRouting();
   getOperationOptionsList();

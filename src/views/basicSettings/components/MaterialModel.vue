@@ -299,7 +299,7 @@ const props = defineProps<{
   visible: boolean;
   materialForm?: any;
   rowData?: any;
-  type?: "add" | "edit" | "view";
+  type?: "add" | "edit" | "view" | "adds";
 }>();
 
 const emit = defineEmits<{
@@ -388,7 +388,7 @@ watch(
         routingJson: [],
         parameterGroupId: parameterGroupId.value,
         rowId: null,
-        parentRowId: props.materialForm?.rowId || null,
+        parentRowId: typeMat.value === "add" ? props.materialForm?.rowId : null,
         itemMemo: "",
       };
       parameter.value = [];
