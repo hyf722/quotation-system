@@ -147,8 +147,8 @@
                     show-search
                   >
                     <a-select-option value="数字类型">数字类型</a-select-option>
-                    <!-- <a-select-option value="文本类型">文本类型</a-select-option>
-                    <a-select-option value="下拉类型">下拉类型</a-select-option> -->
+                    <!-- <a-select-option value="文本类型">文本类型</a-select-option> -->
+                    <a-select-option value="下拉类型">下拉类型</a-select-option>
                   </a-select>
                 </template>
 
@@ -160,12 +160,25 @@
                     :no-style="true"
                   >
                     <a-input-number
+                      v-if="record.dataType === '数字类型'"
                       v-model:value="record.defaultValue"
                       placeholder="默认值"
                       size="small"
                       class="w-full"
                       style="width: 100%"
-                  /></a-form-item>
+                    />
+                    <div v-else>
+                      <a-select
+                        v-model:value="record.defaultValue"
+                        style="width: 100%"
+                        show-search
+                        size="small"
+                      >
+                        <a-select-option :value="1">数字类型</a-select-option>
+                        <a-select-option :value="2">下拉类型</a-select-option>
+                      </a-select>
+                    </div>
+                  </a-form-item>
                 </template>
                 <template v-else-if="column.key === 'isReadOnly'">
                   <a-switch
@@ -581,6 +594,8 @@ const computationalFormulaList = computed(() => {
       label: "/",
       value: "/",
     },
+    { label: "2", value: "2" },
+    { label: "3.14", value: "3.14" },
     { label: "/10", value: "/10" },
 
     { label: "/100", value: "/100" },
@@ -591,10 +606,6 @@ const computationalFormulaList = computed(() => {
     {
       label: "/1000000",
       value: "/1000000",
-    },
-    {
-      label: "/1000000000",
-      value: "/1000000000",
     },
   ];
   //根据value去重

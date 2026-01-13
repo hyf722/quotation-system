@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-10 14:54:51
+ * @LastEditTime: 2026-01-12 13:50:55
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -17,13 +17,20 @@
       <a-row :gutter="16">
         <a-col :span="6">
           <a-form-item label="产品型号" required>
-            <a-select
+            <!-- <a-select
               show-search
               v-model:value="product.productModel"
               placeholder="请输入产品型号"
               allow-clear
               :options="productModelOptions"
               @change="onSelectChange"
+            /> -->
+            <a-cascader
+              v-model:value="product.productModel"
+              :options="productModelOptions"
+              expand-trigger="hover"
+              :show-search="{ filter }"
+              placeholder="请输入产品型号"
             />
           </a-form-item>
         </a-col>
@@ -33,7 +40,7 @@
             <a-select
               show-search
               v-model:value="product.routingId"
-              placeholder="请输入产品型号"
+              placeholder="请输入绑定工艺"
               allow-clear
               :options="product.routingOptions"
             />
@@ -214,6 +221,13 @@ watch(
     store.updateProcessesDefaultValue(record, props.productIndex);
   }
 );
+
+const filter = (inputValue: any, path: any) => {
+  return path.some(
+    (option: any) =>
+      option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
+  );
+};
 
 onMounted(async () => {
   await getMatFiltrationList();

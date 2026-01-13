@@ -1,36 +1,60 @@
 /*
  * @Description: 
- * @Date: 2025-11-25 17:47:39
- * @LastEditTime: 2025-12-23 18:01:05
+ * @Date: 2026-01-10 18:13:51
+ * @LastEditTime: 2026-01-10 18:24:39
  * @FilePath: \quotation-system\vite.config.js
  */
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import tailwindcss from '@tailwindcss/vite' // 引入 @tailwindcss/vite
+import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
+import path from 'node:path'
 
-export default defineConfig({
-   plugins: [vue(), tailwindcss()], // 在插件数组中添加 tailwindcss()
-   resolve: {
-      alias: {
-         '@': fileURLToPath(new URL('./src', import.meta.url))
-      }
-   },
-   server: {
-      port: 3000,
-      open: true,
-      proxy: {
-         '/api': {
-            target: 'http://gdxinglei.onbus.cn:9010',
-            changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/api/, ''),
-            // 打印出来
-            bypass(req, res, options) {
-               const proxyURL = options.target + options.rewrite(req.url);
-               console.log('客户端请求的真正地址：', proxyURL);
-               res.setHeader('REAL-URL', proxyURL); // 设置响应头在浏览器中可见
+export default defineConfig(({ mode }) => {
+   const isProd = mode === 'production'
+
+   return {
+      // ★ 只有生产环境才进子目录
+      base: isProd ? '/quotation/' : '/',
+
+      plugins: [
+         vue(),
+         tailwindcss(),
+      ],
+
+      resolve: {
+         alias: {
+            '@': fileURLToPath(new URL('./src', import.meta.url)),
+         },
+      },
+
+      build: {
+         // ★ 生产输出到 quotation
+         outDir: isProd ? 'dist/quotation' : 'dist',
+         emptyOutDir: true,
+         rollupOptions: {
+            input: path.resolve(__dirname, 'index.html'),
+         },
+      },
+
+      // ★ 仅开发环境需要 server / proxy
+      server: isProd
+         ? undefined
+         : {
+            port: 3000,
+            open: true,
+            proxy: {
+               '/api': {
+                  target: 'http://gdxinglei.onbus.cn:9001',
+                  changeOrigin: true,
+                  rewrite: path => path.replace(/^\/api/, ''),
+                  bypass(req, res, options) {
+                     const proxyURL =
+                        options.target + options.rewrite(req.url)
+                     console.log('代理地址：', proxyURL)
+                  },
+               },
             },
-         }
-      }
+         },
    }
 })

@@ -94,6 +94,7 @@ const rowTemp = ref({});
 /** 增删行 */
 const addRow = async () => {
   const row: any = rowTemp.value;
+  row.actionType = "add";
   delete row.batchCode;
   delete row.rowId;
   delete row._X_ROW_KEY;

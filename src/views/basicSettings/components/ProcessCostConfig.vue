@@ -503,13 +503,13 @@ const addRouting = () => {
         operationId: null,
         operationName: "",
         inActived: true, // 工序启用
-        isUserInterface: true, // 用户交互
+        isUserInterface: true, // 用户交互q
         isReadOnly: false, // 只读
         isKeyInput: true, // 必录
         formulaExpression: "",
         defaultValue: null,
         itemMemo: "",
-        sortBy: routings.value.length + 1,
+        sortBy: 10,
       },
     ],
   });
@@ -534,7 +534,9 @@ const addOperation = () => {
     formulaExpression: "",
     defaultValue: null,
     itemMemo: "",
-    sortBy: currentRouting.value.advanced.length + 1,
+    sortBy:
+      currentRouting.value.advanced[currentRouting.value.advanced.length - 1]
+        .sortBy + 10,
     // condition: [],
   });
 };

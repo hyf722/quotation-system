@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-09 16:54:40
+ * @LastEditTime: 2026-01-12 13:45:08
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -15,7 +15,7 @@
     </div>
     <a-form layout="vertical">
       <a-row :gutter="16">
-        <a-col :span="6">
+        <a-col :span="24">
           <a-form-item label="客户名称" required>
             <!-- <a-select
               v-model:value="store.customerName"
@@ -28,17 +28,25 @@
           </a-form-item>
         </a-col>
 
-        <!-- <a-col :span="6">
-          <a-form-item label="报价日期" required>
-            <a-date-picker
-              v-model:value="quoteDate"
-              value-format="YYYY-MM-DD"
-              style="width: 100%"
+        <a-col :span="24">
+          <a-form-item label="客户分类" required>
+            <a-select
+              v-model:value="store.customerCategory"
+              placeholder="请选择客户分类"
+              show-search
+              allow-clear
+              :options="[
+                { label: 'A类', value: 'A类' },
+                { label: 'B类', value: 'B类' },
+                { label: 'C类', value: 'C类' },
+                { label: 'D类', value: 'D类' },
+                { label: 'E类', value: 'E类' },
+              ]"
             />
           </a-form-item>
-        </a-col> -->
+        </a-col>
 
-        <a-col :span="6">
+        <a-col :span="24">
           <a-form-item label="有效期(天)">
             <a-input-number
               v-model:value="store.validityPeriod"
@@ -49,17 +57,18 @@
           </a-form-item>
         </a-col>
 
-        <!-- <a-col :span="6">
+        <!-- <a-col :span="24">
           <a-form-item label="报价单号">
             <a-input :value="store.quoteNo" readonly />
           </a-form-item>
         </a-col> -->
 
-        <a-col :span="12">
+        <a-col :span="24">
           <a-form-item label="客户定制要求">
-            <a-input
+            <a-textarea
+              placeholder="请输入客户定制要求"
+              :auto-size="{ minRows: 4, maxRows: 5 }"
               v-model:value="store.customerRequirements"
-              placeholder="请输入客户的特殊要求或定制需求"
             />
           </a-form-item>
         </a-col>

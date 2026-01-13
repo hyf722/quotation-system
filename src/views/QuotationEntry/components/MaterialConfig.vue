@@ -7,9 +7,9 @@
       >
         物料信息
       </h4>
-      <!-- <a-button size="small" @click="handleAddMaterial">
+      <a-button size="small" @click="handleAddMaterial">
         <template #icon><plus-outlined /></template>添加物料
-      </a-button> -->
+      </a-button>
     </div>
     <a-table
       :columns="columns"
@@ -24,7 +24,6 @@
         </template>
 
         <template v-else-if="column.key === 'matName'">
-          {{ record.matName }}
           <!-- <a-select
             show-search
             v-model:value="record.matName"
@@ -39,6 +38,14 @@
               {{ item.label }}
             </a-select-option>
           </a-select> -->
+
+          <a-cascader
+            v-model:value="record.matName"
+            :options="product.materialTypes"
+            expand-trigger="hover"
+            :show-search="{ filter }"
+            placeholder="请输入材料"
+          />
         </template>
 
         <template v-else-if="column.key === 'parameterField'">
@@ -63,7 +70,7 @@
           </div>
         </template>
 
-        <template v-else-if="column.key === 'formulaShow'">
+        <!-- <template v-else-if="column.key === 'formulaShow'">
           {{ record.formulaShow }}
         </template>
         <template v-else-if="column.key === 'purchasePrice'">
@@ -71,7 +78,7 @@
         </template>
         <template v-else-if="column.key === 'cost'">
           <span class="cost-value"> {{ record.cost?.toFixed(3) }}</span>
-        </template>
+        </template> -->
 
         <template v-else-if="column.key === 'actions'">
           <a-space>
@@ -97,7 +104,7 @@
           </a-space>
         </template>
       </template>
-
+      <!-- 
       <template #summary>
         <a-table-summary>
           <a-table-summary-row>
@@ -112,7 +119,7 @@
             <a-table-summary-cell :index="6" />
           </a-table-summary-row>
         </a-table-summary>
-      </template>
+      </template> -->
     </a-table>
   </a-card>
 </template>
@@ -161,18 +168,14 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName", width: 120 },
-  { title: "尺寸/规格参数", key: "parameterField" },
-  // { title: "单价", key: "price", width: 100 },
-  { title: "计算方式", key: "formulaShow", width: 120 },
-  { title: "单价", key: "purchasePrice", width: 120 },
-  { title: "成本(元)", key: "cost", width: 100, align: "right" },
-  // {
-  //   title: "操作",
-  //   key: "actions",
-  //   width: 100,
-  //   align: "center",
-  //   fixed: "right",
-  // },
+  { title: "参数项", key: "parameterField" },
+  {
+    title: "操作",
+    key: "actions",
+    width: 100,
+    align: "center",
+    fixed: "right",
+  },
 ];
 
 const handleAddMaterial = () => {
@@ -223,6 +226,13 @@ function getMatParameterOptionsListName(id) {
   );
   return record ? record.label : "";
 }
+
+const filter = (inputValue, path) => {
+  return path.some(
+    (option) =>
+      option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
+  );
+};
 </script>
 
 <style scoped>

@@ -92,14 +92,11 @@
                 </a-form-item>
               </a-col>
               <a-col :span="6">
-                <a-form-item label="关联工艺" name="routingJson">
+                <a-form-item label="计算方式" name="calculationMethod">
                   <a-select
-                    v-model:value="activeRouting.routingJson"
+                    v-model:value="activeRouting.calculationMethod"
                     style="width: 100%"
-                    :options="routingOptionsList"
-                    :fieldNames="{ label: 'routingName', value: 'routingId' }"
-                    :mode="'tags'"
-                    :max-tag-count="3"
+                    :options="matMatModeOption"
                     show-search
                   >
                   </a-select>
@@ -116,17 +113,17 @@
                     style="width: 100%"
                     show-search
                   >
-                    <a-select-option :value="1">工序</a-select-option>
-                    <a-select-option :value="2">表面处理</a-select-option>
+                    <a-select-option :value="1">数字类型</a-select-option>
+                    <a-select-option :value="2">下拉类型</a-select-option>
                   </a-select>
                 </a-form-item>
               </a-col>
 
               <a-col :span="6">
                 <a-form-item
-                  label="默认价格"
+                  label="单价"
                   name="defaultPrice"
-                  :rules="[{ required: true, message: '请输入默认价格' }]"
+                  :rules="[{ required: true, message: '请输入单价' }]"
                 >
                   <a-input-number
                     v-model:value="activeRouting.defaultPrice"
@@ -145,6 +142,97 @@
                 </a-form-item>
               </a-col>
             </a-row>
+            <div v-if="activeRouting.operationType === 2">
+              <a-divider dashed style="margin: 10px" />
+              <div class="flex justify-between items-center mb-2">
+                <h4
+                  class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+                >
+                  下拉项
+                </h4>
+                <a-button
+                  size="small"
+                  @click="addDropdownOptions(activeRouting)"
+                >
+                  <PlusOutlined /> 添加条件
+                </a-button>
+              </div>
+
+              <a-table
+                :data-source="activeRouting.condition"
+                rowKey="rowKey"
+                :pagination="false"
+                size="small"
+                bordered
+              >
+                <a-table-column title="序号" width="60px" align="center">
+                  <template #default="{ index }">
+                    {{ index + 1 }}
+                  </template>
+                </a-table-column>
+                <a-table-column title="下拉名称" width="220px">
+                  <template #default="{ record, index }">
+                    <a-form-item
+                      :rules="[{ required: true, message: '请输入条件名称' }]"
+                      :name="['condition', index, 'conditionName']"
+                      :no-style="true"
+                    >
+                      <a-input
+                        v-model:value="record.conditionName"
+                        placeholder="下拉名称"
+                        size="small"
+                      />
+                    </a-form-item>
+                  </template>
+                </a-table-column>
+
+                <a-table-column title="单价" width="220px">
+                  <template #default="{ record, index }">
+                    <a-form-item
+                      :rules="[{ required: true, message: '请输入开始值' }]"
+                      :name="['condition', index, 'startValue']"
+                      :no-style="true"
+                    >
+                      <a-input-number
+                        v-model:value="record.startValue"
+                        size="small"
+                      />
+                    </a-form-item>
+                  </template>
+                </a-table-column>
+
+                <!-- <a-table-column title="前置工序">
+                  <template #default="{ record, index }">
+                    <a-form-item
+                      :rules="[{ required: true, message: '请输入条件名称' }]"
+                      :name="['condition', index, 'conditionName']"
+                      :no-style="true"
+                    >
+                      <a-input
+                        v-model:value="record.conditionName"
+                        placeholder="下拉名称"
+                        size="small"
+                      />
+                    </a-form-item>
+                  </template>
+                </a-table-column> -->
+                <!-- 操作 -->
+                <a-table-column title="操作" width="60px" align="center">
+                  <template #default="{ record }">
+                    <a-popconfirm
+                      title="确定删除此条规则吗？"
+                      @confirm="
+                        removeCondition(activeRouting.condition, record)
+                      "
+                    >
+                      <a-button type="text" danger size="small">
+                        <template #icon><DeleteOutlined /></template>
+                      </a-button>
+                    </a-popconfirm>
+                  </template>
+                </a-table-column>
+              </a-table>
+            </div>
 
             <a-divider dashed style="margin: 10px" />
 
@@ -354,6 +442,7 @@ import {
   getOperationApi,
   deleteOperationApi,
   listRoutingApi,
+  parameterGroupListApi,
 } from "@/api/quotation/index";
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -375,7 +464,7 @@ interface ConditionRule {
   conFlag: string;
   startValue: number;
   endValue: number;
-  toParameterId: string;
+  toParameterId: string | number;
   digit: number;
   price: number;
   amount: number;
@@ -385,16 +474,17 @@ interface Routing {
   operationId?: string;
   operationName: string;
   operationType: number;
-  routingJson?: string;
+  // routingJson?: string;
   defaultPrice?: number;
   condition: ConditionRule[];
   key?: string;
+  dropdownOptions?: any[];
 }
 
 const routings = ref<Routing[]>([]);
 const activeRoutingId = ref<string>();
 
-const activeRouting = ref(<Routing | null>null);
+const activeRouting = ref(<any | null>null);
 
 /* -------------------- 业务方法 -------------------- */
 const addRouting = () => {
@@ -404,6 +494,7 @@ const addRouting = () => {
     operationName: "新工序",
     operationType: 1,
     condition: [],
+    dropdownOptions: [],
     key: id,
   });
   activeRoutingId.value = id;
@@ -439,6 +530,22 @@ const removeCondition = (list: ConditionRule[], record: any) => {
     }
   });
 };
+
+const addDropdownOptions = (op: Routing) => {
+  if (!op.dropdownOptions) {
+    op.dropdownOptions = [];
+  }
+  op.dropdownOptions.push({
+    conditionName: "",
+    price: 0,
+  });
+};
+const deleteDropdownOptions = (list: [], record: any) => {
+  const idx = list.findIndex((i, index) => index === record.index);
+  if (idx !== -1) list.splice(idx, 1);
+  if (!record.formulaId) return;
+};
+
 const formRef = ref();
 const saveRouting = async () => {
   const payload: any = activeRouting.value;
@@ -478,10 +585,7 @@ const deleteRouting = () => {
         message.success(res.msg);
 
         if (idx >= 0) {
-          // 移除指定索引项
           routings.value.splice(idx, 1);
-
-          // 计算新的选中索引：优先选原位置的下一项 (same idx)，若不存在则选前一项 (idx-1)
           let newIndex: number;
           if (idx < routings.value.length) {
             newIndex = idx; // 删除后原下一个项现在位于 idx
@@ -492,16 +596,15 @@ const deleteRouting = () => {
           if (newIndex >= 0) {
             activeRoutingId.value = routings.value[newIndex].key;
           } else {
-            activeRoutingId.value = null;
+            activeRoutingId.value = "";
           }
         } else {
-          // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
           routings.value = routings.value.filter(
             (r: any) => r.key !== activeRouting.value.key
           );
           activeRoutingId.value = routings.value.length
             ? routings.value[0].key
-            : null;
+            : "";
         }
       } else {
         message.error(res.msg);
@@ -570,9 +673,22 @@ const scrollToBottom = () => {
     el.scrollTop = el.scrollHeight;
   });
 };
+const matMatModeOption = ref([]);
+async function getMatMatModeOption() {
+  try {
+    const res = await parameterGroupListApi();
+    matMatModeOption.value = (res?.list || []).map((item: any) => ({
+      label: item.parameterGroupName,
+      value: item.parameterGroupId,
+    }));
+  } catch (err) {
+    console.error("获取参数模板列表失败", err);
+  }
+}
 onMounted(() => {
   fetchOperations();
   getRoutingOptionsList();
+  getMatMatModeOption();
 });
 </script>
 

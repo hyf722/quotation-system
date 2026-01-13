@@ -157,7 +157,7 @@
         </a-row>
       </section>
       <!-- 参数项配置 -->
-      <!-- <section
+      <section
         class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
         v-if="matForm.matType !== '采购'"
       >
@@ -206,7 +206,6 @@
               </a-select>
             </template>
           </a-table-column>
-  
 
           <a-table-column title="输入类型" data-index="type">
             <template #default="{ record }">
@@ -280,10 +279,10 @@
             </template>
           </a-table-column>
         </a-table>
-      </section> -->
+      </section>
 
       <!-- 工艺项配置 -->
-      <!-- <section
+      <section
         class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
         v-if="matForm.matType !== '采购'"
       >
@@ -334,10 +333,13 @@
             </div>
           </a-col>
         </a-row>
-      </section> -->
+      </section>
 
       <!-- 物料清单配置 -->
-      <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+      <section
+        class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
+        v-if="matForm.matType !== '采购'"
+      >
         <div class="flex justify-between items-center mb-4">
           <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
             物料清单配置
