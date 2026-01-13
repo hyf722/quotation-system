@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 bg-gray-50">
     <!-- 头部 -->
-    <div
+    <!-- <div
       class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
@@ -14,11 +14,11 @@
         <a-button type="primary" @click="openAddModal">
           <PlusOutlined /> 新增下拉
         </a-button>
-        <!-- <a-button type="primary" danger ghost @click="deleteModal">
+        <a-button type="primary" danger ghost @click="deleteModal">
           <DeleteOutlined /> 删除参数分类
-        </a-button> -->
+        </a-button>
       </a-space>
-    </div>
+    </div> -->
 
     <a-row :gutter="12">
       <!-- 左侧：参数分类列表 -->
@@ -53,22 +53,37 @@
 
       <!-- 右侧：下拉项 -->
       <a-col :span="24">
-        <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
-          <!-- <div class="flex justify-between items-center mb-2">
-            <h4
-              class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+        <a-card>
+          <template #title>
+            <div>
+              <a-input
+                v-model:value="filterName"
+                type="search"
+                placeholder="全表搜索"
+                clearable
+                size="small"
+                style="width: 200px; margin-right: 8px"
+                allow-clear
+                ><template #prefix> <SearchOutlined /></template
+              ></a-input>
+            </div>
+          </template>
+          <template #extra>
+            <a-button
+              type="primary"
+              class="save-routing-btn"
+              size="small"
+              @click="openAddModal"
             >
-              下拉管理
-            </h4>
-            <a-button size="small" @click="openAddModal(activeGroupKey)">
-              <PlusOutlined /> 添加下拉
+              <plus-outlined /> 新增下拉
             </a-button>
-          </div> -->
+          </template>
           <a-table
             :columns="columns"
-            :data-source="optionList"
+            :data-source="filteredData"
             row-key="id"
             :pagination="false"
+            :scroll="{ y: tableHeight -60 }"
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'action'">
@@ -315,6 +330,25 @@ const onDelete = async (record: any) => {
   }
 };
 
+const filterName = ref("");
+const tableData = computed(() => {
+  return optionList.value || [];
+});
+
+const filteredData = computed(() => {
+  const keyword = filterName.value.trim().toLowerCase();
+  if (!keyword) return tableData.value;
+
+  const searchFields = ["parameterName", "fieldId"];
+
+  return tableData.value.filter((row) =>
+    searchFields.some((key) =>
+      String(row[key] ?? "")
+        .toLowerCase()
+        .includes(keyword)
+    )
+  );
+});
 const onToggleEnabled = async () => {
   message.success("状态已更新");
 };

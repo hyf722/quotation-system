@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 bg-gray-50">
     <!-- 头部 -->
-    <div
+    <!-- <div
       class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
@@ -15,16 +15,41 @@
           <PlusOutlined /> 新增管理费用项
         </a-button>
       </a-space>
-    </div>
+    </div> -->
 
     <a-row :gutter="12">
       <a-col :span="24">
-        <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
+        <a-card>
+          <template #title>
+            <div>
+              <a-input
+                v-model:value="filterName"
+                type="search"
+                placeholder="全表搜索"
+                clearable
+                size="small"
+                style="width: 200px; margin-right: 8px"
+                allow-clear
+                ><template #prefix> <SearchOutlined /></template
+              ></a-input>
+            </div>
+          </template>
+          <template #extra>
+            <a-button
+              type="primary"
+              class="save-routing-btn"
+              size="small"
+              @click="openAddModal"
+            >
+              <plus-outlined /> 新增管理费用项
+            </a-button>
+          </template>
           <a-table
             :columns="columns"
-            :data-source="optionList"
+            :data-source="filteredData"
             row-key="id"
             :pagination="false"
+            :scroll="{ y: tableHeight - 60 }"
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'defaultValue'">
@@ -283,7 +308,7 @@ watch(
    表格列
 ======================= */
 const columns = [
-  { title: "管理费用编号", dataIndex: "administrativeExpensesId" },
+  { title: "管理费用编号", dataIndex: "administrativeExpensesId", width: 160 },
   { title: "管理费用名称", dataIndex: "administrativeExpensesName" },
   { title: "缺省值", key: "defaultValue" },
   { title: "状态", key: "inActived" },
@@ -294,6 +319,29 @@ const columns = [
   { title: "备注", dataIndex: "itemMemo" },
   { title: "操作", key: "action", width: 120 },
 ];
+
+const filterName = ref("");
+const tableData = computed(() => {
+  return optionList.value || [];
+});
+
+const filteredData = computed(() => {
+  const keyword = filterName.value.trim().toLowerCase();
+  if (!keyword) return tableData.value;
+
+  const searchFields = [
+    "administrativeExpensesId",
+    "administrativeExpensesName",
+  ];
+
+  return tableData.value.filter((row) =>
+    searchFields.some((key) =>
+      String(row[key] ?? "")
+        .toLowerCase()
+        .includes(keyword)
+    )
+  );
+});
 </script>
 
 <style scoped>

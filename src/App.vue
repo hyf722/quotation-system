@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:48:03
- * @LastEditTime: 2026-01-08 11:45:44
+ * @LastEditTime: 2026-01-13 17:12:30
  * @FilePath: \quotation-system\src\App.vue
 -->
 <template>
@@ -51,3 +51,22 @@ const themeConfig = computed(() => ({
   },
 }));
 </script>
+
+<style>
+/* scoped 或全局均可 */
+.save-routing-btn {
+  background-color: #10b98a !important;
+  border-color: #10b98a !important;
+}
+
+.save-routing-btn:hover,
+.save-routing-btn:focus {
+  background-color: #0fa27a !important; /* 稍深一点 */
+  border-color: #0fa27a !important;
+}
+
+.save-routing-btn:active {
+  background-color: #0c8f6c !important;
+  border-color: #0c8f6c !important;
+}
+</style>

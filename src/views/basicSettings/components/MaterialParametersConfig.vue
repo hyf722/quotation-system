@@ -1,13 +1,13 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-01-13 15:28:57
+ * @LastEditTime: 2026-01-13 17:19:04
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
   <div class="p-4 bg-gray-50">
     <!-- 顶部操作栏 -->
-    <div
+    <!-- <div
       class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
@@ -17,13 +17,13 @@
         <p class="text-sm text-gray-500">管理不同参数组配置管理</p>
       </div>
       <a-space>
-        <!-- <a-button type="primary" @click="addRouting">
+        <a-button type="primary" @click="addRouting">
           <template #icon><PlusOutlined /></template>新增参数组
-        </a-button> -->
+        </a-button>
         <a-button type="primary" @click="saveRouting">
           <template #icon><SaveOutlined /></template>保存配置
         </a-button>
-        <!-- <a-button
+        <a-button
           type="primary"
           danger
           ghost
@@ -31,9 +31,9 @@
           :disabled="!activeRouting?.parameterGroupId"
         >
           <template #icon><DeleteOutlined /></template>删除参数组
-        </a-button> -->
+        </a-button>
       </a-space>
-    </div>
+    </div> -->
 
     <a-row :gutter="12">
       <!-- 左侧：参数组列表 -->
@@ -97,185 +97,208 @@
         </a-card>
       </a-col>
       <!-- 右侧：配置详情 -->
-      <a-col
-        :span="19"
-        :style="{ maxHeight: scrollHeight + 'px', overflowY: 'auto' }"
-      >
-        <a-card v-if="activeRouting" class="shadow-sm">
-          <a-form ref="formRef" :model="activeRouting" layout="vertical">
-            <div class="mb-6">
-              <h4
-                class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-              >
-                参数组信息
-              </h4>
-              <a-row :gutter="16">
-                <a-col :span="12">
-                  <a-form-item
-                    label="参数组名称"
-                    name="parameterGroupName"
-                    :rules="[{ required: true, message: '请输入模板名称' }]"
-                  >
-                    <a-input
-                      v-model:value="activeRouting.parameterGroupName"
-                      placeholder="如：铝板参数模板"
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-            </div>
-
-            <div class="mb-2 flex justify-between items-center">
-              <h4
-                class="flex items-center font-bold border-l-4 border-blue-500 pl-2"
-              >
-                参数组定义
-              </h4>
-              <a-button type="dashed" size="small" @click="addParam">
-                <template #icon><PlusOutlined /></template>新增参数项
-              </a-button>
-            </div>
-
-            <a-table
-              :data-source="activeRouting.parameter"
-              :columns="paramColumns"
-              :pagination="false"
+      <a-col :span="19">
+        <a-card
+          v-if="activeRouting"
+          :title="activeRouting.parameterGroupName"
+          class="shadow-sm"
+        >
+          <template #extra>
+            <a-button
+              type="primary"
+              @click="saveRouting"
+              class="save-routing-btn"
               size="small"
-              bordered
-              row-key="id"
+              ><SaveOutlined />保存参数组配置</a-button
             >
-              <template #bodyCell="{ column, record, index }">
-                <!-- 参数名称 -->
-                <template v-if="column.key === 'parameterId'">
-                  <a-select
-                    v-model:value="record.parameterId"
-                    size="small"
-                    style="width: 100%"
-                    show-search
-                    :options="getFilteredOptions(record.parameterId)"
-                    placeholder="请选择参数"
-                    allow-clear
-                  >
-                  </a-select>
-                </template>
-                <template v-if="column.key === 'fieldId'">
-                  <a-select
-                    v-model:value="record.fieldId"
-                    size="small"
-                    class="w-full"
-                    show-search
-                    placeholder="请选择数据库字段名"
-                    :options="getFieldOptions(record.fieldId)"
-                  >
-                  </a-select>
-                </template>
-                <!-- 类型选择 -->
-                <template v-if="column.key === 'dataType'">
-                  <a-select
-                    v-model:value="record.dataType"
-                    size="small"
-                    class="w-full"
-                    show-search
-                  >
-                    <a-select-option value="数字类型">数字类型</a-select-option>
-                    <!-- <a-select-option value="文本类型">文本类型</a-select-option> -->
-                    <a-select-option value="下拉类型">下拉类型</a-select-option>
-                  </a-select>
-                </template>
+          </template>
+          <div
+            :style="{
+              height: scrollHeight - 40 + 'px',
+              overflowY: 'auto',
+              width: '100%',
+              padding: '24px',
+            }"
+          >
+            <a-form ref="formRef" :model="activeRouting" layout="vertical">
+              <div class="mb-6">
+                <h4
+                  class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+                >
+                  参数组信息
+                </h4>
+                <a-row :gutter="16">
+                  <a-col :span="12">
+                    <a-form-item
+                      label="参数组名称"
+                      name="parameterGroupName"
+                      :rules="[{ required: true, message: '请输入模板名称' }]"
+                    >
+                      <a-input
+                        v-model:value="activeRouting.parameterGroupName"
+                        placeholder="如：铝板参数模板"
+                      />
+                    </a-form-item>
+                  </a-col>
+                </a-row>
+              </div>
 
-                <!-- 默认值处理 -->
-                <template v-if="column.key === 'defaultValue'">
-                  <a-form-item
-                    :rules="[{ required: true, message: '请输入默认值' }]"
-                    :name="['parameter', index, 'defaultValue']"
-                    :no-style="true"
-                  >
-                    <a-input-number
-                      v-if="record.dataType === '数字类型'"
-                      v-model:value="record.defaultValue"
-                      placeholder="默认值"
+              <div class="mb-2 flex justify-between items-center">
+                <h4
+                  class="flex items-center font-bold border-l-4 border-blue-500 pl-2"
+                >
+                  参数组定义
+                </h4>
+                <a-button type="dashed" size="small" @click="addParam">
+                  <template #icon><PlusOutlined /></template>新增参数项
+                </a-button>
+              </div>
+
+              <a-table
+                :data-source="activeRouting.parameter"
+                :columns="paramColumns"
+                :pagination="false"
+                size="small"
+                bordered
+                row-key="id"
+              >
+                <template #bodyCell="{ column, record, index }">
+                  <!-- 参数名称 -->
+                  <template v-if="column.key === 'parameterId'">
+                    <a-select
+                      v-model:value="record.parameterId"
+                      size="small"
+                      style="width: 100%"
+                      show-search
+                      :options="getFilteredOptions(record.parameterId)"
+                      placeholder="请选择参数"
+                      allow-clear
+                    >
+                    </a-select>
+                  </template>
+                  <template v-if="column.key === 'fieldId'">
+                    <a-select
+                      v-model:value="record.fieldId"
                       size="small"
                       class="w-full"
-                      style="width: 100%"
-                    />
-                    <div v-else>
-                      <a-select
-                        v-model:value="record.defaultValue"
-                        style="width: 100%"
-                        show-search
-                        size="small"
+                      show-search
+                      placeholder="请选择数据库字段名"
+                      :options="getFieldOptions(record.fieldId)"
+                    >
+                    </a-select>
+                  </template>
+                  <!-- 类型选择 -->
+                  <template v-if="column.key === 'dataType'">
+                    <a-select
+                      v-model:value="record.dataType"
+                      size="small"
+                      class="w-full"
+                      show-search
+                    >
+                      <a-select-option value="数字类型"
+                        >数字类型</a-select-option
                       >
-                        <a-select-option :value="1">数字类型</a-select-option>
-                        <a-select-option :value="2">下拉类型</a-select-option>
-                      </a-select>
-                    </div>
-                  </a-form-item>
+                      <!-- <a-select-option value="文本类型">文本类型</a-select-option> -->
+                      <a-select-option value="下拉类型"
+                        >下拉类型</a-select-option
+                      >
+                    </a-select>
+                  </template>
+
+                  <!-- 默认值处理 -->
+                  <template v-if="column.key === 'defaultValue'">
+                    <a-form-item
+                      :rules="[{ required: true, message: '请输入默认值' }]"
+                      :name="['parameter', index, 'defaultValue']"
+                      :no-style="true"
+                    >
+                      <a-input-number
+                        v-if="record.dataType === '数字类型'"
+                        v-model:value="record.defaultValue"
+                        placeholder="默认值"
+                        size="small"
+                        class="w-full"
+                        style="width: 100%"
+                      />
+                      <div v-else>
+                        <a-select
+                          v-model:value="record.defaultValue"
+                          style="width: 100%"
+                          show-search
+                          size="small"
+                        >
+                          <a-select-option :value="1">数字类型</a-select-option>
+                          <a-select-option :value="2">下拉类型</a-select-option>
+                        </a-select>
+                      </div>
+                    </a-form-item>
+                  </template>
+                  <template v-else-if="column.key === 'isReadOnly'">
+                    <a-switch
+                      v-model:checked="record.isReadOnly"
+                      placeholder="是否只读"
+                      size="small"
+                    />
+                  </template>
+
+                  <template v-if="column.key === 'isShowOnSalesQuotationPage'">
+                    <a-switch
+                      v-model:checked="record.isShowOnSalesQuotationPage"
+                      placeholder="报价页面显示"
+                      size="small"
+                  /></template>
+
+                  <template v-if="column.key === 'isShowOnCostParameterPage'">
+                    <a-switch
+                      v-model:checked="record.isShowOnCostParameterPage"
+                      placeholder="成本页面显示"
+                      size="small"
+                  /></template>
+
+                  <!-- 删除操作 -->
+                  <template v-if="column.key === 'action'">
+                    <a-button
+                      type="text"
+                      danger
+                      size="small"
+                      @click="deleteParam(record, index)"
+                    >
+                      <template #icon><DeleteOutlined /></template>
+                    </a-button>
+                  </template>
                 </template>
-                <template v-else-if="column.key === 'isReadOnly'">
-                  <a-switch
-                    v-model:checked="record.isReadOnly"
-                    placeholder="是否只读"
-                    size="small"
-                  />
-                </template>
+              </a-table>
 
-                <template v-if="column.key === 'isShowOnSalesQuotationPage'">
-                  <a-switch
-                    v-model:checked="record.isShowOnSalesQuotationPage"
-                    placeholder="报价页面显示"
-                    size="small"
-                /></template>
-
-                <template v-if="column.key === 'isShowOnCostParameterPage'">
-                  <a-switch
-                    v-model:checked="record.isShowOnCostParameterPage"
-                    placeholder="成本页面显示"
-                    size="small"
-                /></template>
-
-                <!-- 删除操作 -->
-                <template v-if="column.key === 'action'">
-                  <a-button
-                    type="text"
-                    danger
-                    size="small"
-                    @click="deleteParam(record, index)"
+              <!-- 公式配置 -->
+              <section
+                class="mt-6 bg-blue-50 p-6 rounded-lg border border-blue-100"
+              >
+                <h4 class="font-bold mb-4">计算公式配置</h4>
+                <a-input
+                  :value="activeRouting.formulaShow"
+                  :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
+                />
+                <div class="mt-2 flex gap-2" style="flex-wrap: wrap">
+                  <a-tag
+                    v-for="v in computationalFormulaList"
+                    :key="v.value"
+                    color="blue"
+                    class="cursor-pointer"
+                    @click="getComputeComputationalFormulaValue(v)"
+                    >{{ v.label }}</a-tag
                   >
-                    <template #icon><DeleteOutlined /></template>
-                  </a-button>
-                </template>
-              </template>
-            </a-table>
-
-            <!-- 公式配置 -->
-            <section
-              class="mt-6 bg-blue-50 p-6 rounded-lg border border-blue-100"
-            >
-              <h4 class="font-bold mb-4">计算公式配置</h4>
-              <a-input
-                :value="activeRouting.formulaShow"
-                :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
-              />
-              <div class="mt-2 flex gap-2">
-                <a-tag
-                  v-for="v in computationalFormulaList"
-                  :key="v.value"
-                  color="blue"
-                  class="cursor-pointer"
-                  @click="getComputeComputationalFormulaValue(v)"
-                  >{{ v.label }}</a-tag
-                >
-                <div class="flex gap-2">
-                  <a-button size="small" @click="removeLastFormulaToken"
-                    >回退</a-button
-                  >
-                  <a-button size="small" danger @click="clearFormula"
-                    >清空</a-button
-                  >
+                  <div class="flex gap-2">
+                    <a-button size="small" @click="removeLastFormulaToken"
+                      >回退</a-button
+                    >
+                    <a-button size="small" danger @click="clearFormula"
+                      >清空</a-button
+                    >
+                  </div>
                 </div>
-              </div>
-            </section>
-          </a-form>
+              </section>
+            </a-form>
+          </div>
         </a-card>
         <a-empty
           v-else
@@ -348,7 +371,7 @@ const filteredRoutings = computed(() =>
   filterListByKeyword(routings.value, searchKeyword.value, "parameterGroupName")
 );
 
-const scrollHeight = computed(() => innerHeight.value - 350);
+const scrollHeight = computed(() => innerHeight.value - 320);
 
 const paramColumns = [
   { title: "参数名称", key: "parameterId", width: "15%" },

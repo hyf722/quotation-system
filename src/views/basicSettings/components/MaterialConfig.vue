@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 bg-gray-50">
     <!-- 1. 顶部操作栏 -->
-    <div
+    <!-- <div
       class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
     >
       <div>
@@ -11,7 +11,7 @@
         <p class="text-sm text-gray-500">配置物料的参数项、计算逻辑及默认值</p>
       </div>
       <a-space>
-        <!-- <a-button type="primary" @click="addMatGroup">
+        <a-button type="primary" @click="addMatGroup">
           <template #icon><plus-outlined /></template>添加物料组
         </a-button>
         <a-button @click="editMatGroup" v-if="activeMaterial?.rowId">
@@ -19,12 +19,12 @@
         </a-button>
         <a-button danger @click="deleteMatGroup">
           <template #icon><delete-outlined /></template>删除物料组
-        </a-button> -->
+        </a-button>
         <a-button type="primary" @click="addMat">
           <plus-outlined /> 添加物料
         </a-button>
       </a-space>
-    </div>
+    </div> -->
 
     <!-- 2. 主内容区 -->
     <a-row :gutter="12">
@@ -117,17 +117,9 @@
 
       <!-- 3. 右侧：配置表单 -->
       <a-col :span="19">
-        <a-card
-          :bordered="false"
-          class="shadow-sm"
-          :style="{ height: tableHeight + 59 + 'px', overflowY: 'auto' }"
-        >
-          <section>
-            <div
-              class="mb-4 flex"
-              style="display: flex; justify-self: flex-end"
-              v-if="activeMaterial"
-            >
+        <a-card :bordered="false" class="shadow-sm">
+          <template #title>
+            <div>
               <a-input
                 v-model:value="filterName"
                 type="search"
@@ -139,84 +131,105 @@
                 ><template #prefix> <SearchOutlined /></template
               ></a-input>
             </div>
-            <div v-if="activeMaterial">
-              <a-table
-                :data-source="filteredData"
-                :pagination="false"
-                size="small"
-                bordered
-                row-key="matCode"
-                :scroll="{ y: tableHeight - 70 }"
-                :customRow="customRow"
-              >
-                <a-table-column title="物料编号" data-index="matCode">
-                  <template #default="{ text }">
-                    <span v-html="renderText(text)"></span>
-                  </template>
-                </a-table-column>
+          </template>
+          <template #extra>
+            <a-button
+              v-if="activeMaterial"
+              type="primary"
+              class="save-routing-btn"
+              size="small"
+              @click="addMat"
+            >
+              <plus-outlined /> 添加物料
+            </a-button>
+          </template>
+          <div
+            :style="{
+              height: tableHeight + 59 + 'px',
+              overflowY: 'auto',
+              width: '100%',
+            }"
+          >
+            <section>
+              <div v-if="activeMaterial">
+                <a-table
+                  :data-source="filteredData"
+                  :pagination="false"
+                  size="small"
+                  bordered
+                  row-key="matCode"
+                  :scroll="{ y: tableHeight - 70 }"
+                  :customRow="customRow"
+                >
+                  <a-table-column title="物料编号" data-index="matCode">
+                    <template #default="{ text }">
+                      <span v-html="renderText(text)"></span>
+                    </template>
+                  </a-table-column>
 
-                <a-table-column title="物料名称" data-index="matName">
-                  <template #default="{ text }">
-                    <span v-html="renderText(text)"></span>
-                  </template>
-                </a-table-column>
+                  <a-table-column title="物料名称" data-index="matName">
+                    <template #default="{ text }">
+                      <span v-html="renderText(text)"></span>
+                    </template>
+                  </a-table-column>
 
-                <a-table-column title="规格" data-index="special">
-                  <template #default="{ text }">
-                    <span v-html="renderText(text)"></span>
-                  </template>
-                </a-table-column>
+                  <a-table-column title="规格" data-index="special">
+                    <template #default="{ text }">
+                      <span v-html="renderText(text)"></span>
+                    </template>
+                  </a-table-column>
 
-                <a-table-column title="单位" data-index="baseUom">
-                </a-table-column>
-                <a-table-column title="利润率" data-index="profitRate" />
-                <a-table-column title="工艺" data-index="baseUom">
-                  <template #default="{ record }">
-                    <span v-for="value in record.routing"
-                      ><a @click.stop="handleProcessesClick(value, record)">{{
-                        value.routingName
-                      }}</a
-                      ><span>/</span></span
-                    >
-                  </template>
-                </a-table-column>
-                <a-table-column title="操作" width="120" align="center">
-                  <template #default="{ record }">
-                    <div class="flex justify-center gap-1">
-                      <a-button
-                        type="text"
-                        size="small"
-                        @click.stop="viewRow(record)"
+                  <a-table-column title="单位" data-index="baseUom">
+                  </a-table-column>
+                  <a-table-column title="利润率" data-index="profitRate" />
+                  <a-table-column title="工艺" data-index="baseUom">
+                    <template #default="{ record }">
+                      <span v-for="value in record.routing"
+                        ><a @click.stop="handleProcessesClick(value, record)">{{
+                          value.routingName
+                        }}</a
+                        ><span>/</span></span
                       >
-                        <EyeOutlined />
-                      </a-button>
-                      <a-button
-                        type="text"
-                        size="small"
-                        @click.stop="editRow(record)"
-                      >
-                        <EditOutlined />
-                      </a-button>
-                      <a-button
-                        type="text"
-                        danger
-                        size="small"
-                        @click.stop="deleteRow(record)"
-                      >
-                        <DeleteOutlined />
-                      </a-button>
-                    </div>
-                  </template>
-                </a-table-column>
-              </a-table>
-            </div>
+                    </template>
+                  </a-table-column>
+                  <a-table-column title="操作" width="120" align="center">
+                    <template #default="{ record }">
+                      <div class="flex justify-center gap-1">
+                        <a-button
+                          type="text"
+                          size="small"
+                          @click.stop="viewRow(record)"
+                        >
+                          <EyeOutlined />
+                        </a-button>
+                        <a-button
+                          type="text"
+                          size="small"
+                          @click.stop="editRow(record)"
+                        >
+                          <EditOutlined />
+                        </a-button>
+                        <a-button
+                          type="text"
+                          danger
+                          size="small"
+                          @click.stop="deleteRow(record)"
+                        >
+                          <DeleteOutlined />
+                        </a-button>
+                      </div>
+                    </template>
+                  </a-table-column>
+                </a-table>
+              </div>
 
-            <a-empty
-              v-else
-              description="请在左侧选择一个物料或工艺以开始配置"
-              class="mt-20"
-            />
-          </section>
+              <a-empty
+                v-else
+                description="请在左侧选择一个物料或工艺以开始配置"
+                class="mt-20"
+              />
+            </section>
+          </div>
         </a-card>
       </a-col>
     </a-row>
