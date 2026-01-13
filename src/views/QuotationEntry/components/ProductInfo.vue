@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-12 13:50:55
+ * @LastEditTime: 2026-01-13 09:17:00
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -31,6 +31,7 @@
               expand-trigger="hover"
               :show-search="{ filter }"
               placeholder="请输入产品型号"
+              @change="onSelectChange"
             />
           </a-form-item>
         </a-col>
@@ -127,33 +128,46 @@ const store = useQuotationStore();
 const product = store.products[props.productIndex];
 
 const routingList = ref<any[]>([]);
+const productModelOptions = ref<any[]>([]);
+
 const getMatFiltrationList = async () => {
   const res = await getMatFiltrationListApi();
-  productModelOptions.value = res.list?.map((item: any) => ({
-    value: item.matCode,
-    label: `${item.matCode} - ${item.matName}`,
-    name: item.matName,
-  }));
+  productModelOptions.value = adaptToCascaderOptions(res.list);
+
   const row = await listRoutingApi();
   routingList.value = row.list?.map((item: any) => ({
     value: item.routingId,
     label: item.routingName,
   }));
 };
+/**
+ * 将物料树数据适配为 a-cascader options
+ */
+function adaptToCascaderOptions(data = []) {
+  if (!Array.isArray(data)) return [];
 
-const productModelOptions = ref<any[]>([]);
+  return data.map((group: any) => {
+    const option = {
+      label: group.matGroupName,
+      value: group.matGroup,
+      children: [],
+    };
+
+    if (Array.isArray(group.children)) {
+      option.children = group.children.map((item: any) => ({
+        label: item.matName,
+        value: item.matCode,
+      }));
+    }
+
+    return option;
+  });
+}
+
 /* 选中型号 → 自动回填名称 */
-const onSelectChange = (matCode: string) => {
-  const record = productModelOptions.value.find(
-    (item: any) => item.value === matCode
-  );
-  if (record) {
-    product.productModel = record.value;
-    product.productName = record.name;
-  } else {
-    product.productModel = "";
-    product.productName = "";
-  }
+const onSelectChange = (value, selectedOptions: any) => {
+  const matCode = selectedOptions[selectedOptions.length - 1].value;
+  product.productName = selectedOptions[selectedOptions.length - 1].name;
   getRead(matCode);
 };
 

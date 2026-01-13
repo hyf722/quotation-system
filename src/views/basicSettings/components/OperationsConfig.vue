@@ -10,13 +10,13 @@
         <p class="text-sm text-gray-500">工序规则配置</p>
       </div>
       <a-space>
-        <a-button type="primary" @click="addRouting" style="margin-right: 4px">
+        <!-- <a-button type="primary" @click="addRouting" style="margin-right: 4px">
           <PlusOutlined /> 新增工序
-        </a-button>
+        </a-button> -->
         <a-button type="primary" @click="saveRouting" style="margin-right: 4px"
           ><SaveOutlined />保存工序配置</a-button
         >
-        <a-button
+        <!-- <a-button
           type="primary"
           danger
           ghost
@@ -24,26 +24,43 @@
           :disabled="!activeRouting?.operationId"
         >
           <DeleteOutlined /> 删除工序配置</a-button
-        >
+        > -->
       </a-space>
     </div>
     <a-row :gutter="12">
       <!-- 左侧工序列表 -->
       <a-col :span="5">
         <a-card :on-header="false" :body-style="{ padding: '12px' }">
+          <div style="display: flex">
+            <a-input-search
+              v-model:value="searchKeyword"
+              placeholder="搜索工序名称"
+              style="margin-bottom: 12px"
+              size="small"
+              allow-clear
+            />
+            <a-button
+              size="small"
+              type="primary"
+              @click="addRouting"
+              style="margin-right: 4px"
+            >
+              <PlusOutlined /> 新增工序
+            </a-button>
+          </div>
           <div
             :style="{
-              maxHeight: tableHeight - 24 + 'px',
+              maxHeight: tableHeight + 'px',
               overflowY: 'auto',
               paddingRight: '24px',
             }"
             ref="listRef"
           >
-            <a-list :data-source="routings" :split="false">
+            <a-list :data-source="filteredRoutings" :split="false">
               <template #renderItem="{ item }">
                 <div
                   :class="[
-                    'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
+                    'p-2 pt-1 pb-1 rounded-lg cursor-pointer transition-colors mb-2 border',
                     activeRoutingId === item.key
                       ? 'bg-blue-50 border-blue-500'
                       : 'bg-white border-transparent hover:bg-neutral-50',
@@ -54,12 +71,16 @@
                     <div class="flex items-center font-medium">
                       {{ item.operationName }}
                     </div>
-                  </div>
-                  <div
-                    class="text-xs text-neutral-500 truncate"
-                    :title="item.operationName"
-                  >
-                    {{ item.operationName }}
+                    <a-button
+                      v-show="activeRoutingId === item.key"
+                      type="text"
+                      danger
+                      size="small"
+                      @click.stop="deleteRouting"
+                      :disabled="!activeRouting?.operationId"
+                    >
+                      <DeleteOutlined />
+                    </a-button>
                   </div>
                 </div>
               </template>
@@ -122,11 +143,11 @@
               <a-col :span="6">
                 <a-form-item
                   label="单价"
-                  name="defaultPrice"
+                  name="price"
                   :rules="[{ required: true, message: '请输入单价' }]"
                 >
                   <a-input-number
-                    v-model:value="activeRouting.defaultPrice"
+                    v-model:value="activeRouting.price"
                     style="width: 100%"
                   />
                 </a-form-item>
@@ -150,80 +171,103 @@
                 >
                   下拉项
                 </h4>
-                <a-button
-                  size="small"
-                  @click="addDropdownOptions(activeRouting)"
-                >
-                  <PlusOutlined /> 添加条件
+                <a-button size="small" @click="addSelect(activeRouting)">
+                  <PlusOutlined /> 添加下拉
                 </a-button>
               </div>
 
               <a-table
-                :data-source="activeRouting.condition"
+                :data-source="activeRouting.select"
                 rowKey="rowKey"
                 :pagination="false"
                 size="small"
                 bordered
               >
-                <a-table-column title="序号" width="60px" align="center">
-                  <template #default="{ index }">
-                    {{ index + 1 }}
-                  </template>
-                </a-table-column>
-                <a-table-column title="下拉名称" width="220px">
+                <a-table-column title="排序" width="60px" align="center">
                   <template #default="{ record, index }">
                     <a-form-item
-                      :rules="[{ required: true, message: '请输入条件名称' }]"
-                      :name="['condition', index, 'conditionName']"
-                      :no-style="true"
-                    >
-                      <a-input
-                        v-model:value="record.conditionName"
-                        placeholder="下拉名称"
-                        size="small"
-                      />
-                    </a-form-item>
-                  </template>
-                </a-table-column>
-
-                <a-table-column title="单价" width="220px">
-                  <template #default="{ record, index }">
-                    <a-form-item
-                      :rules="[{ required: true, message: '请输入开始值' }]"
-                      :name="['condition', index, 'startValue']"
+                      :name="['select', index, 'sortBy']"
+                      :rules="[{ required: true, message: '排序值不能为空' }]"
                       :no-style="true"
                     >
                       <a-input-number
-                        v-model:value="record.startValue"
+                        v-model:value="record.sortBy"
+                        :min="0"
+                        :step="10"
+                        :precision="0"
+                        placeholder="排序值"
+                        size="small"
+                        @blur="() => fixSort(record)"
+                        style="width: 80px"
+                      >
+                      </a-input-number>
+                    </a-form-item>
+                  </template>
+                </a-table-column>
+                <a-table-column title="下拉名称">
+                  <template #default="{ record, index }">
+                    <a-form-item
+                      :rules="[{ required: true, message: '请输入条件名称' }]"
+                      :name="['select', index, 'operationDropDownName']"
+                      :no-style="true"
+                    >
+                      <a-input
+                        v-model:value="record.operationDropDownName"
+                        placeholder="下拉名称"
                         size="small"
                       />
                     </a-form-item>
                   </template>
                 </a-table-column>
 
-                <!-- <a-table-column title="前置工序">
+                <a-table-column title="单价">
                   <template #default="{ record, index }">
                     <a-form-item
-                      :rules="[{ required: true, message: '请输入条件名称' }]"
-                      :name="['condition', index, 'conditionName']"
+                      :rules="[{ required: true, message: '请输入开始值' }]"
+                      :name="['select', index, 'price']"
                       :no-style="true"
                     >
-                      <a-input
-                        v-model:value="record.conditionName"
-                        placeholder="下拉名称"
+                      <a-input-number
+                        v-model:value="record.price"
+                        size="small"
+                        style="width: 100%"
+                      />
+                    </a-form-item>
+                  </template>
+                </a-table-column>
+
+                <a-table-column title="默认选中" width="220px">
+                  <template #default="{ record, index }">
+                    <a-form-item
+                      :rules="[{ required: true, message: '请输入开始值' }]"
+                      :name="['select', index, 'isDefaultSelected']"
+                      :no-style="true"
+                    >
+                      <a-switch
+                        :checked="record.isDefaultSelected === 1"
                         size="small"
                       />
                     </a-form-item>
                   </template>
-                </a-table-column> -->
+                </a-table-column>
+
+                <a-table-column title="备注" width="220px">
+                  <template #default="{ record, index }">
+                    <a-form-item :no-style="true">
+                      <a-input
+                        v-model:value="record.itemMemo"
+                        placeholder="请输入备注"
+                        size="small"
+                      />
+                    </a-form-item>
+                  </template>
+                </a-table-column>
                 <!-- 操作 -->
                 <a-table-column title="操作" width="60px" align="center">
                   <template #default="{ record }">
                     <a-popconfirm
                       title="确定删除此条规则吗？"
-                      @confirm="
-                        removeCondition(activeRouting.condition, record)
-                      "
+                      @confirm="removeCondition(activeRouting.select, record)"
                     >
                       <a-button type="text" danger size="small">
                         <template #icon><DeleteOutlined /></template>
@@ -255,14 +299,11 @@
               size="small"
               bordered
             >
-              <!-- 序号 -->
               <a-table-column title="序号" width="60px" align="center">
                 <template #default="{ index }">
                   {{ index + 1 }}
                 </template>
               </a-table-column>
-
-              <!-- 条件名称 -->
               <a-table-column title="条件名称" width="220px">
                 <template #default="{ record, index }">
                   <a-form-item
@@ -276,10 +317,8 @@
                       size="small"
                     />
                   </a-form-item>
-                </template>
-              </a-table-column>
-
-              <!-- 取值条件 -->
+                </template> </a-table-column
+              >>
               <a-table-column title="取值条件" width="150px">
                 <template #default="{ record }">
                   <a-select
@@ -292,8 +331,6 @@
                   </a-select>
                 </template>
               </a-table-column>
-
-              <!-- 比较符号 -->
               <a-table-column title="符号" width="110px">
                 <template #default="{ record }">
                   <a-select
@@ -310,8 +347,6 @@
                   </a-select>
                 </template>
               </a-table-column>
-
-              <!-- 数值范围 -->
               <a-table-column title="开始值" width="120px">
                 <template #default="{ record, index }">
                   <a-form-item
@@ -341,8 +376,6 @@
                   </a-form-item>
                 </template>
               </a-table-column>
-
-              <!-- 单位 -->
               <a-table-column title="计量单位" width="120px">
                 <template #default="{ record }">
                   <a-select
@@ -355,8 +388,6 @@
                   </a-select>
                 </template>
               </a-table-column>
-
-              <!-- 数量 -->
               <a-table-column title="数量" width="100px">
                 <template #default="{ record, index }">
                   <a-form-item
@@ -368,8 +399,6 @@
                   </a-form-item>
                 </template>
               </a-table-column>
-
-              <!-- 单价 -->
               <a-table-column title="单价" width="120px">
                 <template #default="{ record, index }">
                   <a-form-item
@@ -386,8 +415,6 @@
                   </a-form-item>
                 </template>
               </a-table-column>
-
-              <!-- 金额 -->
               <a-table-column title="金额" width="120px">
                 <template #default="{ record, index }">
                   <a-form-item
@@ -405,7 +432,6 @@
                 </template>
               </a-table-column>
 
-              <!-- 操作 -->
               <a-table-column title="操作" width="60px" align="center">
                 <template #default="{ record }">
                   <a-popconfirm
@@ -444,6 +470,8 @@ import {
   listRoutingApi,
   parameterGroupListApi,
 } from "@/api/quotation/index";
+import { fixSort } from "@/utils/fixSort";
+
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
@@ -454,7 +482,7 @@ const updateHeight = () => (innerHeight.value = window.innerHeight);
 onMounted(() => window.addEventListener("resize", updateHeight));
 onUnmounted(() => window.removeEventListener("resize", updateHeight));
 
-const tableHeight = computed(() => innerHeight.value - 350);
+const tableHeight = computed(() => innerHeight.value - 410);
 
 /* -------------------- 数据模型 -------------------- */
 interface ConditionRule {
@@ -475,8 +503,9 @@ interface Routing {
   operationName: string;
   operationType: number;
   // routingJson?: string;
-  defaultPrice?: number;
+  price?: number;
   condition: ConditionRule[];
+  select?: [];
   key?: string;
   dropdownOptions?: any[];
 }
@@ -485,7 +514,14 @@ const routings = ref<Routing[]>([]);
 const activeRoutingId = ref<string>();
 
 const activeRouting = ref(<any | null>null);
+// 搜索后的列表
+import { filterListByKeyword } from "@/utils/filterListByKeyword";
 
+const searchKeyword = ref("");
+
+const filteredRoutings = computed(() =>
+  filterListByKeyword(routings.value, searchKeyword.value, "operationName")
+);
 /* -------------------- 业务方法 -------------------- */
 const addRouting = () => {
   const id = "OP" + Date.now();
@@ -685,6 +721,17 @@ async function getMatMatModeOption() {
     console.error("获取参数模板列表失败", err);
   }
 }
+
+function addSelect(op: any) {
+  op.select.push({
+    OperationDropDownName: "",
+    price: 0,
+    sortBy: op.select[op.select.length - 1]?.sortBy + 10 || 10,
+    isDefaultSelected: 1,
+    itemMemo: "",
+  });
+}
+
 onMounted(() => {
   fetchOperations();
   getRoutingOptionsList();

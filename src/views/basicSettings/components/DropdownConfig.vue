@@ -11,19 +11,18 @@
         <p class="text-sm text-gray-500">下拉配置管理，统一管理下拉项</p>
       </div>
       <a-space>
-        <!-- <a-button
-          type="primary"
-          :disabled="!currentGroupCode"
-          @click="openAddModal"
-        >
-          <PlusOutlined /> 新增下拉项
+        <a-button type="primary" @click="openAddModal">
+          <PlusOutlined /> 新增下拉
+        </a-button>
+        <!-- <a-button type="primary" danger ghost @click="deleteModal">
+          <DeleteOutlined /> 删除参数分类
         </a-button> -->
       </a-space>
     </div>
 
     <a-row :gutter="12">
-      <!-- 左侧：工序列表 -->
-      <a-col :span="5">
+      <!-- 左侧：参数分类列表 -->
+      <!-- <a-col :span="5">
         <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
           <a-list
             :data-source="groupList"
@@ -41,19 +40,19 @@
                 @click="handleGroupClick(item)"
               >
                 <div class="font-medium truncate">
-                  {{ item.operationName }}
+                  {{ item.parameterTypeName }}
                 </div>
                 <div class="text-xs text-neutral-500 truncate">
-                  {{ item.operationName }}
+                  {{ item.parameterTypeId }}
                 </div>
               </div>
             </template>
           </a-list>
         </a-card>
-      </a-col>
+      </a-col> -->
 
       <!-- 右侧：下拉项 -->
-      <a-col :span="19">
+      <a-col :span="24">
         <a-card :style="{ maxHeight: tableHeight + 'px', overflowY: 'auto' }">
           <!-- <div class="flex justify-between items-center mb-2">
             <h4
@@ -61,7 +60,7 @@
             >
               下拉管理
             </h4>
-            <a-button size="small" @click="addCondition(activeRouting)">
+            <a-button size="small" @click="openAddModal(activeGroupKey)">
               <PlusOutlined /> 添加下拉
             </a-button>
           </div> -->
@@ -80,7 +79,7 @@
                 >
                   <template #icon><EditOutlined /></template>
                 </a-button>
-                <!-- <a-divider type="vertical" />
+                <a-divider type="vertical" />
                 <a-popconfirm
                   title="确定删除该下拉项？"
                   @confirm="onDelete(record)"
@@ -88,7 +87,7 @@
                   <a-button type="text" danger size="small">
                     <template #icon><DeleteOutlined /></template>
                   </a-button>
-                </a-popconfirm> -->
+                </a-popconfirm>
               </template>
             </template>
           </a-table>
@@ -129,11 +128,13 @@
             class="w-full"
             show-search
             placeholder="请选择数据库字段名"
-            :options="getFieldOptions(formModel.fieldId)"
+            :options="fieldOptions"
             allow-clear
           />
         </a-form-item>
-
+        <a-form-item label="备注" name="remark">
+          <a-input v-model:value="formModel.remark" />
+        </a-form-item>
         <!-- <a-form-item label="排序" name="sort">
           <a-input-number v-model:value="formModel.sort" :min="0" />
         </a-form-item> -->
@@ -154,6 +155,7 @@ import {
 import {
   getSelectApi,
   saveSelectParameterGroupApi,
+  deleteParameterGroupApi,
 } from "@/api/quotation/index";
 /* =======================
    状态
@@ -247,11 +249,7 @@ const handleGroupClick = (item: any) => {
 
 const loadGroups = async () => {
   // TODO: 替换真实 API
-  groupList.value = [
-    { key: "CUT", operationName: "参数下拉" },
-    // { key: "BEND", operationName: "默认单位下拉" },
-    // { key: "WELD", operationName: "焊接" },
-  ];
+  groupList.value = [{ parameterTypeId: "CUT", parameterTypeName: "标准参数" }];
 
   // 默认选中第一个
   if (groupList.value.length) {
@@ -265,7 +263,7 @@ const loadOptions = async (groupCode: string) => {
   optionList.value = res.list;
 };
 
-const openAddModal = () => {
+const openAddModal = (value: any) => {
   modalTitle.value = "新增下拉项";
   Object.assign(formModel, {
     id: undefined,
@@ -301,9 +299,20 @@ const onSubmit = async () => {
   }
 };
 
-const onDelete = async () => {
-  message.success("删除成功");
-  loadOptions(currentGroupCode.value);
+// 删除模板
+const onDelete = async (record: any) => {
+  const data = {
+    parameterId: record.parameterId,
+    parameterName: record.parameterName,
+    fieldId: record.fieldId,
+  };
+  const res = await deleteParameterGroupApi(data);
+  if (res.code === 0) {
+    message.success(res.msg);
+    loadOptions(currentGroupCode.value);
+  } else {
+    message.error(res.msg);
+  }
 };
 
 const onToggleEnabled = async () => {

@@ -1,3 +1,9 @@
+<!--
+ * @Description: 
+ * @Date: 2026-01-09 16:03:06
+ * @LastEditTime: 2026-01-13 15:28:57
+ * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
+-->
 <template>
   <div class="p-4 bg-gray-50">
     <!-- 顶部操作栏 -->
@@ -6,57 +12,83 @@
     >
       <div>
         <h2 class="text-xl font-bold flex items-center">
-          <SlidersOutlined class="text-blue-500 mr-2" />物料参数模板配置管理
+          <SlidersOutlined class="text-blue-500 mr-2" />参数组配置管理
         </h2>
-        <p class="text-sm text-gray-500">管理不同物料分类的参数录入模板</p>
+        <p class="text-sm text-gray-500">管理不同参数组配置管理</p>
       </div>
       <a-space>
-        <a-button type="primary" @click="addRouting">
-          <template #icon><PlusOutlined /></template>新增模板
-        </a-button>
+        <!-- <a-button type="primary" @click="addRouting">
+          <template #icon><PlusOutlined /></template>新增参数组
+        </a-button> -->
         <a-button type="primary" @click="saveRouting">
           <template #icon><SaveOutlined /></template>保存配置
         </a-button>
-        <a-button
+        <!-- <a-button
           type="primary"
           danger
           ghost
           @click="deleteRouting"
           :disabled="!activeRouting?.parameterGroupId"
         >
-          <template #icon><DeleteOutlined /></template>删除模板
-        </a-button>
+          <template #icon><DeleteOutlined /></template>删除参数组
+        </a-button> -->
       </a-space>
     </div>
 
     <a-row :gutter="12">
-      <!-- 左侧：模板列表 -->
+      <!-- 左侧：参数组列表 -->
       <a-col :span="5">
         <a-card :on-header="false" :body-style="{ padding: '12px' }">
+          <div style="display: flex">
+            <a-input-search
+              v-model:value="searchKeyword"
+              placeholder="搜索参数组名称"
+              style="margin-bottom: 12px"
+              size="small"
+              allow-clear
+            />
+            <a-button
+              size="small"
+              type="primary"
+              @click="addRouting"
+              style="margin-right: 4px"
+            >
+              <PlusOutlined /> 新增参数组
+            </a-button>
+          </div>
           <div
             :style="{
-              maxHeight: scrollHeight - 24 + 'px',
+              maxHeight: scrollHeight + 'px',
               overflowY: 'auto',
               paddingRight: '24px',
             }"
             ref="listRef"
           >
-            <a-list :data-source="routings" :split="false">
+            <a-list :data-source="filteredRoutings" :split="false">
               <template #renderItem="{ item }">
                 <div
                   :class="[
-                    'p-3 rounded-lg cursor-pointer transition-all mb-2 border',
+                    'p-2 pt-1 pb-1 rounded-lg cursor-pointer transition-colors mb-2 border',
                     activeRoutingId === item.key
-                      ? 'bg-blue-50 border-blue-500 shadow-sm'
-                      : 'bg-white border-transparent hover:bg-gray-50',
+                      ? 'bg-blue-50 border-blue-500'
+                      : 'bg-white border-transparent hover:bg-neutral-50',
                   ]"
                   @click="activeRoutingId = item.key"
                 >
-                  <div class="font-medium text-gray-800">
-                    {{ item.parameterGroupName || "未命名模板" }}
-                  </div>
-                  <div class="text-xs text-gray-400 mt-1">
-                    ID: {{ item.parameterGroupId || "待生成" }}
+                  <div class="flex justify-between items-center mb-1">
+                    <div class="flex items-center font-medium">
+                      {{ item.parameterGroupName }}
+                    </div>
+                    <a-button
+                      v-show="activeRoutingId === item.key"
+                      type="text"
+                      danger
+                      size="small"
+                      @click.stop="deleteRouting"
+                      :disabled="!activeRouting?.parameterGroupId"
+                    >
+                      <DeleteOutlined />
+                    </a-button>
                   </div>
                 </div>
               </template>
@@ -64,7 +96,6 @@
           </div>
         </a-card>
       </a-col>
-
       <!-- 右侧：配置详情 -->
       <a-col
         :span="19"
@@ -76,12 +107,12 @@
               <h4
                 class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
               >
-                模板基础信息
+                参数组信息
               </h4>
               <a-row :gutter="16">
                 <a-col :span="12">
                   <a-form-item
-                    label="模板名称"
+                    label="参数组名称"
                     name="parameterGroupName"
                     :rules="[{ required: true, message: '请输入模板名称' }]"
                   >
@@ -98,10 +129,10 @@
               <h4
                 class="flex items-center font-bold border-l-4 border-blue-500 pl-2"
               >
-                参数项定义
+                参数组定义
               </h4>
               <a-button type="dashed" size="small" @click="addParam">
-                <template #icon><PlusOutlined /></template>添加参数项
+                <template #icon><PlusOutlined /></template>新增参数项
               </a-button>
             </div>
 
@@ -308,6 +339,14 @@ const activeRoutingId = ref<any>();
 const activeRouting = ref<RoutingTemplate>({
   parameter: [],
 } as any);
+
+import { filterListByKeyword } from "@/utils/filterListByKeyword";
+
+const searchKeyword = ref("");
+
+const filteredRoutings = computed(() =>
+  filterListByKeyword(routings.value, searchKeyword.value, "parameterGroupName")
+);
 
 const scrollHeight = computed(() => innerHeight.value - 350);
 

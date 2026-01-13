@@ -10,13 +10,13 @@
         <p class="text-sm text-gray-500">工艺规则配置</p>
       </div>
       <a-space>
-        <a-button type="primary" @click="addRouting" style="margin-right: 4px">
+        <!-- <a-button type="primary" @click="addRouting" style="margin-right: 4px">
           <PlusOutlined /> 新增工艺
-        </a-button>
+        </a-button> -->
         <a-button type="primary" @click="saveRouting" style="margin-right: 4px">
           <SaveOutlined />保存工艺配置
         </a-button>
-        <a-button
+        <!-- <a-button
           type="primary"
           danger
           ghost
@@ -24,26 +24,43 @@
           :disabled="!currentRouting?.routingId"
         >
           <DeleteOutlined /> 删除工艺配置
-        </a-button>
+        </a-button> -->
       </a-space>
     </div>
     <a-row :gutter="12">
       <!-- 左侧工艺列表 -->
       <a-col :span="5">
         <a-card :on-header="false" :body-style="{ padding: '12px' }">
+          <div style="display: flex">
+            <a-input-search
+              v-model:value="searchKeyword"
+              placeholder="搜索工艺名称"
+              style="margin-bottom: 12px"
+              size="small"
+              allow-clear
+            />
+            <a-button
+              size="small"
+              type="primary"
+              @click="addRouting"
+              style="margin-right: 4px"
+            >
+              <PlusOutlined /> 新增工艺
+            </a-button>
+          </div>
           <div
             :style="{
-              maxHeight: tableHeight - 24 + 'px',
+              maxHeight: tableHeight + 'px',
               overflowY: 'auto',
               paddingRight: '24px',
             }"
             ref="listRef"
           >
-            <a-list :data-source="routings" :split="false">
+            <a-list :data-source="filteredRoutings" :split="false">
               <template #renderItem="{ item }">
                 <div
                   :class="[
-                    'p-3 rounded-lg cursor-pointer transition-colors mb-2 border',
+                    'p-2 pt-1 pb-1 rounded-lg cursor-pointer transition-colors mb-2 border',
                     activeRoutingId === item.key
                       ? 'bg-blue-50 border-blue-500'
                       : 'bg-white border-transparent hover:bg-neutral-50',
@@ -54,12 +71,16 @@
                     <div class="flex items-center font-medium">
                       {{ item.routingName }}
                     </div>
-                  </div>
-                  <div
-                    class="text-xs text-neutral-500 truncate"
-                    :title="item.routingName"
-                  >
-                    {{ item.routingName }}
+                    <a-button
+                      v-show="activeRoutingId === item.key"
+                      type="text"
+                      danger
+                      size="small"
+                      @click.stop="deleteRouting"
+                      :disabled="!currentRouting?.routingId"
+                    >
+                      <DeleteOutlined />
+                    </a-button>
                   </div>
                 </div>
               </template>
@@ -67,7 +88,6 @@
           </div>
         </a-card>
       </a-col>
-
       <!-- 右侧配置 -->
       <a-col
         :span="19"
@@ -450,13 +470,21 @@ import {
   administrativeExpensesListApi,
 } from "@/api/quotation/index";
 import { nanoid } from "nanoid";
+import { fixSort } from "@/utils/fixSort";
 
 // 当前选中的工艺 ID
 const activeRoutingId = ref<any>();
+// 搜索后的列表
+import { filterListByKeyword } from "@/utils/filterListByKeyword";
 
+const searchKeyword = ref("");
+
+const filteredRoutings = computed(() =>
+  filterListByKeyword(routings.value, searchKeyword.value, "routingName")
+);
 // 动态计算右侧配置区的高度
 const tableHeight = computed(() => {
-  return window.innerHeight - 350; // 调整了偏移量以适应布局
+  return window.innerHeight - 410; // 调整了偏移量以适应布局
 });
 
 // 工艺及工序核心数据结构
@@ -784,18 +812,6 @@ const scrollToBottom = () => {
     el.scrollTop = el.scrollHeight;
   });
 };
-
-function fixSort(record: any) {
-  const val = Number(record.sortBy);
-
-  if (Number.isNaN(val)) {
-    record.sortBy = 0;
-    return;
-  }
-
-  // 向下取 10 的倍数
-  record.sortBy = Math.floor(val / 10) * 10;
-}
 
 onMounted(() => {
   fetchRouting();

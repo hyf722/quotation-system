@@ -176,7 +176,7 @@
             >
             </a-select>
           </h4>
-          <a-button
+          <!-- <a-button
             size="small"
             type="primary"
             ghost
@@ -184,7 +184,7 @@
             @click="addParameterItem"
           >
             <template #icon><plus-outlined /></template>添加参数项
-          </a-button>
+          </a-button> -->
         </div>
         <a-table
           :data-source="parameter"
@@ -361,6 +361,27 @@
           bordered
           row-key="matCode"
         >
+          <a-table-column title="排序" data-index="sortBy" width="100">
+            <template #default="{ record, index }">
+              <a-form-item
+                :name="['matBom', index, 'sortBy']"
+                :rules="[{ required: true, message: '排序值不能为空' }]"
+                :no-style="true"
+              >
+                <a-input-number
+                  v-model:value="record.sortBy"
+                  :min="0"
+                  :step="10"
+                  :precision="0"
+                  placeholder="排序值"
+                  size="small"
+                  @blur="() => fixSort(record)"
+                  style="width: 80px"
+                >
+                </a-input-number>
+              </a-form-item>
+            </template>
+          </a-table-column>
           <a-table-column title="物料名称" data-index="matCode">
             <template #default="{ record, index }">
               <a-form-item
@@ -509,6 +530,7 @@ import {
 } from "@/api/quotation/index";
 
 import { useSelectStore } from "@/stores/select";
+import { fixSort } from "@/utils/fixSort";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);

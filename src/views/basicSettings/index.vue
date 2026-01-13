@@ -20,7 +20,7 @@
         <a-tab-pane key="operation" tab="工序配置">
           <OperationsConfig />
         </a-tab-pane>
-        <a-tab-pane key="settings" tab="物料参数配置">
+        <a-tab-pane key="settings" tab="参数组配置">
           <MaterialParametersConfig />
         </a-tab-pane>
         <a-tab-pane key="dropdown" tab="下拉配置">
