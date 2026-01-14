@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-14 09:49:38
+ * @LastEditTime: 2026-01-14 14:45:46
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -62,27 +62,26 @@
         <!-- <a-col :span="6"></a-col> -->
         <a-col :span="6">
           <a-form-item label="数量" required>
-            <a-input-number
-              :min="0"
-              :step="1"
-              :precision="0"
-              v-model:value="product.digit"
-              placeholder="数量"
-            />
+            <a-input-group compact>
+              <a-input-number
+                :min="0"
+                :step="1"
+                :precision="0"
+                v-model:value="product.digit"
+                placeholder="数量"
+                style="width: 100px"
+              />
+              <!-- <a-select
+                v-model:value="product.uom"
+                placeholder="请选择"
+                :options="matBaseUomOptionsList"
+                show-search
+                style="width: 120px"
+              /> -->
+            </a-input-group>
           </a-form-item>
         </a-col>
         <!-- <a-col :span="6">
-          <a-form-item label="单位" required>
-            <a-select
-              v-model:value="product.uom"
-              placeholder="请选择"
-              :options="matBaseUomOptionsList"
-              show-search
-              disabled
-            />
-          </a-form-item>
-        </a-col>
-        <a-col :span="6">
           <a-form-item label="基本单位" required>
             <a-select
               v-model:value="product.baseUom"
@@ -247,3 +246,29 @@ onMounted(async () => {
   await getMatFiltrationList();
 });
 </script>
+<style scoped>
+.site-input-group-wrapper .site-input-split {
+  background-color: #fff;
+}
+
+.site-input-group-wrapper .site-input-right {
+  border-left-width: 0;
+}
+
+.site-input-group-wrapper .site-input-right:hover,
+.site-input-group-wrapper .site-input-right:focus {
+  border-left-width: 1px;
+}
+
+.site-input-group-wrapper .ant-input-rtl.site-input-right {
+  border-right-width: 0;
+}
+
+.site-input-group-wrapper .ant-input-rtl.site-input-right:hover,
+.site-input-group-wrapper .ant-input-rtl.site-input-right:focus {
+  border-right-width: 1px;
+}
+[data-theme="dark"] .site-input-group-wrapper .site-input-split {
+  background-color: transparent;
+}
+</style>

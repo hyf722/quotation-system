@@ -147,8 +147,8 @@
             allow-clear
           />
         </a-form-item>
-        <a-form-item label="备注" name="remark">
-          <a-input v-model:value="formModel.remark" />
+        <a-form-item label="备注" name="memo">
+          <a-input v-model:value="formModel.memo" />
         </a-form-item>
         <!-- <a-form-item label="排序" name="sort">
           <a-input-number v-model:value="formModel.sort" :min="0" />
@@ -172,6 +172,7 @@ import {
   saveSelectParameterGroupApi,
   deleteParameterGroupApi,
 } from "@/api/quotation/index";
+import { memo } from "react";
 /* =======================
    状态
 ======================= */
@@ -288,6 +289,7 @@ const openAddModal = (value: any) => {
     value: "",
     sort: 0,
     enabled: true,
+    memo: "",
   });
   modalVisible.value = true;
 };
@@ -304,6 +306,7 @@ const onSubmit = async () => {
     parameterId: formModel.parameterId,
     parameterName: formModel.parameterName,
     fieldId: formModel.fieldId,
+    memo: formModel.memo,
   };
   const res = await saveSelectParameterGroupApi([data]);
   if (res.code === 0) {
