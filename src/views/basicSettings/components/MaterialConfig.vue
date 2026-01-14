@@ -236,7 +236,7 @@
 
     <matModel
       v-model:visible="isMatVisible"
-      :matGroup="activeMaterial"
+      :matGroupData="activeMaterial"
       :rowData="rowData"
       :type="typeMat"
       @updatedList="getMatCodeList"

@@ -47,6 +47,24 @@
         </a-col>
 
         <a-col :span="24">
+          <a-form-item label="所属行业" required>
+            <a-select
+              v-model:value="store.industry"
+              placeholder="请选择所属行业"
+              show-search
+              allow-clear
+              :options="[
+                { label: '互联网', value: '互联网' },
+                { label: '教育', value: '教育' },
+                { label: '金融', value: '金融' },
+                { label: '医疗', value: '医疗' },
+                { label: '其他', value: '其他' },
+              ]"
+            />
+          </a-form-item>
+        </a-col>
+
+        <a-col :span="24">
           <a-form-item label="有效期(天)">
             <a-input-number
               v-model:value="store.validityPeriod"

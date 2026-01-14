@@ -217,7 +217,7 @@
                 show-search
               >
                 <a-select-option value="数字类型">数字类型</a-select-option>
-                <a-select-option value="文本类型">文本类型</a-select-option>
+                <!-- <a-select-option value="文本类型">文本类型</a-select-option> -->
                 <a-select-option value="下拉类型">下拉类型</a-select-option>
               </a-select>
             </template>
@@ -232,7 +232,6 @@
                 style="width: 100%"
                 placeholder="默认值"
                 size="small"
-                @blur="() => onDefaultValueBlur(record)"
               />
             </template>
           </a-table-column>
@@ -528,6 +527,7 @@ import {
   getMatFiltrationListApi,
   getMatCodeSelectApi,
   getBaseSelectApi,
+  getMatGroupInfoApi,
 } from "@/api/quotation/index";
 
 import { useSelectStore } from "@/stores/select";
@@ -539,7 +539,7 @@ const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 
 const props = defineProps<{
   visible: boolean;
-  matGroup: any;
+  matGroupData: any;
   rowData: any;
   type?: "add" | "edit" | "view";
 }>();
@@ -560,8 +560,8 @@ const matForm = ref<any>({
   parameterGroupId: null,
   special: "",
   routingJson: [],
-  matGroup: props.matGroup?.matGroup,
-  matGroupName: props.matGroup?.matGroupName,
+  matGroup: props.matGroupData?.matGroup,
+  matGroupName: props.matGroupData?.matGroupName,
   profitRate: 0,
   matBom: [],
   matCodeFilter: [],
@@ -577,11 +577,11 @@ const handleAddNewMat = (isNext: any) => {
       // 提交表单数据
       const payload = {
         ...matForm.value,
-        routingJson: routingJson.value.map((item: any) => item.id),
-        matGroup: props.matGroup?.matGroup,
-        matGroupName: props.matGroup?.matGroupName,
+        routingJson: routingJson.value?.map((item: any) => item.id),
+        matGroup: props.matGroupData?.matGroup,
+        matGroupName: props.matGroupData?.matGroupName,
         refDocCode: matForm.value.refDocCode || "",
-        parameter: parameter.value.map((item: any) => ({
+        parameter: parameter.value?.map((item: any) => ({
           ...item,
           parameterId: item.parameterId,
           dataType: item.dataType,
@@ -608,7 +608,7 @@ const handleAddNewMat = (isNext: any) => {
 const matMatModeOption = ref<any>([]);
 function getMatMatModeOption() {
   parameterGroupListApi().then((res: any) => {
-    matMatModeOption.value = res.list.map((item: any) => ({
+    matMatModeOption.value = res.list?.map((item: any) => ({
       ...item,
       label: item.parameterGroupName,
       value: item.parameterGroupId,
@@ -643,7 +643,7 @@ watch(
             refDocCode: res.list.refDocCode || "",
             salesUom: res.list.salesUom,
           };
-          routingJson.value = res.list.routingJson.map((item: any) => ({
+          routingJson.value = res.list.routingJson?.map((item: any) => ({
             id: item,
           }));
           console.log(routingJson.value, "4444444");
@@ -651,22 +651,29 @@ watch(
         // 编辑模式，填充表单数据
       } else {
         // 添加模式，重置表单
+        // debugger;
+        const res = await getMatGroupInfoApi({
+          matGroup: props.matGroupData.matGroup,
+        });
         matForm.value = {
           matName: "",
           matCode: "",
           baseUom: matBaseUomOptionsList.value[0]?.value || null,
           salesUom: matBaseUomOptionsList.value[0]?.value || null,
-          parameterGroupId: null,
+          parameterGroupId: res.list.parameterGroupId || null,
           special: "",
           profitRate: 0,
           matBom: [],
           matCodeFilter: [],
           matType: "制造",
         };
-        routingJson.value = [];
+        routingJson.value = res.list.routingJson?.map((item: any) => ({
+          id: item,
+        }));
+        debugger
       }
       listRoutingApi().then((res: any) => {
-        routingOptions.value = res.list.map((item: any) => ({
+        routingOptions.value = res.list?.map((item: any) => ({
           ...item,
           label: item.routingName,
           value: item.routingId,
@@ -688,7 +695,7 @@ watch(
     if (newVal) {
       getParameterGroupApi({ parameterGroupId: newVal }).then((res: any) => {
         parameter.value =
-          res.list.parameter.map((item: any) => {
+          res.list.parameter?.map((item: any) => {
             return {
               ...item,
               isReadOnly: item.isReadOnly ? true : false,
@@ -711,11 +718,11 @@ watch(
 );
 
 const selectedProcessIds = computed(() => {
-  return routingJson.value.map((p: any) => p.id).filter(Boolean);
+  return routingJson.value?.map((p: any) => p.id).filter(Boolean);
 });
 
 const getProcessOptions = (currentId?: string) => {
-  return routingOptions.value.map((opt: any) => ({
+  return routingOptions.value?.map((opt: any) => ({
     ...opt,
     disabled:
       selectedProcessIds.value.includes(opt.value) && opt.value !== currentId,
