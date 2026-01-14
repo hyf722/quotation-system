@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-01-07 14:30:48
+ * @LastEditTime: 2026-01-14 10:25:49
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
@@ -29,6 +29,9 @@
         <a-tab-pane key="overhead" tab="管理费用">
           <Overhead />
         </a-tab-pane>
+        <a-tab-pane key="conversion" tab="通用单位换算关系">
+          <UnitConversion />
+        </a-tab-pane>
       </a-tabs>
     </div>
   </div>
@@ -44,6 +47,7 @@ import OperationsConfig from "./components/OperationsConfig.vue";
 import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
 import DropdownConfig from "./components/DropdownConfig.vue";
 import Overhead from "./components/Overhead.vue";
+import UnitConversion from "./components/UnitConversion.vue";
 
 // 默认选中标签页
 const activeKey = ref("material");

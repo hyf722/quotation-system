@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-13 09:17:00
+ * @LastEditTime: 2026-01-14 09:49:38
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -129,7 +129,7 @@ const product = store.products[props.productIndex];
 
 const routingList = ref<any[]>([]);
 const productModelOptions = ref<any[]>([]);
-
+import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
   const res = await getMatFiltrationListApi();
   productModelOptions.value = adaptToCascaderOptions(res.list);
@@ -143,26 +143,26 @@ const getMatFiltrationList = async () => {
 /**
  * 将物料树数据适配为 a-cascader options
  */
-function adaptToCascaderOptions(data = []) {
-  if (!Array.isArray(data)) return [];
+// function adaptToCascaderOptions(data = []) {
+//   if (!Array.isArray(data)) return [];
 
-  return data.map((group: any) => {
-    const option = {
-      label: group.matGroupName,
-      value: group.matGroup,
-      children: [],
-    };
+//   return data.map((group: any) => {
+//     const option = {
+//       label: group.matGroupName,
+//       value: group.matGroup,
+//       children: [],
+//     };
 
-    if (Array.isArray(group.children)) {
-      option.children = group.children.map((item: any) => ({
-        label: item.matName,
-        value: item.matCode,
-      }));
-    }
+//     if (Array.isArray(group.children)) {
+//       option.children = group.children.map((item: any) => ({
+//         label: item.matName,
+//         value: item.matCode,
+//       }));
+//     }
 
-    return option;
-  });
-}
+//     return option;
+//   });
+// }
 
 /* 选中型号 → 自动回填名称 */
 const onSelectChange = (value, selectedOptions: any) => {
@@ -236,12 +236,12 @@ watch(
   }
 );
 
-const filter = (inputValue: any, path: any) => {
-  return path.some(
-    (option: any) =>
-      option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
-  );
-};
+// const filter = (inputValue: any, path: any) => {
+//   return path.some(
+//     (option: any) =>
+//       option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
+//   );
+// };
 
 onMounted(async () => {
   await getMatFiltrationList();

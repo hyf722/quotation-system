@@ -141,17 +141,18 @@
           </a-col>
           <a-col :span="8">
             <a-form-item label="适用产品" name="matCodeFilter">
-              <a-select
-                mode="tags"
+              <a-cascader
+                multiple
+                max-tag-count="responsive"
                 v-model:value="matForm.matCodeFilter"
                 placeholder="请选择"
                 allow-clear
                 :options="matFiltrationOption"
-                show-search
                 :disabled="typeMat === 'view' ? true : false"
-                :maxLength="8"
+                expand-trigger="hover"
+                :show-search="{ filter }"
               >
-              </a-select>
+              </a-cascader>
             </a-form-item>
           </a-col>
         </a-row>
@@ -531,6 +532,7 @@ import {
 
 import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
+import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
@@ -751,11 +753,7 @@ const deleteProcesses = (index: number) => {
 const matFiltrationOption = ref<any>([]);
 function getMatFiltrationOption() {
   getMatFiltrationListApi().then((res: any) => {
-    matFiltrationOption.value = res.list?.map((item: any) => ({
-      ...item,
-      label: item.matName,
-      value: item.matCode,
-    }));
+    matFiltrationOption.value = adaptToCascaderOptions(res.list);
   });
 }
 

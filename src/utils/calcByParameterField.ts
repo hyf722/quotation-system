@@ -1,3 +1,9 @@
+/*
+ * @Description: 
+ * @Date: 2026-01-09 18:18:35
+ * @LastEditTime: 2026-01-14 09:47:35
+ * @FilePath: \quotation-system\src\utils\calcByParameterField.ts
+ */
 /**
  * 根据公式 + 参数字段 + 单价计算结果
  * @param formulaReality 公式，如 "cv1*cv2"

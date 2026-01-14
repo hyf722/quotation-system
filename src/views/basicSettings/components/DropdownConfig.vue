@@ -83,7 +83,7 @@
             :data-source="filteredData"
             row-key="id"
             :pagination="false"
-            :scroll="{ y: tableHeight -60 }"
+            :scroll="{ y: tableHeight - 60 }"
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'action'">
@@ -209,6 +209,7 @@ const columns = [
   { title: "显示值", dataIndex: "parameterName" },
   { title: "实际值", dataIndex: "parameterId" },
   { title: "数据库字段名称", dataIndex: "fieldId" },
+  { title: "备注", dataIndex: "itemMemo" },
   { title: "操作", key: "action", width: 140 },
 ];
 

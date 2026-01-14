@@ -77,24 +77,15 @@
             参数项配置
             <a-select
               v-model:value="matForm.parameterGroupId"
-              size="small"
               placeholder="请选择参数模板"
               :options="matMatModeOption"
               show-search
               :disabled="isView"
-              style="width: 220px; margin-left: 16px"
+              allowClear
+              size="small"
+              style="margin-left: 8px; width: 220px"
             />
           </h4>
-          <!-- 
-          <a-button
-            size="small"
-            type="primary"
-            ghost
-            v-if="!isView"
-            @click="addParameterItem"
-          >
-            <template #icon><plus-outlined /></template>添加参数项
-          </a-button> -->
         </div>
         <a-table
           :data-source="parameter"
@@ -312,9 +303,7 @@ const parameter = ref<any[]>([]);
 const routingJson = ref<any[]>([]);
 const routingOptions = ref<any[]>([]);
 const matMatModeOption = ref<any[]>([]);
-const parameterGroupId = computed(() => {
-  return matMatModeOption.value[0].value;
-});
+const parameterGroupId = ref<string | null>(null);
 const matTypeOption = ref<any[]>([
   { label: "制造", value: "制造" },
   { label: "采购", value: "采购" },
@@ -386,7 +375,7 @@ watch(
         matGroupName: "",
         // matGroupType: "",
         routingJson: [],
-        parameterGroupId: parameterGroupId.value,
+        parameterGroupId: null,
         rowId: null,
         parentRowId: typeMat.value === "add" ? props.materialForm?.rowId : null,
         itemMemo: "",
@@ -419,9 +408,9 @@ async function getMatMatModeOption() {
       value: item.parameterGroupId,
     }));
     // 默认选第一个
-    if (!matForm.value.parameterGroupId && matMatModeOption.value.length > 0) {
-      matForm.value.parameterGroupId = matMatModeOption.value[0].value;
-    }
+    // if (!matForm.value.parameterGroupId && matMatModeOption.value.length > 0) {
+    //   matForm.value.parameterGroupId = matMatModeOption.value[0].value;
+    // }
   } catch (err) {
     console.error("获取参数模板列表失败", err);
   }
@@ -504,7 +493,7 @@ function addParameterItem() {
     isReadOnly: false,
     isShowOnSalesQuotationPage: false,
     isShowOnCostParameterPage: false,
-    parameterGroupId: matForm.value.parameterGroupId,
+    parameterGroupId: null,
   });
 }
 
