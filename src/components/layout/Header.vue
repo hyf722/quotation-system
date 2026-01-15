@@ -1,5 +1,5 @@
 <!--
- * @Description: 
+ * @Description:
  * @Date: 2025-11-25 17:51:31
  * @LastEditTime: 2025-11-26 09:04:09
  * @FilePath: \quotation-system\src\components\layout\Header.vue
@@ -72,30 +72,30 @@
 
             <template #overlay>
               <a-menu class="user-menu">
-                <a-menu-item key="profile" @click="handleProfile">
-                  <UserOutlined />
-                  <span>个人中心</span>
-                </a-menu-item>
-                
-                <a-menu-item key="account" @click="handleAccount">
-                  <IdcardOutlined />
-                  <span>账号设置</span>
-                </a-menu-item>
+<!--                <a-menu-item key="profile" @click="handleProfile">-->
+<!--                  <UserOutlined />-->
+<!--                  <span>个人中心</span>-->
+<!--                </a-menu-item>-->
+<!--                -->
+<!--                <a-menu-item key="account" @click="handleAccount">-->
+<!--                  <IdcardOutlined />-->
+<!--                  <span>账号设置</span>-->
+<!--                </a-menu-item>-->
 
-                <a-menu-divider />
+<!--                <a-menu-divider />-->
 
-                <a-menu-item key="theme">
-                  <BulbOutlined />
-                  <span>主题切换</span>
-                  <a-switch
-                    v-model:checked="isDarkMode"
-                    size="small"
-                    style="margin-left: 12px"
-                    @change="handleThemeChange"
-                  />
-                </a-menu-item>
+<!--                <a-menu-item key="theme">-->
+<!--                  <BulbOutlined />-->
+<!--                  <span>主题切换</span>-->
+<!--                  <a-switch-->
+<!--                    v-model:checked="isDarkMode"-->
+<!--                    size="small"-->
+<!--                    style="margin-left: 12px"-->
+<!--                    @change="handleThemeChange"-->
+<!--                  />-->
+<!--                </a-menu-item>-->
 
-                <a-menu-divider />
+<!--                <a-menu-divider />-->
 
                 <a-menu-item key="about" @click="handleAbout">
                   <InfoCircleOutlined />
@@ -166,8 +166,8 @@
         <a-descriptions :column="1" size="small">
           <a-descriptions-item label="系统版本">v1.0.0</a-descriptions-item>
           <a-descriptions-item label="发布日期">2025-01-26</a-descriptions-item>
-          <a-descriptions-item label="技术栈">Vue 3 + Vite + Ant Design Vue</a-descriptions-item>
-          <a-descriptions-item label="开发团队">兴磊科技部</a-descriptions-item>
+<!--          <a-descriptions-item label="技术栈">Vue 3 + Vite + Ant Design Vue</a-descriptions-item>-->
+<!--          <a-descriptions-item label="开发团队">兴磊科技部</a-descriptions-item>-->
         </a-descriptions>
         <p style="margin-top: 20px; color: #666">
           本系统用于金属拉手产品的快速报价，支持材料配置、工艺设置、成本计算等功能。
@@ -563,7 +563,7 @@ const handleLogout = () => {
   .logo-title {
     display: none;
   }
-  
+
   .nav-section {
     display: none;
   }
