@@ -195,8 +195,10 @@ if (typeof module !== 'undefined' && module.exports) {
  * @returns {number} 成本
  */
 export function calculateMaterialCost(material) {
+ 
+
    const { formula, params, price, method } = material
-   // debugger
+   
    if (!price || price <= 0) return 0
    try {
       calculateCost(params, price, method, formula)
@@ -212,6 +214,7 @@ function calculateCost(params, price, method, formula) {
       ...params,
       price
    })
+   debugger
    return normalized
 
 }

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-14 18:10:17
+ * @LastEditTime: 2026-01-15 13:58:26
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -47,7 +47,7 @@
             />
           </a-form-item>
         </a-col>
-
+        <!-- 
         <a-col :span="6">
           <a-form-item label="规格" required>
             <a-select
@@ -58,7 +58,7 @@
               :options="product.specialOptions"
             />
           </a-form-item>
-        </a-col>
+        </a-col> -->
         <!-- <a-col :span="6"></a-col> -->
         <a-col :span="6">
           <a-form-item label="数量" required>
@@ -165,6 +165,7 @@ const getMatFiltrationList = async () => {
 
 /* 选中型号 → 自动回填名称 */
 const onSelectChange = (value: any, selectedOptions: any) => {
+  if (!selectedOptions) return;
   const matCode = selectedOptions[selectedOptions?.length - 1].value;
   product.productName = selectedOptions[selectedOptions?.length - 1].label;
   getRead(matCode);
@@ -183,9 +184,10 @@ const getRead = async (matCode: any) => {
 
 function setUpdate(data: any) {
   operationField.value = data.product?.operationField || [];
-  operationData.value = data.product?.operationData || [];
+  operationData.value = data.product?.data || [];
   store.setMaterials(data.bom, props.productIndex);
   store.setRoutingOptions(data.product, props.productIndex, routingList.value);
+
   store.setManagementCostList(
     data.product?.administrativeExpenses,
     props.productIndex
@@ -213,7 +215,7 @@ watch(
 watch(
   () => product.specialOptions,
   (newVal) => {
-    product.special = newVal[0].value;
+    product.special = newVal[0]?.value;
   },
   { deep: true }
 );
@@ -223,6 +225,10 @@ watch(
   (newVal) => {
     store.setProcesses(operationField.value, props.productIndex, newVal);
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
+    store.setBomProcesses(
+      props.productIndex,
+      product.routingId
+    );
   },
   { deep: true }
 );
@@ -252,7 +258,6 @@ onMounted(async () => {
   const tempProduct = tempDataStore.userTempData;
   setUpdate(tempProduct);
   console.log(tempProduct, "------------------4444444");
-  
 });
 </script>
 <style scoped>

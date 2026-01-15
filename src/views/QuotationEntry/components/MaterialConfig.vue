@@ -1,4 +1,3 @@
-<!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\quotation\MaterialConfig.vue -->
 <template>
   <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
     <div class="flex justify-between items-center mb-4">
@@ -11,12 +10,15 @@
         <template #icon><plus-outlined /></template>添加物料
       </a-button>
     </div>
+    <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
     <a-table
       :columns="columns"
       :data-source="product.bom"
       :pagination="false"
       row-key="id"
       size="small"
+      :expandedRowKeys="expandedRowKeys"
+      @expand="onExpand"
     >
       <template #bodyCell="{ column, record, index }">
         <template v-if="column.key === 'index'">
@@ -36,20 +38,44 @@
         <template v-else-if="column.key === 'parameterField'">
           <div
             class="params-inputs"
-            style="display: flex; justify-content: flex-start"
+            style="display: flex; justify-content: start"
           >
             <div
               v-for="item in record.parameterField"
-              :style="`width: calc(100% / ${record.parameterField.length} - 10px)`"
+              :key="item.value"
+              style="width: 140px"
             >
               <div style="display: flex; align-items: center">
-                <a-input
-                  v-if="item.isShowOnSalesQuotationPage"
-                  v-model:value="item[item.value]"
-                  :placeholder="item.label"
-                  :disabled="item.isReadOnly === 1 ? true : false"
-                  @blur="calculateCost(record)"
-                />
+                <a-input-group compact>
+                  <!-- 输入框部分 -->
+                  <a-input
+                    v-model:value="item.label"
+                    style="width: 60px"
+                    disabled
+                  />
+
+                  <template v-if="item.dataType === '数字类型'">
+                    <a-input
+                      v-if="item.isShowOnSalesQuotationPage"
+                      v-model:value="item[item.value]"
+                      :placeholder="item.label"
+                      :disabled="item.isReadOnly === 1 ? true : false"
+                      style="width: 80px"
+                      @blur="() => calculateCost(record)"
+                    />
+                  </template>
+
+                  <template v-else-if="item.dataType === '下拉类型'">
+                    <a-select
+                      v-model:value="item[item.value]"
+                      :options="item.dropDown"
+                      :disabled="item.isReadOnly === 1 ? true : false"
+                      :fieldNames="{ label: 'dropDownName', value: 'price' }"
+                      @change="() => calculateCost(record)"
+                      style="width: 80px"
+                    />
+                  </template>
+                </a-input-group>
               </div>
             </div>
           </div>
@@ -57,7 +83,7 @@
 
         <template v-else-if="column.key === 'actions'">
           <a-space>
-            <a-button
+            <!-- <a-button
               type="link"
               size="small"
               @click="handleCopyMaterial(record.id)"
@@ -65,7 +91,7 @@
               <template #icon>
                 <CopyOutlined />
               </template>
-            </a-button>
+            </a-button> -->
             <a-button
               type="link"
               danger
@@ -79,12 +105,115 @@
           </a-space>
         </template>
       </template>
+
+      <template #expandedRowRender="{ record }">
+        <div style="padding-bottom: 12px" v-if="record.processes?.length > 0">
+          <div style="display: flex; flex-wrap: wrap">
+            <div
+              v-for="op in record.processes"
+              :key="op.value ?? op.id"
+              :span="3"
+            >
+              <!-- v-if="!op.isReadOnly" -->
+              <div
+                class="operation-card p-2 rounded"
+                :class="{ disabled: op.isReadOnly === 1 }"
+                role="button"
+                :aria-pressed="op.checked === 1"
+                tabindex="0"
+                style="display: flex"
+              >
+                <!-- @click.stop="handleCardClick(record, op)" -->
+                <div
+                  style="
+                    display: flex;
+                    justify-content: center;
+                    flex-direction: column;
+                  "
+                >
+                  <a-checkbox
+                    :checked="op.checked === 1"
+                    @change="
+                      (checked) => onCheckChange(record, op, !op.checked)
+                    "
+                    @click.stop
+                    :aria-label="`选择工序 ${op.label}`"
+                  >
+                    {{ op.label }}
+                  </a-checkbox>
+                  <a-select
+                    v-model:value="op.price"
+                    :options="op.select"
+                    :disabled="op.isReadOnly === 1 ? true : false"
+                    :fieldNames="{
+                      label: 'operationDropDownName',
+                      value: 'price',
+                    }"
+                    size="small"
+                    style="width: 100px; margin-top: 8px"
+                  />
+                </div>
+                <div class="mt-2 ml-2">
+                  <div class="text-xs text-gray-400 mb-1">费用（元）</div>
+                  <a-input-number
+                    :value="op.price"
+                    class="w-full"
+                    size="small"
+                    :min="0"
+                    :precision="2"
+                    @change="(val) => onPriceChange(record, op, val)"
+                    @click.stop
+                    aria-label="工序费用"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          v-if="record.administrativeCost"
+          style="display: flex; width: 100%; justify-content: flex-start"
+        >
+          <div
+            v-for="item in record.administrativeCost"
+            :key="item.value"
+            style="margin-right: 16px"
+          >
+            <div style="display: flex; align-items: center">
+              <a-input-group compact>
+                <!-- 输入框部分 -->
+                <a-input
+                  v-model:value="item.administrativeExpensesName"
+                  style="width: 100px"
+                  disabled
+                />
+                <a-input
+                  v-if="!item.isCalculatedBasedOnTheCostRate"
+                  v-model:value="item.defaultValue"
+                  :placeholder="item.administrativeExpensesName"
+                  disabled
+                  style="width: 100px"
+                />
+                <a-input
+                  v-else
+                  :value="item.defaultValue * 100"
+                  @change="(val) => (item.defaultValue = (val ?? 0) / 100)"
+                  addon-after="%"
+                  disabled
+                  style="width: 100px"
+                />
+              </a-input-group>
+            </div>
+          </div>
+        </div>
+      </template>
     </a-table>
   </a-card>
 </template>
 
-<script setup>
-import { ref, computed, watch, reactive } from "vue";
+<script setup lang="ts">
+import { ref, computed, watch, reactive, onMounted } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import {
@@ -94,52 +223,74 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
+
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
 const store = useQuotationStore();
-const product = reactive(store.products[props.productIndex]);
+const product = computed(
+  () => store.products[props.productIndex] || { bom: [] }
+);
+
+const expandedRowKeys = ref<string[]>([]);
 
 watch(
-  () => product.bom,
+  () => product.value?.bom,
   (list) => {
-    list.forEach((record) => {
-      const cost = product.materialCost(record);
-      record.cost = cost;
-    });
+    if (Array.isArray(list)) {
+      expandedRowKeys.value = list.map((item) =>
+        String(item.key ?? item.id ?? "")
+      );
+      // Also update costs
+      list.forEach((record: any) => {
+        const cost = (product.value as any).materialCost
+          ? (product.value as any).materialCost(record)
+          : calculateMaterialCost(record);
+        record.cost = cost;
+      });
+    } else {
+      expandedRowKeys.value = [];
+    }
   },
-  { deep: true }
+  { immediate: true, deep: true }
 );
 
-watch(
-  () => product.digit,
-  (val) => {
-    product.bom.forEach((record) => {
-      const cost = product.materialCost(record);
-      record.cost = cost;
-    });
-  },
-  { deep: true }
-);
+// Handler to keep expandedRowKeys in sync if user interacts (optional)
+function onExpand(expanded: boolean, record: any) {
+  const key = String(record.key ?? record.id ?? "");
+  if (!key) return;
+  if (expanded) {
+    if (!expandedRowKeys.value.includes(key)) expandedRowKeys.value.push(key);
+  } else {
+    expandedRowKeys.value = expandedRowKeys.value.filter((k) => k !== key);
+  }
+}
 
 const emit = defineEmits(["show-batch-import"]);
 
 const columns = [
-  { title: "序号", key: "index", width: 60, align: "center" },
-  { title: "材料名称", key: "matName", width: 120 },
+  // { title: "序号", key: "index", width: 60, align: "center" },
+  { title: "材料名称", key: "matName", width: 100 },
   { title: "参数项", key: "parameterField" },
+  { title: "单价", dataIndex: "purchasePrice", width: 120 },
+  { title: "成本(元)", dataIndex: "cost", width: 100, align: "right" },
   {
     title: "操作",
     key: "actions",
-    width: 100,
+    width: 80,
     align: "center",
     fixed: "right",
   },
 ];
 
 const handleAddMaterial = () => {
-  product.addMaterial({
-    key: Date.now(),
+  if (!product.value || !product.value.addMaterial) {
+    message.error("无法添加：product 对象未就绪");
+    return;
+  }
+  product.value.addMaterial({
+    // matCode:随机数,
+    id: Math.random().toString(36).substring(2),
     type: "aluminum",
     name: "铝板",
     params: { inLength: "", width: "", thickness: "", density: "" },
@@ -149,13 +300,16 @@ const handleAddMaterial = () => {
   });
 };
 
-const handleCopyMaterial = (id) => {
-  product.copyMaterial(id);
-  message.success("材料已复制");
+const handleCopyMaterial = (id: any) => {
+  if (product.value?.copyMaterial) {
+    product.value.copyMaterial(id);
+    message.success("材料已复制");
+  }
 };
 
-const handleDeleteMaterial = (id) => {
-  if (product.bom.length <= 1) {
+const handleDeleteMaterial = (id: any) => {
+  const bom = product.value?.bom || [];
+  if (bom.length <= 1) {
     message.warning("至少保留一条材料记录");
     return;
   }
@@ -164,34 +318,112 @@ const handleDeleteMaterial = (id) => {
     title: "确认删除",
     content: "确定要删除这条材料记录吗?",
     onOk() {
-      product.removeMaterial(id);
-      message.success("删除成功");
+      if (product.value?.removeMaterial) {
+        product.value.removeMaterial(id);
+        message.success("删除成功");
+      }
     },
   });
 };
 
-const calculateCost = (record) => {
+const calculateCost = (record: any) => {
   record.cost = calculateMaterialCost(record);
-  product.updateMaterial(record.id, { cost: record.cost });
+  if (product.value?.updateMaterial) {
+    product.value.updateMaterial(record.id, { cost: record.cost });
+  }
+};
+
+const selectCalculateCost = (record: any) => {
+  record.cost = calculateMaterialCost(record);
+  if (product.value?.updateMaterial) {
+    product.value.updateMaterial(record.id, { cost: record.cost });
+  }
 };
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
-function getMatParameterOptionsListName(id) {
+function getMatParameterOptionsListName(id: any) {
   const record = matParameterOptionsList.value.find(
-    (item) => item.value === id
+    (item: any) => item.value === id
   );
   return record ? record.label : "";
 }
 
-const filter = (inputValue, path) => {
+const filter = (inputValue: string, path: any[]) => {
   return path.some(
-    (option) =>
+    (option: any) =>
       option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
   );
 };
+
+import type { CheckboxChangeEvent } from "ant-design-vue/es/checkbox";
+import { min } from "lodash";
+
+interface Operation {
+  value: string | number;
+  label: string;
+  price: number;
+  checked: 0 | 1;
+  inActived: 0 | 1;
+  isReadOnly: 0 | 1;
+  isUserInterface: 0 | 1;
+  isShowOnSalesQuotationPage: boolean;
+}
+
+interface Props {
+  record: {
+    operationField: Record<string | number, Operation[]>;
+  };
+  product: {
+    routingId: string | number;
+  };
+}
+
+/* 用于防抖价格更新的定时器 map（按 op 唯一标识存） */
+const priceTimers = new Map<
+  string | number,
+  ReturnType<typeof setTimeout> | null
+>();
+
+/* 点击卡片（切换选中），只在非只读时生效 */
+function handleCardClick(record: any, op: any) {
+  if (!op || op.isReadOnly === 1) return;
+  // 只有当用户界面允许交互时才切换（与以前 checkbox 的 disabled 行为一致）
+  if (op.isUserInterface === 1) {
+    op.checked = op.checked === 1 ? 0 : 1;
+    // 如果需要在切换后立即触发费用计算
+    calculateCost(record);
+  }
+}
+
+/* checkbox 改变（checked 为 boolean） */
+function onCheckChange(record: any, op: any, checked: boolean) {
+  if (!op) return;
+  op.checked = checked ? 1 : 0;
+  // 如果需要在改变后触发业务逻辑或重新计算
+  calculateCost(record);
+}
+
+/* 价格变更（带防抖）：
+   record 是父级行对象（包含 processes），op 是当前工序对象
+*/
+function onPriceChange(record: any, op: any, val: number) {
+  if (!op) return;
+  // 立即把值写入（保证 UI 与数据同步）
+  op.price = val === undefined || val === null ? 0 : Number(val);
+
+  // 防抖：短时间内只触发一次 calculateCost
+  const id = op.value ?? op.id ?? JSON.stringify(op);
+  const prevTimer = priceTimers.get(id);
+  if (prevTimer) clearTimeout(prevTimer as any);
+  const timer = setTimeout(() => {
+    priceTimers.delete(id);
+    calculateCost(record);
+  }, 200); // 200ms debounce, 可调
+  priceTimers.set(id, timer);
+}
 </script>
 
 <style scoped>
@@ -210,5 +442,26 @@ const filter = (inputValue, path) => {
 .total-cost {
   color: #ff4d4f;
   font-size: 16px;
+}
+
+.operation-card {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.operation-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-color: #e6f7ff;
+}
+.operation-card.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+/* 保证 checkbox 和输入在卡片内不触发卡片 click */
+.operation-card .ant-checkbox,
+.operation-card .ant-input-number {
+  display: block;
 }
 </style>

@@ -3,11 +3,11 @@
     <div class="quotation-entry">
       <a-row :gutter="24">
         <!-- 左侧录入区 -->
-        <a-col :span="6" style="height: calc(100vh - 200px); overflow-y: auto">
+        <a-col :span="4" style="height: calc(100vh - 200px); overflow-y: auto">
           <CustomerInformation style="height: 100%" />
         </a-col>
 
-        <a-col :span="18" style="height: calc(100vh - 200px); overflow-y: auto">
+        <a-col :span="20" style="height: calc(100vh - 200px); overflow-y: auto">
           <a-space
             direction="vertical"
             :size="16"
@@ -40,8 +40,8 @@
                   :productIndex="tab.index"
                   style="height: 100%"
                 />
-                <ProcessConfig class="mb-2" :productIndex="tab.index" />
-                <FixedCostAllocation :productIndex="tab.index" />
+                <!-- <ProcessConfig class="mb-2" :productIndex="tab.index" /> -->
+                <!-- <FixedCostAllocation :productIndex="tab.index" /> -->
                 <!-- <QuotationSettings class="mb-2" :productIndex="tab.index" /> -->
               </a-tab-pane>
             </a-tabs>

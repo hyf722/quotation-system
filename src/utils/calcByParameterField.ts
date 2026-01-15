@@ -1,9 +1,11 @@
 /*
  * @Description: 
  * @Date: 2026-01-09 18:18:35
- * @LastEditTime: 2026-01-14 09:47:35
+ * @LastEditTime: 2026-01-16 00:07:56
  * @FilePath: \quotation-system\src\utils\calcByParameterField.ts
  */
+
+
 /**
  * 根据公式 + 参数字段 + 单价计算结果
  * @param formulaReality 公式，如 "cv1*cv2"
@@ -14,12 +16,15 @@ export function calcByParameterField(
   formulaReality: string,
   parameterField: any[],
   purchasePrice: number = 1,
-  digit:  number = 1
+  digit:  number = 1,
+  record: object
 ): number {
   if (!formulaReality || !Array.isArray(parameterField)) return 0;
 
   /* 1️⃣ 构建参数映射 { cv1: 1, cv2: 2 } */
   const valueMap: Record<string, number> = {};
+
+  
 
   parameterField.forEach((item) => {
     const key = item?.value;
@@ -28,7 +33,6 @@ export function calcByParameterField(
     const rawValue = item[key];
     valueMap[key] = Number(rawValue) || 0;
   });
-
   /* 2️⃣ 替换公式变量 */
   let expression = formulaReality;
 
@@ -55,7 +59,25 @@ export function calcByParameterField(
 
   /* 5️⃣ 乘以单价 */
   const price = Number(purchasePrice) || 0;
-  const total = formulaResult * price *  digit;
+  // 附加工序费用
+  const processesCost = (record as any).processes?.reduce((sum: number, proc: any) => {
+    if (proc.checked) {
+      return sum + (Number(proc.price) || 0);
+    }
+    return sum;
+  }, 0) || 0;
+  console.log('processesCost',processesCost);
+const administrativeCost = (record as any).administrativeCost?.reduce((sum: number, admin: any) => {
+    if (admin.isCalculatedBasedOnTheCostRate) {
+      return sum + (Number(admin.defaultValue * processesCost) || 0);
+    }
+    return sum + (Number(admin.defaultValue) || 0);
+  }, 0) || 0;
+  console.log('administrativeCost', administrativeCost);
+  
+  const priceWithExtras =formulaResult* price + processesCost + administrativeCost;
+  // debugger
+  const total = priceWithExtras *  digit;
   /* 6️⃣ 保留两位小数（财务场景建议） */
   return Number(total.toFixed(2));
 }
