@@ -6,9 +6,9 @@
       >
         工序信息
       </h4>
-      <!-- <a-button type="primary" size="small" @click="handleAddRouting">
+      <a-button type="primary" size="small" @click="handleAddRouting">
         <template #icon><plus-outlined /></template>添加工艺
-      </a-button> -->
+      </a-button>
     </div>
 
     <!-- 工序列表 -->
@@ -69,14 +69,14 @@
     />
 
     <!-- 总额统计 -->
-    <div
+    <!-- <div
       class="mt-6 flex justify-end items-center bg-blue-50 p-4 rounded-lg border border-blue-100"
     >
       <span class="font-bold mr-4 text-blue-800">工艺总成本小计:</span>
       <span class="text-xl font-bold text-red-500"
         >¥{{ product.totalProcessCost }}</span
       >
-    </div>
+    </div> -->
   </a-card>
 </template>
 

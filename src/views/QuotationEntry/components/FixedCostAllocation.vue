@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }" v-if="product.managementCost.length>0">
     <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -30,7 +30,7 @@
         </a-col>
       </a-row>
 
-      <a-divider />
+      <!-- <a-divider />
 
       <div class="total-section">
         <a-row :gutter="16">
@@ -53,7 +53,7 @@
             </div>
           </a-col>
         </a-row>
-      </div>
+      </div> -->
     </a-form>
   </a-card>
 </template>

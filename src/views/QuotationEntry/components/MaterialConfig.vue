@@ -24,21 +24,6 @@
         </template>
 
         <template v-else-if="column.key === 'matName'">
-          <!-- <a-select
-            show-search
-            v-model:value="record.matName"
-            style="width: 120px"
-            @change="handleMaterialTypeChange(record)"
-          >
-            <a-select-option
-              v-for="item in product.materialTypes"
-              :key="item.value"
-              :value="item.value"
-            >
-              {{ item.label }}
-            </a-select-option>
-          </a-select> -->
-
           <a-cascader
             v-model:value="record.matName"
             :options="product.materialTypes"
@@ -70,16 +55,6 @@
           </div>
         </template>
 
-        <!-- <template v-else-if="column.key === 'formulaShow'">
-          {{ record.formulaShow }}
-        </template>
-        <template v-else-if="column.key === 'purchasePrice'">
-          <span> {{ record.purchasePrice?.toFixed(3) }}</span>
-        </template>
-        <template v-else-if="column.key === 'cost'">
-          <span class="cost-value"> {{ record.cost?.toFixed(3) }}</span>
-        </template> -->
-
         <template v-else-if="column.key === 'actions'">
           <a-space>
             <a-button
@@ -104,22 +79,6 @@
           </a-space>
         </template>
       </template>
-      <!-- 
-      <template #summary>
-        <a-table-summary>
-          <a-table-summary-row>
-            <a-table-summary-cell :index="0" :col-span="5">
-              <strong>材料总成本</strong>
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="5" align="right">
-              <strong class="total-cost"
-                >¥{{ product.totalMaterialCost?.toFixed(2) }}</strong
-              >
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="6" />
-          </a-table-summary-row>
-        </a-table-summary>
-      </template> -->
     </a-table>
   </a-card>
 </template>

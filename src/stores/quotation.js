@@ -108,7 +108,6 @@ export const useQuotationStore = defineStore('quotation', () => {
             (1 + product.profitRate.value / 100)
          ),
 
-         // ---- 方法（保持你的原有逻辑）----
          materialCost(record) {
             const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.digit.value)
             return result
@@ -172,7 +171,6 @@ export const useQuotationStore = defineStore('quotation', () => {
    // 工艺列表
    function setRoutingOptions(product, index, routingList) {
       if (!product || !Array.isArray(product.routingId)) return;
-
       const routingOptions = routingList.filter(r =>
          product.routingId.includes(r.value)
       );

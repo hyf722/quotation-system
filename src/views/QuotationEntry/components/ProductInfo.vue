@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-14 14:45:46
+ * @LastEditTime: 2026-01-14 18:10:17
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -164,9 +164,9 @@ const getMatFiltrationList = async () => {
 // }
 
 /* 选中型号 → 自动回填名称 */
-const onSelectChange = (value, selectedOptions: any) => {
-  const matCode = selectedOptions[selectedOptions.length - 1].value;
-  product.productName = selectedOptions[selectedOptions.length - 1].name;
+const onSelectChange = (value: any, selectedOptions: any) => {
+  const matCode = selectedOptions[selectedOptions?.length - 1].value;
+  product.productName = selectedOptions[selectedOptions?.length - 1].label;
   getRead(matCode);
 };
 
@@ -175,6 +175,8 @@ const operationData = ref<any[]>([]);
 const listData = ref<any>({});
 const getRead = async (matCode: any) => {
   const res = await getCostBaseApi({ matCode: matCode });
+  console.log(res.list, "------------------4444444");
+
   listData.value = res.list;
   setUpdate(listData.value);
 };
@@ -241,9 +243,16 @@ watch(
 //       option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
 //   );
 // };
+import { userTempData } from "@/stores/tempData";
+const tempDataStore = userTempData();
 
 onMounted(async () => {
   await getMatFiltrationList();
+  // 从临时数据中恢复已选产品信息
+  const tempProduct = tempDataStore.userTempData;
+  setUpdate(tempProduct);
+  console.log(tempProduct, "------------------4444444");
+  
 });
 </script>
 <style scoped>
