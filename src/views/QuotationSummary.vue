@@ -67,115 +67,24 @@
 
         <!-- 产品列表 -->
         <div class="products-section" v-if="totalData.detailsList">
-          <div
-            v-for="(product, index) in totalData.detailsList"
-            :key="product.rowId || index"
-            class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 print:break-inside-avoid print:border-gray-300"
+
+          <!-- 报价单表格明细 -->
+
+          <a-table
+            :columns="processColumns"
+            :data-source="totalData.detailsList || []"
+            :pagination="false"
+            size="small"
+            bordered
+            :scroll="{ y: 300 }"
+            row-key="rowId"
           >
-            <div class="mb-4 flex items-center justify-between border-b border-gray-200 pb-3">
-              <div class="flex items-center">
-                <span
-                  class="mr-3 rounded bg-blue-500 px-2.5 py-0.5 text-xs text-white"
-                >产品 {{ index + 1 }}</span
-                >
-                <span class="text-base font-semibold text-gray-800"
-                >{{ product.matName }}
-                <span v-if="product.special"
-                >({{ product.special }})</span
-                >
-              </span>
-              </div>
-              <div class="text-sm text-gray-600">
-                <span class="mr-4">数量: <span class="font-medium text-gray-900">{{ product.digit }} {{ product.uom }}</span></span>
-<!--                <span>单价: <span class="font-medium text-gray-900">¥{{ product.price }}</span></span>-->
-              </div>
-            </div>
-
-            <!-- 材料与工艺表格并排展示 -->
-            <a-row :gutter="24">
-              <!-- 材料清单 -->
-              <a-col :span="12">
-                <div>
-                  <h4
-                    class="mb-3 border-l-[3px] border-blue-500 pl-2 text-sm font-semibold"
-                  >
-                    材料清单
-                  </h4>
-                  <a-table
-                    :columns="materialColumns"
-                    :data-source="getMaterialData(product)"
-                    :pagination="false"
-                    size="small"
-                    bordered
-                    :scroll="{ y: 300 }"
-                    row-key="name"
-                  >
-                    <template #footer>
-                      <div class="text-right font-bold text-gray-600">
-                        小计: ¥{{ Number(product.bomCost || 0).toFixed(2) }}
-                      </div>
-                    </template>
-                  </a-table>
-                </div>
-              </a-col>
-
-              <!-- 工艺清单 -->
-              <a-col :span="12">
-                <div>
-                  <h4
-                    class="mb-3 border-l-[3px] border-blue-500 pl-2 text-sm font-semibold"
-                  >
-                    工艺清单
-                  </h4>
-                  <a-table
-                    :columns="processColumns"
-                    :data-source="product.operationList || []"
-                    :pagination="false"
-                    size="small"
-                    bordered
-                    :scroll="{ y: 300 }"
-                    row-key="detailRowId"
-                  >
-                    <template #footer>
-                      <div class="text-right font-bold text-gray-600">
-                        小计: ¥{{ Number(product.operationCost || 0).toFixed(2) }}
-                      </div>
-                    </template>
-                  </a-table>
-                </div>
-              </a-col>
-            </a-row>
-
-            <!-- 单产品成本汇总行 -->
-            <div
-              class="mt-4 rounded border border-blue-200 bg-blue-50 px-6 py-3"
-            >
-              <a-row :gutter="24">
-                <a-col :span="18" class="flex items-center gap-6">
-                   <div v-if="Number(product.surfaceTreatmentCost) > 0">
-                     <span class="mr-2 text-gray-600">表面处理费:</span>
-                     <span class="font-semibold text-gray-800">¥{{ Number(product.surfaceTreatmentCost).toFixed(2) }}</span>
-                   </div>
-                   <div v-if="Number(product.administrativeExpensesCost) > 0">
-                     <span class="mr-2 text-gray-600">管理费:</span>
-                     <span class="font-semibold text-gray-800">¥{{ Number(product.administrativeExpensesCost).toFixed(2) }}</span>
-                   </div>
-                   <div v-if="product.profitRate">
-                     <span class="mr-2 text-gray-600">利润率:</span>
-                     <span class="font-semibold text-gray-800">{{ product.profitRate }}%</span>
-                   </div>
-                </a-col>
-                <a-col :span="6" class="text-right">
-                  <span class="mr-2 font-semibold text-orange-600"
-                    >金额:</span
-                  >
-                  <span class="text-lg font-semibold text-orange-600"
-                    >¥{{ Number(product.price || 0).toFixed(2) }}</span
-                  >
-                </a-col>
-              </a-row>
-            </div>
-          </div>
+<!--            <template #footer>-->
+<!--              <div class="text-right font-bold text-gray-600">-->
+<!--                小计: ¥{{ Number(totalData.detailsList.totalMoney|| 0).toFixed(2) }}-->
+<!--              </div>-->
+<!--            </template>-->
+          </a-table>
         </div>
         <div v-if="!totalData.detailsList || totalData?.detailsList?.length === 0" class="flex w-full items-center justify-center">
           <a-empty description="暂无报价单产品数据" />
@@ -186,19 +95,52 @@
         <!-- 最终总汇总 -->
         <div class="mt-10">
           <h3
-            class="mb-4 border-l-4 border-orange-400 pl-2.5 text-lg font-bold"
+            class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold"
           >
             报价总汇总
           </h3>
           <div class="bg-white">
             <a-descriptions :column="4" bordered size="middle">
-              <a-descriptions-item label="总报价金额" :span="2">
-                <span class="text-2xl font-bold text-orange-600"
-                  >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
+              <a-descriptions-item label="合计人民币（大写）" :span="2">
+                <span class="text-xl font-bold text-red-500"
+                >RMB{{ digitUppercase(totalData.sumTotalMoney2||0)}}</span
+                >
+              </a-descriptions-item>
+              <a-descriptions-item label="合计（小写）" :span="2">
+                <span class="text-xl font-bold text-red-500"
+                >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
                 >
               </a-descriptions-item>
             </a-descriptions>
           </div>
+
+          <div class="mt-10 ">
+            <h3
+              class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold"
+            >
+              备注
+            </h3>
+            <div class="flex flex-wrap justify-between gap-4 px-10 text-left">
+              <div class="flex w-[45%] text-sm">
+                <span class="font-medium text-gray-800">（1）本报价单有效期30天，供货期按实际下单为准</span>
+              </div>
+              <div class="flex w-[45%] text-sm">
+                <span class="font-medium text-gray-800">（2）交货地址：{{ totalData.address || "-" }}</span>
+              </div>
+              <div class="flex w-[45%] text-sm">
+                <span class="font-medium text-gray-800">（3）交货方式：物流代发送货上门，贵公司承担运输费用</span>
+              </div>
+              <div class="flex w-[45%] text-sm">
+                <span class="font-medium text-gray-800">（4）付款方式：现金</span>
+              </div>
+              <div class="flex w-full text-sm">
+                <span class="font-medium text-gray-800">（5）其他说明：{{
+                    totalData.otherMemo || "-"
+                  }}</span>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </a-card>
@@ -213,7 +155,7 @@ import { PrinterOutlined, DownloadOutlined } from "@ant-design/icons-vue";
 import {
   getQuotationSummaryApi,
 } from "@/api/quotation/index";
-
+import { digitUppercase } from '@/utils/digitUppercase';
 const router = useRouter();
 
 const materialColumns = [
@@ -222,8 +164,16 @@ const materialColumns = [
 ];
 
 const processColumns = [
-  { title: "工艺名称", dataIndex: "operationName", key: "operationName" },
-  { title: "成本", dataIndex: "amount", key: "amount", align: "right", width: 100 },
+  { title: "商品编码", dataIndex: "matCode", key: "matCode" },
+  { title: "品名", dataIndex: "matName", key: "matName" },
+  { title: "规格", dataIndex: "special", key: "special" },
+  // { title: "颜色", dataIndex: "matName", key: "matName" },
+  { title: "单位", dataIndex: "uom", key: "uom" },
+  { title: "单价", dataIndex: "price", key: "price" },
+  { title: "数量", dataIndex: "digit", key: "digit" },
+  { title: "金额", dataIndex: "totalMoney", key: "totalMoney" },
+  // { title: "图片", dataIndex: "matName", key: "matName" },
+  { title: "备注", dataIndex: "itemMemo", key: "itemMemo" },
 ];
 
 onMounted(() => {
