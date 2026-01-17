@@ -168,14 +168,14 @@ const handleGenerateQuote = async () => {
   const index = tabs.value.findIndex((tab) => tab.key === activeKey.value);
   const product = store.products;
   console.log(product, store);
-
+  // const totalMoney = product.suggestedQuote.toFixed(2);
   // 修复：确保product是数组格式，如果不是则包装成数组
   const productList = Array.isArray(product) ? product : [product];
 
   const detailsList = productList.map((item) => {
     return {
       rowId: item.rowId,
-      matCode: item.productModel,
+      matCode: item.matCode,
       matName: item.productName,
       special: item.special,
       uom: "个",
@@ -186,7 +186,7 @@ const handleGenerateQuote = async () => {
       bomCost: item.totalMaterialCost,
       profitRate: item.profitRate,
       price: item.quoteAmount,
-      totalMoney: "",
+      totalMoney: item.suggestedQuote.toFixed(2),
       customizedMemo: "",
       uploadItem: "",
       routingId: item.routingId,
@@ -212,6 +212,7 @@ const handleGenerateQuote = async () => {
     customerRequirements: store.customerRequirements,
     effectiveDays: store.validityPeriod,
     detailsList: detailsList,
+    files: [],
   };
   const ref = await formSaveApi(data);
   if (ref.code === 0) {

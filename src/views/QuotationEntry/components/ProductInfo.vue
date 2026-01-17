@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-17 08:39:39
+ * @LastEditTime: 2026-01-17 15:32:35
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -168,6 +168,7 @@ const onSelectChange = (value: any, selectedOptions: any) => {
   if (!selectedOptions) return;
   const matCode = selectedOptions[selectedOptions?.length - 1].value;
   product.productName = selectedOptions[selectedOptions?.length - 1].label;
+  product.matCode = matCode;
   getRead(matCode);
 };
 
