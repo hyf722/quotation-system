@@ -3,11 +3,11 @@
     <div class="quotation-entry">
       <a-row :gutter="24">
         <!-- 左侧录入区 -->
-        <a-col :span="4" style="height: calc(100vh - 200px); overflow-y: auto">
-          <CustomerInformation style="height: 100%" />
+        <a-col :span="6" style="height: calc(100vh - 200px); overflow-y: auto">
+          <CustomerInformation :productIndex="getIndex" style="height: 100%" />
         </a-col>
 
-        <a-col :span="20" style="height: calc(100vh - 200px); overflow-y: auto">
+        <a-col :span="18" style="height: calc(100vh - 200px); overflow-y: auto">
           <a-space
             direction="vertical"
             :size="16"
@@ -40,9 +40,9 @@
                   :productIndex="tab.index"
                   style="height: 100%"
                 />
-                <!-- <ProcessConfig class="mb-2" :productIndex="tab.index" /> -->
-                <!-- <FixedCostAllocation :productIndex="tab.index" /> -->
-                <!-- <QuotationSettings class="mb-2" :productIndex="tab.index" /> -->
+                <ProcessConfig class="mb-2" :productIndex="tab.index" />
+                <FixedCostAllocation :productIndex="tab.index" />
+                <QuotationSettings class="mb-2" :productIndex="tab.index" />
               </a-tab-pane>
             </a-tabs>
           </a-space>
@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, computed } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import ProductInfo from "./components/ProductInfo.vue";
@@ -228,6 +228,10 @@ const router = useRouter();
 const handlePreviewQuote = (doccode) => {
   router.push({ name: "QuotationSummary", query: { doccode: doccode } });
 };
+
+const getIndex = computed(() => {
+  return tabs.value.findIndex((tab) => tab.key === activeKey.value);
+});
 onMounted(() => {});
 </script>
 

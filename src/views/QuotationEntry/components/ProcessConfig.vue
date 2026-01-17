@@ -6,77 +6,90 @@
       >
         工序信息
       </h4>
-      <a-button type="primary" size="small" @click="handleAddRouting">
+      <!-- <a-button type="primary" size="small" @click="handleAddRouting">
         <template #icon><plus-outlined /></template>添加工艺
-      </a-button>
+      </a-button> -->
     </div>
 
     <!-- 工序列表 -->
-    <a-row :gutter="[16, 16]">
-      <a-col
-        v-for="(op, index) in product.customProcesses"
-        :key="op.value"
-        :xs="24"
-        :sm="12"
-        :md="8"
-        :lg="6"
-        @click="onClick(op)"
-      >
+    <div
+      style="padding-bottom: 12px"
+      v-if="product.customProcesses?.length > 0"
+    >
+      <div style="display: flex; flex-wrap: wrap">
         <div
-          class="operation-card p-3 rounded"
-          v-if="op.isShowOnSalesQuotationPage"
+          v-for="op in product.customProcesses"
+          :key="op.value ?? op.id"
+          style="margin-right: 8px; margin-top: 8px"
         >
-          <!-- 标题 + 选择控件 -->
-          <div class="flex items-center justify-between mb-2">
-            <!-- 单选 -->
-            <a-radio
-              v-if="op.isUserInterface === 1"
-              :checked="op.checked === 1"
-              @change="onSingleSelect(op)"
+          <!-- v-if="!op.isReadOnly" -->
+          <div
+            class="operation-card p-2 rounded"
+            :class="{ disabled: op.isReadOnly === 1 }"
+            role="button"
+            :aria-pressed="op.checked === 1"
+            tabindex="0"
+            style="display: flex"
+          >
+            <!-- @click.stop="handleCardClick(record, op)" -->
+            <div
+              style="
+                display: flex;
+                justify-content: center;
+                flex-direction: column;
+              "
             >
-              {{ op.label }}
-            </a-radio>
-
-            <!-- 多选 -->
-            <a-checkbox
-              v-else
-              :checked="op.checked === 1"
-              @change="(e) => (op.inActived = e.target.checked ? 1 : 0)"
-              :disabled="op.isReadOnly === 1"
-            >
-              {{ op.label }}
-            </a-checkbox>
-          </div>
-
-          <!-- 金额 -->
-          <div class="mt-2">
-            <div class="text-xs text-gray-400 mb-1">费用（元）</div>
-            <a-input-number
-              v-model:value="op.cost"
-              class="w-full"
-              size="small"
-              :min="0"
-              :precision="2"
-              :disabled="op.isReadOnly === 1"
-            />
+              <a-checkbox
+                :checked="op.checked === 1"
+                @change="(checked) => onCheckChange(op, !op.checked)"
+                @click.stop
+                :aria-label="`选择工序 ${op.label}`"
+              >
+                {{ op.label }}
+              </a-checkbox>
+              <a-select
+                v-model:value="op.price"
+                :options="op.select"
+                :disabled="op.isReadOnly === 1 ? true : false"
+                :fieldNames="{
+                  label: 'operationDropDownName',
+                  value: 'price',
+                }"
+                size="small"
+                style="width: 100px; margin-top: 8px"
+              />
+            </div>
+            <div class="mt-2 ml-2">
+              <div class="text-xs text-gray-400 mb-1">费用（元）</div>
+              <a-input-number
+                :value="op.price"
+                class="w-full"
+                size="small"
+                :min="0"
+                :precision="2"
+                @change="(val) => onPriceChange(op, val)"
+                @click.stop
+                aria-label="工序费用"
+              />
+            </div>
           </div>
         </div>
-      </a-col>
-    </a-row>
+      </div>
+    </div>
     <a-empty
       v-if="!product.customProcesses?.length"
       description="暂无工艺信息，请点击右上角添加"
     />
 
     <!-- 总额统计 -->
-    <!-- <div
+    <div
       class="mt-6 flex justify-end items-center bg-blue-50 p-4 rounded-lg border border-blue-100"
     >
       <span class="font-bold mr-4 text-blue-800">工艺总成本小计:</span>
       <span class="text-xl font-bold text-red-500"
         >¥{{ product.totalProcessCost }}</span
       >
-    </div> -->
+    </div>
   </a-card>
 </template>
 
@@ -184,6 +197,38 @@ function onClick(op: any) {
     op.checked = op.checked === 1 ? 0 : 1;
   }
 }
+
+/* 用于防抖价格更新的定时器 map（按 op 唯一标识存） */
+const priceTimers = new Map<
+  string | number,
+  ReturnType<typeof setTimeout> | null
+>();
+/* checkbox 改变（checked 为 boolean） */
+function onCheckChange(op: any, checked: boolean) {
+  if (!op) return;
+  op.checked = checked ? 1 : 0;
+  // 如果需要在改变后触发业务逻辑或重新计算
+  // onSingleSelect(op);
+}
+
+/* 价格变更（带防抖）：
+   record 是父级行对象（包含 processes），op 是当前工序对象
+*/
+function onPriceChange(op: any, val: number) {
+  if (!op) return;
+  // 立即把值写入（保证 UI 与数据同步）
+  op.price = val === undefined || val === null ? 0 : Number(val);
+
+  // 防抖：短时间内只触发一次 calculateCost
+  const id = op.value ?? op.id ?? JSON.stringify(op);
+  const prevTimer = priceTimers.get(id);
+  if (prevTimer) clearTimeout(prevTimer as any);
+  const timer = setTimeout(() => {
+    priceTimers.delete(id);
+    // calculateCost(record);
+  }, 200); // 200ms debounce, 可调
+  priceTimers.set(id, timer);
+}
 </script>
 
 <style scoped>
@@ -229,5 +274,26 @@ function onClick(op: any) {
 
 :deep(.ant-input-number-prefix) {
   color: #1890ff; /* 前缀改为蓝色 */
+}
+
+.operation-card {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.operation-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-color: #e6f7ff;
+}
+.operation-card.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+/* 保证 checkbox 和输入在卡片内不触发卡片 click */
+.operation-card .ant-checkbox,
+.operation-card .ant-input-number {
+  display: block;
 }
 </style>

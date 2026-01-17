@@ -112,7 +112,7 @@
             <div
               v-for="op in record.processes"
               :key="op.value ?? op.id"
-              :span="3"
+              style="margin-right: 8px;margin-top: 8px;"
             >
               <!-- v-if="!op.isReadOnly" -->
               <div
@@ -272,7 +272,7 @@ const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName", width: 100 },
   { title: "参数项", key: "parameterField" },
-  { title: "单价", dataIndex: "purchasePrice", width: 120 },
+  // { title: "单价", dataIndex: "purchasePrice", width: 120 },
   { title: "成本(元)", dataIndex: "cost", width: 100, align: "right" },
   {
     title: "操作",

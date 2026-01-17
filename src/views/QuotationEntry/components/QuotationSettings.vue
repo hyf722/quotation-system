@@ -1,13 +1,13 @@
 <template>
   <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
-    <div class="flex justify-between items-center mb-4">
+    <!-- <div class="flex justify-between items-center mb-4">
       <h4 class="text-base font-medium text-neutral-800 flex items-center">
         <SafetyCertificateOutlined class="text-primary mr-2" />报价设置
       </h4>
-    </div>
+    </div> -->
     <a-form layout="vertical">
       <a-row :gutter="16">
-        <a-col :xs="24" :sm="12" :md="6">
+        <!-- <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="利润率(%)">
             <a-input-number
               v-model:value="product.profitRate"
@@ -68,7 +68,7 @@
               <template #suffix>%</template>
             </a-input>
           </a-form-item>
-        </a-col>
+        </a-col> -->
 
         <!-- <a-col :xs="24" :sm="12" :md="8">
           <a-form-item label="报价人员">
@@ -117,13 +117,13 @@
           <a-col :xs="12" :sm="6">
             <a-statistic
               title="报价金额"
-              :value="product.quoteAmount"
+              :value="product.suggestedQuote.toFixed(2)"
               :precision="2"
               prefix="¥"
               :value-style="{ color: '#3f8600' }"
             />
           </a-col>
-          <a-col :xs="12" :sm="6">
+          <!-- <a-col :xs="12" :sm="6">
             <a-statistic
               title="预计利润"
               :value="expectedProfit"
@@ -133,8 +133,8 @@
                 color: expectedProfit >= 0 ? '#3f8600' : '#cf1322',
               }"
             />
-          </a-col>
-          <a-col :xs="12" :sm="6">
+          </a-col> -->
+          <!-- <a-col :xs="12" :sm="6">
             <a-statistic
               title="利润率"
               :value="actualProfitRateNumber"
@@ -142,7 +142,7 @@
               suffix="%"
               :value-style="{ color: actualProfitColor }"
             />
-          </a-col>
+          </a-col> -->
         </a-row>
       </div>
     </a-form>

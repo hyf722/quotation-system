@@ -66,18 +66,19 @@ export function calcByParameterField(
     }
     return sum;
   }, 0) || 0;
-  console.log('processesCost',processesCost);
 const administrativeCost = (record as any).administrativeCost?.reduce((sum: number, admin: any) => {
     if (admin.isCalculatedBasedOnTheCostRate) {
       return sum + (Number(admin.defaultValue * processesCost) || 0);
     }
     return sum + (Number(admin.defaultValue) || 0);
   }, 0) || 0;
-  console.log('administrativeCost', administrativeCost);
+  console.log('administrativeCost', administrativeCost,processesCost);
   
   const priceWithExtras =formulaResult* price + processesCost + administrativeCost;
   // debugger
   const total = priceWithExtras *  digit;
+  console.log('total', total);
+  
   /* 6️⃣ 保留两位小数（财务场景建议） */
   return Number(total.toFixed(2));
 }

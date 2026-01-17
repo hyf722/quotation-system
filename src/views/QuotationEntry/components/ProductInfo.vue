@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-15 13:58:26
+ * @LastEditTime: 2026-01-17 08:39:39
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -186,12 +186,15 @@ function setUpdate(data: any) {
   operationField.value = data.product?.operationField || [];
   operationData.value = data.product?.data || [];
   store.setMaterials(data.bom, props.productIndex);
+  store.setProduct(data.product, props.productIndex);
+
   store.setRoutingOptions(data.product, props.productIndex, routingList.value);
 
-  store.setManagementCostList(
-    data.product?.administrativeExpenses,
-    props.productIndex
-  );
+  // store.setManagementCostList(
+  //   data.product?.administrativeExpenses,
+  //   props.productIndex,
+  //   product.routingId
+  // );
 }
 
 watch(
@@ -225,10 +228,8 @@ watch(
   (newVal) => {
     store.setProcesses(operationField.value, props.productIndex, newVal);
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
-    store.setBomProcesses(
-      props.productIndex,
-      product.routingId
-    );
+    store.setBomProcesses(props.productIndex, product.routingId);
+    store.setManagementCostList(props.productIndex, newVal);
   },
   { deep: true }
 );
@@ -255,9 +256,9 @@ const tempDataStore = userTempData();
 onMounted(async () => {
   await getMatFiltrationList();
   // 从临时数据中恢复已选产品信息
-  const tempProduct = tempDataStore.userTempData;
-  setUpdate(tempProduct);
-  console.log(tempProduct, "------------------4444444");
+  // const tempProduct = tempDataStore.userTempData;
+  // setUpdate(tempProduct);
+  // console.log(tempProduct, "------------------4444444");
 });
 </script>
 <style scoped>

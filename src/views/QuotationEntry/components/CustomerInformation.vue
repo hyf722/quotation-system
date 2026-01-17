@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-12 13:45:08
+ * @LastEditTime: 2026-01-16 17:14:43
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -36,12 +36,13 @@
               show-search
               allow-clear
               :options="[
-                { label: 'A类', value: 'A类' },
-                { label: 'B类', value: 'B类' },
-                { label: 'C类', value: 'C类' },
-                { label: 'D类', value: 'D类' },
-                { label: 'E类', value: 'E类' },
+                { label: 'A类', value: 12.5 },
+                { label: 'B类', value: 12 },
+                { label: 'C类', value: 112 },
+                { label: 'D类', value: 10.8 },
+                // { label: 'E类', value: 0.8 },
               ]"
+              @change="handleChangeCustomerClass"
             />
           </a-form-item>
         </a-col>
@@ -96,12 +97,15 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed,onMounted } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import dayjs from "dayjs";
 import { ControlOutlined } from "@ant-design/icons-vue";
-
+const props = defineProps({
+  productIndex: { type: Number, required: true },
+});
 const store = useQuotationStore();
+const product = store.products[props.productIndex];
 
 const quoteDate = computed({
   get: () => (store.quoteDate ? dayjs(store.quoteDate) : dayjs()),
@@ -119,4 +123,14 @@ const customerOptions = ref([
   { label: "客户C", value: "客户C" },
   { label: "客户D", value: "客户D" },
 ]);
+
+const handleChangeCustomerClass = (val) => {
+  console.log(val, "----37737373",product);
+  product.profitRate = val;
+};
+
+onMounted(() => {
+  console.log(store,'----store---');
+  store.customerCategory = 12.5
+});
 </script>

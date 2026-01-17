@@ -214,7 +214,6 @@ function calculateCost(params, price, method, formula) {
       ...params,
       price
    })
-   debugger
    return normalized
 
 }

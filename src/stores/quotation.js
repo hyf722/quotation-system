@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, reactive, computed } from 'vue'
 import dayjs from 'dayjs'
 import { calcByParameterField } from '@/utils/calcByParameterField.ts'
+import { log } from 'vxe-pc-ui'
 
 
 export const useQuotationStore = defineStore('quotation', () => {
@@ -28,6 +29,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          // ---- 材料 ----
          bom: ref([]),
          digit: ref(1),
+         product: ref({}),
 
 
 
@@ -46,8 +48,9 @@ export const useQuotationStore = defineStore('quotation', () => {
          otherCostType: ref('percent'),
 
          // ---- 报价设置 ----
-         profitRate: ref(15),
+         profitRate: ref(12.5),
          quoteAmount: ref(0),
+         customerCategory: ref(12.5),
 
          // ---- 计算 ----
          totalMaterialCost: computed(() =>
@@ -66,8 +69,18 @@ export const useQuotationStore = defineStore('quotation', () => {
                   custom += Number(item.cost) || 0;
                }
             });
+
+            const processesCost = processes?.reduce((sum, proc) => {
+               if (proc.checked) {
+                  return sum + (Number(proc.price) || 0);
+               }
+               return sum;
+            }, 0) || 0;
+            console.log(processesCost, '000000000-344', processes);
+
+
             const digit = product.digit.value
-            return custom * digit
+            return processesCost * digit
          }),
 
          subtotal: computed(() => {
@@ -137,7 +150,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          addCustomProcess(proc) {
             const newId = Math.max(...product.customProcesses.value.map(p => p.id), 0) + 1
-            product.customProcesses.value.push({ id: newId, ...proc })
+            product.customProcesses.value.push({ id: newId, ...proc, })
          },
 
          removeCustomProcess(id) {
@@ -239,10 +252,14 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].customProcesses = processes;
    }
    // 管理费用
-   function setManagementCostList(apiList, index) {
+   function setManagementCostList(index, routingId) {
+      console.log(products.value[index].product, '-----55534267---');
+      const product = products.value[index].product
+      // debugger
+      const administrativeExpenses = product.administrativeExpenses[routingId]
+      const apiList = administrativeExpenses || []
       if (!apiList || !Array.isArray(apiList)) return
       products.value[index].managementCost = apiList.map(item => {
-
          return {
             ...item,
             [item.key]: item.defaultValue,
@@ -253,6 +270,11 @@ export const useQuotationStore = defineStore('quotation', () => {
       if (!apiList || !Array.isArray(apiList)) return
 
       products.value[index].bom = apiList
+   }
+
+   function setProduct(product, index) {
+      if (!product) return
+      products.value[index].product = product
    }
 
    function setCustomProcesses(apiList, index) {
@@ -301,6 +323,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       setSpecialOptions,
       updateProcessesDefaultValue,
       setManagementCostList,
-      setBomProcesses
+      setBomProcesses,
+      setProduct,
    }
 })
