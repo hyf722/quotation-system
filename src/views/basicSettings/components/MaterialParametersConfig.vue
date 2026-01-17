@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-01-13 17:19:04
+ * @LastEditTime: 2026-01-14 16:09:50
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -221,15 +221,9 @@
                         style="width: 100%"
                       />
                       <div v-else>
-                        <a-select
-                          v-model:value="record.defaultValue"
-                          style="width: 100%"
-                          show-search
-                          size="small"
+                        <a @click="openDropdownMaintenance(record)"
+                          >维护下拉项</a
                         >
-                          <a-select-option :value="1">数字类型</a-select-option>
-                          <a-select-option :value="2">下拉类型</a-select-option>
-                        </a-select>
                       </div>
                     </a-form-item>
                   </template>
@@ -307,6 +301,12 @@
         />
       </a-col>
     </a-row>
+    <DropdownMaintenanceModel
+      v-model:visible="dropdownVisible"
+      :previewData="previewData"
+      :parameterId="parameterId"
+      @updateData="handleConfirm"
+    ></DropdownMaintenanceModel>
   </div>
 </template>
 
@@ -327,6 +327,8 @@ import {
   deleteParameterGroupApi,
 } from "@/api/quotation/index";
 
+import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
+
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
@@ -342,6 +344,7 @@ interface ParameterItem {
   isShowOnSalesQuotationPage?: boolean;
   isShowOnCostParameterPage?: boolean;
   fieldId?: string;
+  dropDown?: any[];
 }
 
 interface RoutingTemplate {
@@ -499,6 +502,7 @@ const saveRouting = async () => {
       options: param.options,
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
+      dropDown: param.dropDown,
     }));
     delete payload?.key;
     const res: any = await saveModelParameterGroupApi(payload);
@@ -767,6 +771,26 @@ const scrollToBottom = () => {
     if (!el) return;
     el.scrollTop = el.scrollHeight;
   });
+};
+
+const dropdownVisible = ref(false);
+const parameterId = ref(0);
+const previewData = ref([]);
+function openDropdownMaintenance(record: any) {
+  dropdownVisible.value = true;
+  parameterId.value = record.parameterId;
+  previewData.value = record.dropDown || [];
+}
+
+const handleConfirm = () => {
+  const targetParam = activeRouting.value.parameter.filter(
+    (p) => p.parameterId === parameterId.value
+  );
+  if (targetParam) {
+    targetParam[0].dropDown = previewData.value;
+  }
+  dropdownVisible.value = false;
+  saveRouting();
 };
 </script>
 

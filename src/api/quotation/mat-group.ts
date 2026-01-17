@@ -35,20 +35,20 @@ export function deleteMatGroupApi(params: any) {
 }
 
 /** 材料组树 */
-export function getMatGroupTreeApi(data: any) {
+export function getMatGroupTreeApi(params: any) {
   return request({
     url: "/quotation/base/matGroup/MatGroupTree.do",
     method: "get",
-    data,
+    params,
   });
 }
 
 /** 材料过滤列表 */
-export function getMatFiltrationListApi(data: any) {
+export function getMatFiltrationListApi(params: any) {
   return request({
     url: "/quotation/base/matGroup/MatFiltrationList.do",
     method: "get",
-    data,
+    params,
   });
 }
 

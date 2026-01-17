@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, reactive, computed } from 'vue'
 import dayjs from 'dayjs'
 import { calcByParameterField } from '@/utils/calcByParameterField.ts'
-
+import { computedBomProcessesRowPrice } from '@/utils/computedBomProcessesRowPrice.ts'
 
 export const useQuotationStore = defineStore('quotation', () => {
    const cltName = ref('')
@@ -28,6 +28,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          // ---- 材料 ----
          bom: ref([]),
          digit: ref(1),
+         product: ref({}),
 
 
 
@@ -46,8 +47,9 @@ export const useQuotationStore = defineStore('quotation', () => {
          otherCostType: ref('percent'),
 
          // ---- 报价设置 ----
-         profitRate: ref(15),
+         profitRate: ref(12.5),
          quoteAmount: ref(0),
+         customerCategory: ref(12.5),
 
          // ---- 计算 ----
          totalMaterialCost: computed(() =>
@@ -66,8 +68,16 @@ export const useQuotationStore = defineStore('quotation', () => {
                   custom += Number(item.cost) || 0;
                }
             });
+
+            const processesCost = processes?.reduce((sum, proc) => {
+               if (proc.checked) {
+                  return sum + (Number(proc.price) || 0);
+               }
+               return sum;
+            }, 0) || 0;
+            console.log(processesCost, '000000000-344', processes);
             const digit = product.digit.value
-            return custom * digit
+            return processesCost * digit
          }),
 
          subtotal: computed(() => {
@@ -108,9 +118,8 @@ export const useQuotationStore = defineStore('quotation', () => {
             (1 + product.profitRate.value / 100)
          ),
 
-         // ---- 方法（保持你的原有逻辑）----
          materialCost(record) {
-            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.digit.value)
+            const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.digit.value, record)
             return result
          },
 
@@ -138,7 +147,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          addCustomProcess(proc) {
             const newId = Math.max(...product.customProcesses.value.map(p => p.id), 0) + 1
-            product.customProcesses.value.push({ id: newId, ...proc })
+            product.customProcesses.value.push({ id: newId, ...proc, })
          },
 
          removeCustomProcess(id) {
@@ -172,8 +181,7 @@ export const useQuotationStore = defineStore('quotation', () => {
    // 工艺列表
    function setRoutingOptions(product, index, routingList) {
       if (!product || !Array.isArray(product.routingId)) return;
-
-      const routingOptions = routingList.filter(r =>
+      const routingOptions = routingList?.filter(r =>
          product.routingId.includes(r.value)
       );
       products.value[index].routingOptions = routingOptions;
@@ -181,8 +189,8 @@ export const useQuotationStore = defineStore('quotation', () => {
    // 规格列表
    function setSpecialOptions(operationData, index, routingId) {
       if (!operationData) return;
-      const operationList = operationData[routingId]
-      const specialOptions = operationList.map(r => {
+      const operationList = operationData[routingId] || [];
+      const specialOptions = operationList?.map(r => {
          return { ...r, special: r.special, value: r.special }
       }
       );
@@ -192,44 +200,68 @@ export const useQuotationStore = defineStore('quotation', () => {
    // 更新工序默认值
    function updateProcessesDefaultValue(row, index) {
       const digit = Number(products.value[index].digit) || 1
-      console.log(row, '0003--3');
-
       const processes = products.value[index].customProcesses
       products.value[index].customProcesses = processes.map(proc => {
          const value = Number(row[proc.value]) * digit
-         console.log(value, '0003--3',row[proc.value],digit);
-         return { ...proc, cost: value}
+         return { ...proc, cost: value }
       })
+   }
+
+   async function setBomProcesses(index, routingId) {
+      const bom = products.value[index].bom;
+
+      if (!bom) return;
+
+      // 等待所有异步操作完成
+      const bomTemp = await Promise.all(
+         bom.map(async (item) => {
+            if (!item.operationField) return item;
+            const operationField = item.operationField[routingId] || [];
+            const parameterField = item.parameterField || [];
+            const process = [];
+
+            // 遍历每个工序，等待计算结果
+            for (const proc of operationField) {
+               const row = await computedBomProcessesRowPrice(proc, parameterField);
+               // 合并 row 和 checked
+               process.push({ ...row, checked: proc.isReadOnly });
+            }
+
+            // 获取行政费用
+            const administrativeCost = item.administrativeExpenses[routingId] || [];
+            item.id = Math.random().toString(36).substring(2); // 为每个 item 生成唯一 id
+
+            return { ...item, processes: process || [], administrativeCost: administrativeCost || [] };
+         })
+      );
+      products.value[index].bom = bomTemp;
    }
 
    // 工序列表
    function setProcesses(operationField, index, routingId) {
       if (!operationField) return
-      const processes = operationField[routingId];
-      let firstSingleFound = false;
+      const processes = operationField[routingId] || [];
+      const parameterField = products.value[index].product?.parameterField || [];
 
-      processes.forEach(proc => {
+      processes.forEach(async (proc) => {
          proc.cost = proc.defaultValue || 0;
-         if (proc.isUserInterface === 1) {
-            if (!firstSingleFound) {
-               proc.checked = 1;      // 选中第一个单选
-               firstSingleFound = true;
-            } else {
-               proc.checked = 0;      // 其他单选项取消选中
-            }
-         } else {
-            proc.checked = 1;      // 其他复选选项全部选中
-         }
+         const row = await computedBomProcessesRowPrice(proc, parameterField);
+         row.checked = proc.isReadOnly  
+         proc = { ...row }
       });
 
-
+   
       products.value[index].customProcesses = processes;
    }
    // 管理费用
-   function setManagementCostList(apiList, index) {
+   function setManagementCostList(index, routingId) {
+      console.log(products.value[index].product, '-----55534267---');
+      const product = products.value[index].product
+      // debugger
+      const administrativeExpenses = product.administrativeExpenses[routingId]
+      const apiList = administrativeExpenses || []
       if (!apiList || !Array.isArray(apiList)) return
       products.value[index].managementCost = apiList.map(item => {
-
          return {
             ...item,
             [item.key]: item.defaultValue,
@@ -240,6 +272,11 @@ export const useQuotationStore = defineStore('quotation', () => {
       if (!apiList || !Array.isArray(apiList)) return
 
       products.value[index].bom = apiList
+   }
+
+   function setProduct(product, index) {
+      if (!product) return
+      products.value[index].product = product
    }
 
    function setCustomProcesses(apiList, index) {
@@ -288,5 +325,8 @@ export const useQuotationStore = defineStore('quotation', () => {
       setSpecialOptions,
       updateProcessesDefaultValue,
       setManagementCostList,
+      setBomProcesses,
+      setProduct,
+      computedBomProcessesRowPrice
    }
 })

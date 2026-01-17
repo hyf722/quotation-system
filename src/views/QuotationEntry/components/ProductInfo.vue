@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-14 09:49:38
+ * @LastEditTime: 2026-01-17 08:39:39
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -47,7 +47,7 @@
             />
           </a-form-item>
         </a-col>
-
+        <!-- 
         <a-col :span="6">
           <a-form-item label="规格" required>
             <a-select
@@ -58,31 +58,30 @@
               :options="product.specialOptions"
             />
           </a-form-item>
-        </a-col>
+        </a-col> -->
         <!-- <a-col :span="6"></a-col> -->
         <a-col :span="6">
           <a-form-item label="数量" required>
-            <a-input-number
-              :min="0"
-              :step="1"
-              :precision="0"
-              v-model:value="product.digit"
-              placeholder="数量"
-            />
+            <a-input-group compact>
+              <a-input-number
+                :min="0"
+                :step="1"
+                :precision="0"
+                v-model:value="product.digit"
+                placeholder="数量"
+                style="width: 100px"
+              />
+              <!-- <a-select
+                v-model:value="product.uom"
+                placeholder="请选择"
+                :options="matBaseUomOptionsList"
+                show-search
+                style="width: 120px"
+              /> -->
+            </a-input-group>
           </a-form-item>
         </a-col>
         <!-- <a-col :span="6">
-          <a-form-item label="单位" required>
-            <a-select
-              v-model:value="product.uom"
-              placeholder="请选择"
-              :options="matBaseUomOptionsList"
-              show-search
-              disabled
-            />
-          </a-form-item>
-        </a-col>
-        <a-col :span="6">
           <a-form-item label="基本单位" required>
             <a-select
               v-model:value="product.baseUom"
@@ -165,9 +164,10 @@ const getMatFiltrationList = async () => {
 // }
 
 /* 选中型号 → 自动回填名称 */
-const onSelectChange = (value, selectedOptions: any) => {
-  const matCode = selectedOptions[selectedOptions.length - 1].value;
-  product.productName = selectedOptions[selectedOptions.length - 1].name;
+const onSelectChange = (value: any, selectedOptions: any) => {
+  if (!selectedOptions) return;
+  const matCode = selectedOptions[selectedOptions?.length - 1].value;
+  product.productName = selectedOptions[selectedOptions?.length - 1].label;
   getRead(matCode);
 };
 
@@ -182,13 +182,17 @@ const getRead = async (matCode: any) => {
 
 function setUpdate(data: any) {
   operationField.value = data.product?.operationField || [];
-  operationData.value = data.product?.operationData || [];
+  operationData.value = data.product?.data || [];
   store.setMaterials(data.bom, props.productIndex);
+  store.setProduct(data.product, props.productIndex);
+
   store.setRoutingOptions(data.product, props.productIndex, routingList.value);
-  store.setManagementCostList(
-    data.product?.administrativeExpenses,
-    props.productIndex
-  );
+
+  // store.setManagementCostList(
+  //   data.product?.administrativeExpenses,
+  //   props.productIndex,
+  //   product.routingId
+  // );
 }
 
 watch(
@@ -212,7 +216,7 @@ watch(
 watch(
   () => product.specialOptions,
   (newVal) => {
-    product.special = newVal[0].value;
+    product.special = newVal[0]?.value;
   },
   { deep: true }
 );
@@ -222,6 +226,8 @@ watch(
   (newVal) => {
     store.setProcesses(operationField.value, props.productIndex, newVal);
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
+    store.setBomProcesses(props.productIndex, product.routingId);
+    store.setManagementCostList(props.productIndex, newVal);
   },
   { deep: true }
 );
@@ -242,8 +248,40 @@ watch(
 //       option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
 //   );
 // };
+import { userTempData } from "@/stores/tempData";
+const tempDataStore = userTempData();
 
 onMounted(async () => {
   await getMatFiltrationList();
+  // 从临时数据中恢复已选产品信息
+  // const tempProduct = tempDataStore.userTempData;
+  // setUpdate(tempProduct);
+  // console.log(tempProduct, "------------------4444444");
 });
 </script>
+<style scoped>
+.site-input-group-wrapper .site-input-split {
+  background-color: #fff;
+}
+
+.site-input-group-wrapper .site-input-right {
+  border-left-width: 0;
+}
+
+.site-input-group-wrapper .site-input-right:hover,
+.site-input-group-wrapper .site-input-right:focus {
+  border-left-width: 1px;
+}
+
+.site-input-group-wrapper .ant-input-rtl.site-input-right {
+  border-right-width: 0;
+}
+
+.site-input-group-wrapper .ant-input-rtl.site-input-right:hover,
+.site-input-group-wrapper .ant-input-rtl.site-input-right:focus {
+  border-right-width: 1px;
+}
+[data-theme="dark"] .site-input-group-wrapper .site-input-split {
+  background-color: transparent;
+}
+</style>
