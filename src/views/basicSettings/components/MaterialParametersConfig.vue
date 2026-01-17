@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-01-14 16:09:50
+ * @LastEditTime: 2026-01-17 16:30:20
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -164,6 +164,17 @@
               >
                 <template #bodyCell="{ column, record, index }">
                   <!-- 参数名称 -->
+                  <template v-if="column.key === 'sortBy'">
+                    <a-input-number
+                      v-model:value="record.sortBy"
+                      :min="0"
+                      :step="10"
+                      :precision="0"
+                      placeholder="排序值"
+                      size="small"
+                      @blur="() => fixSort(record)"
+                    />
+                  </template>
                   <template v-if="column.key === 'parameterId'">
                     <a-select
                       v-model:value="record.parameterId"
@@ -328,6 +339,7 @@ import {
 } from "@/api/quotation/index";
 
 import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
+import { fixSort } from "@/utils/fixSort";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -377,6 +389,7 @@ const filteredRoutings = computed(() =>
 const scrollHeight = computed(() => innerHeight.value - 320);
 
 const paramColumns = [
+  { title: "排序", key: "sortBy", width: "80px" },
   { title: "参数名称", key: "parameterId", width: "15%" },
   // { title: "数据库字段名", key: "fieldId", width: "15%" },
   { title: "输入类型", key: "dataType", width: "10%" },
@@ -445,6 +458,8 @@ const addRouting = () => {
 // 新增参数项
 const addParam = () => {
   if (!activeRouting.value) return;
+  const length = activeRouting.value.parameter.length - 1;
+  const sortBy = activeRouting.value.parameter[length]?.sortBy + 10 || 10;
   activeRouting.value.parameter.push({
     parameterId: getFilteredOptions(0).find((f) => !f.disabled)?.value,
     dataType: "数字类型",
@@ -453,6 +468,7 @@ const addParam = () => {
     isShowOnSalesQuotationPage: false,
     isShowOnCostParameterPage: false,
     fieldId: getFieldOptions(0).find((f) => !f.disabled)?.value,
+    sortBy: sortBy,
   });
 };
 
@@ -503,6 +519,7 @@ const saveRouting = async () => {
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
       dropDown: param.dropDown,
+      sortBy: param.sortBy || 10,
     }));
     delete payload?.key;
     const res: any = await saveModelParameterGroupApi(payload);

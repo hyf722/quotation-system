@@ -228,7 +228,7 @@ export const useQuotationStore = defineStore('quotation', () => {
             }
 
             // 获取行政费用
-            const administrativeCost = item.administrativeExpenses[routingId] || [];
+            const administrativeCost = item.administrativeExpenses[item.routingId] || [];
             item.id = Math.random().toString(36).substring(2); // 为每个 item 生成唯一 id
 
             return { ...item, processes: process || [], administrativeCost: administrativeCost || [] };

@@ -43,14 +43,14 @@
             <div
               v-for="item in record.parameterField"
               :key="item.value"
-              style="width: 140px"
+              style="width: 160px"
             >
               <div style="display: flex; align-items: center">
                 <a-input-group compact>
                   <!-- 输入框部分 -->
                   <a-input
                     v-model:value="item.label"
-                    style="width: 60px"
+                    style="width: 80px"
                     disabled
                   />
 

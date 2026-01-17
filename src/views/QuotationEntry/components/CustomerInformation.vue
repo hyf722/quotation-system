@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-16 17:14:43
+ * @LastEditTime: 2026-01-17 16:52:47
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -38,7 +38,7 @@
               :options="[
                 { label: 'A类', value: 12.5 },
                 { label: 'B类', value: 12 },
-                { label: 'C类', value: 112 },
+                { label: 'C类', value: 11.2 },
                 { label: 'D类', value: 10.8 },
                 // { label: 'E类', value: 0.8 },
               ]"

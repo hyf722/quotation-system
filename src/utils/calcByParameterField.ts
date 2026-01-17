@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-09 18:18:35
- * @LastEditTime: 2026-01-17 10:04:11
+ * @LastEditTime: 2026-01-17 17:34:35
  * @FilePath: \quotation-system\src\utils\calcByParameterField.ts
  */
 
@@ -66,9 +66,11 @@ export function calcByParameterField(
     }
     return sum;
   }, 0) || 0;
+
+const totalCost = formulaResult * price + processesCost;
 const administrativeCost = (record as any).administrativeCost?.reduce((sum: number, admin: any) => {
     if (admin.isCalculatedBasedOnTheCostRate) {
-      return sum + (Number(admin.defaultValue * processesCost) || 0);
+      return sum + (Number(admin.defaultValue * totalCost) || 0);
     }
     return sum + (Number(admin.defaultValue) || 0);
   }, 0) || 0;
@@ -77,7 +79,16 @@ const administrativeCost = (record as any).administrativeCost?.reduce((sum: numb
   const priceWithExtras = formulaResult * price + processesCost + administrativeCost;
   // debugger
   const total = priceWithExtras *  digit;
-  console.log('total', total);
+  console.log('单价',price);
+  console.log('总', total);
+  console.log('计算公式:', expression);
+  console.log('公式结果',formulaResult);
+  console.log('价格加附加费用',priceWithExtras);
+  console.log('加工序费用',processesCost);
+  console.log('管理费用',administrativeCost);
+  
+  
+  
   
   /* 6️⃣ 保留两位小数（财务场景建议） */
   return Number(total.toFixed(2));
