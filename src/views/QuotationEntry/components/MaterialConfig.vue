@@ -28,7 +28,7 @@
         <template v-else-if="column.key === 'matName'">
           <a-cascader
             v-model:value="record.matName"
-            :options="product.materialTypes"
+            :options="productModelOptions"
             expand-trigger="hover"
             :show-search="{ filter }"
             placeholder="请输入材料"
@@ -364,9 +364,7 @@ const calculateCost = (record: any) => {
   }
 };
 
-
 const selectCalculateCost = (record: any) => {
-  console.log(record.processes, "---------------3252552-333---ddddddddd--");
   record?.processes.forEach(async (item: any) => {
     if (item.operationType === 2) {
       item.price =
@@ -463,6 +461,19 @@ function onPriceChange(record: any, op: any, val: number) {
   }, 200); // 200ms debounce, 可调
   priceTimers.set(id, timer);
 }
+
+import { getMatFiltrationListApi } from "@/api/quotation/index";
+import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
+const productModelOptions = ref<any[]>([]);
+
+const getMatFiltrationList = async () => {
+  const res = await getMatFiltrationListApi({ actionType: 1 });
+  productModelOptions.value = adaptToCascaderOptions(res.list);
+};
+
+onMounted(async () => {
+  await getMatFiltrationList();
+});
 </script>
 
 <style scoped>

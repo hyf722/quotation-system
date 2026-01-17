@@ -207,10 +207,6 @@ export const useQuotationStore = defineStore('quotation', () => {
       })
    }
 
-
-
-
-
    async function setBomProcesses(index, routingId) {
       const bom = products.value[index].bom;
 
@@ -219,10 +215,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       // 等待所有异步操作完成
       const bomTemp = await Promise.all(
          bom.map(async (item) => {
-            console.log(item,'-------uyrt--------');
-            
             if (!item.operationField) return item;
-
             const operationField = item.operationField[routingId] || [];
             const parameterField = item.parameterField || [];
             const process = [];
@@ -241,8 +234,6 @@ export const useQuotationStore = defineStore('quotation', () => {
             return { ...item, processes: process || [], administrativeCost: administrativeCost || [] };
          })
       );
-
-      console.log(bomTemp);
       products.value[index].bom = bomTemp;
    }
 
@@ -250,23 +241,16 @@ export const useQuotationStore = defineStore('quotation', () => {
    function setProcesses(operationField, index, routingId) {
       if (!operationField) return
       const processes = operationField[routingId] || [];
-      let firstSingleFound = false;
+      const parameterField = products.value[index].product?.parameterField || [];
 
-      processes.forEach(proc => {
+      processes.forEach(async (proc) => {
          proc.cost = proc.defaultValue || 0;
-         if (proc.isUserInterface === 1) {
-            if (!firstSingleFound) {
-               proc.checked = 1;      // 选中第一个单选
-               firstSingleFound = true;
-            } else {
-               proc.checked = 0;      // 其他单选项取消选中
-            }
-         } else {
-            proc.checked = 1;      // 其他复选选项全部选中
-         }
+         const row = await computedBomProcessesRowPrice(proc, parameterField);
+         row.checked = proc.isReadOnly  
+         proc = { ...row }
       });
 
-
+   
       products.value[index].customProcesses = processes;
    }
    // 管理费用

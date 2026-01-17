@@ -176,8 +176,6 @@ const operationData = ref<any[]>([]);
 const listData = ref<any>({});
 const getRead = async (matCode: any) => {
   const res = await getCostBaseApi({ matCode: matCode });
-  console.log(res.list, "------------------4444444");
-
   listData.value = res.list;
   setUpdate(listData.value);
 };
