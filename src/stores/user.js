@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { getCookie } from '@/utils/cookies';
 
 /**
  * 用户状态管理
@@ -7,9 +8,10 @@ import { ref, computed } from 'vue'
 export const useUserStore = defineStore('user', () => {
    // 状态
    const userInfo = ref({
-      id: '',
-      username: '',
-      realName: '',
+      id: getCookie('userCode'),
+      username: getCookie('userName'),
+      realName: getCookie('userName'),
+      dbStr: getCookie('dbstr'),
       avatar: '',
       email: '',
       phone: '',
@@ -46,17 +48,18 @@ export const useUserStore = defineStore('user', () => {
          // const response = await loginAPI(credentials)
 
          // 模拟数据
-         const mockUser = {
-            id: '1',
-            username: credentials.username,
-            realName: '张三',
-            avatar: '',
-            email: 'zhangsan@xinglei.com',
-            phone: '13800138000',
-            role: 'admin',
-            department: '销售部',
-            companyName: '兴磊金属制品有限公司'
-         }
+         const mockUser = userInfo.value
+         // {
+         //    id: '1',
+         //    username: credentials.username,
+         //    realName: '张三',
+         //    avatar: '',
+         //    email: 'zhangsan@xinglei.com',
+         //    phone: '13800138000',
+         //    role: 'admin',
+         //    department: '销售部',
+         //    companyName: '兴磊金属制品有限公司'
+         // }
 
          const mockToken = 'mock-jwt-token-' + Date.now()
 
