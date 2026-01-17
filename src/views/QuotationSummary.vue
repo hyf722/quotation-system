@@ -1,12 +1,13 @@
 <template>
-  <div class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 flex justify-center">
+  <div class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 print:block flex justify-center">
     <div v-if="loading" class="flex w-full items-center justify-center">
       <a-spin size="large" tip="加载数据中..." />
     </div>
     <a-card
       v-else
       :bordered="false"
-      class="mx-auto max-w-[1600px] print:shadow-none print:[&_.ant-card-extra]:hidden"
+      class="mx-auto max-w-[1600px] print:max-w-full print:w-full print:shadow-none print:[&_.ant-card-extra]:hidden"
+      :bodyStyle="{ padding: '20px 0' }"
     >
       <template #extra>
         <a-space>
@@ -25,13 +26,13 @@
         <span class="text-lg font-semibold">报价单预览汇总</span>
       </template>
 
-      <div class="bg-white p-5" ref="printContent">
+      <div class="bg-white p-5 print:p-0" ref="printContent">
         <!-- 报价单头部 -->
         <div class="mb-8 text-center">
           <h2 class="mb-6 text-2xl font-bold text-primary">
             兴磊金属拉手报价单
           </h2>
-          <div class="flex flex-wrap justify-between gap-4 px-10 text-left">
+          <div class="flex flex-wrap justify-between gap-4 px-10 print:px-2 text-left">
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">客户名称:</span>
               <span class="font-medium text-gray-800">{{
@@ -76,7 +77,7 @@
             :pagination="false"
             size="small"
             bordered
-            :scroll="{ y: 300 }"
+            :scroll="tableScroll"
             row-key="rowId"
           >
 <!--            <template #footer>-->
@@ -120,17 +121,17 @@
             >
               备注
             </h3>
-            <div class="flex flex-wrap justify-between gap-4 px-10 text-left">
-              <div class="flex w-[45%] text-sm">
+            <div class="flex flex-wrap justify-between gap-4 px-10 text-left print:px-2">
+              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800">（1）本报价单有效期30天，供货期按实际下单为准</span>
               </div>
-              <div class="flex w-[45%] text-sm">
+              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800">（2）交货地址：{{ totalData.address || "-" }}</span>
               </div>
-              <div class="flex w-[45%] text-sm">
+              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800">（3）交货方式：物流代发送货上门，贵公司承担运输费用</span>
               </div>
-              <div class="flex w-[45%] text-sm">
+              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800">（4）付款方式：现金</span>
               </div>
               <div class="flex w-full text-sm">
@@ -148,7 +149,7 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref} from "vue";
+import {computed, onMounted, ref, nextTick} from "vue";
 import { useRouter } from "vue-router";
 import { message } from "ant-design-vue";
 import { PrinterOutlined, DownloadOutlined } from "@ant-design/icons-vue";
@@ -157,6 +158,8 @@ import {
 } from "@/api/quotation/index";
 import { digitUppercase } from '@/utils/digitUppercase';
 const router = useRouter();
+
+const tableScroll = ref({ y: 300 });
 
 const materialColumns = [
   { title: "项目", dataIndex: "name", key: "name" },
@@ -223,8 +226,13 @@ const getMaterialData = (product) => {
 
 
 
-const handlePrint = () => {
+const handlePrint = async () => {
+  // 打印前去掉 scroll 属性，让表格自然铺开，避免表头表体分离导致错位
+  tableScroll.value = null;
+  await nextTick();
   window.print();
+  // 打印后恢复
+  tableScroll.value = { y: 300 };
 };
 
 const handleExport = () => {
@@ -232,5 +240,23 @@ const handleExport = () => {
 };
 </script>
 <style scoped>
+@media print {
+  @page {
+    margin: 5mm;
+    size: auto;
+  }
+  
+  :deep(.ant-table-placeholder) {
+    display: none;
+  }
 
+  :deep(.ant-table) {
+    font-size: 10px !important;
+  }
+  
+  :deep(.ant-table-thead > tr > th),
+  :deep(.ant-table-tbody > tr > td) {
+    padding: 4px 2px !important;
+  }
+}
 </style>
