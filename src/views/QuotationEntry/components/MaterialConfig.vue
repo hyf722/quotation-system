@@ -67,11 +67,14 @@
 
                   <template v-else-if="item.dataType === '下拉类型'">
                     <a-select
-                      v-model:value="item[item.value]"
+                      v-model:value="item.dropDownId"
                       :options="item.dropDown"
                       :disabled="item.isReadOnly === 1 ? true : false"
-                      :fieldNames="{ label: 'dropDownName', value: 'price' }"
-                      @change="() => calculateCost(record)"
+                      :fieldNames="{
+                        label: 'dropDownName',
+                        value: 'dropDownId',
+                      }"
+                      @change="(value) => calculateCostSelect(record)"
                       style="width: 80px"
                     />
                   </template>
@@ -112,7 +115,7 @@
             <div
               v-for="op in record.processes"
               :key="op.value ?? op.id"
-              style="margin-right: 8px;margin-top: 8px;"
+              style="margin-right: 8px; margin-top: 8px"
             >
               <!-- v-if="!op.isReadOnly" -->
               <div
@@ -142,15 +145,17 @@
                     {{ op.label }}
                   </a-checkbox>
                   <a-select
-                    v-model:value="op.price"
+                    v-if="op.operationType === 2"
+                    v-model:value="op.operationDropDownId"
                     :options="op.select"
                     :disabled="op.isReadOnly === 1 ? true : false"
                     :fieldNames="{
                       label: 'operationDropDownName',
-                      value: 'price',
+                      value: 'operationDropDownId',
                     }"
                     size="small"
                     style="width: 100px; margin-top: 8px"
+                    @change="() => selectCalculateCost(record)"
                   />
                 </div>
                 <div class="mt-2 ml-2">
@@ -255,6 +260,20 @@ watch(
   { immediate: true, deep: true }
 );
 
+watch(
+  () => product.value?.digit,
+  (val) => {
+    const list = product.value?.bom || [];
+    list.forEach((record: any) => {
+      const cost = (product.value as any).materialCost
+        ? (product.value as any).materialCost(record)
+        : calculateMaterialCost(record);
+      record.cost = cost;
+    });
+  },
+  { immediate: true, deep: true }
+);
+
 // Handler to keep expandedRowKeys in sync if user interacts (optional)
 function onExpand(expanded: boolean, record: any) {
   const key = String(record.key ?? record.id ?? "");
@@ -325,7 +344,19 @@ const handleDeleteMaterial = (id: any) => {
     },
   });
 };
-
+const calculateCostSelect = (record: any) => {
+  record?.parameterField.forEach((item: any) => {
+    if (item.dataType === "下拉类型") {
+      item[item.value] =
+        item.dropDown.find((drop: any) => drop.dropDownId === item.dropDownId)
+          ?.price || 0;
+    }
+  });
+  record.cost = calculateMaterialCost(record);
+  if (product.value?.updateMaterial) {
+    product.value.updateMaterial(record.id, { cost: record.cost });
+  }
+};
 const calculateCost = (record: any) => {
   record.cost = calculateMaterialCost(record);
   if (product.value?.updateMaterial) {
@@ -333,10 +364,21 @@ const calculateCost = (record: any) => {
   }
 };
 
+
 const selectCalculateCost = (record: any) => {
+  console.log(record.processes, "---------------3252552-333---ddddddddd--");
+  record?.processes.forEach(async (item: any) => {
+    if (item.operationType === 2) {
+      item.price =
+        item.select.find(
+          (drop: any) => drop.operationDropDownId === item.operationDropDownId
+        )?.price || 0;
+    }
+  });
   record.cost = calculateMaterialCost(record);
+
   if (product.value?.updateMaterial) {
-    product.value.updateMaterial(record.id, { cost: record.cost });
+    product.value.updateMaterial(record.id, record);
   }
 };
 
@@ -357,9 +399,6 @@ const filter = (inputValue: string, path: any[]) => {
       option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
   );
 };
-
-import type { CheckboxChangeEvent } from "ant-design-vue/es/checkbox";
-import { min } from "lodash";
 
 interface Operation {
   value: string | number;

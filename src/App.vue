@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:48:03
- * @LastEditTime: 2026-01-13 17:12:30
+ * @LastEditTime: 2026-01-17 10:29:02
  * @FilePath: \quotation-system\src\App.vue
 -->
 <template>
@@ -36,6 +36,7 @@ const getSelect = () => {
     .catch((err) => {
       console.error("Failed to fetch material base UOM options:", err);
     });
+    
 };
 
 onMounted(() => {

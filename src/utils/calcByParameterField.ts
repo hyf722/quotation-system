@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-09 18:18:35
- * @LastEditTime: 2026-01-16 00:07:56
+ * @LastEditTime: 2026-01-17 10:04:11
  * @FilePath: \quotation-system\src\utils\calcByParameterField.ts
  */
 
@@ -74,7 +74,7 @@ const administrativeCost = (record as any).administrativeCost?.reduce((sum: numb
   }, 0) || 0;
   console.log('administrativeCost', administrativeCost,processesCost);
   
-  const priceWithExtras =formulaResult* price + processesCost + administrativeCost;
+  const priceWithExtras = formulaResult * price + processesCost + administrativeCost;
   // debugger
   const total = priceWithExtras *  digit;
   console.log('total', total);

@@ -38,7 +38,7 @@
                 justify-content: center;
                 flex-direction: column;
               "
-            >
+            > 
               <a-checkbox
                 :checked="op.checked === 1"
                 @change="(checked) => onCheckChange(op, !op.checked)"
@@ -47,7 +47,9 @@
               >
                 {{ op.label }}
               </a-checkbox>
+       
               <a-select
+                v-if="op.operationType === 2"
                 v-model:value="op.price"
                 :options="op.select"
                 :disabled="op.isReadOnly === 1 ? true : false"

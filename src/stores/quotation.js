@@ -2,8 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, reactive, computed } from 'vue'
 import dayjs from 'dayjs'
 import { calcByParameterField } from '@/utils/calcByParameterField.ts'
-import { log } from 'vxe-pc-ui'
-
+import { computedBomProcessesRowPrice } from '@/utils/computedBomProcessesRowPrice.ts'
 
 export const useQuotationStore = defineStore('quotation', () => {
    const cltName = ref('')
@@ -77,8 +76,6 @@ export const useQuotationStore = defineStore('quotation', () => {
                return sum;
             }, 0) || 0;
             console.log(processesCost, '000000000-344', processes);
-
-
             const digit = product.digit.value
             return processesCost * digit
          }),
@@ -211,23 +208,44 @@ export const useQuotationStore = defineStore('quotation', () => {
    }
 
 
-   function setBomProcesses(index, routingId) {
-      const bom = products.value[index].bom
 
-      if (!bom) return
-      const bomTemp = bom.map((item, index) => {
-         if (!item.operationField) return
-         const operationField = item?.operationField[routingId] || [];
-         const process = operationField.map((proc, index) => {
-            return { ...proc, checked: proc.isReadOnly }
+
+
+   async function setBomProcesses(index, routingId) {
+      const bom = products.value[index].bom;
+
+      if (!bom) return;
+
+      // 等待所有异步操作完成
+      const bomTemp = await Promise.all(
+         bom.map(async (item) => {
+            console.log(item,'-------uyrt--------');
+            
+            if (!item.operationField) return item;
+
+            const operationField = item.operationField[routingId] || [];
+            const parameterField = item.parameterField || [];
+            const process = [];
+
+            // 遍历每个工序，等待计算结果
+            for (const proc of operationField) {
+               const row = await computedBomProcessesRowPrice(proc, parameterField);
+               // 合并 row 和 checked
+               process.push({ ...row, checked: proc.isReadOnly });
+            }
+
+            // 获取行政费用
+            const administrativeCost = item.administrativeExpenses[routingId] || [];
+            item.id = Math.random().toString(36).substring(2); // 为每个 item 生成唯一 id
+
+            return { ...item, processes: process || [], administrativeCost: administrativeCost || [] };
          })
-         const administrativeCost = item?.administrativeExpenses[routingId] || [];
-         item.id = Math.random().toString(36).substring(2)
-         return { ...item, processes: process || [], administrativeCost: administrativeCost || [] }
-      })
+      );
+
       console.log(bomTemp);
-      products.value[index].bom = bomTemp
+      products.value[index].bom = bomTemp;
    }
+
    // 工序列表
    function setProcesses(operationField, index, routingId) {
       if (!operationField) return
@@ -325,5 +343,6 @@ export const useQuotationStore = defineStore('quotation', () => {
       setManagementCostList,
       setBomProcesses,
       setProduct,
+      computedBomProcessesRowPrice
    }
 })
