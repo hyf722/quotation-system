@@ -115,10 +115,7 @@
             </a-col>
 
             <a-col :span="4">
-              <a-form-item
-                label="规格"
-                name="special"
-              >
+              <a-form-item label="规格" name="special">
                 <a-input
                   v-model:value="matForm.special"
                   :disabled="typeMat === 'view' ? true : false"
@@ -712,7 +709,10 @@ watch(
   () => matForm.value.parameterGroupId,
   (newVal) => {
     if (newVal) {
-      getParameterGroupApi({ parameterGroupId: newVal }).then((res: any) => {
+      getParameterGroupApi({
+        parameterGroupId: newVal,
+        matCode: matForm.value.matCode,
+      }).then((res: any) => {
         parameter.value =
           res.list.parameter?.map((item: any) => {
             return {
@@ -749,7 +749,8 @@ const getProcessOptions = (currentId?: string) => {
 };
 
 const availableProcessOptions = computed(() => {
-  const selectedIds = routingJson.value?.map((p: any) => p.id).filter(Boolean) || [];
+  const selectedIds =
+    routingJson.value?.map((p: any) => p.id).filter(Boolean) || [];
 
   return routingOptions.value.filter(
     (opt: any) => !selectedIds.includes(opt.value)

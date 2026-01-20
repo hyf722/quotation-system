@@ -195,53 +195,154 @@ export const useQuotationStore = defineStore('quotation', () => {
    // 规格列表
    function setSpecialOptions(operationData, index, routingId) {
       if (!operationData) return;
+
       const operationList = operationData[routingId] || [];
-      const specialOptions = operationList?.map(r => {
-         return { ...r, special: r.special, value: r.special }
-      });
+
+      const specialOptions = Array.from(
+         new Map(
+            operationList
+               .filter(r => r?.special) // 过滤空值
+               .map(r => [
+                  r.special,
+                  { ...r, special: r.special, value: r.special }
+               ])
+         ).values()
+      ).sort((a, b) => a.special.localeCompare(b.special));
+
       products.value[index].specialOptions = specialOptions;
    }
+
    // 更新工序默认值
-   function updateProcessesDefaultValue(row, index) {
+   function productUpdateProcessesDefaultValue(row, index) {
       const digit = Number(products.value[index].digit) || 1
       const processes = products.value[index].customProcesses
       products.value[index].customProcesses = processes.map(proc => {
          const value = Number(row[proc.value]) * digit
-         return { ...proc, cost: value }
+         return { ...proc, cost: value, price: value }
       })
    }
+   function bomUpdateProcessesDefaultValue(row, index, rowIndex) {
+      const product = products.value[index];
+      if (!product) return;
 
-   async function setBomProcesses(index, routingId) {
-      const bom = products.value[index].bom;
+      const digit = Number(product.digit?.value ?? product.digit) || 1;
 
-      if (!bom) return;
+      const bomItem = product.bom?.[rowIndex];
+      if (!bomItem) return;
 
-      // 等待所有异步操作完成
+      /* -------- 更新 processes -------- */
+      if (Array.isArray(bomItem.processes)) {
+         bomItem.processes.forEach(proc => {
+            const key = proc.value;
+            if (!key) return;
+
+            const rawValue = Number(row[key]) || 0;
+
+            // 同步参数值
+            proc[key] = rawValue;
+
+            // 更新成本
+            proc.cost = rawValue * digit;
+         });
+      }
+
+      /* -------- 更新 parameterField -------- */
+      if (Array.isArray(bomItem.parameterField)) {
+         bomItem.parameterField.forEach(param => {
+            const key = param.value;
+            if (!key) return;
+            if (param.dataType === '下拉类型') {
+               param.dropDown.filter(item => {
+                  if (item.price == row[key]) {
+                     param.dropDownId = item.dropDownId
+                  }
+               })
+            }
+            param[key] = row[key];
+         });
+      }
+   }
+
+
+   async function setBomProcesses(indexRow) {
+      const product = products.value[indexRow];
+      if (!product?.bom) return;
+
       const bomTemp = await Promise.all(
-         bom.map(async (item) => {
-            if (!item.operationField) return item;
-            const routingId = item.routingId[0] || '';
-            const operationField = item.operationField[routingId] || [];
-            const parameterField = item.parameterField || [];
-            const process = [];
-            // 遍历每个工序，等待计算结果
-            for (const proc of operationField) {
-               const row = await computedBomProcessesRowPrice(proc, parameterField);
-               // 合并 row 和 checked
-               process.push({ ...row, checked: proc.isReadOnly });
+         product.bom.map(async (item, bomIndex) => {
+            if (!item?.operationField || !Array.isArray(item.routingId)) {
+               return item;
             }
 
-            // 获取行政费用
-            const administrativeCost = item.administrativeExpenses[item.routingId] || [];
-            item.id = Math.random().toString(36).substring(2); // 为每个 item 生成唯一 id
+            /* ---------- routingKey ---------- */
+            const routingKey = item.routingId[0];
+            if (!routingKey) return item;
 
-            return { ...item, processes: process || [], administrativeCost: administrativeCost || [] };
+            /* ---------- operation / parameter ---------- */
+            const operationField = item.operationField[routingKey] || [];
+            const parameterField = item.parameterField || [];
+
+            /* ---------- processes（并行计算） ---------- */
+            const processes = await Promise.all(
+               operationField.map(async proc => {
+                  const row = await computedBomProcessesRowPrice(proc, parameterField);
+                  return {
+                     ...row,
+                     checked: proc.isReadOnly
+                  };
+               })
+            );
+
+            /* ---------- specialOptions（去重 + 排序） ---------- */
+            const operationList = item?.data?.[routingKey] || [];
+
+            const specialOptions = Array.from(
+               new Map(
+                  operationList
+                     .filter(r => r?.special)
+                     .map(r => [
+                        r.special,
+                        { ...r, special: r.special, value: r.special }
+                     ])
+               ).values()
+            ).sort((a, b) => a.special.localeCompare(b.special));
+
+            /* ---------- 当前选中 special ---------- */
+            const special =
+               item.special ||
+               specialOptions[0]?.special;
+
+            const selectedRow = specialOptions.find(
+               opt => opt.special === special
+            );
+
+            /* ---------- 更新默认值（保留副作用） ---------- */
+            if (selectedRow) {
+               bomUpdateProcessesDefaultValue(
+                  selectedRow,
+                  indexRow,
+                  bomIndex
+               );
+            }
+
+            /* ---------- 行政费用 ---------- */
+            const administrativeCost =
+               item.administrativeExpenses?.[routingKey] || [];
+
+            return {
+               ...item,
+               id: crypto.randomUUID(),
+               processes,
+               administrativeCost,
+               specialOptions,
+               special
+            };
          })
       );
-      console.log(bomTemp, '-----bomTemp----');
 
-      products.value[index].bom = bomTemp;
+      product.bom = bomTemp;
    }
+
 
    // 工序列表
    function setProcesses(operationField, index, routingId) {
@@ -329,11 +430,12 @@ export const useQuotationStore = defineStore('quotation', () => {
       setProcesses,
       setRoutingOptions,
       setSpecialOptions,
-      updateProcessesDefaultValue,
+      productUpdateProcessesDefaultValue,
       setManagementCostList,
       setBomProcesses,
       setProduct,
       computedBomProcessesRowPrice,
-      setProductRoutingOptions
+      setProductRoutingOptions,
+      bomUpdateProcessesDefaultValue
    }
 })

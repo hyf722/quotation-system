@@ -468,7 +468,10 @@ watch(
       return;
     }
     try {
-      const res = await getParameterGroupApi({ parameterGroupId: newVal });
+      const res = await getParameterGroupApi({
+        parameterGroupId: newVal,
+        matGroup: matForm.value.matGroup,
+      });
       parameter.value = (res?.list?.parameter || []).map((item: any) => ({
         ...item,
         isReadOnly: item.isReadOnly ? true : false,

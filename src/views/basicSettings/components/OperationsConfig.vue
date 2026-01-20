@@ -770,6 +770,9 @@ async function getMatMatModeOption() {
 }
 
 function addSelect(op: any) {
+  if (!op.select) {
+    op.select = [];
+  }
   op.select.push({
     operationDropDownName: "",
     price: 0,

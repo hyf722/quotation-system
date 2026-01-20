@@ -34,12 +34,12 @@
 
       <!-- 操作列 -->
       <vxe-column title="操作" width="80" fixed="right">
-        <template #default="{ rowIndex }">
+        <template #default="{ rowIndex, row }">
           <a-button
             type="text"
             danger
             size="small"
-            @click="removeRow(rowIndex)"
+            @click="removeRow(rowIndex, row)"
           >
             <DeleteOutlined />
           </a-button>
@@ -58,7 +58,11 @@
 import { ref, watch } from "vue";
 import { message } from "ant-design-vue";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons-vue";
-import { getCostBaseListApi, costBaseSaveApi } from "@/api/quotation/index";
+import {
+  getCostBaseListApi,
+  costBaseSaveApi,
+  deleteCostBaseApi,
+} from "@/api/quotation/index";
 
 /** 弹窗可控 */
 const props = defineProps<{ visible: boolean; record: any; routing: any }>();
@@ -104,12 +108,23 @@ const addRow = async () => {
   }
 };
 
-const removeRow = (i: number) => {
+const removeRow = (i: number, row: any) => {
   if (tableData.value.length === 1) {
     message.warning("至少保留一行");
     return;
   }
-  tableData.value.splice(i, 1);
+  deleteCostBaseApi({
+    docCode: row.docCode,
+    matCode: row.matCode,
+    rowId: row.rowId,
+  }).then((res: any) => {
+    if (res.code === 0) {
+      message.success(res.msg || "删除成功");
+      tableData.value.splice(i, 1);
+    } else {
+      message.error(res.msg || "删除失败");
+    }
+  });
 };
 
 /** 保存 */

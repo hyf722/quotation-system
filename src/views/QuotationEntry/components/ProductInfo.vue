@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-19 10:55:30
+ * @LastEditTime: 2026-01-20 11:32:12
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -43,7 +43,7 @@
               v-model:value="product.routingId"
               placeholder="请输入绑定工艺"
               allow-clear
-              :options="product.specialOptions"
+              :options="product.productRouting"
               :field-names="{
                 label: 'routingName',
                 value: 'routingId',
@@ -205,7 +205,7 @@ watch(
     const record = product.specialOptions.find(
       (item: any) => item.special === product.special
     );
-    store.updateProcessesDefaultValue(record, props.productIndex);
+    store.productUpdateProcessesDefaultValue(record, props.productIndex);
   },
   { deep: true }
 );
@@ -232,7 +232,7 @@ watch(
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
     store.setBomProcesses(props.productIndex, product.routingId);
     store.setManagementCostList(props.productIndex, newVal);
-    store.setProductRoutingOptions(props.productIndex)
+    store.setProductRoutingOptions(props.productIndex);
   },
   { deep: true }
 );
@@ -243,7 +243,7 @@ watch(
     const record = product.specialOptions.find(
       (item: any) => item.special === newVal
     );
-    store.updateProcessesDefaultValue(record, props.productIndex);
+    store.productUpdateProcessesDefaultValue(record, props.productIndex);
   }
 );
 

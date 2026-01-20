@@ -35,14 +35,24 @@
             disabled
           />
         </template>
-        
-        <template v-else-if="column.key === 'quantity'">
+        <template v-else-if="column.key === 'specification'">
+          <a-select
+            v-if="record.specialOptions?.length > 0"
+            v-model:value="record.special"
+            :options="record.specialOptions"
+            @change="() => {
+            const row = record.specialOptions.find((item: any) => item.special === record.special);
+            store.bomUpdateProcessesDefaultValue(row, props.productIndex,index);
+            }"
+            style="width: 100%"
+          />
+        </template>
+        <template v-else-if="column.key === 'useDigit'">
           <a-input-number
-            v-model:value="record.quantity"
-            placeholder="请输入材料数量"
+            v-model:value="record.useDigit"
+            placeholder="请输入数量"
             :min="0"
             :precision="0"
-            
           />
         </template>
         <template v-else-if="column.key === 'routingId'">
@@ -54,8 +64,8 @@
               label: 'routingName',
               value: 'routingId',
             }"
-            @change="(value) => calculateCostSelect(record)"
-            style="width: 80px"
+            @change="() => calculateCostSelect(record)"
+            style="width: 100%"
           />
         </template>
         <template v-else-if="column.key === 'parameterField'">
@@ -97,7 +107,7 @@
                         label: 'dropDownName',
                         value: 'dropDownId',
                       }"
-                      @change="(value) => calculateCostSelect(record)"
+                      @change="() => calculateCostSelect(record)"
                       style="width: 80px"
                     />
                   </template>
@@ -270,6 +280,19 @@ const product = computed(
 );
 
 const expandedRowKeys = ref<string[]>([]);
+function watchRecordParameterField(record: any) {
+  if (!Array.isArray(record.parameterField)) return;
+
+  watch(
+    () => record.parameterField.map((item: any) => item.dropDownId),
+    (newVal, oldVal) => {
+      // 避免首次初始化空触发
+      if (!oldVal) return;
+
+      calculateCostSelect(record);
+    }
+  );
+}
 
 watch(
   () => product.value?.bom,
@@ -280,6 +303,7 @@ watch(
       );
       // Also update costs
       list.forEach((record: any) => {
+        // watchRecordParameterField(record);
         const cost = (product.value as any).materialCost
           ? (product.value as any).materialCost(record)
           : calculateMaterialCost(record);
@@ -322,7 +346,8 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName", width: 100 },
-  { title: "数量", key: "quantity", width: 80 },
+  { title: "规格", key: "specification", width: 120 },
+  { title: "数量", key: "useDigit", width: 80 },
   { title: "工艺", key: "routingId", width: 100 },
   { title: "参数项", key: "parameterField" },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },

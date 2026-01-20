@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-09 18:18:35
- * @LastEditTime: 2026-01-17 17:34:35
+ * @LastEditTime: 2026-01-20 15:11:58
  * @FilePath: \quotation-system\src\utils\calcByParameterField.ts
  */
 
@@ -12,12 +12,25 @@
  * @param parameterField 参数数组
  * @param purchasePrice 单价
  */
+
+interface RecordData {
+  useDigit?: number;
+  processes?: Array<{
+    checked: boolean;
+    price: number;
+  }>;
+  administrativeCost?: Array<{
+    isCalculatedBasedOnTheCostRate: boolean;
+    defaultValue: number;
+  }>;
+  [key: string]: any; // 支持其他任意属性
+}
 export function calcByParameterField(
   formulaReality: string,
   parameterField: any[],
   purchasePrice: number = 1,
   digit:  number = 1,
-  record: object
+  record: RecordData | object = {}
 ): number {
   if (!formulaReality || !Array.isArray(parameterField)) return 0;
 
@@ -59,33 +72,35 @@ export function calcByParameterField(
 
   /* 5️⃣ 乘以单价 */
   const price = Number(purchasePrice) || 0;
+  const useDigit = record?.useDigit || 1 ;
   // 附加工序费用
-  const processesCost = (record as any).processes?.reduce((sum: number, proc: any) => {
+  const processes = (record as any).processes?.reduce((sum: number, proc: any) => {
     if (proc.checked) {
       return sum + (Number(proc.price) || 0);
     }
     return sum;
   }, 0) || 0;
-
-const totalCost = formulaResult * price + processesCost;
+const processesCost  = processes * useDigit;
+const formulaResultCost = formulaResult * useDigit;
+const totalCost = formulaResultCost * price + processesCost;
 const administrativeCost = (record as any).administrativeCost?.reduce((sum: number, admin: any) => {
     if (admin.isCalculatedBasedOnTheCostRate) {
       return sum + (Number(admin.defaultValue * totalCost) || 0);
     }
     return sum + (Number(admin.defaultValue) || 0);
   }, 0) || 0;
-  console.log('administrativeCost', administrativeCost,processesCost);
   
-  const priceWithExtras = formulaResult * price + processesCost + administrativeCost;
+  const priceWithExtras =   formulaResultCost * price + processesCost + administrativeCost;
   // debugger
   const total = priceWithExtras *  digit;
-  console.log('单价',price);
-  console.log('总', total);
-  console.log('计算公式:', expression);
-  console.log('公式结果',formulaResult);
-  console.log('价格加附加费用',priceWithExtras);
-  console.log('加工序费用',processesCost);
-  console.log('管理费用',administrativeCost);
+  // console.log('administrativeCost', administrativeCost,processesCost);
+  // console.log('单价',price);
+  // console.log('总', total);
+  // console.log('计算公式:', expression);
+  // console.log('公式结果',formulaResultCost);
+  // console.log('价格加附加费用',priceWithExtras);
+  // console.log('加工序费用',processesCost);
+  // console.log('管理费用',administrativeCost);
   
   
   
