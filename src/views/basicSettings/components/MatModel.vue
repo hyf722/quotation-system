@@ -118,7 +118,6 @@
               <a-form-item
                 label="规格"
                 name="special"
-                :rules="[{ required: true, message: '请输入规格' }]"
               >
                 <a-input
                   v-model:value="matForm.special"
@@ -446,7 +445,7 @@
                 />
               </template>
             </a-table-column>
-            <a-table-column title="用量" data-index="useDigit">
+            <a-table-column title="数量" data-index="useDigit">
               <template #default="{ record }">
                 <a-input-number
                   v-model:value="record.useDigit"
@@ -455,7 +454,7 @@
                   :precision="0"
                   :step="1"
                   style="width: 80px"
-                  placeholder="用量"
+                  placeholder="数量"
                   size="small"
                 ></a-input-number>
               </template>

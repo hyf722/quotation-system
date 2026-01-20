@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-17 16:52:47
+ * @LastEditTime: 2026-01-19 10:33:57
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -55,10 +55,10 @@
               show-search
               allow-clear
               :options="[
-                { label: '互联网', value: '互联网' },
-                { label: '教育', value: '教育' },
-                { label: '金融', value: '金融' },
-                { label: '医疗', value: '医疗' },
+                { label: '门厂', value: '门厂' },
+                { label: '装修公司', value: '装修公司' },
+                { label: '门店', value: '门店' },
+                { label: '电商', value: '电商' },
                 { label: '其他', value: '其他' },
               ]"
             />

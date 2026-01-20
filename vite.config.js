@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-10 18:13:51
- * @LastEditTime: 2026-01-10 18:24:39
+ * @LastEditTime: 2026-01-18 14:49:55
  * @FilePath: \quotation-system\vite.config.js
  */
 import { defineConfig } from 'vite'

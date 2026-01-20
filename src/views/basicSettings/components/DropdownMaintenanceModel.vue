@@ -1,7 +1,7 @@
 <template>
   <a-modal
     :open="visible"
-    :title="`${title}下拉项`"
+    :title="`${title}`"
     width="560px"
     @ok="handleConfirm"
     @cancel="handleCancel"

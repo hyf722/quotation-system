@@ -6,9 +6,9 @@
       >
         物料信息
       </h4>
-      <a-button size="small" @click="handleAddMaterial">
+      <!-- <a-button size="small" @click="handleAddMaterial">
         <template #icon><plus-outlined /></template>添加物料
-      </a-button>
+      </a-button> -->
     </div>
     <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
     <a-table
@@ -32,9 +32,32 @@
             expand-trigger="hover"
             :show-search="{ filter }"
             placeholder="请输入材料"
+            disabled
           />
         </template>
-
+        
+        <template v-else-if="column.key === 'quantity'">
+          <a-input-number
+            v-model:value="record.quantity"
+            placeholder="请输入材料数量"
+            :min="0"
+            :precision="0"
+            
+          />
+        </template>
+        <template v-else-if="column.key === 'routingId'">
+          <a-select
+            v-if="record.routingSelect.length > 0"
+            v-model:value="record.routingId"
+            :options="record.routingSelect"
+            :field-names="{
+              label: 'routingName',
+              value: 'routingId',
+            }"
+            @change="(value) => calculateCostSelect(record)"
+            style="width: 80px"
+          />
+        </template>
         <template v-else-if="column.key === 'parameterField'">
           <div
             class="params-inputs"
@@ -110,8 +133,12 @@
       </template>
 
       <template #expandedRowRender="{ record }">
-        <div style="padding-bottom: 12px" v-if="record.processes?.length > 0">
-          <div style="display: flex; flex-wrap: wrap">
+        <!-- {{record.processes}} -->
+        <div style="padding-bottom: 12px">
+          <div
+            style="display: flex; flex-wrap: wrap"
+            v-if="record.processes?.length > 0"
+          >
             <div
               v-for="op in record.processes"
               :key="op.value ?? op.id"
@@ -120,7 +147,7 @@
               <!-- v-if="!op.isReadOnly" -->
               <div
                 class="operation-card p-2 rounded"
-                :class="{ disabled: op.isReadOnly === 1 }"
+                :class="{ disabled: op.isUserInterface !== 1 }"
                 role="button"
                 :aria-pressed="op.checked === 1"
                 tabindex="0"
@@ -148,7 +175,7 @@
                     v-if="op.operationType === 2"
                     v-model:value="op.operationDropDownId"
                     :options="op.select"
-                    :disabled="op.isReadOnly === 1 ? true : false"
+                    :disabled="op.isUserInterface !== 1 ? true : false"
                     :fieldNames="{
                       label: 'operationDropDownName',
                       value: 'operationDropDownId',
@@ -172,6 +199,11 @@
                   />
                 </div>
               </div>
+            </div>
+            <div style="display: flex; align-items: center; margin-top: 8px">
+              <!-- <a-button type="dashed" @click="addProcess(record)"
+                ><plus-outlined />添加工序</a-button
+              > -->
             </div>
           </div>
         </div>
@@ -290,16 +322,18 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName", width: 100 },
+  { title: "数量", key: "quantity", width: 80 },
+  { title: "工艺", key: "routingId", width: 100 },
   { title: "参数项", key: "parameterField" },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
   { title: "成本(元)", dataIndex: "cost", width: 100, align: "right" },
-  {
-    title: "操作",
-    key: "actions",
-    width: 80,
-    align: "center",
-    fixed: "right",
-  },
+  // {
+  //   title: "操作",
+  //   key: "actions",
+  //   width: 80,
+  //   align: "center",
+  //   fixed: "right",
+  // },
 ];
 
 const handleAddMaterial = () => {
@@ -469,6 +503,12 @@ const productModelOptions = ref<any[]>([]);
 const getMatFiltrationList = async () => {
   const res = await getMatFiltrationListApi({ actionType: 1 });
   productModelOptions.value = adaptToCascaderOptions(res.list);
+};
+
+const addProcess = (record: any) => {
+  if (product.value?.addProcess) {
+    product.value.addProcess(record);
+  }
 };
 
 onMounted(async () => {

@@ -25,7 +25,7 @@
           <!-- v-if="!op.isReadOnly" -->
           <div
             class="operation-card p-2 rounded"
-            :class="{ disabled: op.isReadOnly === 1 }"
+            :class="{ disabled: op.isUserInterface !== 1 }"
             role="button"
             :aria-pressed="op.checked === 1"
             tabindex="0"
@@ -52,7 +52,7 @@
                 v-if="op.operationType === 2"
                 v-model:value="op.price"
                 :options="op.select"
-                :disabled="op.isReadOnly === 1 ? true : false"
+                :disabled="op.isUserInterface !== 1 ? true : false"
                 :fieldNames="{
                   label: 'operationDropDownName',
                   value: 'price',

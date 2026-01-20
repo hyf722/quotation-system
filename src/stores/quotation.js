@@ -172,7 +172,6 @@ export const useQuotationStore = defineStore('quotation', () => {
          }
 
       }
-
       return product
    }
 
@@ -186,16 +185,21 @@ export const useQuotationStore = defineStore('quotation', () => {
       );
       products.value[index].routingOptions = routingOptions;
    }
+
+   // 工艺下拉列表
+   function setProductRoutingOptions(index) {
+      const product = products.value[index].product;
+      products.value[index].productRouting = product?.routingSelect || [];;
+
+   }
    // 规格列表
    function setSpecialOptions(operationData, index, routingId) {
       if (!operationData) return;
       const operationList = operationData[routingId] || [];
       const specialOptions = operationList?.map(r => {
          return { ...r, special: r.special, value: r.special }
-      }
-      );
+      });
       products.value[index].specialOptions = specialOptions;
-
    }
    // 更新工序默认值
    function updateProcessesDefaultValue(row, index) {
@@ -216,10 +220,10 @@ export const useQuotationStore = defineStore('quotation', () => {
       const bomTemp = await Promise.all(
          bom.map(async (item) => {
             if (!item.operationField) return item;
+            const routingId = item.routingId[0] || '';
             const operationField = item.operationField[routingId] || [];
             const parameterField = item.parameterField || [];
             const process = [];
-
             // 遍历每个工序，等待计算结果
             for (const proc of operationField) {
                const row = await computedBomProcessesRowPrice(proc, parameterField);
@@ -234,6 +238,8 @@ export const useQuotationStore = defineStore('quotation', () => {
             return { ...item, processes: process || [], administrativeCost: administrativeCost || [] };
          })
       );
+      console.log(bomTemp, '-----bomTemp----');
+
       products.value[index].bom = bomTemp;
    }
 
@@ -246,11 +252,11 @@ export const useQuotationStore = defineStore('quotation', () => {
       processes.forEach(async (proc) => {
          proc.cost = proc.defaultValue || 0;
          const row = await computedBomProcessesRowPrice(proc, parameterField);
-         row.checked = proc.isReadOnly  
+         row.checked = proc.isReadOnly
          proc = { ...row }
       });
 
-   
+
       products.value[index].customProcesses = processes;
    }
    // 管理费用
@@ -327,6 +333,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       setManagementCostList,
       setBomProcesses,
       setProduct,
-      computedBomProcessesRowPrice
+      computedBomProcessesRowPrice,
+      setProductRoutingOptions
    }
 })

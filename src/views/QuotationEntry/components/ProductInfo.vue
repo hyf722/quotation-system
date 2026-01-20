@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-17 15:32:35
+ * @LastEditTime: 2026-01-19 10:55:30
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -35,7 +35,7 @@
             />
           </a-form-item>
         </a-col>
-
+        <!-- :options="product.routingSelect" -->
         <a-col :span="6">
           <a-form-item label="绑定工艺" required>
             <a-select
@@ -43,11 +43,15 @@
               v-model:value="product.routingId"
               placeholder="请输入绑定工艺"
               allow-clear
-              :options="product.routingOptions"
+              :options="product.specialOptions"
+              :field-names="{
+                label: 'routingName',
+                value: 'routingId',
+              }"
             />
           </a-form-item>
         </a-col>
-        <!-- 
+
         <a-col :span="6">
           <a-form-item label="规格" required>
             <a-select
@@ -58,7 +62,7 @@
               :options="product.specialOptions"
             />
           </a-form-item>
-        </a-col> -->
+        </a-col>
         <!-- <a-col :span="6"></a-col> -->
         <a-col :span="6">
           <a-form-item label="数量" required>
@@ -132,7 +136,6 @@ import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
   const res = await getMatFiltrationListApi();
   productModelOptions.value = adaptToCascaderOptions(res.list);
-
   const row = await listRoutingApi();
   routingList.value = row.list?.map((item: any) => ({
     value: item.routingId,
@@ -229,6 +232,7 @@ watch(
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
     store.setBomProcesses(props.productIndex, product.routingId);
     store.setManagementCostList(props.productIndex, newVal);
+    store.setProductRoutingOptions(props.productIndex)
   },
   { deep: true }
 );
