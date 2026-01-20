@@ -144,19 +144,20 @@ function onChange(key) {
 
 const handleReset = () => {
   Modal.confirm({
-    title: "确定要重置表单吗?",
-    content: "所有输入内容将被清除",
+    title: '确定要重置表单吗？',
+    content: '所有输入内容将被清除',
     onOk() {
-      // 如果 store 提供 resetAll 方法，重置所有产品；否则 resetForm 保持原行为
-      if (quotationStore.resetAll) {
-        quotationStore.resetAll();
-      } else {
-        quotationStore.resetForm();
-      }
-      message.success("表单已重置");
-    },
-  });
-};
+      quotationStore.resetAll()
+
+      // 同步 Tabs
+      tabs.value = [{ key: 'product-0', title: '产品 1', index: 0 }]
+      activeKey.value = 'product-0'
+
+      message.success('表单已重置')
+    }
+  })
+}
+
 
 const handleSaveDraft = () => {
   message.success("草稿已保存");

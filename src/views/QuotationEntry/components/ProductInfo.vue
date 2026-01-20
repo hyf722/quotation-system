@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-20 11:32:12
+ * @LastEditTime: 2026-01-20 17:28:36
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -36,6 +36,7 @@
           </a-form-item>
         </a-col>
         <!-- :options="product.routingSelect" -->
+        {{}}
         <a-col :span="6">
           <a-form-item label="绑定工艺" required>
             <a-select
@@ -189,14 +190,7 @@ function setUpdate(data: any) {
   operationData.value = data.product?.data || [];
   store.setMaterials(data.bom, props.productIndex);
   store.setProduct(data.product, props.productIndex);
-
   store.setRoutingOptions(data.product, props.productIndex, routingList.value);
-
-  // store.setManagementCostList(
-  //   data.product?.administrativeExpenses,
-  //   props.productIndex,
-  //   product.routingId
-  // );
 }
 
 watch(
@@ -209,13 +203,14 @@ watch(
   },
   { deep: true }
 );
-watch(
-  () => product.routingOptions,
-  (newVal) => {
-    product.routingId = newVal[0].value;
-  },
-  { deep: true }
-);
+// watch(
+//   () => product.productRouting,
+//   (newVal) => {
+//     debugger;
+//     product.routingId = newVal[0]?.value || null;
+//   },
+//   { deep: true }
+// );
 
 watch(
   () => product.specialOptions,
@@ -228,6 +223,7 @@ watch(
 watch(
   () => product.routingId,
   (newVal) => {
+
     store.setProcesses(operationField.value, props.productIndex, newVal);
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
     store.setBomProcesses(props.productIndex, product.routingId);

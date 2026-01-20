@@ -179,18 +179,28 @@ export const useQuotationStore = defineStore('quotation', () => {
 
    // 工艺列表
    function setRoutingOptions(product, index, routingList) {
-      if (!product || !Array.isArray(product.routingId)) return;
+
+      if (!product) return;
       const routingOptions = routingList?.filter(r =>
          product.routingId.includes(r.value)
       );
-      products.value[index].routingOptions = routingOptions;
+      products.value[index].productRouting = routingOptions;
+      products.value[index].routingId = null
+      products.value[index].routingId = routingOptions[0]?.value || null;
+      // debugger
+      // const operationField = products.operationField || {};
+      // const operationData = products.operationData || {};
+      // debugger
+      // setProcesses(operationField, index, products.value[index].routingId);
+      // setSpecialOptions(operationData, index, products.value[index].routingId);
+      // setManagementCostList(index, products.value[index].routingId);
+      // setProductRoutingOptions(index);
    }
 
    // 工艺下拉列表
    function setProductRoutingOptions(index) {
       const product = products.value[index].product;
       products.value[index].productRouting = product?.routingSelect || [];;
-
    }
    // 规格列表
    function setSpecialOptions(operationData, index, routingId) {
@@ -286,13 +296,18 @@ export const useQuotationStore = defineStore('quotation', () => {
             const processes = await Promise.all(
                operationField.map(async proc => {
                   const row = await computedBomProcessesRowPrice(proc, parameterField);
+                  if (row.operationType === 2) {
+                     row.price =
+                        row?.select.find(
+                           (drop) => drop.operationDropDownId === row.operationDropDownId
+                        )?.price || 0;
+                  }
                   return {
                      ...row,
                      checked: proc.isReadOnly
                   };
                })
             );
-
             /* ---------- specialOptions（去重 + 排序） ---------- */
             const operationList = item?.data?.[routingKey] || [];
 
@@ -362,9 +377,9 @@ export const useQuotationStore = defineStore('quotation', () => {
    }
    // 管理费用
    function setManagementCostList(index, routingId) {
-      console.log(products.value[index].product, '-----55534267---');
       const product = products.value[index].product
       // debugger
+      if (!routingId) return
       const administrativeExpenses = product.administrativeExpenses[routingId]
       const apiList = administrativeExpenses || []
       if (!apiList || !Array.isArray(apiList)) return
@@ -377,7 +392,6 @@ export const useQuotationStore = defineStore('quotation', () => {
    }
    function setMaterials(apiList, index) {
       if (!apiList || !Array.isArray(apiList)) return
-
       products.value[index].bom = apiList
    }
 
@@ -415,6 +429,38 @@ export const useQuotationStore = defineStore('quotation', () => {
    const validityDate = computed(() => {
       return dayjs(quoteDate.value).add(validityPeriod.value, 'day').format('YYYY-MM-DD')
    })
+
+   function resetAll() {
+      // ---------- 公共 ----------
+      cltName.value = ''
+      customerRequirements.value = ''
+      validityPeriod.value = 30
+      quoteDate.value = dayjs().format('YYYY-MM-DD')
+
+      // ---------- 每个 product 深度 reset ----------
+      products.value.forEach(product => {
+         product.productModel = []
+         product.routingId = null
+         product.matCode = null
+         product.special = null
+         // product.productName.value = null
+
+         product.processes = []
+         product.customProcesses = []
+
+         product.bom = []
+         product.managementCost = []
+         product.routingOptions = []
+
+         product.profitRate = 12.5
+         product.quoteAmount = 0
+         product.digit = 1
+      })
+      products.value = [createProduct(1)]
+   }
+
+
+
    return {
       products,
       addProduct,
@@ -436,6 +482,8 @@ export const useQuotationStore = defineStore('quotation', () => {
       setProduct,
       computedBomProcessesRowPrice,
       setProductRoutingOptions,
-      bomUpdateProcessesDefaultValue
+      bomUpdateProcessesDefaultValue,
+      createProduct,
+      resetAll
    }
 })

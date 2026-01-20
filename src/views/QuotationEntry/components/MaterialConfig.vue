@@ -579,4 +579,8 @@ onMounted(async () => {
 .operation-card .ant-input-number {
   display: block;
 }
+
+:deep(.ant-select) {
+  border-inline-end-width: 0 !important;
+}
 </style>
