@@ -346,7 +346,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
             return {
                ...item,
-               id: crypto.randomUUID(),
+               id: Math.random().toString(36).substring(2),
                processes,
                administrativeCost,
                specialOptions,

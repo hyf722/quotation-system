@@ -570,7 +570,10 @@ const addRouting = () => {
  */
 const addOperation = () => {
   if (!currentRouting.value) return;
-
+  if (!currentRouting.value.advanced) {
+    currentRouting.value.advanced = [];
+  }
+const length = currentRouting.value.advanced.length;
   currentRouting.value.advanced.push({
     operationId: null,
     operationName: "",
@@ -582,8 +585,7 @@ const addOperation = () => {
     defaultValue: null,
     itemMemo: "",
     sortBy:
-      currentRouting.value.advanced[currentRouting.value.advanced.length - 1]
-        .sortBy + 10,
+      currentRouting.value.advanced[length - 1]?.sortBy + 10 || 10,
     // condition: [],
   });
 };
