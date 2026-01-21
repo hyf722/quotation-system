@@ -46,7 +46,6 @@
               <a-form-item
                 label="销售单位"
                 name="salesUom"
-                :rules="[{ required: true, message: '请选择销售单位' }]"
               >
                 <a-select
                   v-model:value="matForm.salesUom"
@@ -61,7 +60,6 @@
               <a-form-item
                 label="基本单位"
                 name="baseUom"
-                :rules="[{ required: true, message: '请选择基本单位' }]"
               >
                 <a-select
                   v-model:value="matForm.baseUom"
@@ -494,6 +492,21 @@
             </a-table-column>
           </a-table>
         </section>
+
+        <!-- 附件上传 -->
+        <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+          <div class="flex justify-between items-center mb-4">
+            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+              附件上传
+            </h4>
+          </div>
+          <AttachmentUploader
+            v-model="matForm.files"
+            :fileList="matForm.fileJson"
+            :docCode="matForm.docCode"
+            :matCode="matForm.matCode"
+          />
+        </section>
       </a-form>
 
       <template #footer>
@@ -546,6 +559,7 @@ import {
   getMatGroupInfoApi,
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
+import AttachmentUploader from "@/components/upload/index.vue";
 
 import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
@@ -553,6 +567,8 @@ import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
+
+
 
 const props = defineProps<{
   visible: boolean;
@@ -588,6 +604,8 @@ const matForm = ref<any>({
 const typeMat = ref<"add" | "edit" | "view">("add");
 const matFormRef = ref<any>(null);
 const handleAddNewMat = (isNext: any) => {
+  console.log(matForm.value, "matForm.value");
+
   matFormRef.value
     .validate()
     .then(() => {
@@ -609,6 +627,7 @@ const handleAddNewMat = (isNext: any) => {
           fieldId: item.fieldId,
         })),
       };
+      delete payload.fileJson;
       saveMatCodeApi(payload).then((res: any) => {
         message.success("物料保存成功");
         emit("updatedList", true);
@@ -659,6 +678,9 @@ watch(
             purchasePrice: res.list.purchasePrice || 0,
             refDocCode: res.list.refDocCode || "",
             salesUom: res.list.salesUom,
+            fileJson: res.list.fileJson || [],
+            files: res.list.files || [],
+            photoPath: res.list.photoPath || "",
           };
           routingJson.value = res.list.routingJson?.map((item: any) => ({
             id: item,
@@ -844,7 +866,7 @@ const getFilteredOptions = (currentValue: any) => {
     .filter((id: any) => id !== undefined && id !== null && id !== "");
 
   // 2. 映射原始选项列表，动态添加 disabled 属性
-  return matParameterOptionsList.value.map((opt: any) => {
+  return matParameterOptionsList?.value.map((opt: any) => {
     return {
       ...opt,
       // 互斥逻辑：如果该选项在已选列表中，且不是当前行正在选的值，则禁用
@@ -885,6 +907,14 @@ function openDropdownMaintenance(record: any) {
   previewData.value = record.dropDown || [];
 }
 // 计算公式配置
+
+function handleChangeSalesUom(val: any) {
+  debugger
+  const row = matBaseUomOptionsList.value.find((item: any) => item.value === val);
+  console.log(row,'------34');
+  
+  matForm.value.baseUom = row.name;
+}
 
 onMounted(() => {
   // getMatFiltrationOption();

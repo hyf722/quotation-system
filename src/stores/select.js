@@ -1,3 +1,9 @@
+/*
+ * @Description: 
+ * @Date: 2026-01-06 17:20:12
+ * @LastEditTime: 2026-01-21 14:12:32
+ * @FilePath: \quotation-system\src\stores\select.js
+ */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
@@ -10,6 +16,7 @@ export const useSelectStore = defineStore('select', () => {
 
     })
     const userMatBaseUomOptions = ref([])
+    const userRateTxtOptions = ref([])
     const setMatModelOptions = (data) => {
         userSelect.value = data.map(item => ({
             label: item.parameterName,
@@ -23,10 +30,21 @@ export const useSelectStore = defineStore('select', () => {
 
     const setMatBaseUomOptions = (data) => {
         userMatBaseUomOptions.value = data.map(item => ({
-            label: item.uomName,
+            label: item.uomname,
             value: item.uom
         }))
     }
+
+    const setRateTxtOptions = (data) => {
+        userRateTxtOptions.value = data.map(item => ({
+            label: item.baseUom,
+            value: item.baseUom
+        }))
+    }
+
+    const getRateTxtOptions = computed(() => {
+        return userRateTxtOptions.value
+    })
 
     const getMatBaseUomOptions = computed(() => {
         return userMatBaseUomOptions.value
@@ -38,6 +56,8 @@ export const useSelectStore = defineStore('select', () => {
         setMatModelOptions,
         getMatModelOptions,
         setMatBaseUomOptions,
-        getMatBaseUomOptions
+        getMatBaseUomOptions,
+        setRateTxtOptions,
+        getRateTxtOptions
     }
 })

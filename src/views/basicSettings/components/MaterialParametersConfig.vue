@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-01-17 16:30:20
+ * @LastEditTime: 2026-01-21 09:27:02
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -357,6 +357,7 @@ interface ParameterItem {
   isShowOnCostParameterPage?: boolean;
   fieldId?: string;
   dropDown?: any[];
+  sortBy?: number;
 }
 
 interface RoutingTemplate {
@@ -658,9 +659,16 @@ const displayParamOptions = computed<
 
 const computationalFormulaList = computed(() => {
   const option = displayParamOptions.value;
-  console.log(option, "option");
   const symbols = [
     ...option,
+    {
+      label: "(",
+      value: "(",
+    },
+    {
+      label: ")",
+      value: ")",
+    },
     {
       label: "+",
       value: "+",

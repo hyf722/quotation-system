@@ -29,6 +29,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          bom: ref([]),
          digit: ref(1),
          product: ref({}),
+         industry: ref('门厂'),
 
 
 

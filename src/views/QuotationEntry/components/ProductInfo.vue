@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-20 17:28:36
+ * @LastEditTime: 2026-01-21 15:21:40
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -37,7 +37,7 @@
         </a-col>
         <!-- :options="product.routingSelect" -->
         {{}}
-        <a-col :span="6">
+        <a-col :span="3">
           <a-form-item label="绑定工艺" required>
             <a-select
               show-search
@@ -53,7 +53,7 @@
           </a-form-item>
         </a-col>
 
-        <a-col :span="6">
+        <a-col :span="3">
           <a-form-item label="规格" required>
             <a-select
               show-search
@@ -65,7 +65,7 @@
           </a-form-item>
         </a-col>
         <!-- <a-col :span="6"></a-col> -->
-        <a-col :span="6">
+        <a-col :span="3">
           <a-form-item label="数量" required>
             <a-input-group compact>
               <a-input-number
@@ -76,36 +76,54 @@
                 placeholder="数量"
                 style="width: 100px"
               />
-              <!-- <a-select
-                v-model:value="product.uom"
-                placeholder="请选择"
-                :options="matBaseUomOptionsList"
-                show-search
-                style="width: 120px"
-              /> -->
             </a-input-group>
           </a-form-item>
         </a-col>
-        <!-- <a-col :span="6">
-          <a-form-item label="基本单位" required>
-            <a-select
-              v-model:value="product.baseUom"
-              placeholder="请选择"
-              :options="matBaseUomOptionsList"
-              show-search
-              disabled
-            />
+        <a-col :span="4">
+          <a-form-item label="销售单位" required>
+            <div style="display: flex; align-items: center">
+              <a-input-group compact>
+                <a-input-number
+                  v-model:value="product.uomRate"
+                  style="width: 80px"
+                  :precision="0"
+                  :min="0"
+                  placeholder="数量"
+                />
+                <a-select
+                  v-model:value="product.salesUom"
+                  placeholder="请选择"
+                  :options="matBaseUomOptionsList"
+                  show-search
+                  style="width: 80px"
+                />
+              </a-input-group>
+            </div>
           </a-form-item>
         </a-col>
-        <a-col :span="6">
-          <a-form-item label="基本单位数量" required>
-            <a-input
-              v-model:value="product.basedigit"
-              placeholder="基本单位数量"
-              disabled
-            />
+        <a-col :span="4">
+          <a-form-item label="基本单位" required>
+            <div style="display: flex; align-items: center">
+              <a-input-group compact>
+                <a-input-number
+                  v-model:value="product.baseUomRate"
+                  style="width: 80px"
+                  :precision="0"
+                  :min="0"
+                  placeholder="数量"
+                />
+                <a-select
+                  v-model:value="product.baseUom"
+                  placeholder="请选择"
+                  :options="matBaseUomOptionsList"
+                  show-search
+                  disabled
+                  style="width: 80px"
+                />
+              </a-input-group>
+            </div>
           </a-form-item>
-        </a-col> -->
+        </a-col>
       </a-row>
     </a-form>
   </a-card>
@@ -223,7 +241,6 @@ watch(
 watch(
   () => product.routingId,
   (newVal) => {
-
     store.setProcesses(operationField.value, props.productIndex, newVal);
     store.setSpecialOptions(operationData.value, props.productIndex, newVal);
     store.setBomProcesses(props.productIndex, product.routingId);
@@ -284,5 +301,9 @@ onMounted(async () => {
 }
 [data-theme="dark"] .site-input-group-wrapper .site-input-split {
   background-color: transparent;
+}
+
+:deep(.ant-select) {
+  border-inline-end-width: 0 !important;
 }
 </style>

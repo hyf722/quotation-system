@@ -23,3 +23,12 @@ export function formSaveApi(data: any) {
     data,
   });
 }
+
+
+export function deleteFileApi(params: any) {
+  return request({
+    url: "/quotation/form/index/deleteFile.do",
+    method: "get",
+    params,
+  });
+}
