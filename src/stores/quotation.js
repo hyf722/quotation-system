@@ -30,6 +30,8 @@ export const useQuotationStore = defineStore('quotation', () => {
          digit: ref(1),
          product: ref({}),
          industry: ref('门厂'),
+         salesUom: ref(''),
+         baseUom: ref(''),
 
 
 
@@ -76,7 +78,6 @@ export const useQuotationStore = defineStore('quotation', () => {
                }
                return sum;
             }, 0) || 0;
-            console.log(processesCost, '000000000-344', processes);
             const digit = product.digit.value
             return processesCost * digit
          }),
@@ -225,6 +226,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
    // 更新工序默认值
    function productUpdateProcessesDefaultValue(row, index) {
+      if (!row) return
       const digit = Number(products.value[index].digit) || 1
       const processes = products.value[index].customProcesses
       products.value[index].customProcesses = processes.map(proc => {
@@ -275,12 +277,16 @@ export const useQuotationStore = defineStore('quotation', () => {
    }
 
 
+
+
+
    async function setBomProcesses(indexRow) {
       const product = products.value[indexRow];
       if (!product?.bom) return;
 
       const bomTemp = await Promise.all(
          product.bom.map(async (item, bomIndex) => {
+            item.useDigitTemp = item.useDigit
             if (!item?.operationField || !Array.isArray(item.routingId)) {
                return item;
             }
@@ -344,7 +350,6 @@ export const useQuotationStore = defineStore('quotation', () => {
             /* ---------- 行政费用 ---------- */
             const administrativeCost =
                item.administrativeExpenses?.[routingKey] || [];
-
             return {
                ...item,
                id: Math.random().toString(36).substring(2),
@@ -358,7 +363,15 @@ export const useQuotationStore = defineStore('quotation', () => {
 
       product.bom = bomTemp;
    }
-
+   
+   function bomUpdateRowUseDigit(val, indexRow) {
+      const product = products.value[indexRow];
+      if (!product?.bom) return;
+      product.bom.forEach(bomItem => {
+         console.log(bomItem.useDigit, bomItem.useDigitTemp, val);
+         bomItem.useDigit = val * bomItem.useDigitTemp || bomItem.useDigit;
+      })
+   }
 
    // 工序列表
    function setProcesses(operationField, index, routingId) {
@@ -396,9 +409,12 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].bom = apiList
    }
 
-   function setProduct(product, index) {
-      if (!product) return
-      products.value[index].product = product
+   function setProduct(row, index) {
+      if (!row) return
+      products.value[index].product = row
+      products.value[index].baseUom = row.baseUom
+      products.value[index].salesUom = row.salesUom
+      products.value[index].uomRate = products.value[index].digit
    }
 
    function setCustomProcesses(apiList, index) {
@@ -485,6 +501,6 @@ export const useQuotationStore = defineStore('quotation', () => {
       setProductRoutingOptions,
       bomUpdateProcessesDefaultValue,
       createProduct,
-      resetAll
+      resetAll, bomUpdateRowUseDigit
    }
 })

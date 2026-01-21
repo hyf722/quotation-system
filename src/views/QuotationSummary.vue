@@ -1,5 +1,7 @@
 <template>
-  <div class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 print:block flex justify-center">
+  <div
+    class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 print:block flex justify-center"
+  >
     <div v-if="loading" class="flex w-full items-center justify-center">
       <a-spin size="large" tip="加载数据中..." />
     </div>
@@ -11,15 +13,15 @@
     >
       <template #extra>
         <a-space>
-<!--          <a-button @click="router.back()">返回修改</a-button>-->
+          <!--          <a-button @click="router.back()">返回修改</a-button>-->
           <a-button type="primary" @click="handlePrint">
             <template #icon><PrinterOutlined /></template>
             打印报价单
           </a-button>
-<!--          <a-button type="primary" ghost @click="handleExport">-->
-<!--            <template #icon><DownloadOutlined /></template>-->
-<!--            导出 Excel-->
-<!--          </a-button>-->
+          <!--          <a-button type="primary" ghost @click="handleExport">-->
+          <!--            <template #icon><DownloadOutlined /></template>-->
+          <!--            导出 Excel-->
+          <!--          </a-button>-->
         </a-space>
       </template>
       <template #title>
@@ -32,7 +34,9 @@
           <h2 class="mb-6 text-2xl font-bold text-primary">
             兴磊金属拉手报价单
           </h2>
-          <div class="flex flex-wrap justify-between gap-4 px-10 print:px-2 text-left">
+          <div
+            class="flex flex-wrap justify-between gap-4 px-10 print:px-2 text-left"
+          >
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">客户名称:</span>
               <span class="font-medium text-gray-800">{{
@@ -41,24 +45,26 @@
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">报价单号:</span>
-              <span class="font-medium text-gray-800">{{ totalData.docCode }}</span>
+              <span class="font-medium text-gray-800">{{
+                totalData.docCode
+              }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">报价日期:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.docDate || "-"
+                totalData.docDate || "-"
               }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">有效天数:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.effectiveDays || "-"
+                totalData.effectiveDays || "-"
               }}</span>
             </div>
             <div class="flex w-full text-sm">
               <span class="w-20 shrink-0 text-gray-500">业务员名称:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.sellerName || "-"
+                totalData.sellerName || "-"
               }}</span>
             </div>
           </div>
@@ -68,7 +74,6 @@
 
         <!-- 产品列表 -->
         <div class="products-section" v-if="totalData.detailsList">
-
           <!-- 报价单表格明细 -->
 
           <a-table
@@ -80,14 +85,30 @@
             :scroll="tableScroll"
             row-key="rowId"
           >
-<!--            <template #footer>-->
-<!--              <div class="text-right font-bold text-gray-600">-->
-<!--                小计: ¥{{ Number(totalData.detailsList.totalMoney|| 0).toFixed(2) }}-->
-<!--              </div>-->
-<!--            </template>-->
+            <template #bodyCell="{ column, record, index }">
+              <template v-if="column.key === 'price'">
+                {{ Number(record.totalMoney / record.digit).toFixed(2) }}
+              </template>
+              <template v-if="column.key === 'photoPath'">
+                <div
+                  v-for="item in record.fileJson"
+                  :key="item.rowId"
+                  style="width: 80px; height: 80px"
+                >
+                  <a-image
+                    style="width: 80px; height: 80px"
+                    :src="item.downloadUrl"
+                    :preview="{ src: item.downloadUrl }"
+                  />
+                </div>
+              </template>
+            </template>
           </a-table>
         </div>
-        <div v-if="!totalData.detailsList || totalData?.detailsList?.length === 0" class="flex w-full items-center justify-center">
+        <div
+          v-if="!totalData.detailsList || totalData?.detailsList?.length === 0"
+          class="flex w-full items-center justify-center"
+        >
           <a-empty description="暂无报价单产品数据" />
         </div>
 
@@ -95,53 +116,60 @@
 
         <!-- 最终总汇总 -->
         <div class="mt-10">
-          <h3
-            class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold"
-          >
+          <h3 class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold">
             报价总汇总
           </h3>
           <div class="bg-white">
             <a-descriptions :column="4" bordered size="middle">
               <a-descriptions-item label="合计人民币（大写）" :span="2">
                 <span class="text-xl font-bold text-red-500"
-                >RMB{{ digitUppercase(totalData.sumTotalMoney2||0)}}</span
+                  >RMB{{ digitUppercase(totalData.sumTotalMoney2 || 0) }}</span
                 >
               </a-descriptions-item>
               <a-descriptions-item label="合计（小写）" :span="2">
                 <span class="text-xl font-bold text-red-500"
-                >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
+                  >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
                 >
               </a-descriptions-item>
             </a-descriptions>
           </div>
 
-          <div class="mt-10 ">
+          <div class="mt-10">
             <h3
               class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold"
             >
               备注
             </h3>
-            <div class="flex flex-wrap justify-between gap-4 px-10 text-left print:px-2">
+            <div
+              class="flex flex-wrap justify-between gap-4 px-10 text-left print:px-2"
+            >
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
-                <span class="font-medium text-gray-800">（1）本报价单有效期30天，供货期按实际下单为准</span>
+                <span class="font-medium text-gray-800"
+                  >（1）本报价单有效期30天，供货期按实际下单为准</span
+                >
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
-                <span class="font-medium text-gray-800">（2）交货地址：{{ totalData.address || "-" }}</span>
+                <span class="font-medium text-gray-800"
+                  >（2）交货地址：{{ totalData.address || "-" }}</span
+                >
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
-                <span class="font-medium text-gray-800">（3）交货方式：物流代发送货上门，贵公司承担运输费用</span>
+                <span class="font-medium text-gray-800"
+                  >（3）交货方式：物流代发送货上门，贵公司承担运输费用</span
+                >
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
-                <span class="font-medium text-gray-800">（4）付款方式：现金</span>
+                <span class="font-medium text-gray-800"
+                  >（4）付款方式：现金</span
+                >
               </div>
               <div class="flex w-full text-sm">
-                <span class="font-medium text-gray-800">（5）其他说明：{{
-                    totalData.otherMemo || "-"
-                  }}</span>
+                <span class="font-medium text-gray-800"
+                  >（5）其他说明：{{ totalData.otherMemo || "-" }}</span
+                >
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </a-card>
@@ -149,14 +177,12 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref, nextTick} from "vue";
+import { computed, onMounted, ref, nextTick } from "vue";
 import { useRouter } from "vue-router";
 import { message } from "ant-design-vue";
 import { PrinterOutlined, DownloadOutlined } from "@ant-design/icons-vue";
-import {
-  getQuotationSummaryApi,
-} from "@/api/quotation/index";
-import { digitUppercase } from '@/utils/digitUppercase';
+import { getQuotationSummaryApi } from "@/api/quotation/index";
+import { digitUppercase } from "@/utils/digitUppercase";
 const router = useRouter();
 
 const tableScroll = ref({ y: 300 });
@@ -175,13 +201,13 @@ const processColumns = [
   { title: "单价", dataIndex: "price", key: "price" },
   { title: "数量", dataIndex: "digit", key: "digit" },
   { title: "金额", dataIndex: "totalMoney", key: "totalMoney" },
-  // { title: "图片", dataIndex: "matName", key: "matName" },
+  { title: "图片", dataIndex: "photoPath", key: "photoPath" },
   { title: "备注", dataIndex: "itemMemo", key: "itemMemo" },
 ];
 
 onMounted(() => {
   getQuotationSummary();
-  console.log('页面doccode为',docCode.value);
+  console.log("页面doccode为", docCode.value);
 });
 
 // 获取url里的doccode参数
@@ -196,7 +222,7 @@ const loading = ref(false);
 const getQuotationSummary = async () => {
   loading.value = true;
   try {
-    const res = await getQuotationSummaryApi({docCode: docCode.value});
+    const res = await getQuotationSummaryApi({ docCode: docCode.value });
     if (res.code === 0) {
       console.log(res.list);
       totalData.value = res.list;
@@ -210,21 +236,16 @@ const getQuotationSummary = async () => {
   }
 };
 
-
-
-
 // 获取单个产品的材料显示数据
 const getMaterialData = (product) => {
   // 如果没有详细材料列表，显示BOM总成本
   if (Number(product.bomCost) > 0) {
-    return [{ name: '配件成本(BOM)', cost: Number(product.bomCost).toFixed(2) }];
+    return [
+      { name: "配件成本(BOM)", cost: Number(product.bomCost).toFixed(2) },
+    ];
   }
   return [];
 };
-
-
-
-
 
 const handlePrint = async () => {
   // 打印前去掉 scroll 属性，让表格自然铺开，避免表头表体分离导致错位
@@ -245,7 +266,7 @@ const handleExport = () => {
     margin: 5mm;
     size: auto;
   }
-  
+
   :deep(.ant-table-placeholder) {
     display: none;
   }
@@ -253,7 +274,7 @@ const handleExport = () => {
   :deep(.ant-table) {
     font-size: 10px !important;
   }
-  
+
   :deep(.ant-table-thead > tr > th),
   :deep(.ant-table-tbody > tr > td) {
     padding: 4px 2px !important;

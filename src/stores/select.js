@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-06 17:20:12
- * @LastEditTime: 2026-01-21 14:12:32
+ * @LastEditTime: 2026-01-21 15:44:18
  * @FilePath: \quotation-system\src\stores\select.js
  */
 import { defineStore } from 'pinia'
@@ -37,8 +37,10 @@ export const useSelectStore = defineStore('select', () => {
 
     const setRateTxtOptions = (data) => {
         userRateTxtOptions.value = data.map(item => ({
-            label: item.baseUom,
-            value: item.baseUom
+            label: item.uom + item.baseUom,
+            value: item.baseUom,
+            baseUomRate: item.baseUomRate,
+            rateTxt: item.rateTxt,
         }))
     }
 

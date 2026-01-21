@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-21 15:21:40
+ * @LastEditTime: 2026-01-21 16:58:37
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -13,10 +13,15 @@
         产品信息
       </h4>
     </div>
-    <a-form layout="vertical">
+    <a-form layout="vertical" :model="product" ref="formRef">
       <a-row :gutter="16">
         <a-col :span="6">
-          <a-form-item label="产品型号" required>
+          <a-form-item
+            label="产品型号"
+            required
+            name="productModel"
+            :rules="[{ required: true, message: '请输入产品型号' }]"
+          >
             <!-- <a-select
               show-search
               v-model:value="product.productModel"
@@ -38,12 +43,16 @@
         <!-- :options="product.routingSelect" -->
         {{}}
         <a-col :span="3">
-          <a-form-item label="绑定工艺" required>
+          <a-form-item
+            label="绑定工艺"
+            required
+            name="routingId"
+            :rules="[{ required: true, message: '请输入绑定工艺' }]"
+          >
             <a-select
               show-search
               v-model:value="product.routingId"
               placeholder="请输入绑定工艺"
-              allow-clear
               :options="product.productRouting"
               :field-names="{
                 label: 'routingName',
@@ -54,18 +63,22 @@
         </a-col>
 
         <a-col :span="3">
-          <a-form-item label="规格" required>
+          <a-form-item
+            label="规格"
+            required
+            name="special"
+            :rules="[{ required: true, message: '请输入规格' }]"
+          >
             <a-select
               show-search
               v-model:value="product.special"
               placeholder="请输入规格"
-              allow-clear
               :options="product.specialOptions"
             />
           </a-form-item>
         </a-col>
         <!-- <a-col :span="6"></a-col> -->
-        <a-col :span="3">
+        <!-- <a-col :span="3">
           <a-form-item label="数量" required>
             <a-input-group compact>
               <a-input-number
@@ -78,9 +91,14 @@
               />
             </a-input-group>
           </a-form-item>
-        </a-col>
+        </a-col> -->
         <a-col :span="4">
-          <a-form-item label="销售单位" required>
+          <a-form-item
+            label="销售单位"
+            required
+            name="salesUom"
+            :rules="[{ required: true, message: '请输入销售单位' }]"
+          >
             <div style="display: flex; align-items: center">
               <a-input-group compact>
                 <a-input-number
@@ -88,7 +106,7 @@
                   style="width: 80px"
                   :precision="0"
                   :min="0"
-                  placeholder="数量"
+                  placeholder="销售数量"
                 />
                 <a-select
                   v-model:value="product.salesUom"
@@ -96,13 +114,19 @@
                   :options="matBaseUomOptionsList"
                   show-search
                   style="width: 80px"
+                  disabled
                 />
               </a-input-group>
             </div>
           </a-form-item>
         </a-col>
         <a-col :span="4">
-          <a-form-item label="基本单位" required>
+          <a-form-item
+            label="基本单位"
+            required
+            name="baseUom"
+            :rules="[{ required: true, message: '请输入基本单位' }]"
+          >
             <div style="display: flex; align-items: center">
               <a-input-group compact>
                 <a-input-number
@@ -111,6 +135,7 @@
                   :precision="0"
                   :min="0"
                   placeholder="数量"
+                  disabled
                 />
                 <a-select
                   v-model:value="product.baseUom"
@@ -143,6 +168,7 @@ import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
+const userRateTxtOptions = computed(() => selectStore.getRateTxtOptions);
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
@@ -260,6 +286,22 @@ watch(
   }
 );
 
+watch(
+  () => product.uomRate,
+  (newVal) => {
+    const id = product.salesUom + product.baseUom;
+    userRateTxtOptions.value.filter((item: any) => {
+      if (item.label === id) {
+        product.baseUomRate = newVal * item.baseUomRate;
+        product.digit = Number(product.baseUomRate);
+        setTimeout(() => {
+          store.bomUpdateRowUseDigit(product.digit, props.productIndex);
+        }, 100);
+      }
+    });
+  }
+);
+
 // const filter = (inputValue: any, path: any) => {
 //   return path.some(
 //     (option: any) =>
@@ -267,7 +309,19 @@ watch(
 //   );
 // };
 import { userTempData } from "@/stores/tempData";
+import { message } from "ant-design-vue";
 const tempDataStore = userTempData();
+
+const formRef = ref(null);
+function verificationRequiredFields() {
+  return formRef.value
+    .validate()
+    .then(() => true)
+    .catch(() => {
+      message.error("请填写完整的产品信息");
+      return false;
+    });
+}
 
 onMounted(async () => {
   await getMatFiltrationList();
@@ -275,6 +329,10 @@ onMounted(async () => {
   // const tempProduct = tempDataStore.userTempData;
   // setUpdate(tempProduct);
   // console.log(tempProduct, "------------------4444444");
+});
+
+defineExpose({
+  validateRequiredFields: verificationRequiredFields,
 });
 </script>
 <style scoped>

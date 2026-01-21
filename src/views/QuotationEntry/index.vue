@@ -4,7 +4,11 @@
       <a-row :gutter="24">
         <!-- 左侧录入区 -->
         <a-col :span="6" style="height: calc(100vh - 200px); overflow-y: auto">
-          <CustomerInformation :productIndex="getIndex" style="height: 100%" />
+          <CustomerInformation
+            :productIndex="getIndex"
+            style="height: 100%"
+            ref="customerInformationRef"
+          />
         </a-col>
 
         <a-col :span="18" style="height: calc(100vh - 200px); overflow-y: auto">
@@ -34,6 +38,7 @@
                   class="mb-2"
                   :productIndex="tab.index"
                   style="height: 100%"
+                  ref="productInfoRef"
                 />
                 <MaterialConfig
                   class="mb-2"
@@ -144,20 +149,19 @@ function onChange(key) {
 
 const handleReset = () => {
   Modal.confirm({
-    title: '确定要重置表单吗？',
-    content: '所有输入内容将被清除',
+    title: "确定要重置表单吗？",
+    content: "所有输入内容将被清除",
     onOk() {
-      quotationStore.resetAll()
+      quotationStore.resetAll();
 
       // 同步 Tabs
-      tabs.value = [{ key: 'product-0', title: '产品 1', index: 0 }]
-      activeKey.value = 'product-0'
+      tabs.value = [{ key: "product-0", title: "产品 1", index: 0 }];
+      activeKey.value = "product-0";
 
-      message.success('表单已重置')
-    }
-  })
-}
-
+      message.success("表单已重置");
+    },
+  });
+};
 
 const handleSaveDraft = () => {
   message.success("草稿已保存");
@@ -165,8 +169,21 @@ const handleSaveDraft = () => {
 
 const store = useQuotationStore();
 
+const customerInformationRef = ref(null);
+const productInfoRef = ref(null);
+
 const handleGenerateQuote = async () => {
   const index = tabs.value.findIndex((tab) => tab.key === activeKey.value);
+  const isValid = await customerInformationRef.value.validateRequiredFields();
+  if (!isValid) {
+    return;
+  }
+  const isProductInfoValid = await productInfoRef.value[
+    index
+  ].validateRequiredFields();
+  if (!isProductInfoValid) {
+    return;
+  }
   const product = store.products;
   console.log(product, store);
   // const totalMoney = product.suggestedQuote.toFixed(2);
@@ -189,12 +206,13 @@ const handleGenerateQuote = async () => {
       price: item.quoteAmount,
       totalMoney: item.suggestedQuote.toFixed(2),
       customizedMemo: "",
-      uploadItem: "",
+      uploadItem: item.product.photoPath || "",
       routingId: item.routingId,
       baseUom: "个",
       baseDigit: item.digit,
       jsonData: "",
       itemMemo: "",
+      photoPath: item.product.photoPath || "",
       operationList: item.customProcesses.map((operation, index) => {
         return {
           rowId: null,

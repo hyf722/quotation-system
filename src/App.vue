@@ -16,7 +16,7 @@ import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 dayjs.locale("zh-cn");
 import { computed, onMounted } from "vue";
-import { getSelectApi, getMatBaseUomListApi } from "@/api/quotation/index";
+import { getSelectApi, getMatBaseUomListApi,getRateTxtApi } from "@/api/quotation/index";
 import { useSelectStore } from "@/stores/select.js";
 const selectStore = useSelectStore();
 const locale = computed(() => zhCN);
@@ -36,7 +36,13 @@ const getSelect = () => {
     .catch((err) => {
       console.error("Failed to fetch material base UOM options:", err);
     });
-    
+    getRateTxtApi()
+    .then((res) => {
+      selectStore.setRateTxtOptions(res.list || []);
+    })
+    .catch((err) => {
+      console.error("Failed to fetch rate txt options:", err);
+    });
 };
 
 onMounted(() => {

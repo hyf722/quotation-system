@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-19 10:33:57
+ * @LastEditTime: 2026-01-21 16:56:51
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -13,10 +13,15 @@
         基本信息
       </h4>
     </div>
-    <a-form layout="vertical">
+    <a-form layout="vertical" :model="store" ref="formRef">
       <a-row :gutter="16">
         <a-col :span="24">
-          <a-form-item label="客户名称" required>
+          <a-form-item
+            label="客户名称"
+            name="cltName"
+            required
+            :rules="[{ required: true, message: '请输入客户名称' }]"
+          >
             <!-- <a-select
               v-model:value="store.customerName"
               placeholder="请选择客户"
@@ -29,7 +34,12 @@
         </a-col>
 
         <a-col :span="24">
-          <a-form-item label="客户分类" required>
+          <a-form-item
+            label="客户分类"
+            name="customerCategory"
+            required
+            :rules="[{ required: true, message: '请选择客户分类' }]"
+          >
             <a-select
               v-model:value="store.customerCategory"
               placeholder="请选择客户分类"
@@ -48,7 +58,12 @@
         </a-col>
 
         <a-col :span="24">
-          <a-form-item label="所属行业" required>
+          <a-form-item
+            label="所属行业"
+            name="industry"
+            required
+            :rules="[{ required: true, message: '请选择所属行业' }]"
+          >
             <a-select
               v-model:value="store.industry"
               placeholder="请选择所属行业"
@@ -66,7 +81,12 @@
         </a-col>
 
         <a-col :span="24">
-          <a-form-item label="有效期(天)">
+          <a-form-item
+            label="有效期(天)"
+            name="validityPeriod"
+            required
+            :rules="[{ required: true, message: '请输入有效期' }]"
+          >
             <a-input-number
               v-model:value="store.validityPeriod"
               :min="1"
@@ -97,10 +117,11 @@
 </template>
 
 <script setup>
-import { ref, computed,onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import dayjs from "dayjs";
 import { ControlOutlined } from "@ant-design/icons-vue";
+import { message } from "ant-design-vue";
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
@@ -125,12 +146,28 @@ const customerOptions = ref([
 ]);
 
 const handleChangeCustomerClass = (val) => {
-  console.log(val, "----37737373",product);
+  console.log(val, "----37737373", product);
   product.profitRate = val;
 };
 
+const formRef = ref(null);
+function verificationRequiredFields() {
+  return formRef.value
+    .validate()
+    .then(() => true)
+    .catch(() => {
+      message.error("请填写完整的客户信息");
+      return false;
+    });
+}
+
 onMounted(() => {
-  console.log(store,'----store---');
-  store.customerCategory = 12.5
+  console.log(store, "----store---");
+  store.customerCategory = 12.5;
+  store.industry = "门厂";
+});
+
+defineExpose({
+  validateRequiredFields: verificationRequiredFields,
 });
 </script>
