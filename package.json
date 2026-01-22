@@ -18,6 +18,7 @@
       "lodash": "^4.17.21",
       "nzh": "^1.0.14",
       "pinia": "^2.1.7",
+      "sortablejs": "^1.15.6",
       "vue": "^3.4.0",
       "vue-plugin-hiprint": "^0.0.60",
       "vue-router": "^4.2.5",
