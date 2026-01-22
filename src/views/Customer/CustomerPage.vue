@@ -187,16 +187,8 @@ const loadCustomerList = async () => {
     search: keyword.value || "",
   });
   // TODO: 替换真实接口
-  customerList.value = [
-    {
-      cltCode: "C001",
-      cltName: "测试客户",
-      Tel: "13800000000",
-      SellerName: "张三",
-      inActive: 0,
-    },
-  ];
-  pagination.total = 1;
+  customerList.value = ref.list || [];
+  pagination.total = ref.totalRowCount || 0;
 };
 
 const handleTableChange = (pager: any) => {
