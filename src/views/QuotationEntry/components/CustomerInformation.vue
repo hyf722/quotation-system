@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-21 16:56:51
+ * @LastEditTime: 2026-01-22 14:08:06
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -45,13 +45,8 @@
               placeholder="请选择客户分类"
               show-search
               allow-clear
-              :options="[
-                { label: 'A类', value: 12.5 },
-                { label: 'B类', value: 12 },
-                { label: 'C类', value: 11.2 },
-                { label: 'D类', value: 10.8 },
-                // { label: 'E类', value: 0.8 },
-              ]"
+              :options="customerTypeOptions"
+              :field-names="{ label: 'cltType', value: 'pointsRate' }"
               @change="handleChangeCustomerClass"
             />
           </a-form-item>
@@ -116,12 +111,14 @@
   </a-card>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import dayjs from "dayjs";
 import { ControlOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
+
+import { customerListTypeApi } from "@/api/quotation";
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
@@ -137,19 +134,18 @@ const quoteDate = computed({
   },
 });
 
-// 客户选项 - 实际应从后端获取
-const customerOptions = ref([
-  { label: "客户A", value: "客户A" },
-  { label: "客户B", value: "客户B" },
-  { label: "客户C", value: "客户C" },
-  { label: "客户D", value: "客户D" },
-]);
+const customerTypeOptions = ref<any[]>([]);
+function customerListType() {
+  customerListTypeApi({}).then((res: any) => {
+    customerTypeOptions.value = [...res.list];
+  });
+}
 
-const handleChangeCustomerClass = (val) => {
-  product.profitRate = val;
+const handleChangeCustomerClass = (val: number) => {
+  product.profitRate = val * 10;
 };
 
-const formRef = ref(null);
+const formRef = ref<any>(null);
 function verificationRequiredFields() {
   return formRef.value
     .validate()
@@ -162,8 +158,9 @@ function verificationRequiredFields() {
 
 onMounted(() => {
   console.log(store, "----store---");
-  store.customerCategory = 12.5;
+  store.customerCategory = 1.25;
   store.industry = "门厂";
+  customerListType();
 });
 
 defineExpose({

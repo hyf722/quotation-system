@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="p-4 bg-gray-50"
-  >
+  <div class="p-4 bg-gray-50">
     <a-row :gutter="12" style="height: 100%">
       <!-- 左侧：客户分类树 -->
       <!-- <a-col :span="5" style="height: 100%">
@@ -79,19 +77,27 @@
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'inActive'">
-                <a-tag :color="record.inActive ? 'red' : 'green'">
-                  {{ record.inActive ? "停用" : "启用" }}
+                <a-tag :color="record.inActive === 1 ? 'red' : 'green'">
+                  {{ record.inActive === 1 ? "停用" : "启用" }}
                 </a-tag>
               </template>
 
               <template v-if="column.key === 'action'">
                 <a-space>
-                  <a @click="editCustomer(record)">编辑</a>
+                  <a-button
+                    type="text"
+                    size="small"
+                    @click.stop="editCustomer(record)"
+                  >
+                    <EditOutlined />
+                  </a-button>
                   <a-popconfirm
                     title="确认删除该客户？"
                     @confirm="deleteCustomer(record)"
                   >
-                    <a class="text-red-500">删除</a>
+                    <a-button type="text" danger size="small">
+                      <DeleteOutlined />
+                    </a-button>
                   </a-popconfirm>
                 </a-space>
               </template>
@@ -105,6 +111,7 @@
     <CustomerModal
       v-model:visible="modalVisible"
       :record="currentRecord"
+      :type="currentRecord ? 'edit' : 'add'"
       @success="loadCustomerList"
     />
   </div>
@@ -112,7 +119,12 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
 import { message } from "ant-design-vue";
-import { PlusOutlined, SearchOutlined } from "@ant-design/icons-vue";
+import {
+  PlusOutlined,
+  SearchOutlined,
+  EditOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons-vue";
 import CustomerModal from "./CustomerModal.vue";
 import { getCustomerListApi } from "@/api/quotation/index";
 
@@ -198,9 +210,10 @@ const columns = [
   { title: "电话", dataIndex: "tel" },
   { title: "邮箱", dataIndex: "email" },
   { title: "传真", dataIndex: "fax" },
+  { title: "地址", dataIndex: "propertyAddress" },
   { title: "业务员", dataIndex: "sellerName" },
   { title: "状态", key: "inActive" },
-  { title: "备注", key: "itemMemo" },
+  { title: "备注", dataIndex: "itemMemo" },
   { title: "操作", key: "action", width: 120 },
 ];
 

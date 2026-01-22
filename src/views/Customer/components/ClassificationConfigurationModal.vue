@@ -1,13 +1,13 @@
 <!--
  * @Description: 
  * @Date: 2026-01-22 08:58:10
- * @LastEditTime: 2026-01-22 11:00:09
+ * @LastEditTime: 2026-01-22 11:50:45
  * @FilePath: \quotation-system\src\views\Customer\components\ClassificationConfigurationModal.vue
 -->
 <template>
   <a-modal
     :open="visible"
-    title="分类信息"
+    :title="props.type === 'add' ? '新增分类' : '编辑分类'"
     width="400px"
     @ok="submit"
     @cancel="close"
@@ -39,6 +39,7 @@ import { customerGetTypeApi, saveTypeCustomerApi } from "@/api/quotation/index";
 const props = defineProps({
   visible: Boolean,
   record: Object,
+  type: String,
 });
 const emit = defineEmits(["update:visible", "success"]);
 
@@ -83,6 +84,8 @@ const submit = async () => {
   emit("success");
   close();
 };
-
-const close = () => emit("update:visible", false);
+const close = () => {
+  Object.assign(form, {});
+  emit("update:visible", false);
+};
 </script>

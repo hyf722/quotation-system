@@ -22,12 +22,6 @@
             :scroll="{ y: tableHeight }"
           >
             <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'inActive'">
-                <a-tag :color="record.inActive ? 'red' : 'green'">
-                  {{ record.inActive ? "停用" : "启用" }}
-                </a-tag>
-              </template>
-
               <template v-if="column.key === 'action'">
                 <a-space>
                   <a-button
@@ -57,6 +51,7 @@
     <ClassificationConfigurationModal
       v-model:visible="modalVisible"
       :record="currentRecord"
+      :type="currentRecord ? 'edit' : 'add'"
       @success="loadCustomerList"
     />
   </div>
