@@ -146,7 +146,6 @@ const customerOptions = ref([
 ]);
 
 const handleChangeCustomerClass = (val) => {
-  console.log(val, "----37737373", product);
   product.profitRate = val;
 };
 

@@ -1,7 +1,7 @@
 /*
  * @Description:
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2025-12-16 10:34:28
+ * @LastEditTime: 2026-01-22 10:10:15
  * @FilePath: \quotation-system\src\router\index.js
  */
 import { createRouter, createWebHistory } from 'vue-router'
@@ -42,7 +42,7 @@ const routes = [
          {
             path: 'customer',
             name: 'Customer',
-            component: () => import('@/views/Customer/CustomerPage.vue'),
+            component: () => import('@/views/Customer/index.vue'),
             meta: { title: '客户管理' }
          },
          {

@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-22 09:08:38
- * @LastEditTime: 2026-01-22 09:09:51
+ * @LastEditTime: 2026-01-22 10:29:04
  * @FilePath: \quotation-system\src\api\quotation\customer.ts
  */
 import request from "@/utils/axios.ts";
@@ -38,6 +38,39 @@ export function getCustomerApi(params: any) {
 export function deleteCustomerApi(params: any) {
   return request({
     url: "/quotation/base/customer/delete.do",
+    method: "get",
+    params,
+  });
+}
+
+
+export function saveTypeCustomerApi(data: any) {
+  return request({
+    url: "/quotation/base/customer/saveType.do",
+    method: "post",
+    data,
+  });
+}
+
+export function customerListTypeApi(params: any) {
+  return request({
+    url: "/quotation/base/customer/listType.do",
+    method: "get",
+    params,
+  });
+}
+
+export function customerGetTypeApi(params: any) {
+  return request({
+    url: "/quotation/base/customer/getType.do",
+    method: "get",
+    params,
+  });
+}
+
+export function customerDeleteTypeApi(params: any) {
+  return request({
+    url: "/quotation/base/customer/deleteType.do",
     method: "get",
     params,
   });

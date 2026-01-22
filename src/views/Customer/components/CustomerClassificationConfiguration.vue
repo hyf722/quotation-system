@@ -1,70 +1,13 @@
 <template>
-  <div
-    class="p-4 bg-gray-50"
-    style="height: calc(100vh - 64px - 48px); overflow: auto"
-  >
+  <div class="p-4 bg-gray-50">
     <a-row :gutter="12" style="height: 100%">
-      <!-- 左侧：客户分类树 -->
-      <!-- <a-col :span="5" style="height: 100%">
-        <a-card
-          size="small"
-          :bordered="false"
-          class="shadow-sm"
-          style="height: 100%; display: flex; flex-direction: column"
-        >
-          <a-input-search
-            v-model:value="searchTreeText"
-            placeholder="搜索客户分类"
-            size="small"
-            allow-clear
-            style="margin-bottom: 12px"
-          />
-
-          <a-tree
-            block-node
-            :tree-data="filteredTreeData"
-            :field-names="{
-              title: 'memo',
-              key: 'cltType',
-              children: 'children',
-            }"
-            v-model:selectedKeys="selectedKeys"
-            v-model:expandedKeys="expandedKeys"
-            @select="onTreeSelect"
-          />
-        </a-card>
-      </a-col> -->
-
-      <!-- 右侧：客户列表 -->
       <a-col :span="24" style="height: 100%">
         <a-card :bordered="false" class="shadow-sm" style="height: 100%">
-          <template #title>
-            <a-space>
-              <a-input
-                v-model:value="keyword"
-                placeholder="客户编号 / 客户名称"
-                size="small"
-                allow-clear
-                style="width: 220px"
-              >
-                <template #prefix><SearchOutlined /></template>
-              </a-input>
-
-              <a-button type="primary" size="small" @click="loadCustomerList">
-                查询
-              </a-button>
-            </a-space>
-          </template>
-
           <template #extra>
             <a-space>
               <a-button type="primary" size="small" @click="addCustomer">
-                <PlusOutlined /> 新增客户
+                <PlusOutlined /> 新增分类
               </a-button>
-
-              <a-upload :before-upload="handleImport" :show-upload-list="false">
-                <a-button size="small">导入</a-button>
-              </a-upload>
             </a-space>
           </template>
 
@@ -76,9 +19,10 @@
             :data-source="customerList"
             :pagination="pagination"
             @change="handleTableChange"
+            :scroll="{ y: tableHeight }"
           >
             <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'status'">
+              <template v-if="column.key === 'inActive'">
                 <a-tag :color="record.inActive ? 'red' : 'green'">
                   {{ record.inActive ? "停用" : "启用" }}
                 </a-tag>
@@ -86,12 +30,20 @@
 
               <template v-if="column.key === 'action'">
                 <a-space>
-                  <a @click="editCustomer(record)">编辑</a>
+                  <a-button
+                    type="text"
+                    size="small"
+                    @click.stop="editCustomer(record)"
+                  >
+                    <EditOutlined />
+                  </a-button>
                   <a-popconfirm
-                    title="确认删除该客户？"
+                    title="确认删除该分类？"
                     @confirm="deleteCustomer(record)"
                   >
-                    <a class="text-red-500">删除</a>
+                    <a-button type="text" danger size="small">
+                      <DeleteOutlined />
+                    </a-button>
                   </a-popconfirm>
                 </a-space>
               </template>
@@ -102,7 +54,7 @@
     </a-row>
 
     <!-- 客户弹窗 -->
-    <CustomerModal
+    <ClassificationConfigurationModal
       v-model:visible="modalVisible"
       :record="currentRecord"
       @success="loadCustomerList"
@@ -110,11 +62,43 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from "vue";
+import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
 import { message } from "ant-design-vue";
-import { PlusOutlined, SearchOutlined } from "@ant-design/icons-vue";
-import CustomerModal from "./CustomerModal.vue";
-import { getCustomerListApi } from "@/api/quotation/index";
+import {
+  PlusOutlined,
+  SearchOutlined,
+  EditOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons-vue";
+import ClassificationConfigurationModal from "./ClassificationConfigurationModal.vue";
+import {
+  customerListTypeApi,
+  customerDeleteTypeApi,
+} from "@/api/quotation/index";
+
+const windowHeight = ref(window.innerHeight);
+
+const updateHeight = () => {
+  windowHeight.value = window.innerHeight;
+};
+
+onMounted(() => {
+  window.addEventListener("resize", updateHeight);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("resize", updateHeight);
+});
+
+/**
+ * 表格高度 = 窗口高度 - 其他固定区域高度
+ * ⚠️ 这个减去的值，是你页面里：
+ * header + padding + card title + 搜索栏 + margin
+ */
+const tableHeight = computed(() => {
+  return windowHeight.value - 450;
+});
+
 // ===== 左侧树 =====
 const rawTypeList = ref<any[]>([]);
 const searchTreeText = ref("");
@@ -167,26 +151,20 @@ const pagination = reactive({
 });
 
 const columns = [
-  { title: "客户编号", dataIndex: "cltCode" },
-  { title: "客户名称", dataIndex: "cltName" },
+  { title: "排序", dataIndex: "docItem" },
   { title: "客户分类", dataIndex: "cltType" },
-  { title: "行业", dataIndex: "industry" },
-  { title: "电话", dataIndex: "tel" },
-  { title: "邮箱", dataIndex: "email" },
-  { title: "传真", dataIndex: "fax" },
-  { title: "业务员", dataIndex: "sellerName" },
-  { title: "状态", key: "inActive" },
-  { title: "备注", key: "itemMemo" },
+  { title: "倍率", dataIndex: "pointsRate" },
+  { title: "唯一码", dataIndex: "rowId" },
+  { title: "备注", dataIndex: "itemMemo" },
   { title: "操作", key: "action", width: 120 },
 ];
 
 const loadCustomerList = async () => {
-  const ref = await getCustomerListApi({
+  const ref = await customerListTypeApi({
     page: pagination.current,
     limit: pagination.pageSize,
     search: keyword.value || "",
   });
-  // TODO: 替换真实接口
   customerList.value = ref.list || [];
   pagination.total = ref.totalRowCount || 0;
 };
@@ -211,9 +189,15 @@ const editCustomer = (record: any) => {
   modalVisible.value = true;
 };
 
-const deleteCustomer = async () => {
-  message.success("删除成功");
-  loadCustomerList();
+const deleteCustomer = async (record: any) => {
+  const ref = await customerDeleteTypeApi({
+    rowId: record.rowId,
+    cltType: record.cltType,
+  });
+  if (ref.code === 0) {
+    message.success(ref.msg);
+    loadCustomerList();
+  }
 };
 
 // ===== 导入 =====
