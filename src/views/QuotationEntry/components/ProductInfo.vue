@@ -108,14 +108,15 @@
                   :min="0"
                   placeholder="销售数量"
                 />
-                <a-select
-                  v-model:value="product.salesUom"
-                  placeholder="请选择"
-                  :options="matBaseUomOptionsList"
-                  show-search
-                  style="width: 80px"
-                  disabled
-                />
+                <a-form-item-rest>
+                  <a-select
+                    v-model:value="product.salesUom"
+                    placeholder="请选择"
+                    :options="matBaseUomOptionsList"
+                    show-search
+                    style="width: 80px"
+                    disabled
+                /></a-form-item-rest>
               </a-input-group>
             </div>
           </a-form-item>
@@ -137,14 +138,15 @@
                   placeholder="数量"
                   disabled
                 />
-                <a-select
-                  v-model:value="product.baseUom"
-                  placeholder="请选择"
-                  :options="matBaseUomOptionsList"
-                  show-search
-                  disabled
-                  style="width: 80px"
-                />
+                <a-form-item-rest>
+                  <a-select
+                    v-model:value="product.baseUom"
+                    placeholder="请选择"
+                    :options="matBaseUomOptionsList"
+                    show-search
+                    disabled
+                    style="width: 80px"
+                /></a-form-item-rest>
               </a-input-group>
             </div>
           </a-form-item>

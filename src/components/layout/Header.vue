@@ -1,7 +1,7 @@
 <!--
  * @Description:
  * @Date: 2025-11-25 17:51:31
- * @LastEditTime: 2025-11-26 09:04:09
+ * @LastEditTime: 2026-01-22 08:51:03
  * @FilePath: \quotation-system\src\components\layout\Header.vue
 -->
 <!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\layout\Header.vue -->
@@ -50,7 +50,10 @@
           <!-- 全屏 -->
           <a-button type="text" shape="circle" @click="toggleFullscreen">
             <template #icon>
-              <FullscreenOutlined v-if="!isFullscreen" :style="{ fontSize: '18px' }" />
+              <FullscreenOutlined
+                v-if="!isFullscreen"
+                :style="{ fontSize: '18px' }"
+              />
               <FullscreenExitOutlined v-else :style="{ fontSize: '18px' }" />
             </template>
           </a-button>
@@ -65,37 +68,39 @@
               </a-avatar>
               <div class="user-details">
                 <span class="user-name">{{ userStore.displayName }}</span>
-                <span class="user-role">{{ getRoleName(userStore.userInfo.role) }}</span>
+                <span class="user-role">{{
+                  getRoleName(userStore.userInfo.role)
+                }}</span>
               </div>
               <DownOutlined class="dropdown-icon" />
             </div>
 
             <template #overlay>
               <a-menu class="user-menu">
-<!--                <a-menu-item key="profile" @click="handleProfile">-->
-<!--                  <UserOutlined />-->
-<!--                  <span>个人中心</span>-->
-<!--                </a-menu-item>-->
-<!--                -->
-<!--                <a-menu-item key="account" @click="handleAccount">-->
-<!--                  <IdcardOutlined />-->
-<!--                  <span>账号设置</span>-->
-<!--                </a-menu-item>-->
+                <!--                <a-menu-item key="profile" @click="handleProfile">-->
+                <!--                  <UserOutlined />-->
+                <!--                  <span>个人中心</span>-->
+                <!--                </a-menu-item>-->
+                <!--                -->
+                <!--                <a-menu-item key="account" @click="handleAccount">-->
+                <!--                  <IdcardOutlined />-->
+                <!--                  <span>账号设置</span>-->
+                <!--                </a-menu-item>-->
 
-<!--                <a-menu-divider />-->
+                <!--                <a-menu-divider />-->
 
-<!--                <a-menu-item key="theme">-->
-<!--                  <BulbOutlined />-->
-<!--                  <span>主题切换</span>-->
-<!--                  <a-switch-->
-<!--                    v-model:checked="isDarkMode"-->
-<!--                    size="small"-->
-<!--                    style="margin-left: 12px"-->
-<!--                    @change="handleThemeChange"-->
-<!--                  />-->
-<!--                </a-menu-item>-->
+                <!--                <a-menu-item key="theme">-->
+                <!--                  <BulbOutlined />-->
+                <!--                  <span>主题切换</span>-->
+                <!--                  <a-switch-->
+                <!--                    v-model:checked="isDarkMode"-->
+                <!--                    size="small"-->
+                <!--                    style="margin-left: 12px"-->
+                <!--                    @change="handleThemeChange"-->
+                <!--                  />-->
+                <!--                </a-menu-item>-->
 
-<!--                <a-menu-divider />-->
+                <!--                <a-menu-divider />-->
 
                 <a-menu-item key="about" @click="handleAbout">
                   <InfoCircleOutlined />
@@ -166,8 +171,8 @@
         <a-descriptions :column="1" size="small">
           <a-descriptions-item label="系统版本">v1.0.0</a-descriptions-item>
           <a-descriptions-item label="发布日期">2025-01-26</a-descriptions-item>
-<!--          <a-descriptions-item label="技术栈">Vue 3 + Vite + Ant Design Vue</a-descriptions-item>-->
-<!--          <a-descriptions-item label="开发团队">兴磊科技部</a-descriptions-item>-->
+          <!--          <a-descriptions-item label="技术栈">Vue 3 + Vite + Ant Design Vue</a-descriptions-item>-->
+          <!--          <a-descriptions-item label="开发团队">兴磊科技部</a-descriptions-item>-->
         </a-descriptions>
         <p style="margin-top: 20px; color: #666">
           本系统用于金属拉手产品的快速报价，支持材料配置、工艺设置、成本计算等功能。
@@ -178,9 +183,9 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, h } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { Modal, message } from 'ant-design-vue'
+import { ref, computed, watch, h } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { Modal, message } from "ant-design-vue";
 import {
   FileTextOutlined,
   FolderOutlined,
@@ -195,191 +200,200 @@ import {
   FullscreenExitOutlined,
   IdcardOutlined,
   InfoCircleOutlined,
-  BulbOutlined
-} from '@ant-design/icons-vue'
-import { useUserStore } from '@/stores/user'
+  BulbOutlined,
+} from "@ant-design/icons-vue";
+import { useUserStore } from "@/stores/user";
 
-const router = useRouter()
-const route = useRoute()
-const userStore = useUserStore()
+const router = useRouter();
+const route = useRoute();
+const userStore = useUserStore();
 
 // ===== 状态 =====
-const selectedKeys = ref([route.name])
-const isFullscreen = ref(false)
-const isDarkMode = ref(false)
-const notificationDrawerVisible = ref(false)
-const aboutModalVisible = ref(false)
-const notificationsLoading = ref(false)
-const logoUrl = ref('') // 如果有logo图片，设置URL
+const selectedKeys = ref([route.name]);
+const isFullscreen = ref(false);
+const isDarkMode = ref(false);
+const notificationDrawerVisible = ref(false);
+const aboutModalVisible = ref(false);
+const notificationsLoading = ref(false);
+const logoUrl = ref(""); // 如果有logo图片，设置URL
 
 // 公司名称
 const companyName = computed(() => {
-  return userStore.userInfo.companyName || '兴磊金属拉手报价系统'
-})
+  return userStore.userInfo.companyName || "兴磊金属拉手报价系统";
+});
 
 // 通知数量
-const notificationCount = ref(3)
+const notificationCount = ref(3);
 
 // 通知列表
 const notifications = ref([
   {
     id: 1,
-    title: '新报价单待审批',
-    content: '报价单 XL-20250126001 已提交，请及时审批',
-    time: '5分钟前',
-    status: 'processing'
+    title: "新报价单待审批",
+    content: "报价单 XL-20250126001 已提交，请及时审批",
+    time: "5分钟前",
+    status: "processing",
   },
   {
     id: 2,
-    title: '报价单已通过',
-    content: '您的报价单 XL-20250125002 已通过审批',
-    time: '1小时前',
-    status: 'success'
+    title: "报价单已通过",
+    content: "您的报价单 XL-20250125002 已通过审批",
+    time: "1小时前",
+    status: "success",
   },
   {
     id: 3,
-    title: '系统更新通知',
-    content: '系统将于今晚22:00进行版本更新',
-    time: '3小时前',
-    status: 'warning'
-  }
-])
+    title: "系统更新通知",
+    content: "系统将于今晚22:00进行版本更新",
+    time: "3小时前",
+    status: "warning",
+  },
+]);
 
 // 菜单配置
 const menuItems = [
   {
-    key: 'QuotationEntry',
+    key: "QuotationEntry",
     icon: () => h(FileTextOutlined),
-    label: '报价录入',
-    title: '报价录入'
+    label: "报价录入",
+    title: "报价录入",
   },
   {
-    key: 'TemplateManagement',
+    key: "TemplateManagement",
     icon: () => h(FolderOutlined),
-    label: '模板管理',
-    title: '模板管理'
+    label: "模板管理",
+    title: "模板管理",
   },
   {
-    key: 'QuotationRecords',
+    key: "QuotationRecords",
     icon: () => h(HistoryOutlined),
-    label: '报价记录',
-    title: '报价记录'
+    label: "报价记录",
+    title: "报价记录",
   },
   {
-    key: 'BasicSettings',
+    key: "Customer",
+    icon: () => h(UserOutlined),
+    label: "客户管理",
+    title: "客户管理",
+  },
+  {
+    key: "BasicSettings",
     icon: () => h(SettingOutlined),
-    label: '基础设置',
-    title: '基础设置'
-  }
-]
+    label: "基础设置",
+    title: "基础设置",
+  },
+];
 
 // ===== 监听路由变化 =====
-watch(() => route.name, (newName) => {
-  selectedKeys.value = [newName]
-})
+watch(
+  () => route.name,
+  (newName) => {
+    selectedKeys.value = [newName];
+  }
+);
 
 // ===== 方法 =====
 
 // 获取角色名称
 const getRoleName = (role) => {
   const roleMap = {
-    admin: '管理员',
-    quoter: '报价员',
-    viewer: '查看者'
-  }
-  return roleMap[role] || '用户'
-}
+    admin: "管理员",
+    quoter: "报价员",
+    viewer: "查看者",
+  };
+  return roleMap[role] || "用户";
+};
 
 // 菜单点击
 const handleMenuClick = ({ key }) => {
-  router.push({ name: key })
-}
+  router.push({ name: key });
+};
 
 // 通知
 const handleNotification = () => {
-  notificationDrawerVisible.value = true
-}
+  notificationDrawerVisible.value = true;
+};
 
 // 通知点击
 const handleNotificationClick = (item) => {
-  message.info(`查看通知: ${item.title}`)
-}
+  message.info(`查看通知: ${item.title}`);
+};
 
 // 清空通知
 const handleClearAll = () => {
-  notifications.value = []
-  notificationCount.value = 0
-  message.success('已清空全部通知')
-}
+  notifications.value = [];
+  notificationCount.value = 0;
+  message.success("已清空全部通知");
+};
 
 // 帮助
 const handleHelp = () => {
   Modal.info({
-    title: '使用帮助',
-    content: h('div', [
-      h('p', '1. 报价录入：填写产品信息、材料配置、工艺设置等'),
-      h('p', '2. 模板管理：创建和管理报价模板'),
-      h('p', '3. 报价记录：查看历史报价单'),
-      h('p', '4. 基础设置：配置系统参数和数据'),
-      h('p', { style: 'margin-top: 16px' }, '如需更多帮助，请联系技术支持')
+    title: "使用帮助",
+    content: h("div", [
+      h("p", "1. 报价录入：填写产品信息、材料配置、工艺设置等"),
+      h("p", "2. 模板管理：创建和管理报价模板"),
+      h("p", "3. 报价记录：查看历史报价单"),
+      h("p", "4. 基础设置：配置系统参数和数据"),
+      h("p", { style: "margin-top: 16px" }, "如需更多帮助，请联系技术支持"),
     ]),
-    width: 500
-  })
-}
+    width: 500,
+  });
+};
 
 // 全屏切换
 const toggleFullscreen = () => {
   if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen()
-    isFullscreen.value = true
+    document.documentElement.requestFullscreen();
+    isFullscreen.value = true;
   } else {
-    document.exitFullscreen()
-    isFullscreen.value = false
+    document.exitFullscreen();
+    isFullscreen.value = false;
   }
-}
+};
 
 // 监听全屏变化
-document.addEventListener('fullscreenchange', () => {
-  isFullscreen.value = !!document.fullscreenElement
-})
+document.addEventListener("fullscreenchange", () => {
+  isFullscreen.value = !!document.fullscreenElement;
+});
 
 // 个人中心
 const handleProfile = () => {
-  message.info('个人中心功能开发中')
-}
+  message.info("个人中心功能开发中");
+};
 
 // 账号设置
 const handleAccount = () => {
-  message.info('账号设置功能开发中')
-}
+  message.info("账号设置功能开发中");
+};
 
 // 主题切换
 const handleThemeChange = (checked) => {
-  isDarkMode.value = checked
-  userStore.updateSettings({ theme: checked ? 'dark' : 'light' })
-  message.success(`已切换到${checked ? '深色' : '浅色'}主题`)
+  isDarkMode.value = checked;
+  userStore.updateSettings({ theme: checked ? "dark" : "light" });
+  message.success(`已切换到${checked ? "深色" : "浅色"}主题`);
   // TODO: 实现主题切换逻辑
-}
+};
 
 // 关于系统
 const handleAbout = () => {
-  aboutModalVisible.value = true
-}
+  aboutModalVisible.value = true;
+};
 
 // 退出登录
 const handleLogout = () => {
   Modal.confirm({
-    title: '确认退出',
-    content: '确定要退出登录吗？',
-    okText: '确定',
-    cancelText: '取消',
+    title: "确认退出",
+    content: "确定要退出登录吗？",
+    okText: "确定",
+    cancelText: "取消",
     onOk() {
-      userStore.logout()
-      message.success('已退出登录')
-      router.push('/login')
-    }
-  })
-}
+      userStore.logout();
+      message.success("已退出登录");
+      router.push("/login");
+    },
+  });
+};
 </script>
 
 <style scoped>

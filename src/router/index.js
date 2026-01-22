@@ -40,6 +40,12 @@ const routes = [
             meta: { title: '报价记录' }
          },
          {
+            path: 'customer',
+            name: 'Customer',
+            component: () => import('@/views/Customer/CustomerPage.vue'),
+            meta: { title: '客户管理' }
+         },
+         {
             path: 'basic-settings',
             name: 'BasicSettings',
             component: () => import('@/views/BasicSettings/index.vue'),
