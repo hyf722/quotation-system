@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-22 14:08:06
+ * @LastEditTime: 2026-01-22 15:55:14
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -22,14 +22,19 @@
             required
             :rules="[{ required: true, message: '请输入客户名称' }]"
           >
-            <!-- <a-select
-              v-model:value="store.customerName"
-              placeholder="请选择客户"
+            <a-select
+              mode="tags"
+              v-model:value="cltNameValue"
+              placeholder="请输入或搜索客户"
               show-search
-              allow-clear
               :options="customerOptions"
-            /> -->
-            <a-input v-model:value="store.cltName" />
+              :field-names="{ label: 'cltName', value: 'cltName' }"
+              :filter-option="false"
+              :max-tag-count="1"
+              :loading="loading"
+              @search="handleSearch"
+              @change="handleCltNameChange"
+            />
           </a-form-item>
         </a-col>
 
@@ -46,8 +51,7 @@
               show-search
               allow-clear
               :options="customerTypeOptions"
-              :field-names="{ label: 'cltType', value: 'pointsRate' }"
-              @change="handleChangeCustomerClass"
+              :field-names="{ label: 'cltType', value: 'cltType' }"
             />
           </a-form-item>
         </a-col>
@@ -112,13 +116,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import dayjs from "dayjs";
 import { ControlOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 
-import { customerListTypeApi } from "@/api/quotation";
+import { customerListTypeApi, getCustomerListApi } from "@/api/quotation";
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
@@ -138,13 +142,19 @@ const customerTypeOptions = ref<any[]>([]);
 function customerListType() {
   customerListTypeApi({}).then((res: any) => {
     customerTypeOptions.value = [...res.list];
+    store.customerCategory = customerTypeOptions.value[0]?.cltType;
   });
 }
 
-const handleChangeCustomerClass = (val: number) => {
-  product.profitRate = val * 10;
-};
-
+watch(
+  () => store.customerCategory,
+  (val) => {
+    let row = customerTypeOptions.value.find((item) => item.cltType === val);
+    console.log(row, "------49944444");
+    if (!row) return;
+    product.profitRate = row.pointsRate * 10;
+  }
+);
 const formRef = ref<any>(null);
 function verificationRequiredFields() {
   return formRef.value
@@ -155,12 +165,65 @@ function verificationRequiredFields() {
       return false;
     });
 }
+const cltNameValue = ref<string[]>([]);
+
+const customerOptions = ref<any[]>([]);
+function customerGet() {
+  getCustomerListApi({}).then((res: any) => {
+    customerOptions.value = [...res.list];
+  });
+}
+
+const loading = ref(false); // 加载状态
+
+// 处理远程搜索
+const handleSearch = async (searchText: string) => {
+  if (!searchText) {
+    customerOptions.value = []; // 如果没有输入内容，清空选项
+    return;
+  }
+
+  loading.value = true; // 显示加载状态
+
+  try {
+    const res = await getCustomerListApi({ search: searchText }); // 调用远程 API
+    if (res.code === 0) {
+      // 假设返回的数据格式为 { code: 0, data: [...options] }
+      customerOptions.value = res.list; // 将返回的数据设置到选项列表
+    } else {
+      message.error(res.msg || "请求失败");
+    }
+  } catch (err) {
+    message.error("搜索请求失败");
+  } finally {
+    loading.value = false; // 隐藏加载状态
+  }
+};
+const handleCltNameChange = (val: string[]) => {
+  if (!val || val.length === 0) {
+    cltNameValue.value = [];
+    store.cltName = "";
+    store.customerCategory = "";
+    return;
+  }
+
+  // 永远只保留最后一个
+  const last = val[val.length - 1];
+  cltNameValue.value = [last];
+  store.cltName = last;
+
+  // 如果是从已有客户中选的，自动带出分类
+  const row = customerOptions.value.find((item) => item.cltName === last);
+  if (row) {
+    store.customerCategory = row.cltType;
+  }
+};
 
 onMounted(() => {
   console.log(store, "----store---");
-  store.customerCategory = 1.25;
-  store.industry = "门厂";
   customerListType();
+  customerGet();
+  store.industry = "门厂";
 });
 
 defineExpose({
