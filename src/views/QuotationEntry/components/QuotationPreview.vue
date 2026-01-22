@@ -73,7 +73,7 @@
                 >
                 <a-table-summary-cell :index="1" align="right">
                   <span class="text-red-500 font-bold"
-                    >¥{{ product.totalMaterialCost?.toFixed(3) }}</span
+                    >¥{{ product.totalMaterialCost?.toFixed(6) }}</span
                   >
                 </a-table-summary-cell>
               </a-table-summary-row>
@@ -110,24 +110,24 @@
           <div class="cost-summary-table">
             <div class="summary-row">
               <span class="label">材料 + 工艺:</span>
-              <span class="value">¥{{ product.subtotal?.toFixed(3) }}</span>
+              <span class="value">¥{{ product.subtotal?.toFixed(6) }}</span>
             </div>
             <div class="summary-row">
               <span class="label">固定成本:</span>
               <span class="value"
-                >¥{{ product.totalFixedCost?.toFixed(3) }}</span
+                >¥{{ product.totalFixedCost?.toFixed(6) }}</span
               >
             </div>
             <div class="summary-row total">
               <span class="label">总成本:</span>
-              <span class="value">¥{{ product.totalCost?.toFixed(3) }}</span>
+              <span class="value">¥{{ product.totalCost?.toFixed(6) }}</span>
             </div>
             <div class="summary-row highlight">
               <span class="label"
                 >建议报价 (利润率 {{ product.profitRate }}%):</span
               >
               <span class="value"
-                >¥{{ product.suggestedQuote?.toFixed(3) }}</span
+                >¥{{ product.suggestedQuote?.toFixed(6) }}</span
               >
             </div>
           </div>
@@ -177,7 +177,7 @@ const materialData = computed(() => {
       key: m.id || index,
       matName: m.matName || "未命名材料",
       paramsText: paramsText || "-",
-      cost: Number(m.cost || 0)?.toFixed(3),
+      cost: Number(m.cost || 0)?.toFixed(6),
     };
   });
 });
@@ -197,7 +197,7 @@ const processData = computed(() => {
     if (op.checked) {
       list.push({
         name: `${op.label || "工艺"}`,
-        cost: Number(op.cost || 0)?.toFixed(3),
+        cost: Number(op.cost || 0)?.toFixed(6),
       });
     }
   });

@@ -34,13 +34,13 @@
 
           <template v-else-if="column.key === 'quoteAmount'">
             <span style="color: #1890ff; font-weight: 500">
-              ¥{{ record.quoteAmount.toFixed(2) }}
+              ¥{{ record.quoteAmount.toFixed(6) }}
             </span>
           </template>
           <template v-else-if="column.key === 'matName'">
-            <template v-for="(name,index) in record.matName" :key="name" >
+            <template v-for="(name, index) in record.matName" :key="name">
               <span style="font-weight: 500">
-                {{name}}{{index===record.matName.length-1?'':'；'}}
+                {{ name }}{{ index === record.matName.length - 1 ? "" : "；" }}
               </span>
             </template>
           </template>
@@ -54,21 +54,21 @@
               >
                 查看
               </a-button>
-<!--              <a-button-->
-<!--                type="link"-->
-<!--                size="small"-->
-<!--                @click="handleCopyQuote(record)"-->
-<!--              >-->
-<!--                复制-->
-<!--              </a-button>-->
-<!--              <a-button-->
-<!--                type="link"-->
-<!--                danger-->
-<!--                size="small"-->
-<!--                @click="handleDeleteRecord(record)"-->
-<!--              >-->
-<!--                删除-->
-<!--              </a-button>-->
+              <!--              <a-button-->
+              <!--                type="link"-->
+              <!--                size="small"-->
+              <!--                @click="handleCopyQuote(record)"-->
+              <!--              >-->
+              <!--                复制-->
+              <!--              </a-button>-->
+              <!--              <a-button-->
+              <!--                type="link"-->
+              <!--                danger-->
+              <!--                size="small"-->
+              <!--                @click="handleDeleteRecord(record)"-->
+              <!--              >-->
+              <!--                删除-->
+              <!--              </a-button>-->
             </a-space>
           </template>
         </template>
@@ -78,20 +78,18 @@
 </template>
 
 <script setup>
-import {ref, reactive, onMounted, computed} from "vue";
+import { ref, reactive, onMounted, computed } from "vue";
 import { message } from "ant-design-vue";
 import { DownloadOutlined } from "@ant-design/icons-vue";
-import {
-  getQuotationListApi,
-} from "@/api/quotation/index";
+import { getQuotationListApi } from "@/api/quotation/index";
 const loading = ref(false);
 const searchText = ref("");
 
-import {useRouter} from "vue-router";
+import { useRouter } from "vue-router";
 
 const router = useRouter();
 const handlePreviewQuote = (doccode) => {
-  router.push({name: "QuotationSummary", query: {doccode: doccode}});
+  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
 };
 
 onMounted(() => {
@@ -170,7 +168,7 @@ const handleTableChange = (pag) => {
 const handleViewDetail = (record) => {
   // message.info(`查看详情: ${record.quoteNo}`);
   console.log(record?.docCode);
-  handlePreviewQuote(record?.docCode||'');
+  handlePreviewQuote(record?.docCode || "");
 };
 
 const handleCopyQuote = (record) => {

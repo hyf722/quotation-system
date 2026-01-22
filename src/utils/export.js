@@ -7,9 +7,9 @@
  * @param {Object} quotationData - 报价数据
  */
 export function exportToPDF(quotationData) {
-   console.log('导出PDF功能需要集成 jsPDF 库', quotationData)
-   // TODO: 实现PDF导出
-   // 可以使用 jspdf 或 html2canvas + jspdf
+  console.log('导出PDF功能需要集成 jsPDF 库', quotationData)
+  // TODO: 实现PDF导出
+  // 可以使用 jspdf 或 html2canvas + jspdf
 }
 
 /**
@@ -17,9 +17,9 @@ export function exportToPDF(quotationData) {
  * @param {Object} quotationData - 报价数据
  */
 export function exportToExcel(quotationData) {
-   console.log('导出Excel功能需要集成 xlsx 库', quotationData)
-   // TODO: 实现Excel导出
-   // 可以使用 xlsx 或 exceljs
+  console.log('导出Excel功能需要集成 xlsx 库', quotationData)
+  // TODO: 实现Excel导出
+  // 可以使用 xlsx 或 exceljs
 }
 
 /**
@@ -27,9 +27,9 @@ export function exportToExcel(quotationData) {
  * @param {Object} quotationData - 报价数据
  */
 export function exportToWord(quotationData) {
-   console.log('导出Word功能需要集成 docx 库', quotationData)
-   // TODO: 实现Word导出
-   // 可以使用 docxtemplater 或 docx
+  console.log('导出Word功能需要集成 docx 库', quotationData)
+  // TODO: 实现Word导出
+  // 可以使用 docxtemplater 或 docx
 }
 
 /**
@@ -38,46 +38,46 @@ export function exportToWord(quotationData) {
  * @returns {string} HTML字符串
  */
 export function generateQuotationHTML(data) {
-   const {
-      quoteNo,
-      quoteDate,
-      validityDate,
-      productModel,
-      productName,
-      customerName,
-      customRequirements,
-      materials,
-      processes,
-      totalMaterialCost,
-      totalProcessCost,
-      totalFixedCost,
-      totalCost,
-      quoteAmount,
-      quoterName,
-      approverName
-   } = data
+  const {
+    quoteNo,
+    quoteDate,
+    validityDate,
+    productModel,
+    productName,
+    customerName,
+    customRequirements,
+    materials,
+    processes,
+    totalMaterialCost,
+    totalProcessCost,
+    totalFixedCost,
+    totalCost,
+    quoteAmount,
+    quoterName,
+    approverName
+  } = data
 
-   const materialsHTML = materials.map(m => {
-      const paramsText = formatParams(m)
-      return `
+  const materialsHTML = materials.map(m => {
+    const paramsText = formatParams(m)
+    return `
       <tr>
         <td>${m.name}</td>
         <td>${paramsText}</td>
-        <td>${m.cost.toFixed(2)}</td>
+        <td>${m.cost.toFixed(6)}</td>
       </tr>
     `
-   }).join('')
+  }).join('')
 
-   const processesHTML = processes.map(p => {
-      return `
+  const processesHTML = processes.map(p => {
+    return `
       <tr>
         <td>${p.name}</td>
-        <td>${p.cost.toFixed(2)}</td>
+        <td>${p.cost.toFixed(6)}</td>
       </tr>
     `
-   }).join('')
+  }).join('')
 
-   return `
+  return `
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -198,7 +198,7 @@ export function generateQuotationHTML(data) {
     <tfoot>
       <tr>
         <td colspan="2"><strong>合计</strong></td>
-        <td class="total">¥${totalMaterialCost.toFixed(2)}</td>
+        <td class="total">¥${totalMaterialCost.toFixed(6)}</td>
       </tr>
     </tfoot>
   </table>
@@ -217,17 +217,17 @@ export function generateQuotationHTML(data) {
     <tfoot>
       <tr>
         <td><strong>合计</strong></td>
-        <td class="total">¥${totalProcessCost.toFixed(2)}</td>
+        <td class="total">¥${totalProcessCost.toFixed(6)}</td>
       </tr>
     </tfoot>
   </table>
   
   <div class="summary">
-    <p><strong>材料成本:</strong> ¥${totalMaterialCost.toFixed(2)}</p>
-    <p><strong>工艺成本:</strong> ¥${totalProcessCost.toFixed(2)}</p>
-    <p><strong>固定成本:</strong> ¥${totalFixedCost.toFixed(2)}</p>
-    <p><strong>总成本:</strong> ¥${totalCost.toFixed(2)}</p>
-    <h2><strong>报价金额: ¥${quoteAmount.toFixed(2)}</strong></h2>
+    <p><strong>材料成本:</strong> ¥${totalMaterialCost.toFixed(6)}</p>
+    <p><strong>工艺成本:</strong> ¥${totalProcessCost.toFixed(6)}</p>
+    <p><strong>固定成本:</strong> ¥${totalFixedCost.toFixed(6)}</p>
+    <p><strong>总成本:</strong> ¥${totalCost.toFixed(6)}</p>
+    <h2><strong>报价金额: ¥${quoteAmount.toFixed(6)}</strong></h2>
   </div>
   
   <div class="signature">
@@ -251,18 +251,18 @@ export function generateQuotationHTML(data) {
  * @returns {string}
  */
 function formatParams(material) {
-   const { name, params } = material
+  const { name, params } = material
 
-   if (name === '铝板') {
-      return `${params.param1}×${params.param2}×${params.param3} mm`
-   } else if (name === '岩板') {
-      return `${params.param1}×${params.param2} mm`
-   } else if (name === '底座') {
-      return `${params.param1} 个`
-   }
+  if (name === '铝板') {
+    return `${params.param1}×${params.param2}×${params.param3} mm`
+  } else if (name === '岩板') {
+    return `${params.param1}×${params.param2} mm`
+  } else if (name === '底座') {
+    return `${params.param1} 个`
+  }
 
-   const values = [params.param1, params.param2, params.param3].filter(p => p)
-   return values.length > 0 ? values.join(', ') : '-'
+  const values = [params.param1, params.param2, params.param3].filter(p => p)
+  return values.length > 0 ? values.join(', ') : '-'
 }
 
 /**
@@ -272,11 +272,11 @@ function formatParams(material) {
  * @param {string} mimeType - MIME类型
  */
 export function downloadFile(content, filename, mimeType = 'text/plain') {
-   const blob = new Blob([content], { type: mimeType })
-   const url = URL.createObjectURL(blob)
-   const link = document.createElement('a')
-   link.href = url
-   link.download = filename
-   link.click()
-   URL.revokeObjectURL(url)
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
 }

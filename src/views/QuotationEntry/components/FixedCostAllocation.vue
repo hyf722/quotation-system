@@ -24,7 +24,7 @@
               <a-input v-else v-model:value="item[item.key]" />
             </a-input-group>
             <!-- <div class="cost-hint">
-              实际成本: ¥{{ calculatedManagementCost?.toFixed(2) }}
+              实际成本: ¥{{ calculatedManagementCost?.toFixed(6) }}
             </div> -->
           </a-form-item>
         </a-col>
@@ -38,17 +38,17 @@
             <div class="cost-summary">
               <div class="cost-item">
                 <span class="label">材料+工艺小计:</span>
-                <span class="value">¥{{ product.subtotal?.toFixed(3) }}</span>
+                <span class="value">¥{{ product.subtotal?.toFixed(6) }}</span>
               </div>
               <div class="cost-item">
                 <span class="label">固定成本合计:</span>
                 <span class="value highlight"
-                  >¥{{ product.totalFixedCost.toFixed(2) }}</span
+                  >¥{{ product.totalFixedCost.toFixed(6) }}</span
                 >
               </div>
               <div class="cost-item total">
                 <span class="label">总成本:</span>
-                <span class="value">¥{{ product.totalCost.toFixed(2) }}</span>
+                <span class="value">¥{{ product.totalCost.toFixed(6) }}</span>
               </div>
             </div>
           </a-col>

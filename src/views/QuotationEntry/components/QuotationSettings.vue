@@ -25,7 +25,7 @@
         <a-col :xs="24" :sm="12" :md="6">
           <a-form-item label="建议报价(元)">
             <a-input
-              :value="product.suggestedQuote.toFixed(2)"
+              :value="product.suggestedQuote.toFixed(6)"
               readonly
               style="color: #52c41a; font-weight: 500"
             >
@@ -117,7 +117,7 @@
           <a-col :xs="12" :sm="6">
             <a-statistic
               title="报价金额"
-              :value="product.suggestedQuote.toFixed(2)"
+              :value="product.suggestedQuote.toFixed(6)"
               :precision="2"
               prefix="¥"
               :value-style="{ color: '#3f8600' }"
@@ -171,7 +171,7 @@ const actualProfitRateNumber = computed(() => {
 });
 
 const actualProfitRate = computed(() => {
-  return actualProfitRateNumber.value.toFixed(2);
+  return actualProfitRateNumber.value.toFixed(6);
 });
 
 const actualProfitColor = computed(() => {
