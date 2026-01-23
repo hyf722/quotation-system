@@ -38,6 +38,12 @@ interface ExcelSettingResponse {
   [key: string]: any;
 }
 
+/* excel导入参数 */
+interface ExcelImportParams {
+  formId: string | number;
+  file: File;
+}
+
 /** 获取Excel导入设置列表 */
 export function getExcelSettingListApi(params: {
   formId: string | number;
@@ -56,5 +62,20 @@ export function saveExcelSettingApi(data: Partial<IExcelSettingItem>[])  {
     url: "/quotation/base/import/saveSetting.do",
     method: "post",
     data,
+  });
+}
+
+/** 导入Excel */
+export function executeExcelSettingApi(params: ExcelImportParams): Promise<ExcelSettingResponse>  {
+  const formData = new FormData();
+  formData.append('formId', String(params.formId));
+  formData.append('file', params.file);
+  return request({
+    url: "/quotation/base/import/execute.do",
+    method: "post",
+    data: formData,
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
   });
 }
