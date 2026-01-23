@@ -106,5 +106,5 @@ const administrativeCost = (record as any).administrativeCost?.reduce((sum: numb
   
   
   /* 6️⃣ 保留两位小数（财务场景建议） */
-  return Number(total.toFixed(6));
+  return Number(total.toFixed(2));
 }

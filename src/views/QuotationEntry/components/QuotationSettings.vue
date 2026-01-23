@@ -117,7 +117,7 @@
           <a-col :xs="12" :sm="6">
             <a-statistic
               title="报价金额"
-              :value="product.suggestedQuote.toFixed(6)"
+              :value="product.suggestedQuote.toFixed(2)"
               :precision="2"
               prefix="¥"
               :value-style="{ color: '#3f8600' }"

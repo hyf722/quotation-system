@@ -34,7 +34,7 @@
 
           <template v-else-if="column.key === 'quoteAmount'">
             <span style="color: #1890ff; font-weight: 500">
-              ¥{{ record.quoteAmount.toFixed(6) }}
+              ¥{{ record.quoteAmount.toFixed(2) }}
             </span>
           </template>
           <template v-else-if="column.key === 'matName'">
