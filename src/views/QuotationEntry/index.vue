@@ -186,7 +186,7 @@ const handleGenerateQuote = async () => {
   }
   const product = store.products;
   console.log(product, store);
-  // const totalMoney = product.suggestedQuote.toFixed(6);
+  // const totalMoney = product.suggestedQuote.toFixed(2);
   // 修复：确保product是数组格式，如果不是则包装成数组
   const productList = Array.isArray(product) ? product : [product];
 
@@ -204,7 +204,7 @@ const handleGenerateQuote = async () => {
       bomCost: item.totalMaterialCost,
       profitRate: item.profitRate,
       price: item.quoteAmount,
-      totalMoney: item.suggestedQuote.toFixed(6),
+      totalMoney: item.suggestedQuote.toFixed(2),
       customizedMemo: "",
       uploadItem: item.product.photoPath || "",
       routingId: item.routingId,
@@ -212,7 +212,7 @@ const handleGenerateQuote = async () => {
       baseDigit: item.digit,
       jsonData: "",
       itemMemo: "",
-      photoPath: item.product.photoPath || "",
+      // photoPath: item.product.photoPath || "",
       operationList: item.customProcesses.map((operation, index) => {
         return {
           rowId: null,
@@ -228,6 +228,7 @@ const handleGenerateQuote = async () => {
   });
   const data = {
     cltName: store.cltName,
+    cltCode: store.cltCode,
     customerRequirements: store.customerRequirements,
     effectiveDays: store.validityPeriod,
     detailsList: detailsList,

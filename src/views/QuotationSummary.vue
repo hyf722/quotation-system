@@ -158,7 +158,7 @@
               </a-descriptions-item>
               <a-descriptions-item label="合计（小写）" :span="2">
                 <span class="text-xl font-bold text-red-500"
-                >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(6) }}</span
+                >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
                 >
               </a-descriptions-item>
             </a-descriptions>
@@ -272,7 +272,7 @@ const getMaterialData = (product) => {
   // 如果没有详细材料列表，显示BOM总成本
   if (Number(product.bomCost) > 0) {
     return [
-      {name: "配件成本(BOM)", cost: Number(product.bomCost).toFixed(6)},
+      {name: "配件成本(BOM)", cost: Number(product.bomCost).toFixed(2)},
     ];
   }
   return [];

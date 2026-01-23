@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-22 15:55:14
+ * @LastEditTime: 2026-01-23 16:52:05
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -153,7 +153,7 @@ watch(
     console.log(row, "------49944444");
     if (!row) return;
     product.profitRate = row.pointsRate * 10;
-  }
+  },
 );
 const formRef = ref<any>(null);
 function verificationRequiredFields() {
@@ -211,6 +211,9 @@ const handleCltNameChange = (val: string[]) => {
   const last = val[val.length - 1];
   cltNameValue.value = [last];
   store.cltName = last;
+  
+  const item = customerOptions.value?.find((item) => item.cltName === last);
+  store.cltCode = item.cltCode;
 
   // 如果是从已有客户中选的，自动带出分类
   const row = customerOptions.value.find((item) => item.cltName === last);

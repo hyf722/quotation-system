@@ -77,7 +77,7 @@
         size="small"
       />
       <div style="text-align: right; margin-top: 12px; font-weight: 500">
-        总计: ¥{{ previewTotal.toFixed(6) }}
+        总计: ¥{{ previewTotal.toFixed(2) }}
       </div>
     </div>
   </a-modal>
