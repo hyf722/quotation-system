@@ -1,17 +1,27 @@
+/*
+ * @Description: 
+ * @Date: 2026-01-23 11:10:02
+ * @LastEditTime: 2026-01-23 15:37:09
+ * @FilePath: \quotation-system\src\hooks\useTableDragSort.ts
+ */
 import Sortable from 'sortablejs';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 interface Options {
   source: () => any[];
+  tableRef: () => any;
   sortField?: string;
   step?: number;
+  handle?: string;
 }
 
 export function useAntdTableDragSort(options: Options) {
   const {
     source,
+    tableRef,
     sortField = 'sortBy',
     step = 10,
+    handle = ".drag-handle",
   } = options;
 
   const tableData = ref<any[]>([]);
@@ -38,8 +48,13 @@ export function useAntdTableDragSort(options: Options) {
 
   const initSortable = async () => {
     await nextTick();
+    const tableVm = tableRef()?.$el;
+    if (!tableVm) return;
 
-    const tbody = document.querySelector('.ant-table-tbody') as HTMLElement;
+    const tbody = tableVm.querySelector(
+      ".ant-table-tbody",
+    ) as HTMLElement;
+
     if (!tbody) return;
 
     sortable?.destroy();
@@ -52,6 +67,7 @@ export function useAntdTableDragSort(options: Options) {
           newIndex == null ||
           oldIndex === newIndex
         ) return;
+
 
         const moved = tableData.value.splice(oldIndex, 1)[0];
         tableData.value.splice(newIndex, 0, moved);
@@ -67,7 +83,7 @@ export function useAntdTableDragSort(options: Options) {
     () => source(),
     (val) => {
       if (!Array.isArray(val)) return;
-
+      console.log(val,tableData.value,"---useTableDragSort---");
       tableData.value = val.map(item => ({ ...item }));
       ensureUid();
       initSortable();

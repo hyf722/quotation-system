@@ -160,7 +160,6 @@
                   <template v-if="column.key === 'sortBy'">
                     <a-form-item
                       :name="['advanced', index, 'sortBy']"
-                      :rules="[{ required: true, message: '请输入排序值' }]"
                       class="mb-0"
                       :no-style="true"
                     >
@@ -173,7 +172,10 @@
                         size="small"
                         @blur="() => fixSort(record)"
                       /> -->
-                      <HolderOutlined style="cursor: move" />
+                      <HolderOutlined
+                        class="drag-handle"
+                        style="cursor: move"
+                      />
                     </a-form-item>
                   </template>
                   <template v-if="column.key === 'operationId'">
@@ -454,7 +456,7 @@
                       @confirm="
                         removeAdministrativeExpensesJson(
                           currentRouting.administrativeExpensesJson,
-                          record
+                          record,
                         )
                       "
                     >
@@ -503,7 +505,7 @@ import { filterListByKeyword } from "@/utils/filterListByKeyword";
 const searchKeyword = ref("");
 
 const filteredRoutings = computed(() =>
-  filterListByKeyword(routings.value, searchKeyword.value, "routingName")
+  filterListByKeyword(routings.value, searchKeyword.value, "routingName"),
 );
 // 动态计算右侧配置区的高度
 const tableHeight = computed(() => {
@@ -656,7 +658,7 @@ function deleteRouting() {
 
   // 先找到当前选中项在 routings 中的索引（严格比较 key）
   const idx = routings.value.findIndex(
-    (r: any) => r.key === currentRouting.value.key
+    (r: any) => r.key === currentRouting.value.key,
   );
 
   deleteRoutingApi({ routingId: currentRouting.value.routingId })
@@ -683,7 +685,7 @@ function deleteRouting() {
       } else {
         // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
         routings.value = routings.value.filter(
-          (r: any) => r.key !== currentRouting.value.key
+          (r: any) => r.key !== currentRouting.value.key,
         );
         activeRoutingId.value = routings.value.length
           ? routings.value[0].key
@@ -699,7 +701,7 @@ const fetchRouting = async (refresh = false, selectId?: any) => {
   const res = await listRoutingApi({});
   routings.value = await (res?.list || []).map((r: any) => ({
     ...r,
-    key: String(r.routingId ?? r.routingId === 0 ? r.routingId : nanoid()),
+    key: String((r.routingId ?? r.routingId === 0) ? r.routingId : nanoid()),
   }));
   if (selectId) {
     activeRoutingId.value = String(selectId);
@@ -769,7 +771,7 @@ const addAdministrativeExpensesJson = (op: Routing) => {
 };
 const removeAdministrativeExpensesJson = (
   list: ConditionRule[],
-  record: any
+  record: any,
 ) => {
   const index = list.findIndex((item) => item.rowKey === record.rowKey);
   list.splice(index, 1);
@@ -789,7 +791,7 @@ async function loadOptions() {
 
 function handleChange(record: any, index: number) {
   const selectedOption = optionList.value.find(
-    (item) => item.administrativeExpensesId === record.administrativeExpensesId
+    (item) => item.administrativeExpensesId === record.administrativeExpensesId,
   );
   if (selectedOption) {
     record.defaultValue = selectedOption.defaultValue;
@@ -838,9 +840,11 @@ const scrollToBottom = () => {
 };
 
 import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
+const tableRef = ref();
 
 const { tableData, submitData } = useAntdTableDragSort({
   source: () => currentRouting.value.advanced,
+  tableRef: () => tableRef.value,
   sortField: "sortBy",
 });
 onMounted(() => {

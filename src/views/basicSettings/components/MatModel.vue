@@ -43,10 +43,7 @@
               </a-form-item>
             </a-col>
             <a-col :span="4">
-              <a-form-item
-                label="销售单位"
-                name="salesUom"
-              >
+              <a-form-item label="销售单位" name="salesUom">
                 <a-select
                   v-model:value="matForm.salesUom"
                   placeholder="请选择"
@@ -57,10 +54,7 @@
               </a-form-item>
             </a-col>
             <a-col :span="4">
-              <a-form-item
-                label="基本单位"
-                name="baseUom"
-              >
+              <a-form-item label="基本单位" name="baseUom">
                 <a-select
                   v-model:value="matForm.baseUom"
                   placeholder="请选择"
@@ -362,20 +356,25 @@
             </a-button>
           </div>
           <a-table
+            ref="tableRef"
             :data-source="matForm.matBom"
             :pagination="false"
             size="small"
             bordered
-            row-key="matCode"
+            row-key="id"
           >
-            <a-table-column title="排序" data-index="sortBy" width="100">
+            <a-table-column
+              title="排序"
+              key="sortBy"
+              data-index="sortBy"
+              width="100px"
+            >
               <template #default="{ record, index }">
                 <a-form-item
                   :name="['matBom', index, 'sortBy']"
-                  :rules="[{ required: true, message: '排序值不能为空' }]"
                   :no-style="true"
                 >
-                  <a-input-number
+                  <!-- <a-input-number
                     v-model:value="record.sortBy"
                     :min="0"
                     :step="10"
@@ -385,7 +384,8 @@
                     @blur="() => fixSort(record)"
                     style="width: 80px"
                   >
-                  </a-input-number>
+                  </a-input-number> -->
+                  <HolderOutlined class="drag-handle" style="cursor: move" />
                 </a-form-item>
               </template>
             </a-table-column>
@@ -545,6 +545,7 @@ import {
   PlusOutlined,
   DeleteOutlined,
   ExclamationCircleOutlined,
+  HolderOutlined,
 } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import {
@@ -567,8 +568,6 @@ import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
-
-
 
 const props = defineProps<{
   visible: boolean;
@@ -609,6 +608,8 @@ const handleAddNewMat = (isNext: any) => {
   matFormRef.value
     .validate()
     .then(() => {
+      matForm.value.matBom = submitData.value;
+      debugger
       // 提交表单数据
       const payload = {
         ...matForm.value,
@@ -721,7 +722,7 @@ watch(
       getMatFiltrationOption();
       getBaseSelect();
     }
-  }
+  },
 );
 
 const parameter = ref<any>([]);
@@ -755,7 +756,7 @@ watch(
     } else {
       parameter.value = [];
     }
-  }
+  },
 );
 
 const selectedProcessIds = computed(() => {
@@ -775,7 +776,7 @@ const availableProcessOptions = computed(() => {
     routingJson.value?.map((p: any) => p.id).filter(Boolean) || [];
 
   return routingOptions.value.filter(
-    (opt: any) => !selectedIds.includes(opt.value)
+    (opt: any) => !selectedIds.includes(opt.value),
   );
 });
 
@@ -840,14 +841,14 @@ function getMatCodeSelect() {
   getMatCodeSelectApi({ matCode: matForm.value.matCode, search: "" }).then(
     (res: any) => {
       matCodeSelectOptions.value = res.list;
-    }
+    },
   );
 }
 
 function handleChange(val: string, index: any) {
   // fetch(val, (d: any[]) => (matCodeSelectOptions.value = d));
   matForm.value.matBom[index] = matCodeSelectOptions.value.find(
-    (item: any) => item.matCode === val
+    (item: any) => item.matCode === val,
   ) || {
     matCode: val,
     special: "",
@@ -909,13 +910,18 @@ function openDropdownMaintenance(record: any) {
 // 计算公式配置
 
 function handleChangeSalesUom(val: any) {
-  debugger
-  const row = matBaseUomOptionsList.value.find((item: any) => item.value === val);
-  console.log(row,'------34');
-  
+  const row = matBaseUomOptionsList.value.find(
+    (item: any) => item.value === val,
+  );
   matForm.value.baseUom = row.name;
 }
-
+import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
+const tableRef = ref();
+const { tableData, submitData } = useAntdTableDragSort({
+  source: () => matForm.value.matBom,
+  tableRef: () => tableRef.value,
+  sortField: "sortBy",
+});
 onMounted(() => {
   // getMatFiltrationOption();
   //

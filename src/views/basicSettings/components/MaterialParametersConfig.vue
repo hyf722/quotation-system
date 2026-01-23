@@ -176,7 +176,7 @@
                       size="small"
                       @blur="() => fixSort(record)"
                     /> -->
-                    <HolderOutlined style="cursor: move" />
+                    <HolderOutlined class="drag-handle" style="cursor: move" />
                   </template>
                   <template v-if="column.key === 'parameterId'">
                     <a-select
@@ -388,7 +388,11 @@ import { filterListByKeyword } from "@/utils/filterListByKeyword";
 const searchKeyword = ref("");
 
 const filteredRoutings = computed(() =>
-  filterListByKeyword(routings.value, searchKeyword.value, "parameterGroupName")
+  filterListByKeyword(
+    routings.value,
+    searchKeyword.value,
+    "parameterGroupName",
+  ),
 );
 
 const scrollHeight = computed(() => innerHeight.value - 320);
@@ -429,9 +433,9 @@ const fetchOperations = async (selectId?: string) => {
     routings.value = (res?.list || []).map((r: any) => ({
       ...r,
       key: String(
-        r.parameterGroupId ?? r.parameterGroupId === 0
+        (r.parameterGroupId ?? r.parameterGroupId === 0)
           ? r.parameterGroupId
-          : nanoid()
+          : nanoid(),
       ),
       parameter: r.parameter || [], // 确保后端返回或初始化参数列表
     }));
@@ -559,7 +563,7 @@ const displayParamOptions = computed<
     matParameterOptionsList.value.map((o: any) => [
       o.value,
       { label: o.label, value: o.value, fieldId: o.fieldId },
-    ])
+    ]),
   );
 
   return activeRouting.value.parameter
@@ -615,7 +619,7 @@ const computationalFormulaList = computed(() => {
   ];
   //根据value去重
   const uniqueSymbols = Array.from(
-    new Map(symbols.map((item) => [item.value, item])).values()
+    new Map(symbols.map((item) => [item.value, item])).values(),
   );
   return uniqueSymbols;
 });
@@ -639,7 +643,7 @@ function removeLastFormulaToken() {
 
   computationalFormulaDisplay.value = computationalFormulaDisplay.value.slice(
     0,
-    -1
+    -1,
   );
 }
 
@@ -723,7 +727,7 @@ function openDropdownMaintenance(record: any) {
 
 const handleConfirm = () => {
   const targetParam = activeRouting.value.parameter.filter(
-    (p) => p.parameterId === parameterId.value
+    (p) => p.parameterId === parameterId.value,
   );
   if (targetParam) {
     targetParam[0].dropDown = previewData.value;
@@ -733,9 +737,10 @@ const handleConfirm = () => {
 };
 
 import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
-
+const tableRef = ref();
 const { tableData, submitData } = useAntdTableDragSort({
   source: () => activeRouting.value.parameter,
+  tableRef: () => tableRef.value,
   sortField: "sortBy",
 });
 
@@ -777,7 +782,7 @@ const saveRouting = async () => {
 const deleteRouting = () => {
   if (!activeRouting.value?.parameterGroupId) {
     const idx = routings.value.findIndex(
-      (r: any) => r.key === activeRouting.value.key
+      (r: any) => r.key === activeRouting.value.key,
     );
     // 如果是还没保存到后端的，直接从本地列表移除
     routings.value.splice(idx, 1);
@@ -793,7 +798,7 @@ const deleteRouting = () => {
     okText: "删除",
     async onOk() {
       const idx = routings.value.findIndex(
-        (r: any) => r.key === activeRouting.value.key
+        (r: any) => r.key === activeRouting.value.key,
       );
       const res: any = await deleteParameterGroupApi({
         parameterGroupId: activeRouting.value?.parameterGroupId,
@@ -819,7 +824,7 @@ const deleteRouting = () => {
         } else {
           // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
           routings.value = routings.value.filter(
-            (r: any) => r.key !== activeRouting.value.key
+            (r: any) => r.key !== activeRouting.value.key,
           );
           activeRoutingId.value = routings.value.length
             ? routings.value[0].key

@@ -210,6 +210,7 @@
                 </div>
 
                 <a-table
+                  ref="tableRef"
                   :data-source="activeRouting.select"
                   rowKey="rowKey"
                   :pagination="false"
@@ -220,7 +221,6 @@
                     <template #default="{ record, index }">
                       <a-form-item
                         :name="['select', index, 'sortBy']"
-                        :rules="[{ required: true, message: '排序值不能为空' }]"
                         :no-style="true"
                       >
                         <!-- <a-input-number
@@ -234,7 +234,10 @@
                           style="width: 80px"
                         >
                         </a-input-number> -->
-                        <HolderOutlined style="cursor: move" />
+                        <HolderOutlined
+                          class="drag-handle"
+                          style="cursor: move"
+                        />
                       </a-form-item>
                     </template>
                   </a-table-column>
@@ -566,7 +569,7 @@ import { filterListByKeyword } from "@/utils/filterListByKeyword";
 const searchKeyword = ref("");
 
 const filteredRoutings = computed(() =>
-  filterListByKeyword(routings.value, searchKeyword.value, "operationName")
+  filterListByKeyword(routings.value, searchKeyword.value, "operationName"),
 );
 /* -------------------- 业务方法 -------------------- */
 const addRouting = () => {
@@ -653,7 +656,7 @@ const deleteRouting = () => {
   if (activeRouting.value.operationId) {
   }
   const idx = routings.value.findIndex(
-    (r: any) => r.key === activeRouting.value.key
+    (r: any) => r.key === activeRouting.value.key,
   );
   deleteOperationApi({ operationId: activeRoutingId.value }).then(
     (res: any) => {
@@ -676,7 +679,7 @@ const deleteRouting = () => {
           }
         } else {
           routings.value = routings.value.filter(
-            (r: any) => r.key !== activeRouting.value.key
+            (r: any) => r.key !== activeRouting.value.key,
           );
           activeRoutingId.value = routings.value.length
             ? routings.value[0].key
@@ -685,7 +688,7 @@ const deleteRouting = () => {
       } else {
         message.error(res.msg);
       }
-    }
+    },
   );
 };
 const fetchOperations = async (refresh = false, selectId?: any) => {
@@ -693,7 +696,7 @@ const fetchOperations = async (refresh = false, selectId?: any) => {
   routings.value = await (res?.list || []).map((r: any) => ({
     ...r,
     key: String(
-      r.operationId ?? r.operationId === 0 ? r.operationId : nanoid()
+      (r.operationId ?? r.operationId === 0) ? r.operationId : nanoid(),
     ),
     condition: (r.condition || []).map((c: any) => ({
       ...c,
@@ -792,10 +795,11 @@ function onDefaultSwitchChange(val: number, currentIndex: number) {
     item.isDefaultSelected = idx === currentIndex ? 1 : 0;
   });
 }
-
+const tableRef = ref();
 import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
 const { tableData, submitData } = useAntdTableDragSort({
   source: () => activeRouting.value?.select,
+  tableRef: () => tableRef.value,
   sortField: "sortBy",
 });
 
