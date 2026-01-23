@@ -59,7 +59,7 @@
                 <PlusOutlined /> 新增客户
               </a-button>
 
-              <a-upload :before-upload="handleImport" :show-upload-list="false">
+              <a-upload :before-upload="handleImport" :show-upload-list="false" accept=".xlsx,.xls">
                 <a-button size="small">导入</a-button>
               </a-upload>
 
@@ -139,7 +139,7 @@ import {
 } from "@ant-design/icons-vue";
 import CustomerModal from "./CustomerModal.vue";
 import ExcelImportSettingModal from "./ExcelImportSetting/index.vue";
-import { getCustomerListApi } from "@/api/quotation/index";
+import { getCustomerListApi,executeExcelSettingApi } from "@/api/quotation/index";
 
 const windowHeight = ref(window.innerHeight);
 
@@ -267,9 +267,23 @@ const deleteCustomer = async () => {
 };
 
 // ===== 导入 =====
-const handleImport = async () => {
-  message.success("导入成功");
-  loadCustomerList();
+const handleImport = async (file) => {
+  // 导入excel表格
+  let msg = '';
+  try {
+    const res = await executeExcelSettingApi({
+      formId: importFormId.value,
+      file: file,
+    });
+    console.log('导入excel',res);
+    msg = res.msg;
+    message.success(msg);
+    loadCustomerList();
+  } catch(err){
+    // message.error(msg);
+    console.error('导入excel错误：',err)
+    return false;
+  }
   return false;
 };
 
