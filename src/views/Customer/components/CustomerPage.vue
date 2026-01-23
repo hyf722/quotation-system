@@ -59,9 +59,9 @@
                 <PlusOutlined /> 新增客户
               </a-button>
 
-              <a-upload :before-upload="handleImport" :show-upload-list="false" accept=".xlsx,.xls">
+              <!-- <a-upload :before-upload="handleImport" :show-upload-list="false" accept=".xlsx,.xls">
                 <a-button size="small">导入</a-button>
-              </a-upload>
+              </a-upload> -->
 
               <a-button size="small" @click="openImportSetting">
                 <SettingOutlined /> 导入设置
