@@ -32,45 +32,66 @@
 
       <div class="bg-white p-5 print:p-0" ref="printContent">
         <!-- 报价单头部 -->
-        <div class="mb-8 text-center">
-          <div class="flex gap-3 justify-center items-center mb-4">
-            <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="h-[42px]" />
-            <h1 class="text-2xl font-bold text-blue-400 mb-0!">
-              兴磊金属拉手报价单
-            </h1>
+        <div class="mb-8">
+          <div class="flex justify-between items-center mb-2">
+            <div class="flex w-[45%] flex-col pl-10 print:px-0 ">
+              <div class="flex gap-3 items-center mb-4">
+                <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="h-[42px]" />
+                <h1 class="text-2xl font-bold  mb-0!">
+                  报价单
+                </h1>
+              </div>
+              <div class="flex flex-wrap gap-5">
+                <div class="flex text-sm">
+                  <span class="w-20 shrink-0 text-gray-500">报价单号:</span>
+                  <span class="font-medium text-gray-800">{{
+                      totalData.docCode
+                    }}</span>
+                </div>
+                <div class="flex text-sm ">
+                  <span class="w-20 shrink-0 text-gray-500">报价日期:</span>
+                  <span class="font-medium text-gray-800">{{
+                      totalData.docDate || "-"
+                    }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex w-[50%] flex-col gap-y-2 ">
+              <div class="text-xl">广东兴磊金属制品有限公司</div>
+              <div class="">肇庆市高要区金利镇金淘工业园金源大道西兆锵金属制品</div>
+              <div>电话：</div>
+            </div>
+
           </div>
 
+
           <div
-            class="flex flex-wrap justify-between gap-4 px-10 print:px-2 text-left"
+            class="flex flex-wrap justify-between gap-x-4 gap-y-2 px-10 print:px-0 text-left"
           >
             <div class="flex w-[45%] text-sm">
-              <span class="w-20 shrink-0 text-gray-500">客户名称:</span>
+              <span class="w-30 shrink-0 text-gray-500">客户单位:</span>
               <span class="font-medium text-gray-800">{{
                   totalData.cltName || "-"
                 }}</span>
             </div>
-            <div class="flex w-[45%] text-sm">
-              <span class="w-20 shrink-0 text-gray-500">报价单号:</span>
+
+            <div class="flex w-[50%] text-sm">
+              <span class="w-30 shrink-0 text-gray-500">单位地址:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.docCode
+                  totalData.propertyAddress || "-"
                 }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
-              <span class="w-20 shrink-0 text-gray-500">报价日期:</span>
+              <span class="w-30 shrink-0 text-gray-500">联系人（电话）:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.docDate || "-"
+                  totalData.tel || "-"
                 }}</span>
             </div>
-            <div class="flex w-[45%] text-sm">
-              <span class="w-20 shrink-0 text-gray-500">有效天数:</span>
+            <div class="flex w-[50%] text-sm">
+              <span class="w-30 shrink-0 text-gray-500">邮箱:</span>
               <span class="font-medium text-gray-800">{{
-                  totalData.effectiveDays || "-"
-                }}</span>
-            </div>
-            <div class="flex w-full text-sm">
-              <span class="w-20 shrink-0 text-gray-500">业务员名称:</span>
-              <span class="font-medium text-gray-800">{{
-                  totalData.sellerName || "-"
+                  totalData.email || "-"
                 }}</span>
             </div>
           </div>
@@ -93,7 +114,7 @@
           >
             <template #bodyCell="{ column, record, index }">
               <template v-if="column.key === 'price'">
-                {{ Number(record.totalMoney / record.digit).toFixed(6) }}
+                {{ Number(record.totalMoney / record.digit).toFixed(2) }}
               </template>
             </template>
           </a-table>
@@ -159,7 +180,7 @@
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800"
-                >（2）交货地址：{{ totalData.address || "-" }}</span
+                >（2）交货地址：{{ totalData.propertyAddress || "-" }}</span
                 >
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
