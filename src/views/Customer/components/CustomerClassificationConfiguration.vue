@@ -146,7 +146,7 @@ const pagination = reactive({
 });
 
 const columns = [
-  { title: "排序", dataIndex: "docItem" },
+  { title: "排序", dataIndex: "docItem",align: "center" },
   { title: "客户分类", dataIndex: "cltType" },
   { title: "倍率", dataIndex: "pointsRate" },
   { title: "唯一码", dataIndex: "rowId" },

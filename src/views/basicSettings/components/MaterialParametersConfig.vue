@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-01-21 09:27:02
+ * @LastEditTime: 2026-01-23 09:12:15
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -155,17 +155,19 @@
               </div>
 
               <a-table
+                ref="tableRef"
                 :data-source="activeRouting.parameter"
                 :columns="paramColumns"
                 :pagination="false"
                 size="small"
                 bordered
-                row-key="id"
+                rowKey="id"
               >
                 <template #bodyCell="{ column, record, index }">
                   <!-- 参数名称 -->
+
                   <template v-if="column.key === 'sortBy'">
-                    <a-input-number
+                    <!-- <a-input-number
                       v-model:value="record.sortBy"
                       :min="0"
                       :step="10"
@@ -173,7 +175,8 @@
                       placeholder="排序值"
                       size="small"
                       @blur="() => fixSort(record)"
-                    />
+                    /> -->
+                    <HolderOutlined style="cursor: move" />
                   </template>
                   <template v-if="column.key === 'parameterId'">
                     <a-select
@@ -329,6 +332,7 @@ import {
   DeleteOutlined,
   SaveOutlined,
   SlidersOutlined,
+  HolderOutlined,
 } from "@ant-design/icons-vue";
 import { nanoid } from "nanoid";
 import {
@@ -390,7 +394,7 @@ const filteredRoutings = computed(() =>
 const scrollHeight = computed(() => innerHeight.value - 320);
 
 const paramColumns = [
-  { title: "排序", key: "sortBy", width: "80px" },
+  { title: "排序", key: "sortBy", width: "40px", align: "center" },
   { title: "参数名称", key: "parameterId", width: "15%" },
   // { title: "数据库字段名", key: "fieldId", width: "15%" },
   { title: "输入类型", key: "dataType", width: "10%" },
@@ -498,96 +502,6 @@ const deleteParam = (record: ParameterItem, index: number) => {
           });
       } else {
         activeRouting.value?.parameter.splice(index, 1);
-      }
-    },
-  });
-};
-
-// 保存模板
-const saveRouting = async () => {
-  if (!activeRouting.value) return;
-
-  try {
-    await formRef.value.validate();
-    const payload: any = { ...activeRouting.value };
-    payload.parameter = payload.parameter.map((param: any) => ({
-      parameterId: param.parameterId,
-      dataType: param.dataType,
-      description: param.description,
-      defaultValue: param.defaultValue,
-      isReadOnly: param.isReadOnly ? 1 : 0,
-      options: param.options,
-      isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
-      isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
-      dropDown: param.dropDown,
-      sortBy: param.sortBy || 10,
-    }));
-    delete payload?.key;
-    const res: any = await saveModelParameterGroupApi(payload);
-    if (res.code === 0) {
-      const newModelId =
-        res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;
-      message.success("保存成功");
-      // 直接用 newModelId（转为字符串）刷新并选中
-      await fetchOperations(newModelId);
-    }
-  } catch (error) {
-    message.warning("保存失败");
-  }
-};
-
-// 删除模板
-const deleteRouting = () => {
-  if (!activeRouting.value?.parameterGroupId) {
-    const idx = routings.value.findIndex(
-      (r: any) => r.key === activeRouting.value.key
-    );
-    // 如果是还没保存到后端的，直接从本地列表移除
-    routings.value.splice(idx, 1);
-    activeRoutingId.value = routings.value[0]?.key;
-    return;
-  }
-
-  Modal.confirm({
-    title: "高危操作",
-    content: "删除此模板将影响所有引用该模板的计算逻辑，确定删除吗？",
-    okType: "danger",
-    cancelText: "取消",
-    okText: "删除",
-    async onOk() {
-      const idx = routings.value.findIndex(
-        (r: any) => r.key === activeRouting.value.key
-      );
-      const res: any = await deleteParameterGroupApi({
-        parameterGroupId: activeRouting.value?.parameterGroupId,
-      });
-      if (res.code === 0) {
-        if (idx >= 0) {
-          // 移除指定索引项
-          routings.value.splice(idx, 1);
-
-          // 计算新的选中索引：优先选原位置的下一项 (same idx)，若不存在则选前一项 (idx-1)
-          let newIndex: number;
-          if (idx < routings.value.length) {
-            newIndex = idx; // 删除后原下一个项现在位于 idx
-          } else {
-            newIndex = routings.value.length - 1; // 取最后一项（可能是前一项）
-          }
-
-          if (newIndex >= 0) {
-            activeRoutingId.value = routings.value[newIndex].key;
-          } else {
-            activeRoutingId.value = null;
-          }
-        } else {
-          // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
-          routings.value = routings.value.filter(
-            (r: any) => r.key !== activeRouting.value.key
-          );
-          activeRoutingId.value = routings.value.length
-            ? routings.value[0].key
-            : null;
-        }
       }
     },
   });
@@ -816,6 +730,104 @@ const handleConfirm = () => {
   }
   dropdownVisible.value = false;
   saveRouting();
+};
+
+import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
+
+const { tableData, submitData } = useAntdTableDragSort({
+  source: () => activeRouting.value.parameter,
+  sortField: "sortBy",
+});
+
+// 保存模板
+const saveRouting = async () => {
+  if (!activeRouting.value) return;
+
+  try {
+    await formRef.value.validate();
+    const payload: any = { ...activeRouting.value };
+    payload.parameter = submitData.value.map((param: any) => ({
+      parameterId: param.parameterId,
+      dataType: param.dataType,
+      description: param.description,
+      defaultValue: param.defaultValue,
+      isReadOnly: param.isReadOnly ? 1 : 0,
+      options: param.options,
+      isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
+      isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
+      dropDown: param.dropDown,
+      sortBy: param.sortBy || 10,
+    }));
+    delete payload?.key;
+    const res: any = await saveModelParameterGroupApi(payload);
+    if (res.code === 0) {
+      const newModelId =
+        res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;
+      message.success("保存成功");
+      // 直接用 newModelId（转为字符串）刷新并选中
+      await fetchOperations(newModelId);
+    }
+  } catch (error) {
+    console.log(error);
+    message.warning("保存失败");
+  }
+};
+
+// 删除模板
+const deleteRouting = () => {
+  if (!activeRouting.value?.parameterGroupId) {
+    const idx = routings.value.findIndex(
+      (r: any) => r.key === activeRouting.value.key
+    );
+    // 如果是还没保存到后端的，直接从本地列表移除
+    routings.value.splice(idx, 1);
+    activeRoutingId.value = routings.value[0]?.key;
+    return;
+  }
+
+  Modal.confirm({
+    title: "高危操作",
+    content: "删除此模板将影响所有引用该模板的计算逻辑，确定删除吗？",
+    okType: "danger",
+    cancelText: "取消",
+    okText: "删除",
+    async onOk() {
+      const idx = routings.value.findIndex(
+        (r: any) => r.key === activeRouting.value.key
+      );
+      const res: any = await deleteParameterGroupApi({
+        parameterGroupId: activeRouting.value?.parameterGroupId,
+      });
+      if (res.code === 0) {
+        if (idx >= 0) {
+          // 移除指定索引项
+          routings.value.splice(idx, 1);
+
+          // 计算新的选中索引：优先选原位置的下一项 (same idx)，若不存在则选前一项 (idx-1)
+          let newIndex: number;
+          if (idx < routings.value.length) {
+            newIndex = idx; // 删除后原下一个项现在位于 idx
+          } else {
+            newIndex = routings.value.length - 1; // 取最后一项（可能是前一项）
+          }
+
+          if (newIndex >= 0) {
+            activeRoutingId.value = routings.value[newIndex].key;
+          } else {
+            activeRoutingId.value = null;
+          }
+        } else {
+          // 未找到索引（兜底）：通过 key 过滤（以防 key 类型不一致或数据已经改变）
+          routings.value = routings.value.filter(
+            (r: any) => r.key !== activeRouting.value.key
+          );
+          activeRoutingId.value = routings.value.length
+            ? routings.value[0].key
+            : null;
+        }
+      }
+    },
+  });
 };
 </script>
 
