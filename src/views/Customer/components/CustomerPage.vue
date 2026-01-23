@@ -62,6 +62,10 @@
               <a-upload :before-upload="handleImport" :show-upload-list="false">
                 <a-button size="small">导入</a-button>
               </a-upload>
+
+              <a-button size="small" @click="openImportSetting">
+                <SettingOutlined /> 导入设置
+              </a-button>
             </a-space>
           </template>
 
@@ -114,6 +118,13 @@
       :type="currentRecord ? 'edit' : 'add'"
       @success="loadCustomerList"
     />
+
+    <!-- Excel导入设置弹窗 -->
+    <ExcelImportSettingModal
+      v-model:open="importSettingVisible"
+      :form-id="importFormId"
+      @success="handleImportSettingSuccess"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -124,8 +135,10 @@ import {
   SearchOutlined,
   EditOutlined,
   DeleteOutlined,
+  SettingOutlined,
 } from "@ant-design/icons-vue";
 import CustomerModal from "./CustomerModal.vue";
+import ExcelImportSettingModal from "./ExcelImportSetting/index.vue";
 import { getCustomerListApi } from "@/api/quotation/index";
 
 const windowHeight = ref(window.innerHeight);
@@ -258,6 +271,18 @@ const handleImport = async () => {
   message.success("导入成功");
   loadCustomerList();
   return false;
+};
+
+// ===== 导入设置 =====
+const importSettingVisible = ref(false);
+const importFormId = ref("110203"); // 默认formId，可根据实际需求修改
+
+const openImportSetting = () => {
+  importSettingVisible.value = true;
+};
+
+const handleImportSettingSuccess = () => {
+  message.success("导入设置保存成功");
 };
 
 onMounted(() => {

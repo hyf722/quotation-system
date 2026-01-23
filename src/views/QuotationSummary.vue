@@ -3,7 +3,7 @@
     class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 print:block flex justify-center"
   >
     <div v-if="loading" class="flex w-full items-center justify-center">
-      <a-spin size="large" tip="加载数据中..." />
+      <a-spin size="large" tip="加载数据中..."/>
     </div>
     <a-card
       v-else
@@ -15,7 +15,9 @@
         <a-space>
           <!--          <a-button @click="router.back()">返回修改</a-button>-->
           <a-button type="primary" @click="handlePrint">
-            <template #icon><PrinterOutlined /></template>
+            <template #icon>
+              <PrinterOutlined/>
+            </template>
             打印报价单
           </a-button>
           <!--          <a-button type="primary" ghost @click="handleExport">-->
@@ -31,46 +33,50 @@
       <div class="bg-white p-5 print:p-0" ref="printContent">
         <!-- 报价单头部 -->
         <div class="mb-8 text-center">
-          <h2 class="mb-6 text-2xl font-bold text-primary">
-            兴磊金属拉手报价单
-          </h2>
+          <div class="flex gap-3 justify-center items-center mb-4">
+            <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="h-[42px]" />
+            <h1 class="text-2xl font-bold text-blue-400 mb-0!">
+              兴磊金属拉手报价单
+            </h1>
+          </div>
+
           <div
             class="flex flex-wrap justify-between gap-4 px-10 print:px-2 text-left"
           >
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">客户名称:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.cltName || "-"
-              }}</span>
+                  totalData.cltName || "-"
+                }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">报价单号:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.docCode
-              }}</span>
+                  totalData.docCode
+                }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">报价日期:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.docDate || "-"
-              }}</span>
+                  totalData.docDate || "-"
+                }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-20 shrink-0 text-gray-500">有效天数:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.effectiveDays || "-"
-              }}</span>
+                  totalData.effectiveDays || "-"
+                }}</span>
             </div>
             <div class="flex w-full text-sm">
               <span class="w-20 shrink-0 text-gray-500">业务员名称:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.sellerName || "-"
-              }}</span>
+                  totalData.sellerName || "-"
+                }}</span>
             </div>
           </div>
         </div>
 
-        <a-divider />
+        <a-divider/>
 
         <!-- 产品列表 -->
         <div class="products-section" v-if="totalData.detailsList">
@@ -89,30 +95,33 @@
               <template v-if="column.key === 'price'">
                 {{ Number(record.totalMoney / record.digit).toFixed(6) }}
               </template>
-              <template v-if="column.key === 'photoPath'">
-                <div
-                  v-for="item in record.fileJson"
-                  :key="item.rowId"
-                  style="width: 80px; height: 80px"
-                >
-                  <a-image
-                    style="width: 80px; height: 80px"
-                    :src="item.downloadUrl"
-                    :preview="{ src: item.downloadUrl }"
-                  />
-                </div>
-              </template>
             </template>
           </a-table>
+          <!--     在此展示photoPaths图片列表     -->
+          <div class="flex w-full items-center py-5 gap-5">
+            <div
+              class=""
+              v-for="item in photoPaths"
+              :key="item.rowId"
+              style="width: 230px"
+            >
+              <a-image
+                style="width: 230px"
+                :src="item.downloadUrl"
+                :preview="{ src: item.downloadUrl }"
+              />
+            </div>
+          </div>
+
         </div>
         <div
           v-if="!totalData.detailsList || totalData?.detailsList?.length === 0"
           class="flex w-full items-center justify-center"
         >
-          <a-empty description="暂无报价单产品数据" />
+          <a-empty description="暂无报价单产品数据"/>
         </div>
 
-        <a-divider />
+        <a-divider/>
 
         <!-- 最终总汇总 -->
         <div class="mt-10">
@@ -123,12 +132,12 @@
             <a-descriptions :column="4" bordered size="middle">
               <a-descriptions-item label="合计人民币（大写）" :span="2">
                 <span class="text-xl font-bold text-red-500"
-                  >RMB{{ digitUppercase(totalData.sumTotalMoney2 || 0) }}</span
+                >RMB{{ digitUppercase(totalData.sumTotalMoney2 || 0) }}</span
                 >
               </a-descriptions-item>
               <a-descriptions-item label="合计（小写）" :span="2">
                 <span class="text-xl font-bold text-red-500"
-                  >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(6) }}</span
+                >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(6) }}</span
                 >
               </a-descriptions-item>
             </a-descriptions>
@@ -145,27 +154,27 @@
             >
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800"
-                  >（1）本报价单有效期30天，供货期按实际下单为准</span
+                >（1）本报价单有效期30天，供货期按实际下单为准</span
                 >
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800"
-                  >（2）交货地址：{{ totalData.address || "-" }}</span
+                >（2）交货地址：{{ totalData.address || "-" }}</span
                 >
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800"
-                  >（3）交货方式：物流代发送货上门，贵公司承担运输费用</span
+                >（3）交货方式：物流代发送货上门，贵公司承担运输费用</span
                 >
               </div>
               <div class="flex w-[45%] text-sm print:w-full print:mb-1">
                 <span class="font-medium text-gray-800"
-                  >（4）付款方式：现金</span
+                >（4）付款方式：现金</span
                 >
               </div>
               <div class="flex w-full text-sm">
                 <span class="font-medium text-gray-800"
-                  >（5）其他说明：{{ totalData.otherMemo || "-" }}</span
+                >（5）其他说明：{{ totalData.otherMemo || "-" }}</span
                 >
               </div>
             </div>
@@ -177,32 +186,33 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, nextTick } from "vue";
-import { useRouter } from "vue-router";
-import { message } from "ant-design-vue";
-import { PrinterOutlined, DownloadOutlined } from "@ant-design/icons-vue";
-import { getQuotationSummaryApi } from "@/api/quotation/index";
-import { digitUppercase } from "@/utils/digitUppercase";
+import {computed, onMounted, ref, nextTick} from "vue";
+import {useRouter} from "vue-router";
+import {message} from "ant-design-vue";
+import {PrinterOutlined, DownloadOutlined} from "@ant-design/icons-vue";
+import {getQuotationSummaryApi} from "@/api/quotation/index";
+import {digitUppercase} from "@/utils/digitUppercase";
+const logoUrl = ref("/src/assets/logo.png");
 const router = useRouter();
 
-const tableScroll = ref({ y: 300 });
+const tableScroll = ref({y: 300});
 
 const materialColumns = [
-  { title: "项目", dataIndex: "name", key: "name" },
-  { title: "成本", dataIndex: "cost", key: "cost", align: "right", width: 100 },
+  {title: "项目", dataIndex: "name", key: "name"},
+  {title: "成本", dataIndex: "cost", key: "cost", align: "right", width: 100},
 ];
 
 const processColumns = [
-  { title: "商品编码", dataIndex: "matCode", key: "matCode" },
-  { title: "品名", dataIndex: "matName", key: "matName" },
-  { title: "规格", dataIndex: "special", key: "special" },
+  {title: "商品编码", dataIndex: "matCode", key: "matCode"},
+  {title: "品名", dataIndex: "matName", key: "matName"},
+  {title: "规格", dataIndex: "special", key: "special"},
   // { title: "颜色", dataIndex: "matName", key: "matName" },
-  { title: "单位", dataIndex: "uom", key: "uom" },
-  { title: "单价", dataIndex: "price", key: "price" },
-  { title: "数量", dataIndex: "digit", key: "digit" },
-  { title: "金额", dataIndex: "totalMoney", key: "totalMoney" },
-  { title: "图片", dataIndex: "photoPath", key: "photoPath" },
-  { title: "备注", dataIndex: "itemMemo", key: "itemMemo" },
+  {title: "单位", dataIndex: "uom", key: "uom"},
+  {title: "单价", dataIndex: "price", key: "price"},
+  {title: "数量", dataIndex: "digit", key: "digit"},
+  {title: "金额", dataIndex: "totalMoney", key: "totalMoney"},
+  // {title: "图片", dataIndex: "photoPath", key: "photoPath"},
+  {title: "备注", dataIndex: "itemMemo", key: "itemMemo"},
 ];
 
 onMounted(() => {
@@ -222,7 +232,7 @@ const loading = ref(false);
 const getQuotationSummary = async () => {
   loading.value = true;
   try {
-    const res = await getQuotationSummaryApi({ docCode: docCode.value });
+    const res = await getQuotationSummaryApi({docCode: docCode.value});
     if (res.code === 0) {
       console.log(res.list);
       totalData.value = res.list;
@@ -241,7 +251,7 @@ const getMaterialData = (product) => {
   // 如果没有详细材料列表，显示BOM总成本
   if (Number(product.bomCost) > 0) {
     return [
-      { name: "配件成本(BOM)", cost: Number(product.bomCost).toFixed(6) },
+      {name: "配件成本(BOM)", cost: Number(product.bomCost).toFixed(6)},
     ];
   }
   return [];
@@ -253,12 +263,18 @@ const handlePrint = async () => {
   await nextTick();
   window.print();
   // 打印后恢复
-  tableScroll.value = { y: 300 };
+  tableScroll.value = {y: 300};
 };
 
 const handleExport = () => {
   message.success("导出功能开发中...");
 };
+// 收集totalData中所有产品的图片整理到一个数组
+const photoPaths = computed(() => {
+  return totalData.value.detailsList
+    .map((product) => product.fileJson)
+    .flat()
+});
 </script>
 <style scoped>
 @media print {
@@ -269,6 +285,12 @@ const handleExport = () => {
 
   :deep(.ant-table-placeholder) {
     display: none;
+  }
+  :deep(.ant-card-head) {
+    display: none;
+  }
+  :deep(.ant-card-body) {
+    //padding: 0 !important;
   }
 
   :deep(.ant-table) {

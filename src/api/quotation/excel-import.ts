@@ -1,0 +1,60 @@
+/*
+ * @Description: Excel导入设置相关API
+ * @Date: 2026-01-23 10:40:00
+ * @FilePath: \quotation-system\src\api\quotation\excel-import.ts
+ */
+import request from "@/utils/axios";
+
+/** Excel导入设置项 */
+export interface IExcelSettingItem {
+  mainFormId: number;
+  formId: number;
+  labelType: number;
+  labelName: string;
+  fieldId: string;
+  fieldName: string;
+  fieldType: string;
+  excelRow: number;
+  excelCol: string;
+  startLine: number;
+  ignoreBlankValues: number;
+  ignoreKeywords: string;
+  successPrompt: number;
+}
+
+/** Excel导入设置分组 */
+export interface IExcelSettingGroup {
+  mainFormId: number;
+  formId: number;
+  labelType: number;
+  labelName: string;
+  startLine: number;
+  table: IExcelSettingItem[];
+}
+
+/* Excel导入设置结果 */
+interface ExcelSettingResponse {
+  list: IExcelSettingGroup[];
+  [key: string]: any;
+}
+
+/** 获取Excel导入设置列表 */
+export function getExcelSettingListApi(params: {
+  formId: string | number;
+  initialization?: number;
+}): Promise<ExcelSettingResponse> {
+  return request({
+    url: "/quotation/base/import/getSetting.do",
+    method: "get",
+    params,
+  });
+}
+
+/** 保存Excel导入设置 */
+export function saveExcelSettingApi(data: Partial<IExcelSettingItem>[])  {
+  return request({
+    url: "/quotation/base/import/saveSetting.do",
+    method: "post",
+    data,
+  });
+}

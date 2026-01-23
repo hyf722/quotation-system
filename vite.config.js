@@ -1,5 +1,5 @@
 /*
- * @Description: 
+ * @Description:
  * @Date: 2026-01-10 18:13:51
  * @LastEditTime: 2026-01-18 14:49:55
  * @FilePath: \quotation-system\vite.config.js
@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
             open: true,
             proxy: {
                '/api': {
-                  target: 'http://gdxinglei.onbus.cn:9001',
+                  target: 'http://gdxinglei.onbus.cn:9010',
                   changeOrigin: true,
                   rewrite: path => path.replace(/^\/api/, ''),
                   bypass(req, res, options) {
