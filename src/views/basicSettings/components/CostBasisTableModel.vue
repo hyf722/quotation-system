@@ -10,7 +10,19 @@
     </div>
 
     <!-- 表格 -->
-    <vxe-table border size="small" :data="tableData" height="600">
+    <vxe-table
+      border
+      size="small"
+      :data="tableData"
+      height="600"
+      :row-config="rowConfig"
+      ref="tableRef"
+    >
+      <vxe-column drag-sort title="排序" width="80" fixed="left">
+        <!-- <template #default="{ row }">
+          <HolderOutlined class="drag-handle" style="cursor: move" />
+        </template> -->
+      </vxe-column>
       <vxe-column
         v-for="col in columns"
         :key="col.field"
@@ -31,7 +43,16 @@
           <span v-else>{{ row[col.field] }}</span>
         </template>
       </vxe-column>
-
+      <!-- <vxe-column title="备注" width="120">
+        <template #default="{ rowIndex, row }">
+          <vxe-input
+            v-model="row.itemMemo"
+            type="text"
+            size="small"
+            style="width: 100%"
+          />
+        </template>
+      </vxe-column> -->
       <!-- 操作列 -->
       <vxe-column title="操作" width="80" fixed="right">
         <template #default="{ rowIndex, row }">
@@ -55,9 +76,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { ref, watch, reactive } from "vue";
 import { message } from "ant-design-vue";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons-vue";
+import {
+  DeleteOutlined,
+  PlusOutlined,
+  HolderOutlined,
+} from "@ant-design/icons-vue";
 import {
   getCostBaseListApi,
   costBaseSaveApi,
@@ -129,12 +154,19 @@ const removeRow = (i: number, row: any) => {
 
 /** 保存 */
 const save = async () => {
-  const res = await costBaseSaveApi(tableData.value);
-  if (res.code === 0) {
-    message.success(res.msg || "保存成功");
-    close();
+  const $table = tableRef.value;
+  if ($table) {
+    const tableData = $table.getFullData();
+    tableData.forEach((row: any, index) => {
+      row.docItem = (index + 1) * 10;
+    });
+    const res = await costBaseSaveApi(tableData);
+    if (res.code === 0) {
+      message.success(res.msg || "保存成功");
+      close();
+    }
+    emit("updatedList", tableData);
   }
-  emit("updatedList", tableData.value);
 };
 
 watch(
@@ -172,4 +204,24 @@ function loadData() {
       tableData.value = [createEmptyRow()];
     });
 }
+
+import type { VxeTablePropTypes, VxeTableInstance } from "vxe-table";
+interface RowVO {
+  [key: string]: any;
+}
+const tableRef = ref<VxeTableInstance>();
+const rowConfig = reactive<VxeTablePropTypes.RowConfig>({
+  drag: true,
+});
+const onRowDragEnd = ({ oldIndex, newIndex }) => {
+  if (oldIndex === newIndex) return;
+
+  const moved = tableData.value.splice(oldIndex, 1)[0];
+  tableData.value.splice(newIndex, 0, moved);
+
+  // 如果你有排序字段（推荐）
+  tableData.value.forEach((row, index) => {
+    row.sortBy = (index + 1) * 10;
+  });
+};
 </script>

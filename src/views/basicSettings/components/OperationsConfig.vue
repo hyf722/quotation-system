@@ -223,7 +223,7 @@
                         :rules="[{ required: true, message: '排序值不能为空' }]"
                         :no-style="true"
                       >
-                        <a-input-number
+                        <!-- <a-input-number
                           v-model:value="record.sortBy"
                           :min="0"
                           :step="10"
@@ -233,7 +233,8 @@
                           @blur="() => fixSort(record)"
                           style="width: 80px"
                         >
-                        </a-input-number>
+                        </a-input-number> -->
+                        <HolderOutlined style="cursor: move" />
                       </a-form-item>
                     </template>
                   </a-table-column>
@@ -502,6 +503,7 @@ import {
   DeleteOutlined,
   SaveOutlined,
   ControlOutlined,
+  HolderOutlined,
 } from "@ant-design/icons-vue";
 import { nanoid } from "nanoid";
 import { ExclamationCircleOutlined } from "@ant-design/icons-vue";
@@ -631,6 +633,7 @@ const deleteDropdownOptions = (list: [], record: any) => {
 const formRef = ref();
 const saveRouting = async () => {
   const payload: any = activeRouting.value;
+  payload.select = submitData.value;
   delete payload?.key;
   try {
     const is = await formRef.value.validate();
@@ -644,6 +647,7 @@ const saveRouting = async () => {
       message.success(res.msg);
 
       await fetchOperations(true, String(newId));
+      getOperation(activeRouting.value);
     } else {
       message.error(res.msg);
     }
@@ -726,20 +730,25 @@ watch(activeRoutingId, async (newVal) => {
 
     // 只有已有 operationId 才请求接口
     if (localRouting.operationId) {
-      const res = await getOperationApi({
-        operationId: localRouting.operationId,
-      });
-
-      if (res?.list) {
-        activeRouting.value = {
-          ...localRouting,
-          ...res.list,
-          key: String(res.list.operationId ?? localRouting.key),
-        };
-      }
+      await getOperation(localRouting);
     }
   }
 });
+
+async function getOperation(localRouting: any) {
+  activeRouting.value.select = [];
+  const res = await getOperationApi({
+    operationId: localRouting.operationId,
+  });
+  if (res?.list) {
+    activeRouting.value = {
+      ...localRouting,
+      ...res.list,
+      key: String(res.list.operationId ?? localRouting.key),
+    };
+  }
+  return res;
+}
 const routingOptionsList = ref([]);
 function getRoutingOptionsList() {
   listRoutingApi({}).then((res: any) => {
@@ -793,6 +802,12 @@ function onDefaultSwitchChange(val: number, currentIndex: number) {
     item.isDefaultSelected = idx === currentIndex ? 1 : 0;
   });
 }
+
+import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
+const { tableData, submitData } = useAntdTableDragSort({
+  source: () => activeRouting.value?.select,
+  sortField: "sortBy",
+});
 
 onMounted(() => {
   fetchOperations();

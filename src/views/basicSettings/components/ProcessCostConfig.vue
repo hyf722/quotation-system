@@ -148,9 +148,10 @@
               </div>
 
               <a-table
+                ref="tableRef"
                 :data-source="currentRouting.advanced"
                 :pagination="false"
-                row-key="operationId"
+                row-key="id"
                 size="small"
                 bordered
               >
@@ -163,7 +164,7 @@
                       class="mb-0"
                       :no-style="true"
                     >
-                      <a-input-number
+                      <!-- <a-input-number
                         v-model:value="record.sortBy"
                         :min="0"
                         :step="10"
@@ -171,7 +172,8 @@
                         placeholder="排序值"
                         size="small"
                         @blur="() => fixSort(record)"
-                      />
+                      /> -->
+                      <HolderOutlined style="cursor: move" />
                     </a-form-item>
                   </template>
                   <template v-if="column.key === 'operationId'">
@@ -296,7 +298,8 @@
                   title="排序"
                   data-index="sortBy"
                   key="sortBy"
-                  width="200"
+                  width="80"
+                  align="center"
                 />
                 <a-table-column
                   title="工序名称"
@@ -479,6 +482,7 @@ import {
   ExclamationCircleOutlined,
   SaveOutlined,
   OneToOneOutlined,
+  HolderOutlined,
 } from "@ant-design/icons-vue";
 import {
   saveRoutingApi,
@@ -573,7 +577,7 @@ const addOperation = () => {
   if (!currentRouting.value.advanced) {
     currentRouting.value.advanced = [];
   }
-const length = currentRouting.value.advanced.length;
+  const length = currentRouting.value.advanced.length;
   currentRouting.value.advanced.push({
     operationId: null,
     operationName: "",
@@ -584,8 +588,7 @@ const length = currentRouting.value.advanced.length;
     formulaExpression: "",
     defaultValue: null,
     itemMemo: "",
-    sortBy:
-      currentRouting.value.advanced[length - 1]?.sortBy + 10 || 10,
+    sortBy: currentRouting.value.advanced[length - 1]?.sortBy + 10 || 10,
     // condition: [],
   });
 };
@@ -617,7 +620,7 @@ const formRef = ref();
 const saveRouting = async () => {
   const payload = {
     ...currentRouting.value,
-    advanced: currentRouting.value.advanced.map((op: any) => ({
+    advanced: submitData.value.map((op: any) => ({
       ...op,
       inActived: op.inActived ? 0 : 1,
       isUserInterface: op.isUserInterface ? 1 : 0,
@@ -834,6 +837,12 @@ const scrollToBottom = () => {
   });
 };
 
+import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
+
+const { tableData, submitData } = useAntdTableDragSort({
+  source: () => currentRouting.value.advanced,
+  sortField: "sortBy",
+});
 onMounted(() => {
   fetchRouting();
   getOperationOptionsList();
