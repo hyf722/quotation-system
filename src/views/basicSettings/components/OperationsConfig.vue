@@ -552,7 +552,7 @@ interface Routing {
   condition: ConditionRule[];
   select?: [];
   key?: string;
-  parameterGroupId?: string;
+  parameterGroupId?: string | number;
   // dropdownOptions?: any[];
 }
 
@@ -562,7 +562,6 @@ const activeRoutingId = ref<string>();
 const activeRouting = ref(<any | null>null);
 // 搜索后的列表
 import { filterListByKeyword } from "@/utils/filterListByKeyword";
-import { pad } from "lodash";
 
 const searchKeyword = ref("");
 
@@ -615,15 +614,6 @@ const removeCondition = (list: ConditionRule[], record: any) => {
   });
 };
 
-// const addDropdownOptions = (op: Routing) => {
-//   if (!op.dropdownOptions) {
-//     op.dropdownOptions = [];
-//   }
-//   op.dropdownOptions.push({
-//     conditionName: "",
-//     price: 0,
-//   });
-// };
 const deleteDropdownOptions = (list: [], record: any) => {
   const idx = list.findIndex((i, index) => index === record.index);
   if (idx !== -1) list.splice(idx, 1);
