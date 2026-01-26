@@ -220,6 +220,7 @@ const columns = [
   { title: "客户名称", dataIndex: "cltName" },
   { title: "客户分类", dataIndex: "cltType" },
   { title: "行业", dataIndex: "industry" },
+  { title: "部门", dataIndex: "department" },
   { title: "电话", dataIndex: "tel" },
   { title: "邮箱", dataIndex: "email" },
   { title: "传真", dataIndex: "fax" },

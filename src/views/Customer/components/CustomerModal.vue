@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-22 08:58:10
- * @LastEditTime: 2026-01-22 14:02:14
+ * @LastEditTime: 2026-01-26 11:28:35
  * @FilePath: \quotation-system\src\views\Customer\components\CustomerModal.vue
 -->
 <template>
@@ -67,10 +67,26 @@
           ]"
         />
       </a-form-item>
+      <a-form-item
+        label="所属部门"
+        name="ccCode"
+        required
+        :rules="[{ required: true, message: '请输入所属部门' }]"
+      >
+        <a-select
+          v-model:value="form.ccCode"
+          placeholder="请选择所属部门"
+          show-search
+          allow-clear
+          :options="departmentOptions"
+          :field-names="{ label: 'ccName', value: 'ccCode' }"
+          :filter-option="false"
+        />
+      </a-form-item>
       <a-form-item label="状态" name="inActive">
         <a-switch
           :checked="form.inActive === 0"
-          @change="(val:any) => (form.inActive = val ? 0 : 1)"
+          @change="(val: any) => (form.inActive = val ? 0 : 1)"
         />
       </a-form-item>
       <a-form-item label="电话" name="tel">
@@ -101,6 +117,7 @@ import {
   customerListTypeApi,
   getCustomerApi,
   saveCustomerApi,
+  departmentTreeApi,
 } from "@/api/quotation";
 
 const props = defineProps({
@@ -126,6 +143,7 @@ function customerListType() {
   customerListTypeApi({}).then((res: any) => {
     customerTypeOptions.value = [...res.list];
   });
+  departmentTree();
 }
 
 watch(
@@ -136,19 +154,19 @@ watch(
       if (props.type === "add") {
         return;
       }
-      const res = await getCustomerApi({
+      const res: any = await getCustomerApi({
         cltCode: props.record?.cltCode,
         docCode: props.record?.docCode,
       });
       Object.assign(form, res.list);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const submit = async () => {
   await formRef.value.validate();
-  const res = await saveCustomerApi(form);
+  const res: any = await saveCustomerApi(form);
   if (res.code === 0) {
     message.success(res.msg);
     emit("success");
@@ -169,4 +187,11 @@ const close = () => {
   });
   emit("update:visible", false);
 };
+const departmentOptions = ref<any[]>([]);
+
+function departmentTree() {
+  departmentTreeApi({}).then((res: any) => {
+    departmentOptions.value = [...res.list];
+  });
+}
 </script>

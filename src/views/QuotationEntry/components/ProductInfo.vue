@@ -1,18 +1,18 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-21 16:58:37
+ * @LastEditTime: 2026-01-26 15:18:51
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
   <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
-    <div class="flex justify-between items-center mb-4">
+    <!-- <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
       >
         产品信息
       </h4>
-    </div>
+    </div> -->
     <a-form layout="vertical" :model="product" ref="formRef">
       <a-row :gutter="16">
         <a-col :span="6">
@@ -243,11 +243,11 @@ watch(
   () => product.digit,
   (newVal) => {
     const record = product.specialOptions.find(
-      (item: any) => item.special === product.special
+      (item: any) => item.special === product.special,
     );
     store.productUpdateProcessesDefaultValue(record, props.productIndex);
   },
-  { deep: true }
+  { deep: true },
 );
 // watch(
 //   () => product.productRouting,
@@ -263,7 +263,7 @@ watch(
   (newVal) => {
     product.special = newVal[0]?.value;
   },
-  { deep: true }
+  { deep: true },
 );
 
 watch(
@@ -275,17 +275,17 @@ watch(
     store.setManagementCostList(props.productIndex, newVal);
     store.setProductRoutingOptions(props.productIndex);
   },
-  { deep: true }
+  { deep: true },
 );
 
 watch(
   () => product.special,
   (newVal) => {
     const record = product.specialOptions.find(
-      (item: any) => item.special === newVal
+      (item: any) => item.special === newVal,
     );
     store.productUpdateProcessesDefaultValue(record, props.productIndex);
-  }
+  },
 );
 
 watch(
@@ -301,7 +301,7 @@ watch(
         }, 100);
       }
     });
-  }
+  },
 );
 
 // const filter = (inputValue: any, path: any) => {

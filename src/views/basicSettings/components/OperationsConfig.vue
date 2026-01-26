@@ -318,10 +318,10 @@
                 </a-table>
               </div>
 
-              <a-divider dashed style="margin: 10px" />
+              <!-- <a-divider dashed style="margin: 10px" /> -->
 
               <!-- 条件规则 -->
-              <div class="flex justify-between items-center mb-2">
+              <!-- <div class="flex justify-between items-center mb-2">
                 <h4
                   class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
                 >
@@ -489,7 +489,7 @@
                     </a-popconfirm>
                   </template>
                 </a-table-column>
-              </a-table>
+              </a-table> -->
             </a-form>
           </div>
         </a-card>

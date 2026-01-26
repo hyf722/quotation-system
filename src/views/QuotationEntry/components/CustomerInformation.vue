@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-23 16:52:05
+ * @LastEditTime: 2026-01-26 17:19:56
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -32,8 +32,10 @@
               :filter-option="false"
               :max-tag-count="1"
               :loading="loading"
+              :open="dropdownOpen"
               @search="handleSearch"
               @change="handleCltNameChange"
+              @dropdownVisibleChange="(v) => (dropdownOpen = v)"
             />
           </a-form-item>
         </a-col>
@@ -49,7 +51,6 @@
               v-model:value="store.customerCategory"
               placeholder="请选择客户分类"
               show-search
-              allow-clear
               :options="customerTypeOptions"
               :field-names="{ label: 'cltType', value: 'cltType' }"
             />
@@ -67,7 +68,6 @@
               v-model:value="store.industry"
               placeholder="请选择所属行业"
               show-search
-              allow-clear
               :options="[
                 { label: '门厂', value: '门厂' },
                 { label: '装修公司', value: '装修公司' },
@@ -75,6 +75,24 @@
                 { label: '电商', value: '电商' },
                 { label: '其他', value: '其他' },
               ]"
+            />
+          </a-form-item>
+        </a-col>
+
+        <a-col :span="24">
+          <a-form-item
+            label="所属部门"
+            name="ccCode"
+            required
+            :rules="[{ required: true, message: '请选择所属部门' }]"
+          >
+            <a-select
+              v-model:value="store.ccCode"
+              placeholder="请选择所属部门"
+              show-search
+              :options="departmentOptions"
+              :field-names="{ label: 'ccName', value: 'ccCode' }"
+              :filter-option="false"
             />
           </a-form-item>
         </a-col>
@@ -112,31 +130,39 @@
         </a-col>
       </a-row>
     </a-form>
+    <div style="text-align: right" class="p-2 mt-4">
+      <!-- <a-button style="margin-right: 8px" @click="handleReset"
+            >重置表单</a-button
+          > -->
+      <!-- <a-button
+            style="margin-right: 8px"
+            type="default"
+            @click="handleSaveDraft"
+            >保存草稿</a-button
+          > -->
+      <a-button type="primary" @click="handleGenerateQuote"
+        >生成报价单
+      </a-button>
+    </div>
   </a-card>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
-import dayjs from "dayjs";
 import { ControlOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 
-import { customerListTypeApi, getCustomerListApi } from "@/api/quotation";
+import {
+  customerListTypeApi,
+  getCustomerListApi,
+  departmentTreeApi,
+} from "@/api/quotation";
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
-
-const quoteDate = computed({
-  get: () => (store.quoteDate ? dayjs(store.quoteDate) : dayjs()),
-  set: (val) => {
-    store.quoteDate = val
-      ? dayjs(val).format("YYYY-MM-DD")
-      : dayjs().format("YYYY-MM-DD");
-  },
-});
 
 const customerTypeOptions = ref<any[]>([]);
 function customerListType() {
@@ -150,7 +176,6 @@ watch(
   () => store.customerCategory,
   (val) => {
     let row = customerTypeOptions.value.find((item) => item.cltType === val);
-    console.log(row, "------49944444");
     if (!row) return;
     product.profitRate = row.pointsRate * 10;
   },
@@ -171,25 +196,28 @@ const customerOptions = ref<any[]>([]);
 function customerGet() {
   getCustomerListApi({}).then((res: any) => {
     customerOptions.value = [...res.list];
+    originCustomerOptions.value = [...res.list];
   });
 }
 
 const loading = ref(false); // 加载状态
-
+const originCustomerOptions = ref<any[]>([]);
 // 处理远程搜索
 const handleSearch = async (searchText: string) => {
   if (!searchText) {
-    customerOptions.value = []; // 如果没有输入内容，清空选项
-    return;
+    customerOptions.value = [...originCustomerOptions.value];
   }
 
   loading.value = true; // 显示加载状态
 
   try {
-    const res = await getCustomerListApi({ search: searchText }); // 调用远程 API
+    const res: any = await getCustomerListApi({ search: searchText }); // 调用远程 API
     if (res.code === 0) {
       // 假设返回的数据格式为 { code: 0, data: [...options] }
       customerOptions.value = res.list; // 将返回的数据设置到选项列表
+      if (res.list.length > 0) {
+        originCustomerOptions.value = res.list;
+      }
     } else {
       message.error(res.msg || "请求失败");
     }
@@ -199,37 +227,142 @@ const handleSearch = async (searchText: string) => {
     loading.value = false; // 隐藏加载状态
   }
 };
+const dropdownOpen = ref(false);
+
 const handleCltNameChange = (val: string[]) => {
+  // ✅ 清空
+  if (customerOptions.value.length === 0) {
+    customerOptions.value = [...originCustomerOptions.value];
+  }
   if (!val || val.length === 0) {
     cltNameValue.value = [];
     store.cltName = "";
+    store.cltCode = "";
     store.customerCategory = "";
+    dropdownOpen.value = false;
+
     return;
   }
 
-  // 永远只保留最后一个
+  // ✅ 永远只保留最后一个
   const last = val[val.length - 1];
   cltNameValue.value = [last];
   store.cltName = last;
-  
-  const item = customerOptions.value?.find((item) => item.cltName === last);
-  store.cltCode = item.cltCode;
 
-  // 如果是从已有客户中选的，自动带出分类
-  const row = customerOptions.value.find((item) => item.cltName === last);
+  // ✅ 查找是否是已有客户
+  const row = customerOptions.value?.find((item) => item.cltName === last);
+
   if (row) {
+    // 已存在客户
+    store.ccCode = row.ccCode;
+    store.cltCode = row.cltCode;
+    store.industry = row.industry;
     store.customerCategory = row.cltType;
+  } else {
+    // 手动输入的新客户
+    store.cltCode = "";
+    store.customerCategory = "";
   }
+
+  // ✅ 关键：选中 / 输入完成后关闭下拉
+  dropdownOpen.value = false;
 };
+
+const departmentOptions = ref<any[]>([]);
+function departmentTree() {
+  departmentTreeApi({}).then((res: any) => {
+    departmentOptions.value = [...res.list];
+  });
+}
 
 onMounted(() => {
   console.log(store, "----store---");
   customerListType();
   customerGet();
+  departmentTree();
   store.industry = "门厂";
+  store.department = "A";
 });
 
 defineExpose({
   validateRequiredFields: verificationRequiredFields,
 });
+import { formSaveApi } from "@/api/quotation";
+
+const handleGenerateQuote = async () => {
+  const index = props.productIndex;
+  const isValid = await verificationRequiredFields();
+  if (!isValid) {
+    return;
+  }
+  // const isProductInfoValid =
+  //   await productInfoRef.value[index].validateRequiredFields();
+  // if (!isProductInfoValid) {
+  //   return;
+  // }
+  const product = store.products;
+  console.log(product, store);
+  // const totalMoney = product.suggestedQuote.toFixed(2);
+  // 修复：确保product是数组格式，如果不是则包装成数组
+  const productList = Array.isArray(product) ? product : [product];
+
+  const detailsList = productList.map((item) => {
+    return {
+      rowId: item.rowId,
+      matCode: item.matCode,
+      matName: item.productName,
+      special: item.special,
+      uom: "个",
+      digit: item.digit,
+      operationCost: 0,
+      surfaceTreatmentCost: 0,
+      administrativeExpensesCost: item.totalFixedCost,
+      bomCost: item.totalMaterialCost,
+      profitRate: item.profitRate,
+      price: item.quoteAmount,
+      totalMoney: item.suggestedQuote.toFixed(2),
+      customizedMemo: "",
+      uploadItem: item.product.photoPath || "",
+      routingId: item.routingId,
+      baseUom: "个",
+      baseDigit: item.digit,
+      jsonData: "",
+      itemMemo: "",
+      // photoPath: item.product.photoPath || "",
+      operationList: item.customProcesses.map((operation, index) => {
+        return {
+          rowId: null,
+          detailRowId: null,
+          operationId: operation.value,
+          operationName: operation.label,
+          amount: operation.cost,
+          sortBy: index,
+          itemMemo: "",
+        };
+      }),
+    };
+  });
+  const data = {
+    cltName: store.cltName,
+    cltCode: store.cltCode,
+    customerRequirements: store.customerRequirements,
+    effectiveDays: store.validityPeriod,
+    detailsList: detailsList,
+    files: [],
+  };
+  const ref = await formSaveApi(data);
+  if (ref.code === 0) {
+    message.success(ref.msg);
+    handlePreviewQuote(ref.list.docCode);
+  } else {
+    message.error(ref.msg);
+  }
+};
+
+import { useRouter } from "vue-router";
+
+const router = useRouter();
+const handlePreviewQuote = (doccode) => {
+  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
+};
 </script>

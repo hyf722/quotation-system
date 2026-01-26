@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-22 09:08:38
- * @LastEditTime: 2026-01-22 10:29:04
+ * @LastEditTime: 2026-01-26 09:07:49
  * @FilePath: \quotation-system\src\api\quotation\customer.ts
  */
 import request from "@/utils/axios.ts";
@@ -75,3 +75,14 @@ export function customerDeleteTypeApi(params: any) {
     params,
   });
 }
+
+
+
+export function departmentTreeApi(params: any) {
+  return request({
+    url: "/quotation/base/customer/departmentTree.do",
+    method: "get",
+    params,
+  });
+}
+

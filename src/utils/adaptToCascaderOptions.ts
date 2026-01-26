@@ -11,7 +11,7 @@ export function adaptToCascaderOptions(data = []) {
 
     if (Array.isArray(group.children)) {
       option.children = group.children.map((item: any) => ({
-        label: item.matName,
+        label:item.matCode + item.matName,
         value: item.matCode,
       }));
     }
