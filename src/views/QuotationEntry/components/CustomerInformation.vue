@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-26 14:01:33
+ * @LastEditTime: 2026-01-26 17:19:56
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -130,6 +130,20 @@
         </a-col>
       </a-row>
     </a-form>
+    <div style="text-align: right" class="p-2 mt-4">
+      <!-- <a-button style="margin-right: 8px" @click="handleReset"
+            >重置表单</a-button
+          > -->
+      <!-- <a-button
+            style="margin-right: 8px"
+            type="default"
+            @click="handleSaveDraft"
+            >保存草稿</a-button
+          > -->
+      <a-button type="primary" @click="handleGenerateQuote"
+        >生成报价单
+      </a-button>
+    </div>
   </a-card>
 </template>
 
@@ -149,15 +163,6 @@ const props = defineProps({
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
-
-const quoteDate = computed({
-  get: () => (store.quoteDate ? dayjs(store.quoteDate) : dayjs()),
-  set: (val) => {
-    store.quoteDate = val
-      ? dayjs(val).format("YYYY-MM-DD")
-      : dayjs().format("YYYY-MM-DD");
-  },
-});
 
 const customerTypeOptions = ref<any[]>([]);
 function customerListType() {
@@ -282,4 +287,82 @@ onMounted(() => {
 defineExpose({
   validateRequiredFields: verificationRequiredFields,
 });
+import { formSaveApi } from "@/api/quotation";
+
+const handleGenerateQuote = async () => {
+  const index = props.productIndex;
+  const isValid = await verificationRequiredFields();
+  if (!isValid) {
+    return;
+  }
+  // const isProductInfoValid =
+  //   await productInfoRef.value[index].validateRequiredFields();
+  // if (!isProductInfoValid) {
+  //   return;
+  // }
+  const product = store.products;
+  console.log(product, store);
+  // const totalMoney = product.suggestedQuote.toFixed(2);
+  // 修复：确保product是数组格式，如果不是则包装成数组
+  const productList = Array.isArray(product) ? product : [product];
+
+  const detailsList = productList.map((item) => {
+    return {
+      rowId: item.rowId,
+      matCode: item.matCode,
+      matName: item.productName,
+      special: item.special,
+      uom: "个",
+      digit: item.digit,
+      operationCost: 0,
+      surfaceTreatmentCost: 0,
+      administrativeExpensesCost: item.totalFixedCost,
+      bomCost: item.totalMaterialCost,
+      profitRate: item.profitRate,
+      price: item.quoteAmount,
+      totalMoney: item.suggestedQuote.toFixed(2),
+      customizedMemo: "",
+      uploadItem: item.product.photoPath || "",
+      routingId: item.routingId,
+      baseUom: "个",
+      baseDigit: item.digit,
+      jsonData: "",
+      itemMemo: "",
+      // photoPath: item.product.photoPath || "",
+      operationList: item.customProcesses.map((operation, index) => {
+        return {
+          rowId: null,
+          detailRowId: null,
+          operationId: operation.value,
+          operationName: operation.label,
+          amount: operation.cost,
+          sortBy: index,
+          itemMemo: "",
+        };
+      }),
+    };
+  });
+  const data = {
+    cltName: store.cltName,
+    cltCode: store.cltCode,
+    customerRequirements: store.customerRequirements,
+    effectiveDays: store.validityPeriod,
+    detailsList: detailsList,
+    files: [],
+  };
+  const ref = await formSaveApi(data);
+  if (ref.code === 0) {
+    message.success(ref.msg);
+    handlePreviewQuote(ref.list.docCode);
+  } else {
+    message.error(ref.msg);
+  }
+};
+
+import { useRouter } from "vue-router";
+
+const router = useRouter();
+const handlePreviewQuote = (doccode) => {
+  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
+};
 </script>

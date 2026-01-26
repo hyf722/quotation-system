@@ -3,7 +3,7 @@
     <div class="quotation-entry">
       <a-row :gutter="24">
         <!-- 左侧录入区 -->
-        <a-col :span="6" style="height: calc(100vh - 200px); overflow-y: auto">
+        <a-col :span="6" style="height: calc(100vh - 140px); overflow-y: auto">
           <CustomerInformation
             :productIndex="getIndex"
             style="height: 100%"
@@ -11,7 +11,7 @@
           />
         </a-col>
 
-        <a-col :span="18" style="height: calc(100vh - 200px); overflow-y: auto">
+        <a-col :span="18" style="height: calc(100vh - 140px); overflow-y: auto">
           <a-space
             direction="vertical"
             :size="16"
@@ -61,24 +61,24 @@
         </a-col> -->
       </a-row>
     </div>
-    <div style="position: fixed; bottom: 50px; width: 100%; z-index: 99">
+    <!-- <div style="position: fixed; bottom: 50px; width: 100%; z-index: 99">
       <a-card :bordered="false" :body-style="{ padding: 0 }">
         <div style="text-align: center" class="p-2">
-          <!-- <a-button style="margin-right: 8px" @click="handleReset"
+          <a-button style="margin-right: 8px" @click="handleReset"
             >重置表单</a-button
-          > -->
-          <!-- <a-button
+          >
+          <a-button
             style="margin-right: 8px"
             type="default"
             @click="handleSaveDraft"
             >保存草稿</a-button
-          > -->
+          >
           <a-button type="primary" @click="handleGenerateQuote"
             >生成报价单
           </a-button>
         </div>
       </a-card>
-    </div>
+    </div> -->
     <!-- 批量导入模态框 -->
     <!-- 批量设置工艺成本模态框 -->
     <BatchImportModal />
