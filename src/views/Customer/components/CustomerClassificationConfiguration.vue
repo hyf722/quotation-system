@@ -12,9 +12,10 @@
           </template>
 
           <a-table
+            ref="tableRef"
             size="small"
             bordered
-            row-key="cltCode"
+            row-key="id"
             :columns="columns"
             :data-source="customerList"
             :pagination="pagination"
@@ -22,6 +23,9 @@
             :scroll="{ y: tableHeight }"
           >
             <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'docItem'">
+                <HolderOutlined class="drag-handle" style="cursor: move" />
+              </template>
               <template v-if="column.key === 'action'">
                 <a-space>
                   <a-button
@@ -64,6 +68,7 @@ import {
   SearchOutlined,
   EditOutlined,
   DeleteOutlined,
+  HolderOutlined,
 } from "@ant-design/icons-vue";
 import ClassificationConfigurationModal from "./ClassificationConfigurationModal.vue";
 import {
@@ -146,7 +151,7 @@ const pagination = reactive({
 });
 
 const columns = [
-  { title: "排序", dataIndex: "docItem",align: "center" },
+  { title: "排序", key: "docItem", align: "center" },
   { title: "客户分类", dataIndex: "cltType" },
   { title: "倍率", dataIndex: "pointsRate" },
   { title: "唯一码", dataIndex: "rowId" },
@@ -155,11 +160,12 @@ const columns = [
 ];
 
 const loadCustomerList = async () => {
-  const ref = await customerListTypeApi({
-    page: pagination.current,
-    limit: pagination.pageSize,
-    search: keyword.value || "",
-  });
+  const ref: any =
+    (await customerListTypeApi({
+      page: pagination.current,
+      limit: pagination.pageSize,
+      search: keyword.value || "",
+    })) || {};
   customerList.value = ref.list || [];
   pagination.total = ref.totalRowCount || 0;
 };
@@ -185,7 +191,7 @@ const editCustomer = (record: any) => {
 };
 
 const deleteCustomer = async (record: any) => {
-  const ref = await customerDeleteTypeApi({
+  const ref: any = await customerDeleteTypeApi({
     rowId: record.rowId,
     cltType: record.cltType,
   });
@@ -209,5 +215,13 @@ onMounted(() => {
   //   { cltType: "A01", memo: "VIP客户", ParentRowid: "A" },
   // ];
   loadCustomerList();
+});
+
+import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
+const tableRef = ref();
+const { tableData, submitData } = useAntdTableDragSort({
+  source: () => customerList.value,
+  tableRef: () => tableRef.value,
+  sortField: "docItem",
 });
 </script>

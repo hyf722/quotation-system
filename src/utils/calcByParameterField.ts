@@ -92,7 +92,8 @@ const administrativeCost = (record as any).administrativeCost?.reduce((sum: numb
   
   const priceWithExtras =   formulaResultCost * price + processesCost + administrativeCost;
   // debugger
-  const total = priceWithExtras *  digit;
+  const total = priceWithExtras;
+  // const total = priceWithExtras *  digit;
   // console.log('administrativeCost', administrativeCost,processesCost);
   // console.log('单价',price);
   // console.log('总', total);
