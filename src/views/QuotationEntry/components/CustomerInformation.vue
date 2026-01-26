@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-26 17:19:56
+ * @LastEditTime: 2026-01-26 17:46:29
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -167,7 +167,7 @@ const product = store.products[props.productIndex];
 const customerTypeOptions = ref<any[]>([]);
 function customerListType() {
   customerListTypeApi({}).then((res: any) => {
-    customerTypeOptions.value = [...res.list];
+    customerTypeOptions.value = [...(res.list || [])];
     store.customerCategory = customerTypeOptions.value[0]?.cltType;
   });
 }
@@ -271,7 +271,7 @@ const handleCltNameChange = (val: string[]) => {
 const departmentOptions = ref<any[]>([]);
 function departmentTree() {
   departmentTreeApi({}).then((res: any) => {
-    departmentOptions.value = [...res.list];
+    departmentOptions.value = [...res?.list];
   });
 }
 

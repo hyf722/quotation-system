@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-22 08:58:10
- * @LastEditTime: 2026-01-26 11:28:35
+ * @LastEditTime: 2026-01-26 17:46:23
  * @FilePath: \quotation-system\src\views\Customer\components\CustomerModal.vue
 -->
 <template>
@@ -141,7 +141,7 @@ const form = reactive<any>({
 const customerTypeOptions = ref<any>([]);
 function customerListType() {
   customerListTypeApi({}).then((res: any) => {
-    customerTypeOptions.value = [...res.list];
+    customerTypeOptions.value = [...(res.list || [])];
   });
   departmentTree();
 }
@@ -191,7 +191,7 @@ const departmentOptions = ref<any[]>([]);
 
 function departmentTree() {
   departmentTreeApi({}).then((res: any) => {
-    departmentOptions.value = [...res.list];
+    departmentOptions.value = [...res?.list];
   });
 }
 </script>
