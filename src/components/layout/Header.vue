@@ -203,6 +203,7 @@ import {
   BulbOutlined,
 } from "@ant-design/icons-vue";
 import { useUserStore } from "@/stores/user";
+import logoPng from "@/assets/logo.png";
 
 const router = useRouter();
 const route = useRoute();
@@ -215,7 +216,7 @@ const isDarkMode = ref(false);
 const notificationDrawerVisible = ref(false);
 const aboutModalVisible = ref(false);
 const notificationsLoading = ref(false);
-const logoUrl = ref("/src/assets/logo.png"); // 如果有logo图片，设置URL
+const logoUrl = ref(logoPng); // 如果有logo图片，设置URL
 
 // 公司名称
 const companyName = computed(() => {

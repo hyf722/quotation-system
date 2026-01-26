@@ -213,7 +213,8 @@ import {message} from "ant-design-vue";
 import {PrinterOutlined, DownloadOutlined} from "@ant-design/icons-vue";
 import {getQuotationSummaryApi} from "@/api/quotation/index";
 import {digitUppercase} from "@/utils/digitUppercase";
-const logoUrl = ref("/src/assets/logo.png");
+import logoPng from "@/assets/logo.png";
+const logoUrl = ref(logoPng);
 const router = useRouter();
 
 const tableScroll = ref({y: 300});
