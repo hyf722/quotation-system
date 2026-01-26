@@ -58,8 +58,11 @@
       <!-- 底部按钮 -->
       <div class="footer-buttons">
         <div class="left">
-          <a-button type="primary" danger @click="showResetPopup">
+          <a-button type="primary" danger @click="showResetPopup(1)">
             初始化
+          </a-button>
+          <a-button type="primary" primary class="ml-2!" @click="showResetPopup(2)">
+            同步
           </a-button>
         </div>
         <div class="right">
@@ -177,13 +180,17 @@ const loadData = async (initialization?: number) => {
 /**
  * 显示初始化确认弹窗
  */
-const showResetPopup = () => {
+const showResetPopup = (type=1) => {
+  const typeMap = {
+    1: "初始化",
+    2: "同步",
+  };
   Modal.confirm({
-    title: "初始化配置",
-    content: "确定要初始化配置吗？",
+    title: `${typeMap[type]}配置`,
+    content: `确定要${typeMap[type]}配置吗？`,
     onOk: async () => {
-      await loadData(1);
-      message.success("初始化成功！");
+      await loadData(type);
+      message.success(`${typeMap[type]}成功！`);
     },
   });
 };
