@@ -8,8 +8,8 @@
     <a-card
       v-else
       :bordered="false"
-      class="mx-auto max-w-[1600px] print:max-w-full print:w-full print:shadow-none print:[&_.ant-card-extra]:hidden"
-      :bodyStyle="{ padding: '20px 0' }"
+      class="mx-auto max-w-[1600px] print:max-w-full print:w-full  print:shadow-none print:[&_.ant-card-extra]:hidden"
+      :bodyStyle="{ padding: '0px 0' }"
     >
       <template #extra>
         <a-space>
@@ -32,7 +32,7 @@
 
       <div class="bg-white p-5 print:p-0" ref="printContent">
         <!-- 报价单头部 -->
-        <div class="mb-8">
+        <div class="mb-8 print:mb-2">
           <div class="flex justify-between items-center mb-2">
             <div class="flex w-[45%] flex-col pl-10 print:px-0 ">
               <div class="flex gap-3 items-center mb-4">
@@ -97,7 +97,7 @@
           </div>
         </div>
 
-        <a-divider/>
+        <a-divider class="print:hidden!" />
 
         <!-- 产品列表 -->
         <div class="products-section" v-if="totalData.detailsList">
@@ -119,7 +119,7 @@
             </template>
           </a-table>
           <!--     在此展示photoPaths图片列表     -->
-          <div class="flex w-full items-center py-5 gap-5">
+          <div class="flex w-full items-center py-5 gap-5 print:pb-2">
             <div
               class=""
               v-for="item in photoPaths"
@@ -142,10 +142,10 @@
           <a-empty description="暂无报价单产品数据"/>
         </div>
 
-        <a-divider/>
+        <a-divider class="print:hidden!"/>
 
         <!-- 最终总汇总 -->
-        <div class="mt-10">
+        <div class="mt-10 print:mt-4">
           <h3 class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold">
             报价总汇总
           </h3>
@@ -164,31 +164,31 @@
             </a-descriptions>
           </div>
 
-          <div class="mt-10">
+          <div class="mt-10 print:mt-4">
             <h3
               class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold"
             >
               备注
             </h3>
             <div
-              class="flex flex-wrap justify-between gap-4 px-10 text-left print:px-2"
+              class="flex flex-wrap justify-between gap-x-2 gap-y-4 px-10 text-left print:px-2"
             >
-              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
+              <div class="flex w-[45%] text-sm">
                 <span class="font-medium text-gray-800"
                 >（1）本报价单有效期30天，供货期按实际下单为准</span
                 >
               </div>
-              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
+              <div class="flex w-[45%] text-sm">
                 <span class="font-medium text-gray-800"
                 >（2）交货地址：{{ totalData.propertyAddress || "-" }}</span
                 >
               </div>
-              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
+              <div class="flex w-[45%] text-sm">
                 <span class="font-medium text-gray-800"
                 >（3）交货方式：物流代发送货上门，贵公司承担运输费用</span
                 >
               </div>
-              <div class="flex w-[45%] text-sm print:w-full print:mb-1">
+              <div class="flex w-[45%] text-sm">
                 <span class="font-medium text-gray-800"
                 >（4）付款方式：现金</span
                 >
