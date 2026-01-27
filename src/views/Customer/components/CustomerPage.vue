@@ -139,7 +139,11 @@ import {
 } from "@ant-design/icons-vue";
 import CustomerModal from "./CustomerModal.vue";
 import ExcelImportSettingModal from "./ExcelImportSetting/index.vue";
-import { getCustomerListApi,executeExcelSettingApi,deleteCustomerApi } from "@/api/quotation/index";
+import {
+  getCustomerListApi,
+  executeExcelSettingApi,
+  deleteCustomerApi,
+} from "@/api/quotation/index";
 
 const windowHeight = ref(window.innerHeight);
 
@@ -262,28 +266,35 @@ const editCustomer = (record: any) => {
   modalVisible.value = true;
 };
 
-const deleteCustomer = async () => {
-  
-  message.success("删除成功");
+const deleteCustomer = async (record: any) => {
+  const res: any = await deleteCustomerApi({
+    docCode: record.docCode,
+    cltCode: record.cltCode,
+  });
+  if (res.code !== 0) {
+    message.error(res.msg || "删除失败");
+    return;
+  }
+  message.success(res.msg);
   loadCustomerList();
 };
 
 // ===== 导入 =====
 const handleImport = async (file) => {
   // 导入excel表格
-  let msg = '';
+  let msg = "";
   try {
     const res = await executeExcelSettingApi({
       formId: importFormId.value,
       file: file,
     });
-    console.log('导入excel',res);
+    console.log("导入excel", res);
     msg = res.msg;
     message.success(msg);
     loadCustomerList();
-  } catch(err){
+  } catch (err) {
     // message.error(msg);
-    console.error('导入excel错误：',err)
+    console.error("导入excel错误：", err);
     return false;
   }
   return false;

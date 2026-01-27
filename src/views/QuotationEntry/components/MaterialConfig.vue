@@ -18,7 +18,9 @@
       row-key="id"
       size="small"
       :expandedRowKeys="expandedRowKeys"
+      :expandIcon="expandIcon"
       @expand="onExpand"
+      class="shadow-sm"
     >
       <template #bodyCell="{ column, record, index }">
         <template v-if="column.key === 'index'">
@@ -104,9 +106,8 @@
 
       <template #expandedRowRender="{ record }">
         <div
-          style="margin-left: 50px;background-color: #fff;"
-          class="  p-4 rounded-lg border border-blue-100"
-
+          style="margin-left: 50px; background-color: #fff"
+          class="p-4 rounded-lg border border-blue-100"
         >
           <div>
             <div
@@ -233,11 +234,7 @@
 
           <div
             v-if="record.administrativeCost"
-            style="
-              display: flex;
-              width: 100%;
-              justify-content: flex-start;
-            "
+            style="display: flex; width: 100%; justify-content: flex-start"
           >
             <div
               v-for="item in record.administrativeCost"
@@ -272,13 +269,14 @@
             </div>
           </div>
         </div>
+        <a-divider style="margin-top: 12px" />
       </template>
     </a-table>
   </a-card>
 </template>
 
-<script setup lang="ts">
-import { ref, computed, watch, reactive, onMounted } from "vue";
+<script setup lang="tsx">
+import { ref, computed, watch, reactive, onMounted, h } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import {
@@ -286,6 +284,8 @@ import {
   ImportOutlined,
   CopyOutlined,
   DeleteOutlined,
+  CaretUpOutlined,
+  CaretDownOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
 
@@ -553,7 +553,18 @@ const addProcess = (record: any) => {
     product.value.addProcess(record);
   }
 };
-
+const expandIcon = ({
+  expanded,
+  record,
+}: {
+  expanded: boolean;
+  record: any;
+}) => {
+  const IconComponent = expanded ? CaretUpOutlined : CaretDownOutlined;
+  return h(IconComponent, {
+    style: { fontSize: "16px", color: "#1890ff" },
+  });
+};
 onMounted(async () => {
   await getMatFiltrationList();
 });
@@ -602,5 +613,10 @@ onMounted(async () => {
 
 :deep(.ant-select) {
   border-inline-end-width: 0 !important;
+}
+
+:deep(.ant-table-tbody) > tr > td {
+  border-top: 0px solid #f0f0f0 !important;
+  background: #fff !important;
 }
 </style>

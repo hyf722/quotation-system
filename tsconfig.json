@@ -1,5 +1,6 @@
 ﻿{
   "compilerOptions": {
+    "jsx": "react",
     "baseUrl": ".", // 必须设置，通常为项目根目录
     "paths": {
       "@/*": ["src/*"] // 将 @ 映射到 src 目录

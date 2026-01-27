@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-26 17:46:29
+ * @LastEditTime: 2026-01-27 08:48:01
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -65,16 +65,16 @@
             :rules="[{ required: true, message: '请选择所属行业' }]"
           >
             <a-select
-              v-model:value="store.industry"
-              placeholder="请选择所属行业"
+              v-model:value="industryValue"
+              placeholder="请选择或输入所属行业"
               show-search
-              :options="[
-                { label: '门厂', value: '门厂' },
-                { label: '装修公司', value: '装修公司' },
-                { label: '门店', value: '门店' },
-                { label: '电商', value: '电商' },
-                { label: '其他', value: '其他' },
-              ]"
+              mode="tags"
+              :options="industryOptions"
+              :max-tag-count="1"
+              @change="handleIndustryChange"
+              style="width: 100%"
+              :open="industryValueDropdownOpen"
+              @dropdownVisibleChange="(v) => (industryValueDropdownOpen = v)"
             />
           </a-form-item>
         </a-col>
@@ -256,7 +256,7 @@ const handleCltNameChange = (val: string[]) => {
     // 已存在客户
     store.ccCode = row.ccCode;
     store.cltCode = row.cltCode;
-    store.industry = row.industry;
+    industryValue.value = [row.industry];
     store.customerCategory = row.cltType;
   } else {
     // 手动输入的新客户
@@ -280,7 +280,7 @@ onMounted(() => {
   customerListType();
   customerGet();
   departmentTree();
-  store.industry = "门厂";
+  industryValue.value = ["门厂"];
   store.department = "A";
 });
 
@@ -350,7 +350,7 @@ const handleGenerateQuote = async () => {
     detailsList: detailsList,
     files: [],
   };
-  const ref = await formSaveApi(data);
+  const ref: any = await formSaveApi(data);
   if (ref.code === 0) {
     message.success(ref.msg);
     handlePreviewQuote(ref.list.docCode);
@@ -364,5 +364,28 @@ import { useRouter } from "vue-router";
 const router = useRouter();
 const handlePreviewQuote = (doccode) => {
   router.push({ name: "QuotationSummary", query: { doccode: doccode } });
+};
+const industryValueDropdownOpen = ref(false);
+const industryOptions = [
+  { label: "门厂", value: "门厂" },
+  { label: "装修公司", value: "装修公司" },
+  { label: "门店", value: "门店" },
+  { label: "电商", value: "电商" },
+];
+
+const industryValue = ref<string[]>([]);
+
+const handleIndustryChange = (val: string[]) => {
+  if (!val || val.length === 0) {
+    industryValue.value = [];
+    store.industry = "";
+    industryValueDropdownOpen.value = false;
+    return;
+  }
+
+  const last = val[val.length - 1];
+  industryValue.value = [last];
+  store.industry = last;
+  industryValueDropdownOpen.value = false;
 };
 </script>
