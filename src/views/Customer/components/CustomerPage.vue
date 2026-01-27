@@ -139,7 +139,7 @@ import {
 } from "@ant-design/icons-vue";
 import CustomerModal from "./CustomerModal.vue";
 import ExcelImportSettingModal from "./ExcelImportSetting/index.vue";
-import { getCustomerListApi,executeExcelSettingApi } from "@/api/quotation/index";
+import { getCustomerListApi,executeExcelSettingApi,deleteCustomerApi } from "@/api/quotation/index";
 
 const windowHeight = ref(window.innerHeight);
 
@@ -263,6 +263,7 @@ const editCustomer = (record: any) => {
 };
 
 const deleteCustomer = async () => {
+  
   message.success("删除成功");
   loadCustomerList();
 };
