@@ -32,9 +32,9 @@ export function loginApi(params) {
       url: Api.Login,
       method: "post",
       params,
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-      }
+      // headers: {
+      //   'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      // }
     },
   );
 }

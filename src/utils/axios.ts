@@ -7,7 +7,13 @@
 import axios from "axios";
 import {message} from "ant-design-vue";
 import {showLoginModal} from "@/utils/showLoginModal";
+import {debounce} from "lodash";
 
+
+// 创建防抖的错误提示函数
+const debouncedError = debounce((msg: string) => {
+  message.error(msg);
+}, 2000, { leading: true, trailing: false });
 
 // 创建 Axios 实例
 const service = axios.create({
@@ -30,16 +36,16 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {
-    console.log('axios 响应拦截器：', response);
+    // console.log('axios 响应拦截器：', response);
     const {status, data} = response;
     if (status === 200) {
       // 只有当 data.code 存在时才进行判断，否则直接返回 data
       if (typeof data.code !== "undefined") {
         if (data.code === 401) {
-          message.error(data.msg || "登录已过期，请重新登录");
+          debouncedError(data.msg || "登录已过期，请重新登录");
           showLoginModal({
             afterClose: () => {
-              console.log('弹窗已完全关闭===');
+              // console.log('弹窗已完全关闭===');
               // 在这里执行关闭后的逻辑，例如刷新页面或跳转
             }
           });
@@ -67,11 +73,11 @@ service.interceptors.response.use(
     return Promise.reject(new Error(`HTTP error: ${status}`));
   },
   (error) => {
-    console.log('axios 响应错误拦截器：', error);
+    // console.log('axios 响应错误拦截器：', error);
     if (error.response) {
       const {status, data} = error.response;
       if (status === 401) {
-        message.error("登录已过期，请重新登录");
+        debouncedError("登录已过期，请重新登录");
         // 可在此处添加跳转登录逻辑
       } else {
         message.error(data?.msg || "服务器错误");
