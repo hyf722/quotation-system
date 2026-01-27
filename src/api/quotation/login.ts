@@ -23,7 +23,7 @@ export function loginApi(params) {
   params = {
     usercode:encryptUser,
     password:encryptPwd,
-    dataName: params.dataName || 6769,
+    dbid: params.dataName || 6769,
     dbstr: params.dbstr, //"广东兴磊金属制品有限公司", //params.dbstr ||
     domain: params.domain,//"gdxinglei.onbus.cn:9010", //params.domain ||
   };

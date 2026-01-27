@@ -5,6 +5,7 @@
     title=""
     width="400px"
     @cancel="handleCancel"
+    :afterClose="onAfterClose"
     :footer="null"
   >
     <div class="flex justify-center items-center">
@@ -69,13 +70,26 @@ import {UserOutlined, LockOutlined} from '@ant-design/icons-vue';
 import {loginApi} from "@/api/quotation/index.ts";
 import {getCookie, setCookie} from '@/utils/cookies';
 
-const visible = ref(true);
+const visible = ref(false);
 const loading = ref(false);
+const emit = defineEmits(['afterClose']);
+
+const onAfterClose = () => {
+  emit('afterClose');
+};
+
+const open = () => {
+  visible.value = true;
+};
+
+defineExpose({
+  open
+});
 
 
 const loginForm = reactive({
-  usercode: 'z9000031',
-  password: 'xl123987',
+  usercode: '',
+  password: '',
 });
 
 const rules = {
@@ -98,7 +112,7 @@ const handleLogin = async () => {
     const result = await loginApi({
       usercode: loginForm.usercode,
       password: loginForm.password,
-      dataName: getCookie('selectDatabase'),
+      dbid: getCookie('selectDatabase'),
       dbstr: decodeURIComponent(getCookie('dbstr')??""),
       domain: domain,
 

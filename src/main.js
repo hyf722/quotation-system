@@ -22,6 +22,7 @@ import 'vxe-table/es/style.css'
 import $ from 'jquery'
 import lodash from 'lodash'
 import Nzh from 'nzh'
+import { setupLoginModal } from '@/utils/showLoginModal'
 
 // hiprint 依赖全局变量（这是它老库的硬要求）
 window.$ = $
@@ -37,4 +38,5 @@ app.use(router)
 app.use(Antd)
 app.use(VxeUIBase)
 app.use(VxeUITable)
+setupLoginModal(app)
 app.mount('#app')
