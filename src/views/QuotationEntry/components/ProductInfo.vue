@@ -1,11 +1,14 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-26 15:18:51
+ * @LastEditTime: 2026-01-27 11:41:06
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
-  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+  <div
+    :bordered="false"
+    style="padding: 24px; background: #fff; width: calc(80% - 48px)"
+  >
     <!-- <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -153,7 +156,9 @@
         </a-col>
       </a-row>
     </a-form>
-  </a-card>
+    
+    <a-divider  style="margin: 5px;"/>
+  </div>
 </template>
 
 <script setup lang="ts">

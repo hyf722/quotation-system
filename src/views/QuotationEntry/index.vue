@@ -3,7 +3,7 @@
     <div class="quotation-entry">
       <a-row :gutter="24">
         <!-- 左侧录入区 -->
-        <a-col :span="6" style="height: calc(100vh - 140px); overflow-y: auto">
+        <a-col :span="5" style="height: calc(100vh - 140px); overflow-y: auto">
           <CustomerInformation
             :productIndex="getIndex"
             style="height: 100%"
@@ -11,46 +11,51 @@
           />
         </a-col>
 
-        <a-col :span="18" style="height: calc(100vh - 140px); overflow-y: auto">
-          <a-space
+        <a-col :span="19" style="height: calc(100vh - 140px)">
+          <!-- <a-space
             direction="vertical"
             :size="16"
-            style="width: 100%; height: 100%"
+            style="width: 100%;"
+          > -->
+          <!-- 多产品 Tabs -->
+          <a-tabs
+            v-model:activeKey="activeKey"
+            type="editable-card"
+            class="bgc"
+            :hide-add="false"
+            :destroyInactiveTabPane="true"
+            @edit="onEdit"
+            @change="onChange"
+            style="height: 100%; overflow-y: auto"
           >
-            <!-- 多产品 Tabs -->
-            <a-tabs
-              v-model:activeKey="activeKey"
-              type="editable-card"
-              class="bgc"
-              :hide-add="false"
-              :destroyInactiveTabPane="true"
-              @edit="onEdit"
-              @change="onChange"
+            <a-tab-pane
+              v-for="tab in tabs"
+              :key="tab.key"
+              :tab="tab.title"
               style="height: 100%"
             >
-              <a-tab-pane
-                v-for="tab in tabs"
-                :key="tab.key"
-                :tab="tab.title"
+              <ProductInfo
+                :productIndex="tab.index"
+                style="
+                  height: 130px;
+                  position: fixed;
+                  top: 120px;
+                  z-index: 10;
+                "
+                ref="productInfoRef"
+              />
+              <div style="height: 120px" ></div>
+              <MaterialConfig
+                class="mb-2"
+                :productIndex="tab.index"
                 style="height: 100%"
-              >
-                <ProductInfo
-                  class="mb-2"
-                  :productIndex="tab.index"
-                  style="height: 100%"
-                  ref="productInfoRef"
-                />
-                <MaterialConfig
-                  class="mb-2"
-                  :productIndex="tab.index"
-                  style="height: 100%"
-                />
-                <ProcessConfig class="mb-2" :productIndex="tab.index" />
-                <FixedCostAllocation :productIndex="tab.index" />
-                <QuotationSettings class="mb-2" :productIndex="tab.index" />
-              </a-tab-pane>
-            </a-tabs>
-          </a-space>
+              />
+              <ProcessConfig class="mb-2" :productIndex="tab.index" />
+              <FixedCostAllocation :productIndex="tab.index" />
+              <QuotationSettings class="mb-2" :productIndex="tab.index" />
+            </a-tab-pane>
+          </a-tabs>
+          <!-- </a-space> -->
         </a-col>
 
         <!-- 右侧预览区 -->
@@ -178,9 +183,8 @@ const handleGenerateQuote = async () => {
   if (!isValid) {
     return;
   }
-  const isProductInfoValid = await productInfoRef.value[
-    index
-  ].validateRequiredFields();
+  const isProductInfoValid =
+    await productInfoRef.value[index].validateRequiredFields();
   if (!isProductInfoValid) {
     return;
   }
@@ -285,5 +289,19 @@ onMounted(() => {});
 
 :deep(.ant-form-item) {
   margin-bottom: 12px;
+}
+
+:deep(.ant-tabs-nav) {
+  position: sticky;
+  top: 0; /* 固定在顶部 */
+  z-index: 1000; /* 确保标题层级高于内容 */
+  background-color: white; /* 保证标题背景色 */
+  border-bottom: 1px solid #e8e8e8; /* 给标题添加底边框 */
+}
+
+/* 可选：让内容区域可滚动 */
+:deep(.ant-tabs-content) {
+  overflow-y: auto;
+  max-height: calc(100vh - 200px); /* 根据需要调整内容区域高度 */
 }
 </style>
