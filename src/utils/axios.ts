@@ -6,6 +6,7 @@
  */
 import axios from "axios";
 import { message } from "ant-design-vue";
+
 // 创建 Axios 实例
 const service = axios.create({
   baseURL: (import.meta as any).env.VITE_API_BASE,
@@ -27,15 +28,25 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {
+    console.log('axios 响应拦截器：',response);
     const { status, data } = response;
     if (status === 200) {
       // 只有当 data.code 存在时才进行判断，否则直接返回 data
       if (typeof data.code !== "undefined") {
+        if (data.code === 401) {
+          message.error("登录已过期，请重新登录");
+        }
         if (data.code !== 0) {
           message.error(data.msg || "请求错误");
           return Promise.reject(new Error(data.msg || "请求错误"));
         }
         return data;
+      }
+      if (typeof data.state !== "undefined") {
+        if (data.state !== 0) {
+          message.error(data.msg || "请求错误");
+          return Promise.reject(new Error(data.msg || "请求错误"));
+        }
       }
       return data;
     }
@@ -47,6 +58,7 @@ service.interceptors.response.use(
     return Promise.reject(new Error(`HTTP error: ${status}`));
   },
   (error) => {
+    console.log('axios 响应错误拦截器：',error);
     if (error.response) {
       const { status, data } = error.response;
       if (status === 401) {

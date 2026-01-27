@@ -6,7 +6,7 @@
         <h1>兴磊金属拉手报价系统</h1>
         <p>Metal Handle Quotation System</p>
       </div>
-      
+
       <a-form
         :model="loginForm"
         :rules="rules"
@@ -25,7 +25,7 @@
             </template>
           </a-input>
         </a-form-item>
-        
+
         <a-form-item name="password" label="密码">
           <a-input-password
             v-model:value="loginForm.password"
@@ -38,13 +38,13 @@
             </template>
           </a-input-password>
         </a-form-item>
-        
+
         <a-form-item>
           <a-checkbox v-model:checked="loginForm.remember">
             记住我
           </a-checkbox>
         </a-form-item>
-        
+
         <a-form-item>
           <a-button
             type="primary"
@@ -57,7 +57,7 @@
           </a-button>
         </a-form-item>
       </a-form>
-      
+
       <div class="login-tips">
         <p>测试账号: admin / 任意密码</p>
       </div>
@@ -95,14 +95,14 @@ const rules = {
 
 const handleLogin = async () => {
   loading.value = true
-  
+
   try {
     const result = await userStore.login({
       username: loginForm.username,
       password: loginForm.password,
       remember: loginForm.remember
     })
-    
+
     if (result.success) {
       message.success(result.message)
       router.push('/')
