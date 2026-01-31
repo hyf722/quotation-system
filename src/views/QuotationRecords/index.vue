@@ -103,7 +103,7 @@ const getQuotationList = async () => {
       console.log(res.list);
       records.value = res.list;
     } else {
-      message.error(res.msg);
+      // message.error(res.msg); 拦截器内已添加报错
     }
   } catch (error) {
     message.error("获取报价单详情失败");
