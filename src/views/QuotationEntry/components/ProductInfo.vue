@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-27 11:41:06
+ * @LastEditTime: 2026-01-31 09:21:04
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -186,9 +186,9 @@ const routingList = ref<any[]>([]);
 const productModelOptions = ref<any[]>([]);
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
-  const res = await getMatFiltrationListApi();
+  const res:any = await getMatFiltrationListApi();
   productModelOptions.value = adaptToCascaderOptions(res.list);
-  const row = await listRoutingApi();
+  const row:any = await listRoutingApi();
   routingList.value = row.list?.map((item: any) => ({
     value: item.routingId,
     label: item.routingName,
