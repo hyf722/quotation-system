@@ -1,24 +1,29 @@
 
-export function adaptToCascaderOptions(data = []) {
+export function adaptToCascaderOptions(data: any[] = []) {
   if (!Array.isArray(data)) return [];
 
-  return data.map((group: any) => {
-    const option = {
-      label: group.matGroupName,
-      value: group.matGroup,
-      children: [],
-    };
+  const loop = (list: any[]): any[] => {
+    return list.map(item => {
+      const isLeaf = !item.children || item.children.length === 0;
 
-    if (Array.isArray(group.children)) {
-      option.children = group.children.map((item: any) => ({
-        label:item.matCode + item.matName,
-        value: item.matCode,
-      }));
-    }
+      const option: any = {
+        label: isLeaf
+          ? `${item.matCode} ${item.matName}`
+          : item.matGroupName || item.matName,
+        value: item.matCode || item.matGroup,
+      };
 
-    return option;
-  });
+      if (Array.isArray(item.children) && item.children.length > 0) {
+        option.children = loop(item.children);
+      }
+
+      return option;
+    });
+  };
+
+  return loop(data);
 }
+
 
 export const filter = (inputValue: any, path: any) => {
   return path.some(

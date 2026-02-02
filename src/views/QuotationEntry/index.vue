@@ -36,15 +36,11 @@
             >
               <ProductInfo
                 :productIndex="tab.index"
-                style="
-                  height: 130px;
-                  position: fixed;
-                  top: 120px;
-                  z-index: 10;
-                "
+                :containerWidth="colWidth"
+                style="height: 130px; position: fixed; top: 120px; z-index: 10"
                 ref="productInfoRef"
               />
-              <div style="height: 120px" ></div>
+              <div style="height: 120px"></div>
               <MaterialConfig
                 class="mb-2"
                 :productIndex="tab.index"
@@ -105,6 +101,10 @@ import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
 import { formSaveApi } from "@/api/quotation";
+import { usePageWidth } from "@/hooks/useElementWidth";
+
+const containerColRef = ref(null);
+const colWidth = usePageWidth();
 
 const quotationStore = useQuotationStore();
 

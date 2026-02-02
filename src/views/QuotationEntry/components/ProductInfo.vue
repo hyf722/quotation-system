@@ -1,13 +1,18 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-27 11:41:06
+ * @LastEditTime: 2026-01-31 09:21:04
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
   <div
     :bordered="false"
-    style="padding: 24px; background: #fff; width: calc(80% - 48px)"
+    :style="{
+      width: `${containerWidth}px`,
+      padding: '24px',
+      background: '#fff',
+      borderBottom: '1px solid #f0f0f0',
+    }"
   >
     <!-- <div class="flex justify-between items-center mb-4">
       <h4
@@ -156,8 +161,8 @@
         </a-col>
       </a-row>
     </a-form>
-    
-    <a-divider  style="margin: 5px;"/>
+
+    <a-divider style="margin: 5px" />
   </div>
 </template>
 
@@ -178,17 +183,21 @@ const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 const userRateTxtOptions = computed(() => selectStore.getRateTxtOptions);
 const props = defineProps({
   productIndex: { type: Number, required: true },
+  containerWidth: { type: Number, default: 0 },
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
+const width = computed(() => {
+  return window.innerWidth - 300;
+});
 
 const routingList = ref<any[]>([]);
 const productModelOptions = ref<any[]>([]);
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
-  const res = await getMatFiltrationListApi();
+  const res: any = await getMatFiltrationListApi();
   productModelOptions.value = adaptToCascaderOptions(res.list);
-  const row = await listRoutingApi();
+  const row: any = await listRoutingApi();
   routingList.value = row.list?.map((item: any) => ({
     value: item.routingId,
     label: item.routingName,
@@ -231,7 +240,7 @@ const operationField = ref<any[]>([]);
 const operationData = ref<any[]>([]);
 const listData = ref<any>({});
 const getRead = async (matCode: any) => {
-  const res = await getCostBaseApi({ matCode: matCode });
+  const res: any = await getCostBaseApi({ matCode: matCode });
   listData.value = res.list;
   setUpdate(listData.value);
 };

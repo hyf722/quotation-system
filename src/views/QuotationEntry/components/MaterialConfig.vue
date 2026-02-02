@@ -348,6 +348,49 @@ watch(
   { immediate: true, deep: true },
 );
 
+import { computedBomProcessesRowPrice } from "@/utils/computedBomProcessesRowPrice.ts";
+watch(
+  () =>
+    product.value.bom.map((item) => ({
+      useDigit: item.useDigit,
+      routingId: item.routingId,
+      special: item.special,
+      parameterField: item.parameterField,
+      formulaReality: item.formulaReality,
+      parameter: item.parameterField?.map((p) => [
+        p.value,
+        p[p.value],
+        p.dropDownId,
+      ]),
+    })),
+  async (newVal, oldVal) => {
+    if (!oldVal) return;
+    product.value.bom.forEach(async (item, bomIndex) => {
+      const operationField = item.operationField[item.routingId[0]] || [];
+      const parameterField = item.parameterField || [];
+      // debugger
+      const processes = await Promise.all(
+        operationField.map(async (proc) => {
+          const row = await computedBomProcessesRowPrice(proc, parameterField);
+          if (row.operationType === 2) {
+            row.price =
+              row?.select.find(
+                (drop) => drop.operationDropDownId === row.operationDropDownId,
+              )?.price || 0;
+          }
+          return {
+            ...row,
+            checked: proc.isReadOnly,
+          };
+        }),
+      );
+      item.processes = processes;
+      console.log(processes, "-----63636363737-");
+    });
+  },
+  { deep: false },
+);
+
 // Handler to keep expandedRowKeys in sync if user interacts (optional)
 function onExpand(expanded: boolean, record: any) {
   const key = String(record.key ?? record.id ?? "");
