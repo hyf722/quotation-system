@@ -1,3 +1,9 @@
+/*
+ * @Description: 
+ * @Date: 2026-01-17 15:19:19
+ * @LastEditTime: 2026-02-01 00:31:53
+ * @FilePath: \quotation-system\src\utils\computedBomProcessesRowPrice.ts
+ */
   
   import { getParameterGroupApi } from "@/api/quotation"
   import { message } from 'ant-design-vue'
@@ -6,7 +12,7 @@
       if (row.parameterGroupId === 0) return row;
 
       try {
-         const res = await getParameterGroupApi({ parameterGroupId: row.parameterGroupId });
+         const res:any = await getParameterGroupApi({ parameterGroupId: row.parameterGroupId });
 
          // 构建 valueMap
          const valueMap = parameterField.reduce((map, item) => {
@@ -22,6 +28,9 @@
             return row;
          }
 
+         console.log(valueMap,'valueMap');
+         
+// debugger
          // 替换公式中的变量
          Object.keys(valueMap).forEach((key) => {
             const reg = new RegExp(`\\b${key}\\b`, 'g');
@@ -37,6 +46,9 @@
          // 计算公式结果
          const formulaResult = new Function('return ' + expression)();
 
+
+         console.log(formulaResult,'u4u4u4u4u44u4u',expression,row,res);
+         
          // 更新 row.price，确保公式计算后的值与原始值相乘
          row.price = formulaResult* row.price || row.price;
          if(row.select){

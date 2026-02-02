@@ -5,10 +5,7 @@
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
-  <div
-    :bordered="false"
-    style="padding: 24px; background: #fff; width: calc(80% - 48px)"
-  >
+  <div :bordered="false" style="padding: 24px; background: #fff; width: width">
     <!-- <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -156,8 +153,8 @@
         </a-col>
       </a-row>
     </a-form>
-    
-    <a-divider  style="margin: 5px;"/>
+
+    <a-divider style="margin: 5px" />
   </div>
 </template>
 
@@ -181,14 +178,17 @@ const props = defineProps({
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
+const width = computed(() => {
+  return window.innerWidth - 300;
+});
 
 const routingList = ref<any[]>([]);
 const productModelOptions = ref<any[]>([]);
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
-  const res:any = await getMatFiltrationListApi();
+  const res: any = await getMatFiltrationListApi();
   productModelOptions.value = adaptToCascaderOptions(res.list);
-  const row:any = await listRoutingApi();
+  const row: any = await listRoutingApi();
   routingList.value = row.list?.map((item: any) => ({
     value: item.routingId,
     label: item.routingName,
@@ -231,7 +231,7 @@ const operationField = ref<any[]>([]);
 const operationData = ref<any[]>([]);
 const listData = ref<any>({});
 const getRead = async (matCode: any) => {
-  const res = await getCostBaseApi({ matCode: matCode });
+  const res:any = await getCostBaseApi({ matCode: matCode });
   listData.value = res.list;
   setUpdate(listData.value);
 };
