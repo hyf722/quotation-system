@@ -5,7 +5,15 @@
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
-  <div :bordered="false" style="padding: 24px; background: #fff; width: width">
+  <div
+    :bordered="false"
+    :style="{
+      width: `${containerWidth}px`,
+      padding: '24px',
+      background: '#fff',
+      borderBottom: '1px solid #f0f0f0',
+    }"
+  >
     <!-- <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -175,6 +183,7 @@ const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 const userRateTxtOptions = computed(() => selectStore.getRateTxtOptions);
 const props = defineProps({
   productIndex: { type: Number, required: true },
+  containerWidth: { type: Number, default: 0 },
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
@@ -231,7 +240,7 @@ const operationField = ref<any[]>([]);
 const operationData = ref<any[]>([]);
 const listData = ref<any>({});
 const getRead = async (matCode: any) => {
-  const res:any = await getCostBaseApi({ matCode: matCode });
+  const res: any = await getCostBaseApi({ matCode: matCode });
   listData.value = res.list;
   setUpdate(listData.value);
 };
