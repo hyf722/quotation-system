@@ -44,6 +44,13 @@
               </span>
             </template>
           </template>
+          <template v-else-if="column.key === 'digit'">
+            <template v-for="(name, index) in record.digit" :key="name">
+              <span style="font-weight: 500">
+                {{ name }}{{ index === record.digit.length - 1 ? "" : "；" }}
+              </span>
+            </template>
+          </template>
 
           <template v-else-if="column.key === 'actions'">
             <a-space>
@@ -111,24 +118,26 @@ const getQuotationList = async () => {
 };
 
 const columns = [
-  { title: "报价单号", dataIndex: "docCode", key: "docCode", width: 140 },
-  { title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 140 },
-  { title: "客户名称", dataIndex: "cltName", key: "cltName" },
-  { title: "产品名称", dataIndex: "matName", key: "matName" },
+  { title: "报价单号", dataIndex: "docCode", key: "docCode", width: 140, align: "center", },
+  { title: "销售人员", dataIndex: "sellerName", key: "sellerName", align: "center", },
+  { title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 120 },
+  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "center", },
+  { title: "产品名称", dataIndex: "matName", key: "matName", align: "center", },
+  { title: "报价数量", dataIndex: "digit", key: "digit", align: "center", },
   // {
   //   title: "报价金额",
   //   dataIndex: "quoteAmount",
   //   key: "quoteAmount",
   //   align: "right",
   // },
-  { title: "报价日期", dataIndex: "docDate", key: "docDate" },
-  { title: "报价有效天数", dataIndex: "effectiveDays", key: "effectiveDays" },
-  { title: "备注", dataIndex: "hdmemo", key: "hdmemo" },
+  { title: "报价日期", dataIndex: "docDate", key: "docDate", align: "center", },
+  { title: "报价有效天数", dataIndex: "effectiveDays", key: "effectiveDays", align: "center", },
+  { title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "center", },
   // { title: "状态", dataIndex: "status", key: "status", width: 100 },
   {
     title: "操作",
     key: "actions",
-    width: 200,
+    width: 150,
     align: "center",
     fixed: "right",
   },
