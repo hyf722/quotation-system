@@ -427,7 +427,7 @@
                 </a-input>
               </template>
             </a-table-column>
-            <a-table-column title="单位" data-index="uom">
+            <a-table-column title="物料单位" data-index="uom">
               <template #default="{ record }">
                 <a-select
                   v-model:value="record.uom"
@@ -435,6 +435,19 @@
                   :options="matBaseUomOptionsList"
                   show-search
                   disabled
+                  size="small"
+                  style="width: 100px"
+                />
+              </template>
+            </a-table-column>
+            <a-table-column title="适用销售单位" data-index="uom2">
+              <template #default="{ record }">
+                <a-select
+                mode="tags"
+                  v-model:value="record.uom"
+                  placeholder="请选择"
+                  :options="matBaseUomOptionsList"
+                  show-search
                   size="small"
                   style="width: 100px"
                 />
@@ -609,7 +622,7 @@ const handleAddNewMat = (isNext: any) => {
     .validate()
     .then(() => {
       matForm.value.matBom = submitData.value;
-      debugger
+      // debugger
       // 提交表单数据
       const payload = {
         ...matForm.value,

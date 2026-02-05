@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-09 18:18:35
- * @LastEditTime: 2026-02-01 18:46:31
+ * @LastEditTime: 2026-02-04 17:08:51
  * @FilePath: \quotation-system\src\utils\calcByParameterField.ts
  */
 
@@ -61,7 +61,7 @@ export function calcByParameterField(
   }
 
   /* 4️⃣ 计算公式结果 */
-  let formulaResult = 0;
+  let formulaResult = 1;
   try {
     // eslint-disable-next-line no-new-func
     formulaResult = new Function(`return ${expression}`)();
@@ -97,8 +97,8 @@ const administrativeCost = (record as any).administrativeCost?.reduce((sum: numb
   // console.log('administrativeCost', administrativeCost,processesCost);
   // console.log('单价',price);
   // console.log('总', total);
-  // console.log('计算公式:', expression);
-  // console.log('公式结果',formulaResultCost);
+  console.log('计算公式:', expression);
+  console.log('公式结果',formulaResultCost);
   // console.log('价格加附加费用',priceWithExtras);
   // console.log('加工序费用',processesCost);
   // console.log('管理费用',administrativeCost);

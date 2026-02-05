@@ -410,7 +410,7 @@ const columns = [
   { title: "规格", key: "specification", width: 320 },
   { title: "数量", key: "useDigit", width: 120 },
   { title: "工艺", key: "routingId", width: 320 },
-  // { title: "参数项", key: "parameterField" },
+  // { title: "材料成本", key: "parameterField" },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
   { title: "成本(元)", dataIndex: "cost", width: 200, align: "right" },
   // {
