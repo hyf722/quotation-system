@@ -45,11 +45,13 @@
             <a-col :span="4">
               <a-form-item label="销售单位" name="salesUom">
                 <a-select
-                  v-model:value="matForm.salesUom"
+                  v-model:value="salesUom"
                   placeholder="请选择"
-                  :options="matBaseUomOptionsList"
+                  :options="matSalesUomOptionsList"
                   show-search
                   :disabled="typeMat === 'view' ? true : false"
+                  @change="onSelectChange"
+                  :fieldNames="{ label: 'name', value: 'label' }"
                 />
               </a-form-item>
             </a-col>
@@ -59,6 +61,7 @@
                   v-model:value="matForm.baseUom"
                   placeholder="请选择"
                   :options="matBaseUomOptionsList"
+                  :fieldNames="{ label: 'value', value: 'value' }"
                   show-search
                   :disabled="typeMat === 'view' ? true : false"
                 />
@@ -167,15 +170,6 @@
               >
               </a-select>
             </h4>
-            <!-- <a-button
-            size="small"
-            type="primary"
-            ghost
-            v-if="typeMat !== 'view' ? true : false"
-            @click="addParameterItem"
-          >
-            <template #icon><plus-outlined /></template>添加参数项
-          </a-button> -->
           </div>
           <a-table
             :data-source="parameter"
@@ -374,17 +368,6 @@
                   :name="['matBom', index, 'sortBy']"
                   :no-style="true"
                 >
-                  <!-- <a-input-number
-                    v-model:value="record.sortBy"
-                    :min="0"
-                    :step="10"
-                    :precision="0"
-                    placeholder="排序值"
-                    size="small"
-                    @blur="() => fixSort(record)"
-                    style="width: 80px"
-                  >
-                  </a-input-number> -->
                   <HolderOutlined class="drag-handle" style="cursor: move" />
                 </a-form-item>
               </template>
@@ -432,7 +415,7 @@
                 <a-select
                   v-model:value="record.uom"
                   placeholder="请选择"
-                  :options="matBaseUomOptionsList"
+                  :options="matSalesUomOptionsList"
                   show-search
                   disabled
                   size="small"
@@ -440,11 +423,11 @@
                 />
               </template>
             </a-table-column>
-            <a-table-column title="适用销售单位" data-index="uom2">
+            <a-table-column title="适用销售单位" data-index="saleUom">
               <template #default="{ record }">
                 <a-select
-                mode="tags"
-                  v-model:value="record.uom"
+                  mode="tags"
+                  v-model:value="record.saleUom"
                   placeholder="请选择"
                   :options="matBaseUomOptionsList"
                   show-search
@@ -579,8 +562,15 @@ import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const selectStore = useSelectStore();
-const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
-const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
+const matParameterOptionsList = computed(() => selectStore.getRateTxtOptions);
+const matSalesUomOptionsList = computed(() => selectStore.getRateTxtOptions);
+
+const matBaseUomOptionsList = computed(() => {
+  const options = selectStore.getRateTxtOptions.filter((item) => {
+    return item.label === matForm.value.salesUom;
+  });
+  return options;
+});
 
 const props = defineProps<{
   visible: boolean;
@@ -600,8 +590,8 @@ const handleCancel = () => {
 const matForm = ref<any>({
   matName: "",
   matCode: "",
-  baseUom: matBaseUomOptionsList.value[0]?.value || null,
-  salesUom: matBaseUomOptionsList.value[0]?.value || null,
+  salesUom: null,
+  // baseUom: matSalesUomOptionsList.value[0]?.value || null,
   parameterGroupId: null,
   special: "",
   routingJson: [],
@@ -663,10 +653,6 @@ function getMatMatModeOption() {
       label: item.parameterGroupName,
       value: item.parameterGroupId,
     }));
-    // if (!matForm.value.parameterGroupId && matMatModeOption.value.length > 0) {
-    //   matForm.value.parameterGroupId =
-    //     matMatModeOption.value[0]?.parameterGroupId;
-    // }
   });
 }
 
@@ -705,14 +691,14 @@ watch(
       } else {
         // 添加模式，重置表单
         // debugger;
-        const res = await getMatGroupInfoApi({
+        const res: any = await getMatGroupInfoApi({
           matGroup: props.matGroupData.matGroup,
         });
         matForm.value = {
           matName: "",
           matCode: "",
-          baseUom: matBaseUomOptionsList.value[0]?.value || null,
-          salesUom: matBaseUomOptionsList.value[0]?.value || null,
+          // baseUom: matSalesUomOptionsList.value[0]?.value || null,
+          // salesUom: matSalesUomOptionsList.value[0]?.value || null,
           parameterGroupId: res.list.parameterGroupId || null,
           special: "",
           profitRate: 0,
@@ -896,7 +882,7 @@ const matTypeOption = ref<any>([
 ]);
 
 async function getBaseSelect() {
-  const res = await getBaseSelectApi();
+  const res: any = await getBaseSelectApi();
   matTypeOption.value = res.list;
 }
 function deleteParameterItem(record: any) {
@@ -923,7 +909,7 @@ function openDropdownMaintenance(record: any) {
 // 计算公式配置
 
 function handleChangeSalesUom(val: any) {
-  const row = matBaseUomOptionsList.value.find(
+  const row = matSalesUomOptionsList.value.find(
     (item: any) => item.value === val,
   );
   matForm.value.baseUom = row.name;
@@ -935,8 +921,19 @@ const { tableData, submitData } = useAntdTableDragSort({
   tableRef: () => tableRef.value,
   sortField: "sortBy",
 });
-onMounted(() => {
-  // getMatFiltrationOption();
-  //
-});
+const salesUom = ref(matSalesUomOptionsList.value[0]?.label || null);
+
+watch(
+  () => salesUom.value,
+  (newVal) => {
+    onSelectChange(newVal);
+  },
+);
+function onSelectChange(val) {
+  const row = matSalesUomOptionsList.value.find(
+    (item: any) => item.label === val,
+  );
+  matForm.value.salesUom = val;
+  matForm.value.baseUom = row.value;
+}
 </script>

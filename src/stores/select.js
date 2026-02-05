@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-06 17:20:12
- * @LastEditTime: 2026-01-21 15:44:18
+ * @LastEditTime: 2026-02-05 11:30:17
  * @FilePath: \quotation-system\src\stores\select.js
  */
 import { defineStore } from 'pinia'
@@ -41,6 +41,7 @@ export const useSelectStore = defineStore('select', () => {
             value: item.baseUom,
             baseUomRate: item.baseUomRate,
             rateTxt: item.rateTxt,
+            name: item.uom,
         }))
     }
 

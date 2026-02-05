@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-31 09:21:04
+ * @LastEditTime: 2026-02-05 14:21:43
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -123,7 +123,8 @@
                     :options="matBaseUomOptionsList"
                     show-search
                     style="width: 80px"
-                    disabled
+                    :fieldNames="{ label: 'name', value: 'label' }"
+                    @change="onSelectSalesUomChange"
                 /></a-form-item-rest>
               </a-input-group>
             </div>
@@ -154,6 +155,7 @@
                     show-search
                     disabled
                     style="width: 80px"
+                    :fieldNames="{ label: 'value', value: 'value' }"
                 /></a-form-item-rest>
               </a-input-group>
             </div>
@@ -179,7 +181,7 @@ import {
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 
-const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
+const matBaseUomOptionsList = computed(() => selectStore.getRateTxtOptions);
 const userRateTxtOptions = computed(() => selectStore.getRateTxtOptions);
 const props = defineProps({
   productIndex: { type: Number, required: true },
@@ -317,13 +319,21 @@ watch(
     });
   },
 );
+function onSelectSalesUomChange(val) {
+  const row = matBaseUomOptionsList.value.find(
+    (item: any) => item.label === val,
+  );
+  product.baseUomRate = product.uomRate * row.baseUomRate;
+  product.baseUom = row.value;
+}
 
-// const filter = (inputValue: any, path: any) => {
-//   return path.some(
-//     (option: any) =>
-//       option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
-//   );
-// };
+watch(
+  () => product.baseUomRate,
+  (newVal) => {
+    // store.setContainerWidth(newVal);
+  },
+  { immediate: true },
+);
 import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";
 const tempDataStore = userTempData();

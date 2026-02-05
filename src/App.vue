@@ -32,6 +32,8 @@ const getSelect = () => {
   getMatBaseUomListApi()
     .then((res) => {
       selectStore.setMatBaseUomOptions(res.list || []);
+      selectStore.setMatModelOptions(res.list || []);
+
     })
     .catch((err) => {
       console.error("Failed to fetch material base UOM options:", err);

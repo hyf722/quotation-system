@@ -173,7 +173,7 @@
                   </a-form-item>
                 </a-col>
 
-                <a-col :span="6">
+                <a-col :span="6" v-if="activeRouting.operationType === 1">
                   <a-form-item
                     label="单价"
                     name="price"

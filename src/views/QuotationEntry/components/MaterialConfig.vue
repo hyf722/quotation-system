@@ -286,6 +286,7 @@ import {
   DeleteOutlined,
   CaretUpOutlined,
   CaretDownOutlined,
+  CaretRightOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
 
@@ -603,7 +604,7 @@ const expandIcon = ({
   expanded: boolean;
   record: any;
 }) => {
-  const IconComponent = expanded ? CaretUpOutlined : CaretDownOutlined;
+  const IconComponent = expanded ? CaretDownOutlined : CaretRightOutlined;
   return h(IconComponent, {
     style: { fontSize: "16px", color: "#1890ff" },
   });
