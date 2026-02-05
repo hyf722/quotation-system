@@ -7,6 +7,7 @@
     @cancel="handleCancel"
     :afterClose="onAfterClose"
     :footer="null"
+    :zIndex="1001"
   >
     <div class="flex justify-center items-center">
       <div class="w-full">
