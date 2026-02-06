@@ -11,7 +11,11 @@
           />
         </a-col>
 
-        <a-col :span="19" style="height: calc(100vh - 140px)">
+        <a-col
+          :span="19"
+          style="height: calc(100vh - 140px)"
+          ref="containerColRef"
+        >
           <!-- <a-space
             direction="vertical"
             :size="16"
@@ -36,11 +40,11 @@
             >
               <ProductInfo
                 :productIndex="tab.index"
-                :containerWidth="colWidth"
-                style="height: 130px; position: fixed; top: 120px; z-index: 10"
+                :containerWidth="containerWidth"
+                style="height: 100px; position: fixed; top: 120px; z-index: 10"
                 ref="productInfoRef"
               />
-              <div style="height: 120px"></div>
+              <div style="height: 100px"></div>
               <MaterialConfig
                 class="mb-2"
                 :productIndex="tab.index"
@@ -101,10 +105,15 @@ import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
 import { formSaveApi } from "@/api/quotation";
-import { usePageWidth } from "@/hooks/useElementWidth";
+// import { useElementWidth } from "@/hooks/useElementWidth";
 
-const containerColRef = ref(null);
-const colWidth = usePageWidth();
+// const containerColRef = ref(null);
+// const colWidth = useElementWidth(containerColRef);
+
+import { useElementWidth } from "@/hooks/useElementWidth";
+
+const { elRef: containerColRef, width: containerWidth } = useElementWidth();
+console.log(containerWidth,'3333333333333333333333333333333333333');
 
 const quotationStore = useQuotationStore();
 

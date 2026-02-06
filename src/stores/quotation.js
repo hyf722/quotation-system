@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, reactive, computed } from 'vue'
 import dayjs from 'dayjs'
-import { calcByParameterField } from '@/utils/calcByParameterField.ts'
+import { calcByParameterField, formulaResultCost } from '@/utils/calcByParameterField.ts'
 import { computedBomProcessesRowPrice } from '@/utils/computedBomProcessesRowPrice.ts'
 
 export const useQuotationStore = defineStore('quotation', () => {
@@ -122,6 +122,11 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          materialCost(record) {
             const result = calcByParameterField(record.formulaReality, record.parameterField, record.purchasePrice, product.digit.value, record)
+            return result
+         },
+
+         bomMaterialCost(record) {
+            const result = formulaResultCost(record.formulaReality, record.parameterField, record.purchasePrice, product.digit.value, record)
             return result
          },
 
@@ -363,7 +368,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
       product.bom = bomTemp;
    }
-   
+
    function bomUpdateRowUseDigit(val, indexRow) {
       const product = products.value[indexRow];
       if (!product?.bom) return;

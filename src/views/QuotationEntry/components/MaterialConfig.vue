@@ -79,6 +79,10 @@
           />
         </template>
 
+        <template v-else-if="column.key === 'materialCost'">
+          {{ product.bomMaterialCost(record) }}
+        </template>
+
         <template v-else-if="column.key === 'actions'">
           <a-space>
             <!-- <a-button
@@ -411,9 +415,9 @@ const columns = [
   { title: "规格", key: "specification", width: 320 },
   { title: "数量", key: "useDigit", width: 120 },
   { title: "工艺", key: "routingId", width: 320 },
-  // { title: "材料成本", key: "parameterField" },
+  { title: "材料成本", key: "materialCost", width: 120 },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
-  { title: "成本(元)", dataIndex: "cost", width: 200, align: "right" },
+  { title: "成本(元)", dataIndex: "cost", width: 100 },
   // {
   //   title: "操作",
   //   key: "actions",
@@ -662,5 +666,13 @@ onMounted(async () => {
 :deep(.ant-table-tbody) > tr > td {
   border-top: 0px solid #f0f0f0 !important;
   background: #fff !important;
+}
+
+:deep(.ant-select-selector) {
+  color: #000 !important;
+}
+
+:deep(.ant-input) {
+  color: #000 !important;
 }
 </style>

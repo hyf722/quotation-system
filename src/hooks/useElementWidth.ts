@@ -1,24 +1,40 @@
-/*
- * @Description: 实时获取浏览器窗口（页面）宽度
- * @FilePath: \quotation-system\src\hooks\usePageWidth.ts
- */
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 
-export function usePageWidth() {
-  const width = ref(window.innerWidth);
+export function useElementWidth() {
+  const elRef = ref<any>(null)
+  const width = ref(0)
 
-  const updateWidth = () => {
-    width.value = window.innerWidth;
-  };
+  let resizeObserver: ResizeObserver | null = null
 
-  onMounted(() => {
-    window.addEventListener('resize', updateWidth);
-  });
+  onMounted(async () => {
+    await nextTick()
 
-  onUnmounted(() => {
-    window.removeEventListener('resize', updateWidth);
-  });
+    // ✅ 兼容 Antd 组件 / 原生元素
+    const el =
+      elRef.value instanceof HTMLElement
+        ? elRef.value
+        : elRef.value?.$el
 
-  // 直接返回 ref，外部使用时直接 const width = usePageWidth()
-  return width.value - 120;
+    if (!(el instanceof HTMLElement)) return
+
+    width.value = el.clientWidth
+
+    resizeObserver = new ResizeObserver(entries => {
+      const entry = entries[0]
+      if (entry) {
+        width.value = entry.contentRect.width -10
+      }
+    })
+
+    resizeObserver.observe(el)
+  })
+
+  onBeforeUnmount(() => {
+    resizeObserver?.disconnect()
+  })
+
+  return {
+    elRef,
+    width,
+  }
 }
