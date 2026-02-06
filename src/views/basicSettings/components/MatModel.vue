@@ -4,8 +4,8 @@
     <a-modal
       width="69%"
       :open="props.visible"
-      :title="typeMat === 'edit' ? '编辑物料' : '添加新物料'"
-      :ok-text="typeMat === 'edit' ? '确认编辑' : '确认添加'"
+      :title="modalTitle"
+      :ok-text="modalOkText"
       cancel-text="取消"
       @cancel="handleCancel"
     >
@@ -26,7 +26,7 @@
               >
                 <a-input
                   v-model:value="matForm.matName"
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                 />
               </a-form-item>
             </a-col>
@@ -38,7 +38,7 @@
               >
                 <a-input
                   v-model:value="matForm.matCode"
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                 />
               </a-form-item>
             </a-col>
@@ -49,7 +49,7 @@
                   placeholder="请选择"
                   :options="matSalesUomOptionsList"
                   show-search
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                   @change="onSelectChange"
                   :fieldNames="{ label: 'name', value: 'label' }"
                 />
@@ -63,7 +63,7 @@
                   :options="matBaseUomOptionsList"
                   :fieldNames="{ label: 'value', value: 'value' }"
                   show-search
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                 />
               </a-form-item>
             </a-col>
@@ -71,15 +71,7 @@
               <a-form-item
                 label="利润率"
                 name="profitRate"
-                :rules="[
-                  { required: true, message: '请输入利润率' },
-                  {
-                    type: 'number',
-                    min: 0,
-                    max: 100,
-                    message: '利润率范围为0-100',
-                  },
-                ]"
+                :rules="profitRateRules"
               >
                 <a-input-number
                   v-model:value="matForm.profitRate"
@@ -90,7 +82,7 @@
                   style="width: 100%"
                   placeholder="请输入利润率"
                   addon-after="%"
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                 />
               </a-form-item>
             </a-col>
@@ -102,10 +94,9 @@
                   placeholder="请选择"
                   :options="matTypeOption"
                   show-search
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                   :maxLength="8"
-                >
-                </a-select>
+                />
               </a-form-item>
             </a-col>
 
@@ -113,12 +104,12 @@
               <a-form-item label="规格" name="special">
                 <a-input
                   v-model:value="matForm.special"
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                 />
               </a-form-item>
             </a-col>
 
-            <a-col :span="4">
+            <a-col :span="4" v-if="!matForm.parameterGroupId">
               <a-form-item label="单价" name="purchasePrice">
                 <a-input-number
                   v-model:value="matForm.purchasePrice"
@@ -127,7 +118,7 @@
                   :step="0.1"
                   style="width: 100%"
                   placeholder="请输入单价"
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                 />
               </a-form-item>
             </a-col>
@@ -140,19 +131,19 @@
                   placeholder="请选择"
                   allow-clear
                   :options="matFiltrationOption"
-                  :disabled="typeMat === 'view' ? true : false"
+                  :disabled="isViewMode"
                   expand-trigger="hover"
                   :show-search="{ filter }"
-                >
-                </a-cascader>
+                />
               </a-form-item>
             </a-col>
           </a-row>
         </section>
+
         <!-- 参数项配置 -->
         <section
+          v-if="isNotPurchaseType"
           class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
-          v-if="matForm.matType !== '采购'"
         >
           <div class="flex justify-between items-center mb-4">
             <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
@@ -164,20 +155,19 @@
                 placeholder="请选择"
                 :options="matMatModeOption"
                 show-search
-                :disabled="typeMat === 'view' ? true : false"
+                :disabled="isViewMode"
                 style="width: 200px; margin-left: 16px"
                 allowClear
-              >
-              </a-select>
+              />
             </h4>
           </div>
           <a-table
-            :data-source="parameter"
+            v-if="matForm.parameter.length"
+            :data-source="matForm.parameter"
             :pagination="false"
             size="small"
             bordered
             row-key="parameterId"
-            v-if="parameter"
           >
             <a-table-column title="参数名称" data-index="parameterId">
               <template #default="{ record }">
@@ -187,27 +177,26 @@
                   style="width: 100%"
                   :options="getFilteredOptions(record.parameterId)"
                   show-search
-                  :disabled="true"
-                >
-                </a-select>
+                  disabled
+                />
               </template>
             </a-table-column>
 
             <a-table-column title="输入类型" data-index="type">
-              <template #default="{ record, index }">
+              <template #default="{ record }">
                 <a-select
                   v-model:value="record.dataType"
                   size="small"
                   class="w-full"
                   show-search
-                  :disabled="true"
+                  disabled
                 >
                   <a-select-option value="数字类型">数字类型</a-select-option>
-                  <!-- <a-select-option value="文本类型">文本类型</a-select-option> -->
                   <a-select-option value="下拉类型">下拉类型</a-select-option>
                 </a-select>
               </template>
             </a-table-column>
+
             <a-table-column title="默认值" data-index="defaultValue">
               <template #default="{ record, index }">
                 <a-form-item
@@ -222,20 +211,23 @@
                     class="w-full"
                     style="width: 100%"
                   />
-                  <div v-else>
-                    <a @click="openDropdownMaintenance(record)">查看下拉项</a>
-                  </div>
+                  <a v-else @click="openDropdownMaintenance(record)">
+                    查看下拉项
+                  </a>
                 </a-form-item>
               </template>
             </a-table-column>
+
             <a-table-column title="是否只读" data-index="isReadOnly">
               <template #default="{ record }">
                 <a-switch
                   v-model:checked="record.isReadOnly"
                   placeholder="是否只读"
                   size="small"
-              /></template>
+                />
+              </template>
             </a-table-column>
+
             <a-table-column
               title="报价页面显示"
               data-index="isShowOnSalesQuotationPage"
@@ -245,8 +237,10 @@
                   v-model:checked="record.isShowOnSalesQuotationPage"
                   placeholder="报价页面显示"
                   size="small"
-              /></template>
+                />
+              </template>
             </a-table-column>
+
             <a-table-column
               title="成本页面显示"
               data-index="isShowOnCostParameterPage"
@@ -256,7 +250,8 @@
                   v-model:checked="record.isShowOnCostParameterPage"
                   placeholder="成本页面显示"
                   size="small"
-              /></template>
+                />
+              </template>
             </a-table-column>
 
             <a-table-column title="操作" data-index="action">
@@ -276,21 +271,22 @@
 
         <!-- 工艺项配置 -->
         <section
+          v-if="isNotPurchaseType"
           class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
-          v-if="matForm.matType !== '采购'"
         >
           <div class="flex justify-between items-center mb-4">
             <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
               工艺项配置
             </h4>
             <a-button
+              v-if="!isViewMode"
               size="small"
               type="primary"
               ghost
-              v-if="typeMat !== 'view' ? true : false"
               @click="addProcesses"
             >
-              <template #icon><plus-outlined /></template>添加工艺
+              <template #icon><plus-outlined /></template>
+              添加工艺
             </a-button>
           </div>
           <a-row :gutter="[16, 16]">
@@ -312,9 +308,8 @@
                       size="small"
                       :options="getProcessOptions(process.id)"
                       show-search
-                      :disabled="typeMat === 'view' ? true : false"
-                    >
-                    </a-select>
+                      :disabled="isViewMode"
+                    />
                   </a-form-item>
                   <a-button
                     type="text"
@@ -332,21 +327,22 @@
 
         <!-- 物料清单配置 -->
         <section
+          v-if="isNotPurchaseType"
           class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
-          v-if="matForm.matType !== '采购'"
         >
           <div class="flex justify-between items-center mb-4">
             <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
               物料清单配置
             </h4>
             <a-button
+              v-if="!isViewMode"
               size="small"
               type="primary"
               ghost
-              v-if="typeMat !== 'view' ? true : false"
               @click="addBomItem"
             >
-              <template #icon><plus-outlined /></template>添加物料
+              <template #icon><plus-outlined /></template>
+              添加物料
             </a-button>
           </div>
           <a-table
@@ -363,15 +359,14 @@
               data-index="sortBy"
               width="100px"
             >
-              <template #default="{ record, index }">
-                <a-form-item
-                  :name="['matBom', index, 'sortBy']"
-                  :no-style="true"
-                >
-                  <HolderOutlined class="drag-handle" style="cursor: move" />
-                </a-form-item>
+              <template #default>
+                <HolderOutlined
+                  class="drag-handle"
+                  style="cursor: move; width: 30px"
+                />
               </template>
             </a-table-column>
+
             <a-table-column title="物料名称" data-index="matCode">
               <template #default="{ record, index }">
                 <a-form-item
@@ -380,7 +375,7 @@
                   :rules="[{ required: true, message: '请选择物料名称' }]"
                   :no-style="true"
                 >
-                  <a-select
+                  <!-- <a-select
                     v-model:value="record.matCode"
                     size="small"
                     style="width: 200px"
@@ -392,12 +387,25 @@
                     :options="matCodeSelectOptions"
                     :fieldNames="{ label: 'matName', value: 'matCode' }"
                     @change="handleChange($event, index)"
-                  >
-                    <!-- @search="handleSearch($event, index)" -->
-                  </a-select>
+                  /> -->
+
+                  <a-cascader
+                    v-model:value="record.matCodeTemp"
+                    placeholder="请选择"
+                    allow-clear
+                    size="small"
+                    :options="matFiltrationOption"
+                    :disabled="isViewMode"
+                    expand-trigger="hover"
+                    :show-search="{ filter }"
+                    :change-on-select="false"
+                    style="width: 250px"
+                    @change="handleCascaderChange($event, index)"
+                  />
                 </a-form-item>
               </template>
             </a-table-column>
+
             <a-table-column title="规格" data-index="special">
               <template #default="{ record }">
                 <a-input
@@ -406,10 +414,11 @@
                   class="w-full"
                   disabled
                   show-search
-                >
-                </a-input>
+                  style="width: 100px"
+                />
               </template>
             </a-table-column>
+
             <a-table-column title="物料单位" data-index="uom">
               <template #default="{ record }">
                 <a-select
@@ -420,23 +429,31 @@
                   disabled
                   size="small"
                   style="width: 100px"
+                  :fieldNames="{ label: 'name', value: 'name' }"
                 />
               </template>
             </a-table-column>
-            <a-table-column title="适用销售单位" data-index="saleUom">
+
+            <a-table-column
+              title="适用销售单位"
+              data-index="saleUom"
+              width="120px"
+            >
               <template #default="{ record }">
                 <a-select
                   mode="tags"
                   v-model:value="record.saleUom"
                   placeholder="请选择"
-                  :options="matBaseUomOptionsList"
+                  :options="matSalesUomOptionsList"
                   show-search
                   size="small"
                   style="width: 100px"
+                  :fieldNames="{ label: 'name', value: 'name' }"
                 />
               </template>
             </a-table-column>
-            <a-table-column title="数量" data-index="useDigit">
+
+            <a-table-column title="数量" data-index="useDigit" width="80px">
               <template #default="{ record }">
                 <a-input-number
                   v-model:value="record.useDigit"
@@ -444,13 +461,13 @@
                   :max="100"
                   :precision="0"
                   :step="1"
-                  style="width: 80px"
                   placeholder="数量"
                   size="small"
-                ></a-input-number>
+                />
               </template>
             </a-table-column>
-            <a-table-column title="废品率" data-index="scrapRate">
+
+            <a-table-column title="废品率" data-index="scrapRate" width="120px">
               <template #default="{ record }">
                 <a-input-number
                   v-model:value="record.scrapRate"
@@ -458,22 +475,23 @@
                   :max="100"
                   :precision="2"
                   :step="0.1"
-                  style="width: 120px"
                   placeholder="废品率"
                   addon-after="%"
                   size="small"
-                ></a-input-number>
+                />
               </template>
             </a-table-column>
-            <a-table-column title="备注" data-index="itemMemo">
+
+            <a-table-column title="备注" data-index="itemMemo" width="100px">
               <template #default="{ record }">
                 <a-input
                   v-model:value="record.itemMemo"
                   placeholder="请输入备注"
                   size="small"
-                ></a-input>
+                />
               </template>
             </a-table-column>
+
             <a-table-column title="操作" data-index="action" width="80px">
               <template #default="{ index }">
                 <a-button
@@ -517,21 +535,22 @@
             继续添加
           </a-button>
           <a-button
-            v-if="typeMat !== 'view' ? true : false"
+            v-if="!isViewMode"
             type="primary"
             @click="handleAddNewMat(false)"
           >
-            {{ typeMat === "edit" ? "确认编辑" : "确认添加" }}
+            {{ modalOkText }}
           </a-button>
         </div>
       </template>
     </a-modal>
+
     <DropdownMaintenanceModel
       v-model:visible="dropdownVisible"
       :type="'view'"
       :previewData="previewData"
       :parameterId="parameterId"
-    ></DropdownMaintenanceModel>
+    />
   </div>
 </template>
 
@@ -557,383 +576,532 @@ import {
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
 import AttachmentUploader from "@/components/upload/index.vue";
-
 import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
-const selectStore = useSelectStore();
-const matParameterOptionsList = computed(() => selectStore.getRateTxtOptions);
-const matSalesUomOptionsList = computed(() => selectStore.getRateTxtOptions);
+import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
 
-const matBaseUomOptionsList = computed(() => {
-  const options = selectStore.getRateTxtOptions.filter((item) => {
-    return item.label === matForm.value.salesUom;
-  });
-  return options;
-});
+// ==================== Types ====================
+interface ParameterItem {
+  parameterId: number;
+  dataType: string;
+  defaultValue: any;
+  isReadOnly: boolean;
+  isShowOnSalesQuotationPage: boolean;
+  isShowOnCostParameterPage: boolean;
+  fieldId?: number;
+  dropDown?: any[];
+}
 
-const props = defineProps<{
+interface MatBomItem {
+  matCode: string | null;
+  special: string;
+  uom: string | null;
+  saleUom?: any[] | null;
+  useDigit: number;
+  scrapRate: number;
+  itemMemo: string;
+  matName?: string;
+}
+
+interface RoutingItem {
+  id: string;
+}
+
+interface MatForm {
+  docCode?: string;
+  matName: string;
+  matCode: string;
+  salesUom: string | null;
+  baseUom: string | null;
+  parameterGroupId: number | null;
+  special: string;
+  routingJson: any[];
+  matGroup?: string;
+  matGroupName?: string;
+  profitRate: number;
+  matBom: MatBomItem[];
+  matCodeFilter: any[];
+  matType: string;
+  purchasePrice: number;
+  refDocCode?: string;
+  fileJson?: any[];
+  files?: any[];
+  photoPath?: string;
+  parameter: ParameterItem[]; // ✅ 添加 parameter 到 MatForm
+}
+
+// ==================== Props & Emits ====================
+interface Props {
   visible: boolean;
   matGroupData: any;
   rowData: any;
   type?: "add" | "edit" | "view";
-}>();
+}
+
+const props = defineProps<Props>();
+
 const emit = defineEmits<{
   (e: "update:visible", value: boolean): void;
   (e: "updatedList", value: boolean): void;
 }>();
 
-const handleCancel = () => {
-  // matFormRef.value.resetFields();
-  emit("update:visible", false);
-};
-const matForm = ref<any>({
+// ==================== Constants ====================
+const PROFIT_RATE_RULES = [
+  { required: true, message: "请输入利润率" },
+  {
+    type: "number",
+    min: 0,
+    max: 100,
+    message: "利润率范围为0-100",
+  },
+] as const;
+
+const DEFAULT_MAT_FORM: MatForm = {
   matName: "",
   matCode: "",
   salesUom: null,
-  // baseUom: matSalesUomOptionsList.value[0]?.value || null,
+  baseUom: null,
   parameterGroupId: null,
   special: "",
   routingJson: [],
-  matGroup: props.matGroupData?.matGroup,
-  matGroupName: props.matGroupData?.matGroupName,
   profitRate: 0,
   matBom: [],
   matCodeFilter: [],
   matType: "制造",
-  purchasePrice: 0,
-});
+  purchasePrice: 1,
+  parameter: [], // ✅ 添加默认 parameter
+};
+
+// ==================== Store & Refs ====================
+const selectStore = useSelectStore();
+
+const matForm = ref<MatForm>({ ...DEFAULT_MAT_FORM });
 const typeMat = ref<"add" | "edit" | "view">("add");
 const matFormRef = ref<any>(null);
-const handleAddNewMat = (isNext: any) => {
-  console.log(matForm.value, "matForm.value");
-
-  matFormRef.value
-    .validate()
-    .then(() => {
-      matForm.value.matBom = submitData.value;
-      // debugger
-      // 提交表单数据
-      const payload = {
-        ...matForm.value,
-        routingJson: routingJson.value?.map((item: any) => item.id),
-        matGroup: props.matGroupData?.matGroup,
-        matGroupName: props.matGroupData?.matGroupName,
-        refDocCode: matForm.value.refDocCode || "",
-        parameter: parameter.value?.map((item: any) => ({
-          ...item,
-          parameterId: item.parameterId,
-          dataType: item.dataType,
-          defaultValue: item.defaultValue,
-          isReadOnly: item.isReadOnly ? 1 : 0,
-          isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
-          isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
-          fieldId: item.fieldId,
-        })),
-      };
-      delete payload.fileJson;
-      saveMatCodeApi(payload).then((res: any) => {
-        message.success("物料保存成功");
-        emit("updatedList", true);
-      });
-      if (isNext) {
-        return;
-      }
-      emit("update:visible", false);
-    })
-    .catch((error: any) => {
-      console.log("验证失败:", error);
-    });
-};
-const matMatModeOption = ref<any>([]);
-function getMatMatModeOption() {
-  parameterGroupListApi().then((res: any) => {
-    matMatModeOption.value = res.list?.map((item: any) => ({
-      ...item,
-      label: item.parameterGroupName,
-      value: item.parameterGroupId,
-    }));
-  });
-}
-
-watch(
-  () => props.visible,
-  async (newVal) => {
-    if (newVal) {
-      getMatMatModeOption();
-      typeMat.value = props.type || "add";
-      if ((props.type === "edit" || props.type === "view") && props.rowData) {
-        getMatCodeApi({ docCode: props.rowData.docCode }).then((res: any) => {
-          matForm.value = {
-            docCode: res.list.docCode,
-            matName: res.list.matName,
-            matCode: res.list.matCode,
-            baseUom: res.list.baseUom,
-            parameterGroupId: res.list.parameterGroupId,
-            special: res.list.special || "",
-            profitRate: res.list.profitRate,
-            matBom: res.list.matBom || [],
-            matCodeFilter: res.list.matCodeFilter || [],
-            matType: res.list.matType || "制造",
-            purchasePrice: res.list.purchasePrice || 0,
-            refDocCode: res.list.refDocCode || "",
-            salesUom: res.list.salesUom,
-            fileJson: res.list.fileJson || [],
-            files: res.list.files || [],
-            photoPath: res.list.photoPath || "",
-          };
-          routingJson.value = res.list.routingJson?.map((item: any) => ({
-            id: item,
-          }));
-          console.log(routingJson.value, "4444444");
-        });
-        // 编辑模式，填充表单数据
-      } else {
-        // 添加模式，重置表单
-        // debugger;
-        const res: any = await getMatGroupInfoApi({
-          matGroup: props.matGroupData.matGroup,
-        });
-        matForm.value = {
-          matName: "",
-          matCode: "",
-          // baseUom: matSalesUomOptionsList.value[0]?.value || null,
-          // salesUom: matSalesUomOptionsList.value[0]?.value || null,
-          parameterGroupId: res.list.parameterGroupId || null,
-          special: "",
-          profitRate: 0,
-          matBom: [],
-          matCodeFilter: [],
-          matType: "制造",
-        };
-        routingJson.value = res.list.routingJson?.map((item: any) => ({
-          id: item,
-        }));
-      }
-      listRoutingApi().then((res: any) => {
-        routingOptions.value = res.list?.map((item: any) => ({
-          ...item,
-          label: item.routingName,
-          value: item.routingId,
-        }));
-      });
-      getMatCodeSelect();
-      getMatFiltrationOption();
-      getBaseSelect();
-    }
-  },
-);
-
-const parameter = ref<any>([]);
-const routingJson = ref<any[]>([]);
+const routingJson = ref<RoutingItem[]>([]);
 const routingOptions = ref([]);
-watch(
-  () => matForm.value.parameterGroupId,
-  (newVal) => {
-    if (newVal) {
-      getParameterGroupApi({
-        parameterGroupId: newVal,
-        matCode: matForm.value.matCode,
-      }).then((res: any) => {
-        parameter.value =
-          res.list.parameter?.map((item: any) => {
-            return {
-              ...item,
-              isReadOnly: item.isReadOnly ? true : false,
-              isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage
-                ? true
-                : false,
-              isShowOnCostParameterPage: item.isShowOnCostParameterPage
-                ? true
-                : false,
-              fieldId: item.fieldId,
-            };
-          }) || [];
+const matMatModeOption = ref<any>([]);
+const matFiltrationOption = ref<any>([]);
+const matCodeSelectOptions = ref<any>([]);
+const matTypeOption = ref<any>([]);
+const dropdownVisible = ref(false);
+const parameterId = ref(0);
+const previewData = ref([]);
+const salesUom = ref<string | null>(null);
+const tableRef = ref();
 
-        console.log(parameter.value, "parameter.value");
-      });
-    } else {
-      parameter.value = [];
-    }
-  },
-);
+// ==================== Computed Properties ====================
+const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
+const matSalesUomOptionsList = computed(() => selectStore.getRateTxtOptions);
+
+const matBaseUomOptionsList = computed(() => {
+  if (!matForm.value.salesUom) return [];
+  return selectStore.getRateTxtOptions.filter(
+    (item: any) => item.label === matForm.value.salesUom,
+  );
+});
+
+const isViewMode = computed(() => typeMat.value === "view");
+const isNotPurchaseType = computed(() => matForm.value.matType !== "采购");
+
+const modalTitle = computed(() => {
+  const titleMap = {
+    edit: "编辑物料",
+    view: "查看物料",
+    add: "添加新物料",
+  };
+  return titleMap[typeMat.value];
+});
+
+const modalOkText = computed(() => {
+  return typeMat.value === "edit" ? "确认编辑" : "确认添加";
+});
 
 const selectedProcessIds = computed(() => {
   return routingJson.value?.map((p: any) => p.id).filter(Boolean);
 });
 
-const getProcessOptions = (currentId?: string) => {
-  return routingOptions.value?.map((opt: any) => ({
-    ...opt,
-    disabled:
-      selectedProcessIds.value.includes(opt.value) && opt.value !== currentId,
-  }));
-};
-
 const availableProcessOptions = computed(() => {
   const selectedIds =
     routingJson.value?.map((p: any) => p.id).filter(Boolean) || [];
-
   return routingOptions.value.filter(
     (opt: any) => !selectedIds.includes(opt.value),
   );
 });
 
-const addProcesses = () => {
-  if (!routingJson.value) {
-    routingJson.value = [];
-  }
+const profitRateRules = computed(() => PROFIT_RATE_RULES);
 
-  // 已无可选工艺
+// Drag Sort Hook
+const { tableData, submitData } = useAntdTableDragSort({
+  source: () => matForm.value.matBom,
+  tableRef: () => tableRef.value,
+  sortField: "sortBy",
+});
+
+// ==================== Watchers ====================
+watch(
+  () => props.visible,
+  async (newVal) => {
+    if (!newVal) return;
+
+    await initModal();
+  },
+);
+
+watch(
+  () => matForm.value.parameterGroupId,
+  async (newVal) => {
+    if (!newVal) {
+      matForm.value.parameter = []; // ✅ 修改：使用 matForm.value.parameter
+      return;
+    }
+
+    await loadParameterGroup(newVal);
+  },
+);
+
+watch(
+  () => salesUom.value,
+  (newVal) => {
+    if (newVal) onSelectChange(newVal);
+  },
+);
+
+// ==================== Methods ====================
+
+// 初始化弹窗
+async function initModal() {
+  await Promise.all([
+    getMatMatModeOption(),
+    loadRoutingOptions(),
+    getMatCodeSelect(),
+    getMatFiltrationOption(),
+    getBaseSelect(),
+  ]);
+
+  typeMat.value = props.type || "add";
+
+  if ((props.type === "edit" || props.type === "view") && props.rowData) {
+    await loadEditData();
+  } else {
+    await loadAddData();
+  }
+}
+
+// 加载编辑数据
+async function loadEditData() {
+  const res: any = await getMatCodeApi({ docCode: props.rowData.docCode });
+  const data = res.list;
+
+  matForm.value = {
+    docCode: data.docCode,
+    matName: data.matName,
+    matCode: data.matCode,
+    baseUom: data.baseUom,
+    parameterGroupId: data.parameterGroupId,
+    special: data.special || "",
+    profitRate: data.profitRate,
+    matBom: data.matBom.map((row: any) => {
+      if (row.matCode) {
+        const path = findCascaderPath(matFiltrationOption.value, row.matCode);
+
+        row.matCodeTemp = path || [];
+      }
+      return row;
+    }),
+    matCodeFilter: data.matCodeFilter || [],
+    matType: data.matType || "制造",
+    purchasePrice: data.purchasePrice || 1,
+    refDocCode: data.refDocCode || "",
+    salesUom: data.salesUom,
+    fileJson: data.fileJson || [],
+    files: data.files || [],
+    photoPath: data.photoPath || "",
+    routingJson: [],
+    parameter: [], // ✅ 添加初始化
+  };
+  salesUom.value = data.salesUom;
+  routingJson.value =
+    data.routingJson?.map((item: any) => ({ id: item })) || [];
+}
+
+// 加载新增数据
+async function loadAddData() {
+  const res: any = await getMatGroupInfoApi({
+    matGroup: props.matGroupData.matGroup,
+  });
+
+  matForm.value = {
+    ...DEFAULT_MAT_FORM,
+    parameterGroupId: res.list.parameterGroupId || null,
+    parameter: [], // ✅ 确保初始化
+  };
+
+  routingJson.value =
+    res.list.routingJson?.map((item: any) => ({ id: item })) || [];
+}
+
+// 取消操作
+function handleCancel() {
+  emit("update:visible", false);
+}
+
+// 保存物料
+async function handleAddNewMat(isNext: boolean) {
+  try {
+    await matFormRef.value.validate();
+
+    matForm.value.matBom = submitData.value;
+    matForm.value.matBom = matForm.value.matBom.map((item, index) => ({
+      matCode: item.matCode,
+      special: item.special,
+      uom: item.uom,
+      useDigit: item.useDigit,
+      scrapRate: item.scrapRate,
+      itemMemo: item.itemMemo,
+      saleUom: item.saleUom,
+      matName: item.matName,
+    }));
+    const payload = {
+      ...matForm.value,
+      routingJson: routingJson.value?.map((item: any) => item.id),
+      matGroup: props.matGroupData?.matGroup,
+      matGroupName: props.matGroupData?.matGroupName,
+      refDocCode: matForm.value.refDocCode || "",
+      parameter: matForm.value.parameter?.map(formatParameterForSave), // ✅ 修改：使用 matForm.value.parameter
+      fileJson: undefined,
+    };
+
+    await saveMatCodeApi(payload);
+    message.success("物料保存成功");
+    emit("updatedList", true);
+
+    if (!isNext) {
+      emit("update:visible", false);
+    }
+  } catch (error) {
+    console.error("验证失败:", error);
+  }
+}
+
+// 格式化参数数据用于保存
+function formatParameterForSave(item: ParameterItem) {
+  return {
+    ...item,
+    parameterId: item.parameterId,
+    dataType: item.dataType,
+    defaultValue: item.defaultValue,
+    isReadOnly: item.isReadOnly ? 1 : 0,
+    isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
+    isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
+    fieldId: item.fieldId,
+  };
+}
+
+// 加载参数组
+async function loadParameterGroup(parameterGroupId: number) {
+  const res: any = await getParameterGroupApi({
+    parameterGroupId,
+    matCode: matForm.value.matCode,
+  });
+
+  matForm.value.parameter = // ✅ 修改：使用 matForm.value.parameter
+    res.list.parameter?.map((item: any) => ({
+      ...item,
+      isReadOnly: Boolean(item.isReadOnly),
+      isShowOnSalesQuotationPage: Boolean(item.isShowOnSalesQuotationPage),
+      isShowOnCostParameterPage: Boolean(item.isShowOnCostParameterPage),
+      fieldId: item.fieldId,
+    })) || [];
+}
+
+// 加载工艺选项
+async function loadRoutingOptions() {
+  const res: any = await listRoutingApi();
+  routingOptions.value = res.list?.map((item: any) => ({
+    ...item,
+    label: item.routingName,
+    value: item.routingId,
+  }));
+}
+
+// 获取工艺选项（带禁用状态）
+function getProcessOptions(currentId?: string) {
+  return routingOptions.value?.map((opt: any) => ({
+    ...opt,
+    disabled:
+      selectedProcessIds.value.includes(opt.value) && opt.value !== currentId,
+  }));
+}
+
+// 添加工艺
+function addProcesses() {
   if (availableProcessOptions.value.length === 0) {
-    message.warning("所有工艺已添加，不能重复添加");
+    message.warning("所有工艺已添加，重复添加");
     return;
   }
 
   routingJson.value.push({
     id: availableProcessOptions.value[0]?.value,
   });
-};
+}
 
-const deleteProcesses = (index: number) => {
+// 删除工艺
+function deleteProcesses(index: number) {
   routingJson.value.splice(index, 1);
-};
-
-const matFiltrationOption = ref<any>([]);
-function getMatFiltrationOption() {
-  getMatFiltrationListApi().then((res: any) => {
-    matFiltrationOption.value = adaptToCascaderOptions(res.list);
-  });
 }
 
-// const matForm.matBom = ref<any>([]);
-function addParameterItem() {
-  const firstAvailable = getFilteredOptions(0).find((item) => !item.disabled);
-  if (!firstAvailable) {
-    message.warning("暂无可用的参数项");
-    return;
-  }
-  parameter.value.push({
-    parameterId: firstAvailable.value,
-    dataType: "数字类型",
-    defaultValue: 0,
-    isReadOnly: false,
-    isShowOnSalesQuotationPage: false,
-    isShowOnCostParameterPage: false,
-  });
-}
-
-const addBomItem = () => {
+// 添加BOM项
+function addBomItem() {
   matForm.value.matBom.push({
     matCode: null,
     special: "",
     uom: null,
-    useDigit: 0,
+    useDigit: 1,
     scrapRate: 0,
     itemMemo: "",
   });
-};
-
-const matCodeSelectOptions = ref<any>([]);
-
-function getMatCodeSelect() {
-  getMatCodeSelectApi({ matCode: matForm.value.matCode, search: "" }).then(
-    (res: any) => {
-      matCodeSelectOptions.value = res.list;
-    },
-  );
 }
 
-function handleChange(val: string, index: any) {
-  // fetch(val, (d: any[]) => (matCodeSelectOptions.value = d));
-  matForm.value.matBom[index] = matCodeSelectOptions.value.find(
+// 删除参数项
+function deleteParameterItem(record: ParameterItem) {
+  const index = matForm.value.parameter.indexOf(record); // ✅ 修改：使用 matForm.value.parameter
+  if (index > -1) {
+    matForm.value.parameter.splice(index, 1); // ✅ 修改：使用 matForm.value.parameter
+  }
+}
+
+// 获取过滤后的参数选项
+function getFilteredOptions(currentValue: any) {
+  const selectedIds = matForm.value.parameter // ✅ 修改：使用 matForm.value.parameter
+    .map((item: any) => item.parameterId)
+    .filter((id: any) => id !== undefined && id !== null && id !== "");
+
+  return matParameterOptionsList?.value.map((opt: any) => ({
+    ...opt,
+    disabled: selectedIds.includes(opt.value) && opt.value !== currentValue,
+  }));
+}
+
+// 打开下拉维护弹窗
+function openDropdownMaintenance(record: ParameterItem) {
+  dropdownVisible.value = true;
+  parameterId.value = record.parameterId;
+  previewData.value = record.dropDown || [];
+}
+
+// 销售单位变更
+function onSelectChange(val: string) {
+  const row = matSalesUomOptionsList.value.find(
+    (item: any) => item.label === val,
+  );
+  if (row) {
+    matForm.value.salesUom = row.name;
+    matForm.value.baseUom = row.value;
+  }
+}
+
+function handleCascaderChange(
+  value: (string | number)[] | undefined,
+  index: number,
+) {
+  if (!value || value.length === 0) return;
+
+  const leafValue = value[value.length - 1];
+
+  const selectedMat = matCodeSelect.value.find(
+    (item: any) => item.matCode === leafValue,
+  );
+
+  const row: any = matForm.value.matBom[index];
+  if (!row) return;
+
+  // ✅ 保留 cascader 显示路径（关键）
+  row.matCodeTemp = value;
+
+  // ✅ 只更新业务字段
+  if (selectedMat) {
+    row.matCode = selectedMat.matCode;
+    row.special = selectedMat.special;
+    row.uom = selectedMat.uom;
+    row.useDigit = row.useDigit ?? 1;
+    row.scrapRate = row.scrapRate ?? 0;
+    row.itemMemo = row.itemMemo ?? "";
+  } else {
+    row.matCode = leafValue;
+  }
+}
+
+// BOM物料变更
+function handleChange(val: string, index: number) {
+  console.log(val, "---4944");
+
+  const selectedMat = matCodeSelectOptions.value.find(
     (item: any) => item.matCode === val,
-  ) || {
+  );
+
+  matForm.value.matBom[index] = selectedMat || {
     matCode: val,
     special: "",
     uom: null,
-    useDigit: 0,
+    useDigit: 1,
     scrapRate: 0,
     itemMemo: "",
   };
 }
 
-// 获取互斥后的选项列表
-const getFilteredOptions = (currentValue: any) => {
-  // 1. 收集所有行当前已选中的 parameterId (排除掉未选择的情况)
-  const selectedIds = parameter.value
-    .map((item: any) => item.parameterId)
-    .filter((id: any) => id !== undefined && id !== null && id !== "");
+// ==================== API Calls ====================
+async function getMatMatModeOption() {
+  const res: any = await parameterGroupListApi();
+  matMatModeOption.value = res.list?.map((item: any) => ({
+    ...item,
+    label: item.parameterGroupName,
+    value: item.parameterGroupId,
+  }));
+}
 
-  // 2. 映射原始选项列表，动态添加 disabled 属性
-  return matParameterOptionsList?.value.map((opt: any) => {
-    return {
-      ...opt,
-      // 互斥逻辑：如果该选项在已选列表中，且不是当前行正在选的值，则禁用
-      disabled: selectedIds.includes(opt.value) && opt.value !== currentValue,
-    };
-  });
-};
+async function getMatFiltrationOption() {
+  const res: any = await getMatFiltrationListApi({ actionType: 1 });
+  matFiltrationOption.value = adaptToCascaderOptions(res.list);
+  matCodeSelectOptions.value = adaptToCascaderOptions(res.list);
+}
+const matCodeSelect = ref<any[]>([]);
 
-const matTypeOption = ref<any>([
-  { label: "制造", value: "制造" },
-  { label: "采购", value: "采购" },
-  { label: "委外", value: "委外" },
-]);
+function getMatCodeSelect() {
+  getMatCodeSelectApi({ matCode: matForm.value.matCode, search: "" }).then(
+    (res: any) => {
+      matCodeSelect.value = res.list;
+    },
+  );
+}
 
 async function getBaseSelect() {
   const res: any = await getBaseSelectApi();
   matTypeOption.value = res.list;
 }
-function deleteParameterItem(record: any) {
-  const index = parameter.value.indexOf(record);
-  if (index > -1) {
-    parameter.value.splice(index, 1);
+
+function findCascaderPath(
+  options: any[],
+  targetValue: string | number,
+  path: (string | number)[] = [],
+): (string | number)[] | null {
+  for (const option of options) {
+    const currentPath = [...path, option.value];
+
+    if (option.value === targetValue) {
+      return currentPath;
+    }
+
+    if (option.children?.length) {
+      const result = findCascaderPath(
+        option.children,
+        targetValue,
+        currentPath,
+      );
+      if (result) return result;
+    }
   }
-}
-
-function onDefaultValueBlur(record: any) {
-  if (record.defaultValue === null || record.defaultValue === undefined) {
-    record.defaultValue = 0;
-  }
-}
-
-const dropdownVisible = ref(false);
-const parameterId = ref(0);
-const previewData = ref([]);
-function openDropdownMaintenance(record: any) {
-  dropdownVisible.value = true;
-  parameterId.value = record.parameterId;
-  previewData.value = record.dropDown || [];
-}
-// 计算公式配置
-
-function handleChangeSalesUom(val: any) {
-  const row = matSalesUomOptionsList.value.find(
-    (item: any) => item.value === val,
-  );
-  matForm.value.baseUom = row.name;
-}
-import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
-const tableRef = ref();
-const { tableData, submitData } = useAntdTableDragSort({
-  source: () => matForm.value.matBom,
-  tableRef: () => tableRef.value,
-  sortField: "sortBy",
-});
-const salesUom = ref(matSalesUomOptionsList.value[0]?.label || null);
-
-watch(
-  () => salesUom.value,
-  (newVal) => {
-    onSelectChange(newVal);
-  },
-);
-function onSelectChange(val) {
-  const row = matSalesUomOptionsList.value.find(
-    (item: any) => item.label === val,
-  );
-  matForm.value.salesUom = val;
-  matForm.value.baseUom = row.value;
+  return null;
 }
 </script>
