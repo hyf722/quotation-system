@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-07 18:04:40
+ * @LastEditTime: 2026-02-07 18:21:57
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -79,7 +79,7 @@
             <div style="display: flex; align-items: center">
               <a-input-group compact>
                 <a-input-number
-                  v-model:value="product.uomRate"
+                  v-model:value="product.useDigit"
                   style="width: 80px"
                   :precision="0"
                   :min="0"
@@ -166,7 +166,7 @@ const readKey = computed(() => {
     matCode: product.matCode,
     routingId: product.routingId,
     special: product.special,
-    uomRate: product.uomRate,
+    useDigit: product.useDigit,
     salesUom: product.salesUom,
     baseUom: product.baseUom,
   };
@@ -216,7 +216,7 @@ const getRead = async (product: any) => {
       matCode: product.matCode,
       routingId: product.routingId,
       special: product.special,
-      uomRate: product.uomRate,
+      useDigit: product.useDigit,
       salesUom: product.salesUom,
       baseUom: product.baseUom,
     };
@@ -283,7 +283,7 @@ function onSelectSalesUomChange(val) {
   const row = matBaseUomOptionsList.value.find(
     (item: any) => item.label === val,
   );
-  product.baseDigit = product.uomRate * row.baseDigit;
+  product.baseDigit = product.useDigit * row.baseDigit;
   product.baseUom = row.value;
 }
 

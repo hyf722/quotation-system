@@ -126,7 +126,7 @@ const addRow = async () => {
   row.actionType = "add";
   row.docItem = (tableData.value.length + 1) * 10;
   columns.value.forEach((col) => {
-    if (!col.disabled) {
+    if (!col.disabled && col.field !== "docCode" && col.field !== "routingId") {
       row[col.field] = null;
     }
   });

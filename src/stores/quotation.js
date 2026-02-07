@@ -311,7 +311,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
       const bomTemp = await Promise.all(
          product.bom.map(async (item, bomIndex) => {
-            item.useDigitTemp = item.useDigit
+            // item.useDigitTemp = item.useDigit
             if (!item?.operationField || !Array.isArray(item.routingId)) {
                return item;
             }
@@ -453,8 +453,10 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].product = row
       products.value[index].baseUom = row.baseUom
       products.value[index].salesUom = row.salesUom
-      products.value[index].uomRate = row.uomRate || 1
+      // products.value[index].uomRate = row.uomRate || 1
       products.value[index].baseDigit = row.baseDigit || 1
+      products.value[index].useDigit = row.useDigit || 1
+
    }
 
    function setCustomProcesses(apiList, index) {
