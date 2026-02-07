@@ -38,7 +38,7 @@
                 justify-content: center;
                 flex-direction: column;
               "
-            > 
+            >
               <a-checkbox
                 :checked="op.checked === 1"
                 @change="(checked) => onCheckChange(op, !op.checked)"
@@ -47,24 +47,25 @@
               >
                 {{ op.label }}
               </a-checkbox>
-       
+
               <a-select
                 v-if="op.operationType === 2"
-                v-model:value="op.price"
+                v-model:value="op.operationDropDownId"
                 :options="op.select"
                 :disabled="op.isUserInterface !== 1 ? true : false"
                 :fieldNames="{
                   label: 'operationDropDownName',
-                  value: 'price',
+                  value: 'operationDropDownId',
                 }"
                 size="small"
                 style="width: 100px; margin-top: 8px"
+                @change="() => selectCalculateCost(op)"
               />
             </div>
             <div class="mt-2 ml-2">
               <div class="text-xs text-gray-400 mb-1">费用（元）</div>
               <a-input-number
-                :value="op.price"
+                v-model:value="op.price"
                 class="w-full"
                 size="small"
                 :min="0"
@@ -122,7 +123,7 @@ import {
 } from "@/api/quotation/index";
 const routingOptionsList = ref([]);
 const fetchRouting = async (refresh = false, id?: any) => {
-  const res = await listRoutingApi({});
+  const res:any = await listRoutingApi({});
   routingOptionsList.value = res.list?.map((item: any) => ({
     label: item.routingName,
     value: item.routingId,
@@ -151,7 +152,7 @@ const handleDeleteRouting = (index: any) => {
 
 function routingChange(routingId: any, index: any) {
   const selected = routingOptionsList.value.find(
-    (item: any) => item.value === routingId
+    (item: any) => item.value === routingId,
   );
   if (!selected) return;
 
@@ -231,6 +232,16 @@ function onPriceChange(op: any, val: number) {
   }, 200); // 200ms debounce, 可调
   priceTimers.set(id, timer);
 }
+
+function selectCalculateCost(op: any) {
+    const selectedOption = op.select.find(
+      (option: any) => option.operationDropDownId === op.operationDropDownId,
+    );
+    if (selectedOption) {
+      op.price = selectedOption.price || 0;
+      onPriceChange(op, op.price); // 触发价格变更逻辑
+    }
+}
 </script>
 
 <style scoped>
@@ -282,7 +293,9 @@ function onPriceChange(op: any, val: number) {
   background: #fff;
   border: 1px solid #f0f0f0;
   cursor: pointer;
-  transition: box-shadow 0.12s ease, border-color 0.12s ease;
+  transition:
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
 }
 .operation-card:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);

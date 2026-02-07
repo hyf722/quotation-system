@@ -58,12 +58,16 @@
           />
         </template>
         <template v-else-if="column.key === 'useDigit'">
-          <a-input-number
-            v-model:value="record.useDigit"
-            placeholder="请输入数量"
-            :min="0"
-            :precision="0"
-          />
+          <div style="display: flex;justify-content: start;align-items: center;">
+            <a-input-number
+              v-model:value="record.useDigit"
+              placeholder="请输入数量"
+              :min="0"
+              :precision="0"
+              style="width: 80px;"
+            />
+            <span style="margin-left: 8px"> {{ record.baseUom }}</span>
+          </div>
         </template>
         <template v-else-if="column.key === 'routingId'">
           <a-select
@@ -390,7 +394,6 @@ watch(
         }),
       );
       item.processes = processes;
-      console.log(processes, "-----63636363737-");
     });
   },
   { deep: false },
@@ -415,7 +418,7 @@ const columns = [
   { title: "规格", key: "specification", width: 320 },
   { title: "数量", key: "useDigit", width: 120 },
   { title: "工艺", key: "routingId", width: 320 },
-  { title: "材料成本", key: "materialCost", width: 120 },
+  { title: "材料价格", key: "materialCost", width: 120 },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
   { title: "成本(元)", dataIndex: "cost", width: 100 },
   // {
@@ -613,6 +616,7 @@ const expandIcon = ({
     style: { fontSize: "16px", color: "#1890ff" },
   });
 };
+
 onMounted(async () => {
   await getMatFiltrationList();
 });

@@ -8,11 +8,18 @@
   <div class="basic-settings">
     <div class="content-box">
       <a-tabs v-model:activeKey="activeKey" :destroyInactiveTabPane="true">
-        <a-tab-pane key="material" tab="客户管理">
+        <a-tab-pane key="CustomerPage" tab="客户管理">
           <CustomerPage />
         </a-tab-pane>
-        <a-tab-pane key="process" tab="客户分类配置">
+        <a-tab-pane
+          key="CustomerClassificationConfiguration"
+          tab="客户分类配置"
+        >
           <CustomerClassificationConfiguration />
+        </a-tab-pane>
+
+        <a-tab-pane key="PriceLadderSettings" tab="价格阶梯设置">
+          <PriceLadderSettings />
         </a-tab-pane>
       </a-tabs>
     </div>
@@ -23,9 +30,10 @@
 import { ref } from "vue";
 import CustomerPage from "./components/CustomerPage.vue";
 import CustomerClassificationConfiguration from "./components/CustomerClassificationConfiguration.vue";
+import PriceLadderSettings from "./components/priceLadderSettings.vue";
 
 // 默认选中标签页
-const activeKey = ref("material");
+const activeKey = ref("CustomerPage");
 </script>
 
 <style scoped>

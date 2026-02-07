@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-09 18:18:35
- * @LastEditTime: 2026-02-06 17:49:39
+ * @LastEditTime: 2026-02-07 09:58:08
  * @FilePath: \quotation-system\src\utils\calcByParameterField.ts
  */
 
@@ -117,7 +117,7 @@ export function formulaResultCost(
 
   // ✅ 没公式：单价 * 数量
   if (!hasFormula) {
-    return Number((price * useDigit).toFixed(2));
+    return Number((price).toFixed(2));
   }
 
   // 有公式但参数不合法
@@ -147,7 +147,7 @@ export function formulaResultCost(
   try {
     // eslint-disable-next-line no-new-func
     const result = new Function(`return ${expression}`)();
-    return Number((result * useDigit).toFixed(2));
+    return Number((result).toFixed(2));
   } catch (e) {
     console.error('公式计算失败:', e);
     return 0;

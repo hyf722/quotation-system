@@ -122,15 +122,15 @@ const tableData = ref([createEmptyRow()]);
 const rowTemp = ref({});
 /** 增删行 */
 const addRow = async () => {
-  const row: any = rowTemp.value;
+  const row: any = Object.assign({}, rowTemp.value);
   row.actionType = "add";
-  delete row.batchCode;
-  delete row.rowId;
-  delete row._X_ROW_KEY;
-  const res = await costBaseSaveApi([row]);
-  if (res.code === 0) {
-    loadData();
-  }
+  row.docItem = (tableData.value.length + 1) * 10;
+  columns.value.forEach((col) => {
+    if (!col.disabled) {
+      row[col.field] = null;
+    }
+  });
+  tableData.value.push({ ...row });
 };
 
 const removeRow = (i: number, row: any) => {
@@ -138,18 +138,20 @@ const removeRow = (i: number, row: any) => {
     message.warning("至少保留一行");
     return;
   }
-  deleteCostBaseApi({
-    docCode: row.docCode,
-    matCode: row.matCode,
-    rowId: row.rowId,
-  }).then((res: any) => {
-    if (res.code === 0) {
-      message.success(res.msg || "删除成功");
-      tableData.value.splice(i, 1);
-    } else {
-      message.error(res.msg || "删除失败");
-    }
-  });
+  tableData.value.splice(i, 1);
+
+  // deleteCostBaseApi({
+  //   docCode: row.docCode,
+  //   matCode: row.matCode,
+  //   rowId: row.rowId,
+  // }).then((res: any) => {
+  //   if (res.code === 0) {
+  //     message.success(res.msg || "删除成功");
+  //     tableData.value.splice(i, 1);
+  //   } else {
+  //     message.error(res.msg || "删除失败");
+  //   }
+  // });
 };
 
 /** 保存 */
@@ -176,7 +178,7 @@ watch(
       // 加载数据
       loadData();
     }
-  }
+  },
 );
 
 function loadData() {

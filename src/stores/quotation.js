@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, nextTick } from 'vue'
 import dayjs from 'dayjs'
 import { calcByParameterField, formulaResultCost } from '@/utils/calcByParameterField.ts'
 import { computedBomProcessesRowPrice } from '@/utils/computedBomProcessesRowPrice.ts'
@@ -194,14 +194,6 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].productRouting = routingOptions;
       products.value[index].routingId = null
       products.value[index].routingId = routingOptions[0]?.value || null;
-      // debugger
-      // const operationField = products.operationField || {};
-      // const operationData = products.operationData || {};
-      // debugger
-      // setProcesses(operationField, index, products.value[index].routingId);
-      // setSpecialOptions(operationData, index, products.value[index].routingId);
-      // setManagementCostList(index, products.value[index].routingId);
-      // setProductRoutingOptions(index);
    }
 
    // 工艺下拉列表
@@ -230,15 +222,40 @@ export const useQuotationStore = defineStore('quotation', () => {
    }
 
    // 更新工序默认值
+   // function productUpdateProcessesDefaultValue(row, index) {
+   //    if (!row) return
+   //    const digit = Number(products.value[index].digit) || 1
+   //    const processes = products.value[index].customProcesses
+   //    nextTick().then(() => {
+   //       products.value[index].customProcesses = processes.map(proc => {
+   //          const value = Number(row[proc.value]) * digit
+   //          return { ...proc, cost: value, price: value }
+   //       })
+   //    });
+   //    console.log(processes, '===================================3');
+   // }
+
    function productUpdateProcessesDefaultValue(row, index) {
       if (!row) return
+
       const digit = Number(products.value[index].digit) || 1
-      const processes = products.value[index].customProcesses
-      products.value[index].customProcesses = processes.map(proc => {
+      const processes = products.value[index].customProcesses || []
+
+      processes.forEach(proc => {
+         if (proc.operationType === 2) {
+            proc.price =
+               proc?.select.find(
+                  (drop) => drop.operationDropDownId === proc.operationDropDownId,
+               )?.price || 0;
+         }
          const value = Number(row[proc.value]) * digit
-         return { ...proc, cost: value, price: value }
+         proc.cost = value
+         proc.price = value
       })
+
+      console.log(processes, '===================================3');
    }
+
    function bomUpdateProcessesDefaultValue(row, index, rowIndex) {
       const product = products.value[index];
       if (!product) return;
@@ -269,14 +286,17 @@ export const useQuotationStore = defineStore('quotation', () => {
          bomItem.parameterField.forEach(param => {
             const key = param.value;
             if (!key) return;
+            param[key] = row[key];
             if (param.dataType === '下拉类型') {
-               param.dropDown.filter(item => {
-                  if (item.price == row[key]) {
-                     param.dropDownId = item.dropDownId
+               param.dropDown.forEach(item => {
+                  // if (item.price == row[key]) {
+                  //    param.dropDownId = item.dropDownId
+                  // }
+                  if (item.dropDownId == param.dropDownId) {
+                     param[key] = item.price
                   }
                })
             }
-            param[key] = row[key];
          });
       }
    }
@@ -373,27 +393,41 @@ export const useQuotationStore = defineStore('quotation', () => {
       const product = products.value[indexRow];
       if (!product?.bom) return;
       product.bom.forEach(bomItem => {
-         console.log(bomItem.useDigit, bomItem.useDigitTemp, val);
          bomItem.useDigit = val * bomItem.useDigitTemp || bomItem.useDigit;
       })
    }
 
    // 工序列表
    function setProcesses(operationField, index, routingId) {
-      if (!operationField) return
+      if (!operationField) return;
+
       const processes = operationField[routingId] || [];
-      const parameterField = products.value[index].product?.parameterField || [];
+      const parameterField =
+         products.value[index].product?.parameterField || [];
 
-      processes.forEach(async (proc) => {
+      processes.forEach((proc) => {
+         // 同步部分先算
+         if (proc.operationType === 2) {
+            proc.price =
+               proc?.select.find(
+                  (drop) => drop.operationDropDownId === proc.operationDropDownId,
+               )?.price || 0;
+         }
+
          proc.cost = proc.defaultValue || 0;
-         const row = await computedBomProcessesRowPrice(proc, parameterField);
-         row.checked = proc.isReadOnly
-         proc = { ...row }
+
+         // ❗ 异步计算放到 then
+         computedBomProcessesRowPrice(proc, parameterField).then((row) => {
+            // ✅ 关键：直接改原对象
+            Object.assign(proc, row, {
+               checked: proc.isReadOnly,
+            });
+         });
       });
-
-
+      // 保持数组引用
       products.value[index].customProcesses = processes;
    }
+
    // 管理费用
    function setManagementCostList(index, routingId) {
       const product = products.value[index].product
