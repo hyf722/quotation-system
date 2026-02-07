@@ -133,15 +133,26 @@
             </div>
           </template>
           <template #extra>
-            <a-button
-              v-if="activeMaterial"
-              type="primary"
-              class="save-routing-btn"
-              size="small"
-              @click="addMat"
-            >
-              <plus-outlined /> 添加物料
-            </a-button>
+            <div class="flex space-x-2!">
+              <a-button
+                v-if="activeMaterial"
+                type="primary"
+                class="save-routing-btn"
+                size="small"
+                @click="addMat"
+              >
+                <plus-outlined /> 添加物料
+              </a-button>
+
+              <a-upload :before-upload="handleImport" :show-upload-list="false" accept=".xlsx,.xls">
+                <a-button size="small"> <PlusOutlined/> 导入</a-button>
+              </a-upload>
+
+              <a-button class="" size="small" @click="openImportSetting">
+                <SettingOutlined /> 导入设置
+              </a-button>
+            </div>
+
           </template>
           <div
             :style="{
@@ -254,6 +265,13 @@
       :materialForm="activeMaterial"
       @updatedList="getMatGroupList"
     />
+
+    <!-- Excel导入设置弹窗 -->
+    <ExcelImportSettingModal
+      v-model:open="importSettingVisible"
+      :form-id="importFormId"
+      @success="handleImportSettingSuccess"
+    />
   </div>
 </template>
 
@@ -266,7 +284,7 @@ import {
   BoxPlotOutlined,
   EditOutlined,
   EyeOutlined,
-  SearchOutlined,
+  SearchOutlined, SettingOutlined,
 } from "@ant-design/icons-vue";
 import {
   getMatGroupTreeApi,
@@ -584,6 +602,49 @@ const handleProcessesClick = (routingData: any, rowData: any) => {
 onMounted(() => {
   getMatGroupList();
 });
+
+
+import ExcelImportSettingModal from "@/components/ExcelImportSetting/index.vue";
+import {
+  executeExcelSettingApi,
+} from "@/api/quotation/index";
+// ===== 导入 =====
+const handleImport = async (file) => {
+  // 导入excel表格
+  let msg = "";
+  try {
+    const res = await executeExcelSettingApi({
+      formId: importFormId.value,
+      file: file,
+    });
+    console.log("导入excel", res);
+    msg = res.msg;
+    if (res.code === 0) {
+      message.success(msg);
+      // ToDo: 刷新物料组表格
+      // getMatGroupList();
+    } else {
+      message.error(msg);
+    }
+  } catch (err) {
+    // message.error(msg);
+    console.error("导入excel错误：", err);
+    return false;
+  }
+  return false;
+};
+
+// ===== 导入设置 =====
+const importSettingVisible = ref(false);
+const importFormId = ref("110503"); // 默认formId，可根据实际需求修改
+
+const openImportSetting = () => {
+  importSettingVisible.value = true;
+};
+
+const handleImportSettingSuccess = () => {
+  message.success("导入设置保存成功");
+};
 </script>
 
 <style scoped>
