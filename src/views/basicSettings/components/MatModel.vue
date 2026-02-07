@@ -18,6 +18,18 @@
             基本信息
           </h4>
           <a-row :gutter="24">
+            <a-col :span="4">
+              <a-form-item
+                label="物料编码"
+                name="matCode"
+                :rules="[{ required: true, message: '请输入物料编码' }]"
+              >
+                <a-input
+                  v-model:value="matForm.matCode"
+                  :disabled="isViewMode"
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="8">
               <a-form-item
                 label="物料名称"
@@ -30,18 +42,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="8">
-              <a-form-item
-                label="物料编码"
-                name="matCode"
-                :rules="[{ required: true, message: '请输入物料编码' }]"
-              >
-                <a-input
-                  v-model:value="matForm.matCode"
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col>
+
             <a-col :span="4">
               <a-form-item label="销售单位" name="salesUom">
                 <a-select
@@ -118,6 +119,15 @@
                   :step="0.1"
                   style="width: 100%"
                   placeholder="请输入单价"
+                  :disabled="isViewMode"
+                />
+              </a-form-item>
+            </a-col>
+
+            <a-col :span="4">
+              <a-form-item label="供应商" name="vndName">
+                <a-input
+                  v-model:value="matForm.vndName"
                   :disabled="isViewMode"
                 />
               </a-form-item>
@@ -629,6 +639,7 @@ interface MatForm {
   files?: any[];
   photoPath?: string;
   parameter: ParameterItem[]; // ✅ 添加 parameter 到 MatForm
+  vndName?: string;
 }
 
 // ==================== Props & Emits ====================

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-05 14:21:43
+ * @LastEditTime: 2026-02-07 16:16:37
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -14,13 +14,6 @@
       borderBottom: '1px solid #f0f0f0',
     }"
   >
-    <!-- <div class="flex justify-between items-center mb-4">
-      <h4
-        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-      >
-        产品信息
-      </h4>
-    </div> -->
     <a-form layout="vertical" :model="product" ref="formRef">
       <a-row :gutter="16">
         <a-col :span="6">
@@ -30,14 +23,6 @@
             name="productModel"
             :rules="[{ required: true, message: '请输入产品型号' }]"
           >
-            <!-- <a-select
-              show-search
-              v-model:value="product.productModel"
-              placeholder="请输入产品型号"
-              allow-clear
-              :options="productModelOptions"
-              @change="onSelectChange"
-            /> -->
             <a-cascader
               v-model:value="product.productModel"
               :options="productModelOptions"
@@ -48,7 +33,6 @@
             />
           </a-form-item>
         </a-col>
-        <!-- :options="product.routingSelect" -->
         {{}}
         <a-col :span="3">
           <a-form-item
@@ -85,21 +69,6 @@
             />
           </a-form-item>
         </a-col>
-        <!-- <a-col :span="6"></a-col> -->
-        <!-- <a-col :span="3">
-          <a-form-item label="数量" required>
-            <a-input-group compact>
-              <a-input-number
-                :min="0"
-                :step="1"
-                :precision="0"
-                v-model:value="product.digit"
-                placeholder="数量"
-                style="width: 100px"
-              />
-            </a-input-group>
-          </a-form-item>
-        </a-col> -->
         <a-col :span="4">
           <a-form-item
             label="销售单位"
@@ -205,30 +174,6 @@ const getMatFiltrationList = async () => {
     label: item.routingName,
   }));
 };
-/**
- * 将物料树数据适配为 a-cascader options
- */
-// function adaptToCascaderOptions(data = []) {
-//   if (!Array.isArray(data)) return [];
-
-//   return data.map((group: any) => {
-//     const option = {
-//       label: group.matGroupName,
-//       value: group.matGroup,
-//       children: [],
-//     };
-
-//     if (Array.isArray(group.children)) {
-//       option.children = group.children.map((item: any) => ({
-//         label: item.matName,
-//         value: item.matCode,
-//       }));
-//     }
-
-//     return option;
-//   });
-// }
-
 /* 选中型号 → 自动回填名称 */
 const onSelectChange = (value: any, selectedOptions: any) => {
   if (!selectedOptions) return;
@@ -265,14 +210,6 @@ watch(
   },
   { deep: true },
 );
-// watch(
-//   () => product.productRouting,
-//   (newVal) => {
-//     debugger;
-//     product.routingId = newVal[0]?.value || null;
-//   },
-//   { deep: true }
-// );
 
 watch(
   () => product.specialOptions,
@@ -312,9 +249,9 @@ watch(
       if (item.label === id) {
         product.baseUomRate = newVal * item.baseUomRate;
         product.digit = Number(product.baseUomRate);
-        setTimeout(() => {
-          store.bomUpdateRowUseDigit(product.digit, props.productIndex);
-        }, 100);
+        // setTimeout(() => {
+        //   store.bomUpdateRowUseDigit(product.digit, props.productIndex);
+        // }, 100);
       }
     });
   },
@@ -327,13 +264,6 @@ function onSelectSalesUomChange(val) {
   product.baseUom = row.value;
 }
 
-watch(
-  () => product.baseUomRate,
-  (newVal) => {
-    // store.setContainerWidth(newVal);
-  },
-  { immediate: true },
-);
 import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";
 const tempDataStore = userTempData();

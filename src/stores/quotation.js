@@ -252,8 +252,6 @@ export const useQuotationStore = defineStore('quotation', () => {
          proc.cost = value
          proc.price = row[proc.value]
       })
-
-      console.log(processes, '===================================3');
    }
 
    function bomUpdateProcessesDefaultValue(row, index, rowIndex) {
