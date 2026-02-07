@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-07 17:36:17
+ * @LastEditTime: 2026-02-07 18:04:40
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -168,6 +168,7 @@ const readKey = computed(() => {
     special: product.special,
     uomRate: product.uomRate,
     salesUom: product.salesUom,
+    baseUom: product.baseUom,
   };
 });
 let isUpdatingFromApi = false;
@@ -217,13 +218,13 @@ const getRead = async (product: any) => {
       special: product.special,
       uomRate: product.uomRate,
       salesUom: product.salesUom,
+      baseUom: product.baseUom,
     };
     const res: any = await getCostBaseApi(data);
     listData.value = res.list;
 
     setUpdate(listData.value);
   } finally {
-    // 下一轮事件循环再放开
     queueMicrotask(() => {
       isUpdatingFromApi = false;
     });
@@ -278,22 +279,6 @@ watch(
     store.productUpdateProcessesDefaultValue(record, props.productIndex);
   },
 );
-
-// watch(
-//   () => product.uomRate,
-//   (newVal) => {
-//     const id = product.salesUom + product.baseUom;
-//     userRateTxtOptions.value.filter((item: any) => {
-//       if (item.label === id) {
-//         product.baseDigit =  item.baseDigit;
-//         product.digit = Number(product.baseDigit);
-//         setTimeout(() => {
-//           store.bomUpdateRowUseDigit(product.digit, props.productIndex);
-//         }, 100);
-//       }
-//     });
-//   },
-// );
 function onSelectSalesUomChange(val) {
   const row = matBaseUomOptionsList.value.find(
     (item: any) => item.label === val,
