@@ -250,7 +250,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          }
          const value = Number(row[proc.value]) * digit
          proc.cost = value
-         proc.price = value
+         proc.price = row[proc.value]
       })
 
       console.log(processes, '===================================3');

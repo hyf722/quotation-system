@@ -58,34 +58,24 @@
         </a-col>
 
         <a-col :span="24">
-          <a-form-item
-            label="所属行业"
-            name="industry"
-            required
-            :rules="[{ required: true, message: '请选择所属行业' }]"
-          >
+          <a-form-item label="所属行业" name="industry">
+            <!-- required
+            :rules="[{ required: true, message: '请选择所属行业' }]" -->
             <a-select
-              v-model:value="industryValue"
+              v-model:value="store.industry"
               placeholder="请选择或输入所属行业"
               show-search
-              mode="tags"
               :options="industryOptions"
-              :max-tag-count="1"
-              @change="handleIndustryChange"
               style="width: 100%"
-              :open="industryValueDropdownOpen"
-              @dropdownVisibleChange="(v) => (industryValueDropdownOpen = v)"
+              disabled
             />
           </a-form-item>
         </a-col>
 
         <a-col :span="24">
-          <a-form-item
-            label="所属部门"
-            name="ccCode"
-            required
-            :rules="[{ required: true, message: '请选择所属部门' }]"
-          >
+          <a-form-item label="所属部门" name="ccCode">
+            <!-- required
+            :rules="[{ required: true, message: '请选择所属部门' }]" -->
             <a-select
               v-model:value="store.ccCode"
               placeholder="请选择所属部门"
@@ -93,6 +83,7 @@
               :options="departmentOptions"
               :field-names="{ label: 'ccName', value: 'ccCode' }"
               :filter-option="false"
+              disabled
             />
           </a-form-item>
         </a-col>
@@ -257,6 +248,7 @@ const handleCltNameChange = (val: string[]) => {
     store.ccCode = row.ccCode;
     store.cltCode = row.cltCode;
     industryValue.value = [row.industry];
+    store.industry = row.industry;
     store.customerCategory = row.cltType;
   } else {
     // 手动输入的新客户
