@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-07 16:16:37
+ * @LastEditTime: 2026-02-07 17:36:17
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -92,8 +92,7 @@
                     :options="matBaseUomOptionsList"
                     show-search
                     style="width: 80px"
-                    :fieldNames="{ label: 'name', value: 'label' }"
-                    @change="onSelectSalesUomChange"
+                    :fieldNames="{ label: 'name', value: 'name' }"
                 /></a-form-item-rest>
               </a-input-group>
             </div>
@@ -109,7 +108,7 @@
             <div style="display: flex; align-items: center">
               <a-input-group compact>
                 <a-input-number
-                  v-model:value="product.baseUomRate"
+                  v-model:value="product.baseDigit"
                   style="width: 80px"
                   :precision="0"
                   :min="0"
@@ -162,6 +161,29 @@ const width = computed(() => {
   return window.innerWidth - 300;
 });
 
+const readKey = computed(() => {
+  return {
+    matCode: product.matCode,
+    routingId: product.routingId,
+    special: product.special,
+    uomRate: product.uomRate,
+    salesUom: product.salesUom,
+  };
+});
+let isUpdatingFromApi = false;
+
+watch(
+  readKey,
+  async (newVal, oldVal) => {
+    if (isUpdatingFromApi) return;
+
+    if (!newVal.matCode) return;
+
+    await getRead(newVal);
+  },
+  { deep: true },
+);
+
 const routingList = ref<any[]>([]);
 const productModelOptions = ref<any[]>([]);
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
@@ -180,16 +202,32 @@ const onSelectChange = (value: any, selectedOptions: any) => {
   const matCode = selectedOptions[selectedOptions?.length - 1].value;
   product.productName = selectedOptions[selectedOptions?.length - 1].label;
   product.matCode = matCode;
-  getRead(matCode);
+  getRead(product);
 };
 
 const operationField = ref<any[]>([]);
 const operationData = ref<any[]>([]);
 const listData = ref<any>({});
-const getRead = async (matCode: any) => {
-  const res: any = await getCostBaseApi({ matCode: matCode });
-  listData.value = res.list;
-  setUpdate(listData.value);
+const getRead = async (product: any) => {
+  try {
+    isUpdatingFromApi = true;
+    const data = {
+      matCode: product.matCode,
+      routingId: product.routingId,
+      special: product.special,
+      uomRate: product.uomRate,
+      salesUom: product.salesUom,
+    };
+    const res: any = await getCostBaseApi(data);
+    listData.value = res.list;
+
+    setUpdate(listData.value);
+  } finally {
+    // 下一轮事件循环再放开
+    queueMicrotask(() => {
+      isUpdatingFromApi = false;
+    });
+  }
 };
 
 function setUpdate(data: any) {
@@ -241,26 +279,26 @@ watch(
   },
 );
 
-watch(
-  () => product.uomRate,
-  (newVal) => {
-    const id = product.salesUom + product.baseUom;
-    userRateTxtOptions.value.filter((item: any) => {
-      if (item.label === id) {
-        product.baseUomRate = newVal * item.baseUomRate;
-        product.digit = Number(product.baseUomRate);
-        // setTimeout(() => {
-        //   store.bomUpdateRowUseDigit(product.digit, props.productIndex);
-        // }, 100);
-      }
-    });
-  },
-);
+// watch(
+//   () => product.uomRate,
+//   (newVal) => {
+//     const id = product.salesUom + product.baseUom;
+//     userRateTxtOptions.value.filter((item: any) => {
+//       if (item.label === id) {
+//         product.baseDigit =  item.baseDigit;
+//         product.digit = Number(product.baseDigit);
+//         setTimeout(() => {
+//           store.bomUpdateRowUseDigit(product.digit, props.productIndex);
+//         }, 100);
+//       }
+//     });
+//   },
+// );
 function onSelectSalesUomChange(val) {
   const row = matBaseUomOptionsList.value.find(
     (item: any) => item.label === val,
   );
-  product.baseUomRate = product.uomRate * row.baseUomRate;
+  product.baseDigit = product.uomRate * row.baseDigit;
   product.baseUom = row.value;
 }
 

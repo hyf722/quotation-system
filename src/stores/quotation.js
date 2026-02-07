@@ -28,7 +28,9 @@ export const useQuotationStore = defineStore('quotation', () => {
          // ---- 材料 ----
          bom: ref([]),
          digit: ref(1),
-         product: ref({}),
+         product: ref({
+            uomRate: 1,
+         }),
          industry: ref('门厂'),
          salesUom: ref(''),
          baseUom: ref(''),
@@ -451,7 +453,8 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].product = row
       products.value[index].baseUom = row.baseUom
       products.value[index].salesUom = row.salesUom
-      products.value[index].uomRate = products.value[index].digit
+      products.value[index].uomRate = row.uomRate || 1
+      products.value[index].baseDigit = row.baseDigit || 1
    }
 
    function setCustomProcesses(apiList, index) {
