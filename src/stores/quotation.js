@@ -52,7 +52,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          otherCostType: ref('percent'),
 
          // ---- 报价设置 ----
-         profitRate: ref(12.5),
+         // pointsRate: ref(12.5),
          quoteAmount: ref(0),
          customerCategory: ref(12.5),
 
@@ -117,9 +117,12 @@ export const useQuotationStore = defineStore('quotation', () => {
             product.totalFixedCost.value
          ),
 
-         suggestedQuote: computed(() =>
-            product.totalCost.value *
-            (1 + product.profitRate.value / 100)
+         suggestedQuote: computed(() => {
+            const profitRate = product.product.value.profitRate;
+            const pointsRate = product.pointsRate;
+            return product.totalCost.value + product.totalCost.value *
+               (profitRate * pointsRate)
+         }
          ),
 
          materialCost(record) {
@@ -176,7 +179,7 @@ export const useQuotationStore = defineStore('quotation', () => {
             product.depreciationCost.value = 0
             product.otherCost.value = 0
 
-            product.profitRate.value = 15
+            product.pointsRate = 15
             product.quoteAmount.value = 0
          }
 
@@ -222,21 +225,6 @@ export const useQuotationStore = defineStore('quotation', () => {
 
       products.value[index].specialOptions = specialOptions;
    }
-
-   // 更新工序默认值
-   // function productUpdateProcessesDefaultValue(row, index) {
-   //    if (!row) return
-   //    const digit = Number(products.value[index].digit) || 1
-   //    const processes = products.value[index].customProcesses
-   //    nextTick().then(() => {
-   //       products.value[index].customProcesses = processes.map(proc => {
-   //          const value = Number(row[proc.value]) * digit
-   //          return { ...proc, cost: value, price: value }
-   //       })
-   //    });
-   //    console.log(processes, '===================================3');
-   // }
-
    function productUpdateProcessesDefaultValue(row, index) {
       if (!row) return
 
@@ -336,7 +324,7 @@ export const useQuotationStore = defineStore('quotation', () => {
                   }
                   return {
                      ...row,
-                     checked: proc.isReadOnly
+                     checked: proc.isKeyInput === 1 ? true : false
                   };
                })
             );
@@ -420,7 +408,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          computedBomProcessesRowPrice(proc, parameterField).then((row) => {
             // ✅ 关键：直接改原对象
             Object.assign(proc, row, {
-               checked: proc.isReadOnly,
+               checked: proc.isKeyInput === 1 ? true : false,
             });
          });
       });
@@ -511,7 +499,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          product.managementCost = []
          product.routingOptions = []
 
-         product.profitRate = 12.5
+         product.pointsRate = 12.5
          product.quoteAmount = 0
          product.digit = 1
       })

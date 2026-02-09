@@ -153,7 +153,7 @@ const pagination = reactive({
 const columns = [
   // { title: "排序", key: "docItem", align: "center" },
   { title: "客户分类", dataIndex: "cltType" },
-  { title: "倍率", dataIndex: "pointsRate" },
+  { title: "利润率", dataIndex: "pointsRate" },
   // { title: "唯一码", dataIndex: "rowId" },
   { title: "备注", dataIndex: "itemMemo" },
   { title: "操作", key: "action", width: 120 },

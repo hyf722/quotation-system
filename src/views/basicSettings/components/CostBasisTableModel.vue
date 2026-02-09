@@ -162,7 +162,7 @@ const save = async () => {
     tableData.forEach((row: any, index) => {
       row.docItem = (index + 1) * 10;
     });
-    const res = await costBaseSaveApi(tableData);
+    const res:any = await costBaseSaveApi(tableData);
     if (res.code === 0) {
       message.success(res.msg || "保存成功");
       close();

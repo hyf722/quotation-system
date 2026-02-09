@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-01-27 08:48:01
+ * @LastEditTime: 2026-02-09 09:43:26
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -168,7 +168,7 @@ watch(
   (val) => {
     let row = customerTypeOptions.value.find((item) => item.cltType === val);
     if (!row) return;
-    product.profitRate = row.pointsRate * 10;
+    product.pointsRate = row.pointsRate;
   },
 );
 const formRef = ref<any>(null);

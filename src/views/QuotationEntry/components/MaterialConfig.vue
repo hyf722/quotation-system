@@ -58,13 +58,15 @@
           />
         </template>
         <template v-else-if="column.key === 'useDigit'">
-          <div style="display: flex;justify-content: start;align-items: center;">
+          <div
+            style="display: flex; justify-content: start; align-items: center"
+          >
             <a-input-number
               v-model:value="record.useDigit"
               placeholder="请输入数量"
               :min="0"
               :precision="0"
-              style="width: 80px;"
+              style="width: 80px"
             />
             <span style="margin-left: 8px"> {{ record.baseUom }}</span>
           </div>
@@ -194,7 +196,7 @@
                     "
                   >
                     <a-checkbox
-                      :checked="op.checked === 1"
+                      :checked="op.checked"
                       @change="
                         (checked) => onCheckChange(record, op, !op.checked)
                       "
@@ -213,7 +215,7 @@
                         value: 'operationDropDownId',
                       }"
                       size="small"
-                      style="width: 100px; margin-top: 8px"
+                      style="width: 180px; margin-top: 8px"
                       @change="() => selectCalculateCost(record)"
                     />
                   </div>
@@ -389,7 +391,7 @@ watch(
           }
           return {
             ...row,
-            checked: proc.isReadOnly,
+            checked: proc.isKeyInput === 1 ? true : false,
           };
         }),
       );
@@ -595,7 +597,7 @@ import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const productModelOptions = ref<any[]>([]);
 
 const getMatFiltrationList = async () => {
-  const res = await getMatFiltrationListApi({ actionType: 1 });
+  const res: any = await getMatFiltrationListApi({ actionType: 1 });
   productModelOptions.value = adaptToCascaderOptions(res.list);
 };
 

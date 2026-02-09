@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-22 08:58:10
- * @LastEditTime: 2026-01-22 11:50:45
+ * @LastEditTime: 2026-02-09 10:20:25
  * @FilePath: \quotation-system\src\views\Customer\components\ClassificationConfigurationModal.vue
 -->
 <template>
@@ -18,8 +18,13 @@
         <a-input v-model:value="form.cltType" />
       </a-form-item>
 
-      <a-form-item label="倍率" name="pointsRate" required>
-        <a-input-number v-model:value="form.pointsRate" />
+      <a-form-item label="利润率" name="pointsRate" required>
+        <a-input-number
+          v-model:value="form.pointsRate"
+          :min="0"
+          :max="1"
+          step="0.01"
+        />
       </a-form-item>
       <a-form-item label="排序" name="docItem" required>
         <a-input-number v-model:value="form.docItem" :min="0" />
@@ -59,7 +64,7 @@ watch(
       Object.assign(form, res.list);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 function customerGetType() {

@@ -58,7 +58,7 @@
                   value: 'operationDropDownId',
                 }"
                 size="small"
-                style="width: 100px; margin-top: 8px"
+                style="width: 180px; margin-top: 8px"
                 @change="() => selectCalculateCost(op)"
               />
             </div>
