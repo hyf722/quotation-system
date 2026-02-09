@@ -144,15 +144,18 @@
                 <plus-outlined /> 添加物料
               </a-button>
 
-              <a-upload :before-upload="handleImport" :show-upload-list="false" accept=".xlsx,.xls">
-                <a-button size="small"> <PlusOutlined/> 导入</a-button>
+              <a-upload
+                :before-upload="handleImport"
+                :show-upload-list="false"
+                accept=".xlsx,.xls"
+              >
+                <a-button size="small"> <PlusOutlined /> 导入</a-button>
               </a-upload>
 
               <a-button class="" size="small" @click="openImportSetting">
                 <SettingOutlined /> 导入设置
               </a-button>
             </div>
-
           </template>
           <div
             :style="{
@@ -177,7 +180,11 @@
                       <span v-html="renderText(text)"></span>
                     </template>
                   </a-table-column>
-
+                  <a-table-column title="物料组名称" data-index="matGroupName">
+                    <template #default="{ text }">
+                      <span v-html="renderText(text)"></span>
+                    </template>
+                  </a-table-column>
                   <a-table-column title="物料名称" data-index="matName">
                     <template #default="{ text }">
                       <span v-html="renderText(text)"></span>
@@ -284,7 +291,8 @@ import {
   BoxPlotOutlined,
   EditOutlined,
   EyeOutlined,
-  SearchOutlined, SettingOutlined,
+  SearchOutlined,
+  SettingOutlined,
 } from "@ant-design/icons-vue";
 import {
   getMatGroupTreeApi,
@@ -560,8 +568,8 @@ const filteredData = computed(() => {
     searchFields.some((key) =>
       String(row[key] ?? "")
         .toLowerCase()
-        .includes(keyword)
-    )
+        .includes(keyword),
+    ),
   );
 });
 
@@ -571,7 +579,7 @@ const renderText = (text: string) => {
   return String(text).replace(
     reg,
     (match) =>
-      `<span style="background-color: #ffeb3b; font-weight: 600; padding: 0 2px;">${match}</span>`
+      `<span style="background-color: #ffeb3b; font-weight: 600; padding: 0 2px;">${match}</span>`,
   );
 };
 
@@ -603,11 +611,8 @@ onMounted(() => {
   getMatGroupList();
 });
 
-
 import ExcelImportSettingModal from "@/components/ExcelImportSetting/index.vue";
-import {
-  executeExcelSettingApi,
-} from "@/api/quotation/index";
+import { executeExcelSettingApi } from "@/api/quotation/index";
 // ===== 导入 =====
 const handleImport = async (file) => {
   // 导入excel表格

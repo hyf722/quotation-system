@@ -194,7 +194,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
       if (!product) return;
       const routingOptions = routingList?.filter(r =>
-         product.routingId.includes(r.value)
+         product?.routingId?.includes(r.value)
       );
       products.value[index].productRouting = routingOptions;
       products.value[index].routingId = null
@@ -207,24 +207,24 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].productRouting = product?.routingSelect || [];;
    }
    // 规格列表
-   function setSpecialOptions(operationData, index, routingId) {
-      if (!operationData) return;
+   function setSpecialOptions(index) {
+      const productItem = products.value[index];
+      const source = productItem?.product;
 
-      const operationList = operationData[routingId] || [];
+      if (!Array.isArray(source?.specialList)) {
+         productItem.specialList = [];
+         productItem.special = undefined;
+         return;
+      }
 
-      const specialOptions = Array.from(
-         new Map(
-            operationList
-               .filter(r => r?.special) // 过滤空值
-               .map(r => [
-                  r.special,
-                  { ...r, special: r.special, value: r.special }
-               ])
-         ).values()
-      ).sort((a, b) => a.special.localeCompare(b.special));
+      productItem.specialList = source.specialList.map(item => ({
+         label: item,
+         value: item,
+      }));
 
-      products.value[index].specialOptions = specialOptions;
+      productItem.special = source.special;
    }
+
    function productUpdateProcessesDefaultValue(row, index) {
       if (!row) return
 

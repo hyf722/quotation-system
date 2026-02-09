@@ -40,7 +40,7 @@
               "
             >
               <a-checkbox
-                :checked="op.checked === 1"
+                :checked="op.checked"
                 @change="(checked) => onCheckChange(op, !op.checked)"
                 @click.stop
                 :aria-label="`选择工序 ${op.label}`"
@@ -90,7 +90,7 @@
     >
       <span class="font-bold mr-4 text-blue-800">工艺总成本小计:</span>
       <span class="text-xl font-bold text-red-500"
-        >¥{{ product.totalProcessCost }}</span
+        >¥{{ product.totalProcessCost.toFixed(2) }}</span
       >
     </div>
   </a-card>
@@ -209,7 +209,7 @@ const priceTimers = new Map<
 /* checkbox 改变（checked 为 boolean） */
 function onCheckChange(op: any, checked: boolean) {
   if (!op) return;
-  op.checked = checked ? 1 : 0;
+  op.checked = checked;
   // 如果需要在改变后触发业务逻辑或重新计算
   // onSingleSelect(op);
 }

@@ -57,20 +57,7 @@
             style="width: 100%"
           />
         </template>
-        <template v-else-if="column.key === 'useDigit'">
-          <div
-            style="display: flex; justify-content: start; align-items: center"
-          >
-            <a-input-number
-              v-model:value="record.useDigit"
-              placeholder="请输入数量"
-              :min="0"
-              :precision="0"
-              style="width: 80px"
-            />
-            <span style="margin-left: 8px"> {{ record.baseUom }}</span>
-          </div>
-        </template>
+
         <template v-else-if="column.key === 'routingId'">
           <a-select
             v-if="record.routingSelect.length > 0"
@@ -84,7 +71,20 @@
             style="width: 100%"
           />
         </template>
-
+        <template v-else-if="column.key === 'useDigit'">
+          <div
+            style="display: flex; justify-content: start; align-items: center"
+          >
+            <a-input-number
+              v-model:value="record.useDigit"
+              placeholder="请输入数量"
+              :min="1"
+              :precision="0"
+              style="width: 80px"
+            />
+            <span style="margin-left: 8px"> {{ record.baseUom }}</span>
+          </div>
+        </template>
         <template v-else-if="column.key === 'materialCost'">
           {{ product.bomMaterialCost(record) }}
         </template>
@@ -418,8 +418,8 @@ const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName" },
   { title: "规格", key: "specification", width: 320 },
+  { title: "工艺", key: "routingId", width: 220 },
   { title: "数量", key: "useDigit", width: 120 },
-  { title: "工艺", key: "routingId", width: 320 },
   { title: "材料价格", key: "materialCost", width: 120 },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
   { title: "成本(元)", dataIndex: "cost", width: 100 },
@@ -568,7 +568,7 @@ function handleCardClick(record: any, op: any) {
 /* checkbox 改变（checked 为 boolean） */
 function onCheckChange(record: any, op: any, checked: boolean) {
   if (!op) return;
-  op.checked = checked ? 1 : 0;
+  op.checked = checked;
   // 如果需要在改变后触发业务逻辑或重新计算
   calculateCost(record);
 }

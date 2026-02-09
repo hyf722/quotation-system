@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-07 18:21:57
+ * @LastEditTime: 2026-02-09 16:59:27
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -65,7 +65,7 @@
               show-search
               v-model:value="product.special"
               placeholder="请输入规格"
-              :options="product.specialOptions"
+              :options="product.specialList"
             />
           </a-form-item>
         </a-col>
@@ -242,7 +242,7 @@ function setUpdate(data: any) {
 watch(
   () => product.digit,
   (newVal) => {
-    const record = product.specialOptions.find(
+    const record = product.specialList.find(
       (item: any) => item.special === product.special,
     );
     store.productUpdateProcessesDefaultValue(record, props.productIndex);
@@ -250,19 +250,19 @@ watch(
   { deep: true },
 );
 
-watch(
-  () => product.specialOptions,
-  (newVal) => {
-    product.special = newVal[0]?.value;
-  },
-  { deep: true },
-);
+// watch(
+//   () => product.specialList,
+//   (newVal) => {
+//     product.special = newVal[0]?.value;
+//   },
+//   { deep: true },
+// );
 
 watch(
   () => product.routingId,
   (newVal) => {
     store.setProcesses(operationField.value, props.productIndex, newVal);
-    store.setSpecialOptions(operationData.value, props.productIndex, newVal);
+    store.setSpecialOptions( props.productIndex);
     store.setBomProcesses(props.productIndex, product.routingId);
     store.setManagementCostList(props.productIndex, newVal);
     store.setProductRoutingOptions(props.productIndex);
@@ -273,7 +273,7 @@ watch(
 watch(
   () => product.special,
   (newVal) => {
-    const record = product.specialOptions.find(
+    const record = product.specialList.find(
       (item: any) => item.special === newVal,
     );
     store.productUpdateProcessesDefaultValue(record, props.productIndex);

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-02-09 09:43:26
+ * @LastEditTime: 2026-02-09 11:36:43
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -293,18 +293,18 @@ const handleGenerateQuote = async () => {
   //   return;
   // }
   const product = store.products;
-  console.log(product, store);
   // const totalMoney = product.suggestedQuote.toFixed(2);
   // 修复：确保product是数组格式，如果不是则包装成数组
   const productList = Array.isArray(product) ? product : [product];
 
+  console.log(productList);
   const detailsList = productList.map((item) => {
     return {
       rowId: item.rowId,
       matCode: item.matCode,
       matName: item.productName,
       special: item.special,
-      uom: "个",
+      uom: item.salesUom,
       digit: item.digit,
       operationCost: 0,
       surfaceTreatmentCost: 0,
@@ -316,7 +316,7 @@ const handleGenerateQuote = async () => {
       customizedMemo: "",
       uploadItem: item.product.photoPath || "",
       routingId: item.routingId,
-      baseUom: "个",
+      baseUom: item.baseUom,
       baseDigit: item.digit,
       jsonData: "",
       itemMemo: "",
@@ -342,6 +342,9 @@ const handleGenerateQuote = async () => {
     detailsList: detailsList,
     files: [],
   };
+  // console.log(data,'-----393838383833');
+
+  // return;
   const ref: any = await formSaveApi(data);
   if (ref.code === 0) {
     message.success(ref.msg);

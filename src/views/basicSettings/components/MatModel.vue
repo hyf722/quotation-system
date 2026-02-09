@@ -831,6 +831,7 @@ async function loadEditData() {
     photoPath: data.photoPath || "",
     routingJson: [],
     parameter: [], // ✅ 添加初始化
+    vndName: data.vndName || "",
   };
   salesUom.value = data.salesUom;
   routingJson.value =
