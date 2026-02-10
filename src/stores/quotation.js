@@ -106,9 +106,8 @@ export const useQuotationStore = defineStore('quotation', () => {
 
                }
             });
-            const digit = product.digit.value
-
-            return custom * digit
+            const digit = product.digit.value || 1
+            return custom * digit || 0
          }),
 
          totalCost: computed(() =>
@@ -118,8 +117,8 @@ export const useQuotationStore = defineStore('quotation', () => {
          ),
 
          suggestedQuote: computed(() => {
-            const profitRate = product.product.value.profitRate;
-            const pointsRate = product.pointsRate.value;
+            const profitRate = product.product.value.profitRate || 0;
+            const pointsRate = product.pointsRate.value || 0;
             return product.totalCost.value + product.totalCost.value *
                (profitRate * pointsRate)
          }

@@ -105,18 +105,10 @@ import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
 import { formSaveApi } from "@/api/quotation";
-// import { useElementWidth } from "@/hooks/useElementWidth";
-
-// const containerColRef = ref(null);
-// const colWidth = useElementWidth(containerColRef);
-
 import { useElementWidth } from "@/hooks/useElementWidth";
 
 const { elRef: containerColRef, width: containerWidth } = useElementWidth();
-console.log(containerWidth,'3333333333333333333333333333333333333');
-
 const quotationStore = useQuotationStore();
-
 // tabs 管理：key 用于 Tabs 绑定，index 对应产品在 store 中的索引或 id（视 store 实现）
 const tabs = ref([{ key: "product-0", title: "产品 1", index: 0 }]);
 const activeKey = ref(tabs.value[0].key);
@@ -198,7 +190,6 @@ const handleGenerateQuote = async () => {
     return;
   }
   const product = store.products;
-  console.log(product, store);
   // const totalMoney = product.suggestedQuote.toFixed(2);
   // 修复：确保product是数组格式，如果不是则包装成数组
   const productList = Array.isArray(product) ? product : [product];

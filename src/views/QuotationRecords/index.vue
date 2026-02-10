@@ -21,7 +21,8 @@
         :columns="columns"
         :data-source="records"
         :loading="loading"
-        :pagination="pagination"
+        :pagination="false"
+        :scroll="{ y: getPageHeight() - 300 }"
         row-key="id"
         @change="handleTableChange"
       >
@@ -61,13 +62,13 @@
               >
                 查看
               </a-button>
-              <!--              <a-button-->
-              <!--                type="link"-->
-              <!--                size="small"-->
-              <!--                @click="handleCopyQuote(record)"-->
-              <!--              >-->
-              <!--                复制-->
-              <!--              </a-button>-->
+              <a-button
+                type="link"
+                size="small"
+                @click="handleEditQuote(record)"
+              >
+                编辑
+              </a-button>
               <!--              <a-button-->
               <!--                type="link"-->
               <!--                danger-->
@@ -95,6 +96,15 @@ const searchText = ref("");
 import { useRouter } from "vue-router";
 
 const router = useRouter();
+
+//获取页面高度
+const getPageHeight = () => {
+  return (
+    window.innerHeight ||
+    document.documentElement.clientHeight ||
+    document.body.clientHeight
+  );
+};
 const handlePreviewQuote = (doccode) => {
   router.push({ name: "QuotationSummary", query: { doccode: doccode } });
 };
@@ -118,21 +128,37 @@ const getQuotationList = async () => {
 };
 
 const columns = [
-  { title: "报价单号", dataIndex: "docCode", key: "docCode", width: 140, align: "center", },
-  { title: "销售人员", dataIndex: "sellerName", key: "sellerName", align: "center", },
+  {
+    title: "报价单号",
+    dataIndex: "docCode",
+    key: "docCode",
+    width: 140,
+    align: "center",
+  },
+  {
+    title: "销售人员",
+    dataIndex: "sellerName",
+    key: "sellerName",
+    align: "center",
+  },
   { title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 120 },
-  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "center", },
-  { title: "产品名称", dataIndex: "matName", key: "matName", align: "center", },
-  { title: "报价数量", dataIndex: "digit", key: "digit", align: "center", },
+  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "center" },
+  { title: "产品名称", dataIndex: "matName", key: "matName", align: "center" },
+  { title: "报价数量", dataIndex: "digit", key: "digit", align: "center" },
   // {
   //   title: "报价金额",
   //   dataIndex: "quoteAmount",
   //   key: "quoteAmount",
   //   align: "right",
   // },
-  { title: "报价日期", dataIndex: "docDate", key: "docDate", align: "center", },
-  { title: "报价有效天数", dataIndex: "effectiveDays", key: "effectiveDays", align: "center", },
-  { title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "center", },
+  { title: "报价日期", dataIndex: "docDate", key: "docDate", align: "center" },
+  {
+    title: "报价有效天数",
+    dataIndex: "effectiveDays",
+    key: "effectiveDays",
+    align: "center",
+  },
+  { title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "center" },
   // { title: "状态", dataIndex: "status", key: "status", width: 100 },
   {
     title: "操作",
@@ -186,6 +212,11 @@ const handleCopyQuote = (record) => {
 
 const handleDeleteRecord = (record) => {
   message.success(`已删除: ${record.quoteNo}`);
+};
+
+// const router = useRouter();
+const handleEditQuote = (record) => {
+  router.push({ name: "QuotationEntry", query: { doccode: record.docCode } });
 };
 </script>
 
