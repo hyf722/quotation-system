@@ -52,7 +52,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          otherCostType: ref('percent'),
 
          // ---- 报价设置 ----
-         // pointsRate: ref(12.5),
+         pointsRate: ref(0.2),
          quoteAmount: ref(0),
          customerCategory: ref(12.5),
 
@@ -119,7 +119,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          suggestedQuote: computed(() => {
             const profitRate = product.product.value.profitRate;
-            const pointsRate = product.pointsRate;
+            const pointsRate = product.pointsRate.value;
             return product.totalCost.value + product.totalCost.value *
                (profitRate * pointsRate)
          }
@@ -258,7 +258,6 @@ export const useQuotationStore = defineStore('quotation', () => {
          bomItem.processes.forEach(proc => {
             const key = proc.value;
             if (!key) return;
-
             const rawValue = Number(row[key]) || 0;
 
             // 同步参数值
@@ -295,7 +294,9 @@ export const useQuotationStore = defineStore('quotation', () => {
 
    async function setBomProcesses(indexRow) {
       const product = products.value[indexRow];
-      if (!product?.bom) return;
+      if (!product?.bom) {
+         return
+      };
 
       const bomTemp = await Promise.all(
          product.bom.map(async (item, bomIndex) => {
@@ -330,26 +331,13 @@ export const useQuotationStore = defineStore('quotation', () => {
             );
             /* ---------- specialOptions（去重 + 排序） ---------- */
             const operationList = item?.data?.[routingKey] || [];
+            const specialOptions = item.specialList?.map(special => ({
+               label: special,
+               value: special,
+            })) ?? [];
+            const selectedRow = item.specialData?.[item.special]
 
-            const specialOptions = Array.from(
-               new Map(
-                  operationList
-                     .filter(r => r?.special)
-                     .map(r => [
-                        r.special,
-                        { ...r, special: r.special, value: r.special }
-                     ])
-               ).values()
-            ).sort((a, b) => a.special.localeCompare(b.special));
 
-            /* ---------- 当前选中 special ---------- */
-            const special =
-               item.special ||
-               specialOptions[0]?.special;
-
-            const selectedRow = specialOptions.find(
-               opt => opt.special === special
-            );
 
             /* ---------- 更新默认值（保留副作用） ---------- */
             if (selectedRow) {
@@ -359,7 +347,6 @@ export const useQuotationStore = defineStore('quotation', () => {
                   bomIndex
                );
             }
-
             /* ---------- 行政费用 ---------- */
             const administrativeCost =
                item.administrativeExpenses?.[routingKey] || [];
@@ -369,7 +356,6 @@ export const useQuotationStore = defineStore('quotation', () => {
                processes,
                administrativeCost,
                specialOptions,
-               special
             };
          })
       );
@@ -437,11 +423,18 @@ export const useQuotationStore = defineStore('quotation', () => {
    }
 
    function setProduct(row, index) {
-      if (!row) return
+      // debugger
+      if (!row) {
+         products.value[index].product = null
+         products.value[index].baseUom = ''
+         products.value[index].salesUom = ''
+         products.value[index].baseDigit = 1
+         products.value[index].useDigit = 1
+         return
+      }
       products.value[index].product = row
       products.value[index].baseUom = row.baseUom
       products.value[index].salesUom = row.salesUom
-      // products.value[index].uomRate = row.uomRate || 1
       products.value[index].baseDigit = row.baseDigit || 1
       products.value[index].useDigit = row.useDigit || 1
 

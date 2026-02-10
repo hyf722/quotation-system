@@ -44,9 +44,7 @@
             :options="record.specialOptions"
             @change="
               () => {
-                const row = record.specialOptions.find(
-                  (item: any) => item.special === record.special,
-                );
+                const row = record.specialData?.[record.special];
                 store.bomUpdateProcessesDefaultValue(
                   row,
                   props.productIndex,
@@ -417,8 +415,8 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName" },
-  { title: "规格", key: "specification", width: 320 },
   { title: "工艺", key: "routingId", width: 220 },
+  { title: "规格", key: "specification", width: 220 },
   { title: "数量", key: "useDigit", width: 120 },
   { title: "材料价格", key: "materialCost", width: 120 },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },

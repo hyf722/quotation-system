@@ -197,12 +197,22 @@ const getMatFiltrationList = async () => {
     label: item.routingName,
   }));
 };
+
+function clearProduct() {
+  product.routingId = null;
+  product.special = null;
+  product.useDigit = 1;
+  product.baseDigit = 1;
+  product.salesUom = null;
+  product.baseUom = null;
+}
 /* 选中型号 → 自动回填名称 */
 const onSelectChange = (value: any, selectedOptions: any) => {
   if (!selectedOptions) return;
   const matCode = selectedOptions[selectedOptions?.length - 1].value;
   product.productName = selectedOptions[selectedOptions?.length - 1].label;
   product.matCode = matCode;
+  clearProduct();
   getRead(product);
 };
 
@@ -262,7 +272,7 @@ watch(
   () => product.routingId,
   (newVal) => {
     store.setProcesses(operationField.value, props.productIndex, newVal);
-    store.setSpecialOptions( props.productIndex);
+    store.setSpecialOptions(props.productIndex);
     store.setBomProcesses(props.productIndex, product.routingId);
     store.setManagementCostList(props.productIndex, newVal);
     store.setProductRoutingOptions(props.productIndex);

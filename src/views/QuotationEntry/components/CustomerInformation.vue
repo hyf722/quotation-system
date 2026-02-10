@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:51:44
- * @LastEditTime: 2026-02-09 11:36:43
+ * @LastEditTime: 2026-02-10 15:12:14
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\CustomerInformation.vue
 -->
 <template>
@@ -299,6 +299,21 @@ const handleGenerateQuote = async () => {
 
   console.log(productList);
   const detailsList = productList.map((item) => {
+    const administrativeExpense =
+      item.product?.administrativeExpenses?.[item.routingId]?.map(
+        (ad: any, index: number) => ({
+          docCode: ad.docCode,
+          detailRowId: ad.detailRowId ?? null,
+          administrativeExpensesId: ad.administrativeExpensesId,
+          administrativeExpensesName: ad.administrativeExpensesName,
+          amount: ad.defaultValue ?? 0,
+          sortBy: ad.sortBy ?? index,
+          itemMemo: ad.itemMemo ?? "",
+        }),
+      ) || [];
+
+    const cvMap = exportCvNumberMap(item.product?.parameterField);
+
     return {
       rowId: item.rowId,
       matCode: item.matCode,
@@ -320,6 +335,7 @@ const handleGenerateQuote = async () => {
       baseDigit: item.digit,
       jsonData: "",
       itemMemo: "",
+      ...cvMap,
       // photoPath: item.product.photoPath || "",
       operationList: item.customProcesses.map((operation, index) => {
         return {
@@ -332,8 +348,11 @@ const handleGenerateQuote = async () => {
           itemMemo: "",
         };
       }),
+      administrativeExpensesList: administrativeExpense,
+      parameterJsonList: getParameterJsonList(item.bom || []),
     };
   });
+
   const data = {
     cltName: store.cltName,
     cltCode: store.cltCode,
@@ -342,9 +361,7 @@ const handleGenerateQuote = async () => {
     detailsList: detailsList,
     files: [],
   };
-  // console.log(data,'-----393838383833');
-
-  // return;
+  console.log(data, "44444444444444444444444");
   const ref: any = await formSaveApi(data);
   if (ref.code === 0) {
     message.success(ref.msg);
@@ -353,6 +370,75 @@ const handleGenerateQuote = async () => {
     message.error(ref.msg);
   }
 };
+
+function getParameterJsonList(bom: any[] = []) {
+  if (!Array.isArray(bom)) return [];
+
+  return bom.map((bomItem) => {
+    const operationSource = bomItem.processes;
+    const operationList = Array.isArray(operationSource)
+      ? operationSource.map((op: any, index: number) => ({
+          rowId: op.rowId ?? null,
+          detailRowId: op.detailRowId ?? null,
+          operationId: op.value,
+          operationName: op.label,
+          amount: op.price ?? 0,
+          sortBy: op.sortBy ?? index,
+          itemMemo: op.itemMemo ?? "",
+        }))
+      : [];
+    /* ---------- administrativeExpensesList ---------- */
+    const administrativeExpensesList = Array.isArray(bomItem.administrativeCost)
+      ? bomItem.administrativeCost.map((ad: any, index: number) => ({
+          docCode: ad.docCode,
+          detailRowId: ad.detailRowId ?? null,
+          administrativeExpensesId: ad.administrativeExpensesId,
+          administrativeExpensesName: ad.administrativeExpensesName,
+          amount: ad.defaultValue ?? 0,
+          sortBy: ad.sortBy ?? index,
+          itemMemo: ad.itemMemo ?? "",
+        }))
+      : [];
+    const cvMap = exportCvNumberMap(bomItem.parameterField);
+    return {
+      rowId: bomItem.rowId ?? null,
+      matCode: bomItem.matCode,
+      matName: bomItem.matName,
+      special: bomItem.special,
+      uom: bomItem.salesUom,
+      digit: bomItem.useDigit,
+      profitRate: bomItem.profitRate,
+      price: bomItem.cost,
+      routingId: bomItem.routingId[0] || null,
+      ...cvMap,
+      operationList,
+      administrativeExpensesList,
+    };
+  });
+}
+
+function exportCvNumberMap(list: any[] = []) {
+  const result: Record<string, number> = {};
+
+  if (!Array.isArray(list)) return result;
+
+  list.forEach((item) => {
+    const key = item?.value;
+    if (!key) return;
+
+    const raw =
+      item[key] !== undefined && item[key] !== null
+        ? item[key]
+        : item.defaultValue;
+
+    const num = Number(raw);
+    if (!Number.isNaN(num)) {
+      result[key] = num;
+    }
+  });
+
+  return result;
+}
 
 import { useRouter } from "vue-router";
 
