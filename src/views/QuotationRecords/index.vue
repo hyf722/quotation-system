@@ -213,10 +213,15 @@ const handleCopyQuote = (record) => {
 const handleDeleteRecord = (record) => {
   message.success(`已删除: ${record.quoteNo}`);
 };
-
+import { useQuotationEditStore } from "@/stores/quotationEdit";
+const editStore = useQuotationEditStore();
 // const router = useRouter();
 const handleEditQuote = (record) => {
+
+  editStore.setEditInfo(record.docCode, 'edit', record);
   router.push({ name: "QuotationEntry", query: { doccode: record.docCode } });
+
+
 };
 </script>
 

@@ -3,12 +3,16 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import dayjs from 'dayjs'
 import { calcByParameterField, formulaResultCost } from '@/utils/calcByParameterField.ts'
 import { computedBomProcessesRowPrice } from '@/utils/computedBomProcessesRowPrice.ts'
-
+import { findPathInTree } from '@/utils/treePathFinder';
 export const useQuotationStore = defineStore('quotation', () => {
    const cltName = ref('')
    const quoteDate = ref(dayjs().format('YYYY-MM-DD'))
    const customerRequirements = ref('')
    const validityPeriod = ref(30)
+   const cltNameValue = ref([])
+   const updateEdit = ref(false) //
+   const updateProduct = ref({})
+   const operationTypeProduct = ref('add')
    // 多产品列表
    const products = ref([
       createProduct(1)
@@ -20,7 +24,6 @@ export const useQuotationStore = defineStore('quotation', () => {
       const product = {
 
          id,
-
          // ---- 基础信息 ----
          productModel: ref(''),
          productName: ref(''),
@@ -118,7 +121,7 @@ export const useQuotationStore = defineStore('quotation', () => {
 
          suggestedQuote: computed(() => {
             const profitRate = product.product.value.profitRate || 0;
-            const pointsRate = product.pointsRate.value || 0;
+            const pointsRate = product.pointsRate.value;
             return product.totalCost.value + product.totalCost.value *
                (profitRate * pointsRate)
          }
@@ -190,14 +193,24 @@ export const useQuotationStore = defineStore('quotation', () => {
 
    // 工艺列表
    function setRoutingOptions(product, index, routingList) {
-
       if (!product) return;
-      const routingOptions = routingList?.filter(r =>
+      let routingOptions = routingList?.filter(r =>
          product?.routingId?.includes(r.value)
       );
+      if (!routingOptions || routingOptions.length === 0) {
+         routingOptions = product.routingSelect.map(r => ({
+            label: r.routingName,
+            value: r.routingId,
+         }));
+      }
+
       products.value[index].productRouting = routingOptions;
       products.value[index].routingId = null
-      products.value[index].routingId = routingOptions[0]?.value || null;
+      if (operationTypeProduct.value !== 'edit') {
+         products.value[index].routingId = routingOptions[0]?.value || null;
+      } else {
+         products.value[index].routingId = product.routingId?.[0] || null;
+      }
    }
 
    // 工艺下拉列表
@@ -421,8 +434,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].bom = apiList
    }
 
-   function setProduct(row, index) {
-      // debugger
+   function setProduct(row, index, productModelOptions) {
       if (!row) {
          products.value[index].product = null
          products.value[index].baseUom = ''
@@ -437,6 +449,9 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].baseDigit = row.baseDigit || 1
       products.value[index].useDigit = row.useDigit || 1
 
+      if (operationTypeProduct.value === 'edit') {
+         products.value[index].productModel = findPathInTree( productModelOptions,row.matCode)
+      }
    }
 
    function setCustomProcesses(apiList, index) {
@@ -498,6 +513,21 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value = [createProduct(1)]
    }
 
+   function setQuotationData(data) {
+      cltName.value = data.cltName || '';
+      customerRequirements.value = data.customerRequirements || '';
+      validityPeriod.value = data.validityPeriod || 30
+      cltNameValue.value = [data.cltName] || null;
+      updateProduct.value = data.product?.map(item => {
+         return {
+            ...item,
+         }
+      }) || []
+      updateEdit.value = true
+      //操作类型
+      operationTypeProduct.value = data?.operationTypeProduct || 'edit'
+   }
+
 
 
    return {
@@ -506,6 +536,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       removeProduct,
       cltName,
       quoteDate,
+      cltNameValue,
       customerRequirements,
       validityPeriod,
       quoteNo,
@@ -523,6 +554,10 @@ export const useQuotationStore = defineStore('quotation', () => {
       setProductRoutingOptions,
       bomUpdateProcessesDefaultValue,
       createProduct,
-      resetAll, bomUpdateRowUseDigit
+      resetAll,
+      bomUpdateRowUseDigit,
+      setQuotationData,
+      updateProduct,
+      updateEdit,
    }
 })

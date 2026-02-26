@@ -1,7 +1,7 @@
 /*
  * @Description:
  * @Date: 2026-01-09 16:24:39
- * @LastEditTime: 2026-01-09 16:27:03
+ * @LastEditTime: 2026-02-11 09:43:48
  * @FilePath: \quotation-system\src\api\quotation\summary.ts
  */
 import request from "@/utils/axios.ts";
@@ -19,6 +19,15 @@ export function getQuotationSummaryApi(data: any) {
 export function getQuotationListApi(data: any) {
   return request({
     url: "/quotation/form/index/list.do",
+    method: "get",
+    params:data,
+  });
+}
+
+/** 报价清单列表 */
+export function getQuotationDetailsApi(data: any) {
+  return request({
+    url: "/quotation/form/index/getDetails.do",
     method: "get",
     params:data,
   });

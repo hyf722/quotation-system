@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-09 16:59:27
+ * @LastEditTime: 2026-02-26 14:29:47
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -131,8 +131,6 @@
         </a-col>
       </a-row>
     </a-form>
-
-    <!-- <a-divider style="margin: 5px" /> -->
   </div>
 </template>
 
@@ -242,11 +240,12 @@ const getRead = async (product: any) => {
 };
 
 function setUpdate(data: any) {
+
   operationField.value = data.product?.operationField || [];
   operationData.value = data.product?.data || [];
+  store.setRoutingOptions(data.product, props.productIndex, routingList.value || data.product?.routingSelect);
+  store.setProduct(data.product, props.productIndex,productModelOptions.value);
   store.setMaterials(data.bom, props.productIndex);
-  store.setProduct(data.product, props.productIndex);
-  store.setRoutingOptions(data.product, props.productIndex, routingList.value);
 }
 
 watch(
@@ -259,14 +258,6 @@ watch(
   },
   { deep: true },
 );
-
-// watch(
-//   () => product.specialList,
-//   (newVal) => {
-//     product.special = newVal[0]?.value;
-//   },
-//   { deep: true },
-// );
 
 watch(
   () => product.routingId,
@@ -322,6 +313,7 @@ onMounted(async () => {
 
 defineExpose({
   validateRequiredFields: verificationRequiredFields,
+  setUpdate: setUpdate,
 });
 </script>
 <style scoped>
