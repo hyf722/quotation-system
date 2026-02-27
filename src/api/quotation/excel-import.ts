@@ -43,6 +43,10 @@ interface ExcelImportParams {
   formId: string | number;
   file: File;
 }
+/* excel导出参数 */
+interface ExcelDownloadParams {
+  formId: string | number;
+}
 
 /** 获取Excel导入设置列表 */
 export function getExcelSettingListApi(params: {
@@ -76,6 +80,20 @@ export function executeExcelSettingApi(params: ExcelImportParams): Promise<Excel
     data: formData,
     headers: {
       "Content-Type": "multipart/form-data",
+    },
+  });
+}
+
+/** 下载Excel模板 */
+export function downloadExcelSettingApi(params: ExcelDownloadParams): Promise<any>  {
+  return request({
+    url: "/excel.do",
+    method: "get",
+    responseType: "blob",
+    params: {
+      ...params,
+      sheet: 1,
+      e: "down"
     },
   });
 }
