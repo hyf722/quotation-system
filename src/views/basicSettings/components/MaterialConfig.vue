@@ -152,6 +152,10 @@
                 <a-button size="small"> <PlusOutlined /> 导入</a-button>
               </a-upload>
 
+              <a-button size="small" @click="handleDownloadTemplate">
+                <DownloadOutlined /> 下载模板
+              </a-button>
+
               <a-button class="" size="small" @click="openImportSetting">
                 <SettingOutlined /> 导入设置
               </a-button>
@@ -293,6 +297,7 @@ import {
   EyeOutlined,
   SearchOutlined,
   SettingOutlined,
+  DownloadOutlined,
 } from "@ant-design/icons-vue";
 import {
   getMatGroupTreeApi,
@@ -612,7 +617,8 @@ onMounted(() => {
 });
 
 import ExcelImportSettingModal from "@/components/ExcelImportSetting/index.vue";
-import { executeExcelSettingApi } from "@/api/quotation/index";
+import { executeExcelSettingApi,downloadExcelSettingApi } from "@/api/quotation/index";
+import  { downloadFile } from "@/utils/export";
 // ===== 导入 =====
 const handleImport = async (file) => {
   // 导入excel表格
@@ -634,6 +640,32 @@ const handleImport = async (file) => {
   } catch (err) {
     // message.error(msg);
     console.error("导入excel错误：", err);
+    return false;
+  }
+  return false;
+};
+
+// ===== 下载 =====
+const handleDownloadTemplate = async () => {
+  // 下载excel表格模板
+  try {
+    const res = await downloadExcelSettingApi({
+      formId: importFormId.value,
+    });
+    console.log("下载excel", res);
+    if (res instanceof Blob || res.size || res.type) {
+      downloadFile(res, "基础设置导入模板.xls","application/vnd.ms-excel");
+      message.success("下载成功");
+    } else {
+      const msg = res.msg || "下载失败";
+      if (res.code === 0) {
+        message.success(msg);
+      } else {
+        message.error(msg);
+      }
+    }
+  } catch (err) {
+    console.error("下载excel错误：", err);
     return false;
   }
   return false;
