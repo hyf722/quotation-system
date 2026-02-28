@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-26 14:29:47
+ * @LastEditTime: 2026-02-28 09:33:35
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -30,42 +30,6 @@
               :show-search="{ filter }"
               placeholder="请输入产品型号"
               @change="onSelectChange"
-            />
-          </a-form-item>
-        </a-col>
-        {{}}
-        <a-col :span="3">
-          <a-form-item
-            label="绑定工艺"
-            required
-            name="routingId"
-            :rules="[{ required: true, message: '请输入绑定工艺' }]"
-          >
-            <a-select
-              show-search
-              v-model:value="product.routingId"
-              placeholder="请输入绑定工艺"
-              :options="product.productRouting"
-              :field-names="{
-                label: 'routingName',
-                value: 'routingId',
-              }"
-            />
-          </a-form-item>
-        </a-col>
-
-        <a-col :span="3">
-          <a-form-item
-            label="规格"
-            required
-            name="special"
-            :rules="[{ required: true, message: '请输入规格' }]"
-          >
-            <a-select
-              show-search
-              v-model:value="product.special"
-              placeholder="请输入规格"
-              :options="product.specialList"
             />
           </a-form-item>
         </a-col>
@@ -129,6 +93,42 @@
             </div>
           </a-form-item>
         </a-col>
+        <a-col :span="3">
+          <a-form-item
+            label="工艺"
+            name="routingId"
+          >
+            <a-select
+              show-search
+              v-model:value="product.routingId"
+              placeholder="请输入绑定工艺"
+              :options="product.productRouting"
+              :field-names="{
+                label: 'routingName',
+                value: 'routingId',
+              }"
+            />
+          </a-form-item>
+        </a-col>
+        <a-col :span="3">
+          <a-form-item name="special">
+            <!-- <a-select
+              show-search
+              v-model:value="product.special"
+              placeholder="请输入规格"
+              :options="product.specialList"
+            />
+            <a-input v-model:value="product.special" placeholder="请输入规格" /> -->
+            <a-button
+              type="primary"
+              @click="
+                product.special = '';
+                product.specialList = [];
+              "
+              >引用默认尺寸</a-button
+            >
+          </a-form-item>
+        </a-col>
       </a-row>
     </a-form>
   </div>
@@ -187,7 +187,7 @@ const routingList = ref<any[]>([]);
 const productModelOptions = ref<any[]>([]);
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
-  const res: any = await getMatFiltrationListApi();
+  const res: any = await getMatFiltrationListApi({ actionType: 0 });
   productModelOptions.value = adaptToCascaderOptions(res.list);
   const row: any = await listRoutingApi();
   routingList.value = row.list?.map((item: any) => ({
@@ -238,13 +238,23 @@ const getRead = async (product: any) => {
     });
   }
 };
+import { findPathInTree } from "@/utils/treePathFinder";
 
 function setUpdate(data: any) {
-
   operationField.value = data.product?.operationField || [];
   operationData.value = data.product?.data || [];
-  store.setRoutingOptions(data.product, props.productIndex, routingList.value || data.product?.routingSelect);
-  store.setProduct(data.product, props.productIndex,productModelOptions.value);
+  if (store.operationTypeProduct === "edit") {
+    product.productModel = findPathInTree(
+      productModelOptions.value,
+      data.product?.matCode,
+    );
+  }
+  store.setRoutingOptions(
+    data.product,
+    props.productIndex,
+    routingList.value || data.product?.routingSelect,
+  );
+  store.setProduct(data.product, props.productIndex, productModelOptions.value);
   store.setMaterials(data.bom, props.productIndex);
 }
 

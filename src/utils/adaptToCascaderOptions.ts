@@ -1,3 +1,9 @@
+/*
+ * @Description: 
+ * @Date: 2026-02-02 21:38:58
+ * @LastEditTime: 2026-02-27 08:57:23
+ * @FilePath: \quotation-system\src\utils\adaptToCascaderOptions.ts
+ */
 
 export function adaptToCascaderOptions(data: any[] = []) {
   if (!Array.isArray(data)) return [];
@@ -28,6 +34,6 @@ export function adaptToCascaderOptions(data: any[] = []) {
 export const filter = (inputValue: any, path: any) => {
   return path.some(
     (option: any) =>
-      option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1
+      option.label.toLowerCase().indexOf(inputValue?.toLowerCase()) > -1
   );
 };

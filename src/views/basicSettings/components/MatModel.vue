@@ -463,7 +463,7 @@
               </template>
             </a-table-column>
 
-            <a-table-column title="数量" data-index="useDigit" width="80px">
+            <a-table-column title="用量" data-index="useDigit" width="80px">
               <template #default="{ record }">
                 <a-input-number
                   v-model:value="record.useDigit"
@@ -476,8 +476,21 @@
                 />
               </template>
             </a-table-column>
+            <a-table-column
+              title="固定用量"
+              data-index="itemMemo"
+            >
+              <template #default="{ record }">
+                <a-switch
+                  v-model:checked="record.itemMemo"
+                  v-model:value="record.itemMemo"
+                  placeholder="请输入备注"
+                  size="small"
+                />
+              </template>
+            </a-table-column>
 
-            <a-table-column title="废品率" data-index="scrapRate" width="120px">
+            <!-- <a-table-column title="废品率" data-index="scrapRate" width="120px">
               <template #default="{ record }">
                 <a-input-number
                   v-model:value="record.scrapRate"
@@ -490,7 +503,7 @@
                   size="small"
                 />
               </template>
-            </a-table-column>
+            </a-table-column> -->
 
             <a-table-column title="备注" data-index="itemMemo" width="100px">
               <template #default="{ record }">

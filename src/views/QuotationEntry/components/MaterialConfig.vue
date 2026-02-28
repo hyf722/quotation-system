@@ -34,7 +34,6 @@
             expand-trigger="hover"
             :show-search="{ filter }"
             placeholder="请输入材料"
-            disabled
           />
         </template>
         <template v-else-if="column.key === 'specification'">

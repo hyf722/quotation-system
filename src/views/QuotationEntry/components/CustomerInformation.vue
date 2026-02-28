@@ -108,7 +108,6 @@
         </a-col>
       </a-row>
     </a-form>
-    {{ store.operationTypeProduct }}
     <div
       class="text-right p-2 mt-4"
       v-if="store.operationTypeProduct !== 'edit'"
@@ -121,13 +120,21 @@
         生成报价单
       </a-button>
     </div>
-
     <div
       class="text-right p-2 mt-4"
       v-if="store.operationTypeProduct === 'edit'"
     >
+      <a-button
+        style="margin-right: 8px"
+        @click="exitEditing"
+        type="primary"
+        danger
+        ghost
+      >
+        退出编辑
+      </a-button>
       <a-button type="primary" @click="handleGenerateQuote">
-        编辑报价单
+        保存报价单
       </a-button>
     </div>
   </a-card>
@@ -513,8 +520,8 @@ async function handleGenerateQuote() {
     files: [],
   };
 
-  debugger
-  if(store.customerType){
+  debugger;
+  if (store.operationTypeProduct === "edit") {
     data.docCode = store.customerType;
   }
 
@@ -538,6 +545,17 @@ function handlePreviewQuote(doccode: string) {
   router.push({
     name: "QuotationSummary",
     query: { doccode },
+  });
+}
+
+function exitEditing() {
+  Modal.confirm({
+    title: "确定要退出编辑吗？",
+    content: "未保存的更改将会丢失",
+    onOk() {
+      store.operationTypeProduct = "add";
+      router.push({ name: "QuotationEntry" });
+    },
   });
 }
 

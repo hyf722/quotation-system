@@ -3,14 +3,13 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import dayjs from 'dayjs'
 import { calcByParameterField, formulaResultCost } from '@/utils/calcByParameterField.ts'
 import { computedBomProcessesRowPrice } from '@/utils/computedBomProcessesRowPrice.ts'
-import { findPathInTree } from '@/utils/treePathFinder';
 export const useQuotationStore = defineStore('quotation', () => {
    const cltName = ref('')
    const quoteDate = ref(dayjs().format('YYYY-MM-DD'))
    const customerRequirements = ref('')
    const validityPeriod = ref(30)
    const cltNameValue = ref([])
-   const updateEdit = ref(false) //
+   const updateEdit = ref(Math.random()) //
    const updateProduct = ref({})
    const operationTypeProduct = ref('add')
    // 多产品列表
@@ -361,7 +360,11 @@ export const useQuotationStore = defineStore('quotation', () => {
             }
             /* ---------- 行政费用 ---------- */
             const administrativeCost =
-               item.administrativeExpenses?.[routingKey] || [];
+               item.administrativeExpenses?.[routingKey]?.map(item => ({
+                  ...item,
+                  defaultValue: item.defaultValue || item.amount,
+
+               })) || [];
             return {
                ...item,
                id: Math.random().toString(36).substring(2),
@@ -425,7 +428,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].managementCost = apiList.map(item => {
          return {
             ...item,
-            [item.key]: item.defaultValue,
+            [item.key]: item.defaultValue || item.amount,
          }
       })
    }
@@ -449,9 +452,7 @@ export const useQuotationStore = defineStore('quotation', () => {
       products.value[index].baseDigit = row.baseDigit || 1
       products.value[index].useDigit = row.useDigit || 1
 
-      if (operationTypeProduct.value === 'edit') {
-         products.value[index].productModel = findPathInTree( productModelOptions,row.matCode)
-      }
+
    }
 
    function setCustomProcesses(apiList, index) {
@@ -523,7 +524,7 @@ export const useQuotationStore = defineStore('quotation', () => {
             ...item,
          }
       }) || []
-      updateEdit.value = true
+      updateEdit.value = Math.random()
       //操作类型
       operationTypeProduct.value = data?.operationTypeProduct || 'edit'
    }
@@ -559,5 +560,6 @@ export const useQuotationStore = defineStore('quotation', () => {
       setQuotationData,
       updateProduct,
       updateEdit,
+      operationTypeProduct
    }
 })

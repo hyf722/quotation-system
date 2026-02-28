@@ -1,6 +1,6 @@
 <template>
   <a-modal width="90%" :open="visible" @cancel="close">
-    <template #title>报价成本配置表</template>
+    <template #title>设置默认尺寸</template>
 
     <!-- 操作栏 -->
     <div class="mb-2 text-right">
