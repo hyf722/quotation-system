@@ -149,6 +149,31 @@
             </a-table-column>
 
             <a-table-column
+              title="附加成本"
+              data-index="additionalCosts"
+            >
+              <template #default="{ record }">
+                  <a
+                    v-if="record.dataType === '数字类型'"
+                    @click="openDropdownAdditionalCosts(record)"
+                    >查看附加成本</a
+                  >
+              </template>
+            </a-table-column>
+            <a-table-column
+              title="是否高亮"
+              data-index="isHighlightShow"
+              width="100"
+            >
+              <template #default="{ record }">
+                <a-switch
+                  v-model:checked="record.isHighlightShow"
+                  placeholder="是否高亮"
+                  size="small"
+                />
+              </template>
+            </a-table-column>
+            <a-table-column
               title="是否只读"
               data-index="isReadOnly"
               width="100"
@@ -288,7 +313,17 @@
       :type="'view'"
       :previewData="previewData"
       :parameterId="parameterId"
+      @updateData="handleConfirm"
+
     ></DropdownMaintenanceModel>
+
+    <DropdownAdditionalCosts
+      v-model:visible="dropdownAdditionalCostsVisible"
+      :type="'view'"
+      :previewData="additionalCostsPreviewData"
+      :parameterId="parameterId"
+      @updateData="handleAdditionalCostsConfirm"
+    ></DropdownAdditionalCosts>
   </div>
 </template>
 
@@ -307,6 +342,8 @@ import {
   getBaseSelectApi,
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
+
+import DropdownAdditionalCosts from "./DropdownAdditionalCostsModel.vue";
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
@@ -370,7 +407,7 @@ watch(
       // 编辑/查看：加载后端数据填充表单
       if (props.materialForm?.matGroup) {
         try {
-          const res = await getMatGroupInfoApi({
+          const res: any = await getMatGroupInfoApi({
             matGroup: props.materialForm.matGroup,
           });
           const list = res?.list || {};
@@ -410,7 +447,7 @@ watch(
       parameter.value = [];
       routingJson.value = [];
     }
-  }
+  },
 );
 
 /* ------------- API / helper functions ------------- */
@@ -429,7 +466,7 @@ async function getRoutingOptions() {
 
 async function getMatMatModeOption() {
   try {
-    const res = await parameterGroupListApi();
+    const res:any = await parameterGroupListApi();
     matMatModeOption.value = (res?.list || []).map((item: any) => ({
       label: item.parameterGroupName,
       value: item.parameterGroupId,
@@ -445,7 +482,7 @@ async function getMatMatModeOption() {
 
 async function getBaseSelect() {
   try {
-    const res = await getBaseSelectApi();
+    const res: any = await getBaseSelectApi();
     if (Array.isArray(res?.list) && res.list.length > 0) {
       matTypeOption.value = res.list.map((i: any) => ({
         label: i.label || i.value,
@@ -468,7 +505,7 @@ watch(
       return;
     }
     try {
-      const res = await getParameterGroupApi({
+      const res: any = await getParameterGroupApi({
         parameterGroupId: newVal,
         matGroup: matForm.value.matGroup,
       });
@@ -489,14 +526,14 @@ watch(
       parameter.value = [];
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 /** 已选 parameterId 集合（排除空） */
 const selectedParameterIds = computed(() =>
   parameter.value
     .map((p: any) => p.parameterId)
-    .filter((v) => v !== undefined && v !== null && v !== "")
+    .filter((v) => v !== undefined && v !== null && v !== ""),
 );
 
 /** 返回给定行的 options（禁用已被其他行占用的项） */
@@ -549,7 +586,7 @@ function onDefaultValueBlur(record: any) {
 
 /* ------------- 工艺项逻辑 ------------- */
 const selectedProcessIds = computed(() =>
-  routingJson.value.map((p: any) => p.id).filter(Boolean)
+  routingJson.value.map((p: any) => p.id).filter(Boolean),
 );
 
 const getProcessOptions = (currentId?: string) => {
@@ -643,6 +680,36 @@ function openDropdownMaintenance(record: any) {
   parameterId.value = record.parameterId;
   previewData.value = record.dropDown || [];
 }
+const handleConfirm = (data) => {
+  // const targetParam = parameter.value.find(
+  //   (p) => p.parameterId === parameterId.value,
+  // );
+  // if (targetParam) {
+  //   targetParam.dropDown = data;
+  // }
+  dropdownVisible.value = false;
+  // saveMatGroupApi({ ...matForm.value, parameter: parameter.value }).then(() => {
+  //   message.success("保存成功");
+  //   dropdownVisible.value = false;
+  // });
+};
+
+const dropdownAdditionalCostsVisible = ref(false);
+const additionalCostsPreviewData = ref([]);
+function openDropdownAdditionalCosts(record: any) {
+  dropdownAdditionalCostsVisible.value = true;
+  parameterId.value = record.parameterId;
+  additionalCostsPreviewData.value = record.additionalCosts || [];
+}
+const handleAdditionalCostsConfirm = (data) => {
+  const targetParam = parameter.value.filter(
+    (p) => p.parameterId === parameterId.value,
+  );
+  if (targetParam) {
+    targetParam[0].additionalCosts = data;
+  }
+  dropdownAdditionalCostsVisible.value = false;
+};
 </script>
 
 <style scoped>

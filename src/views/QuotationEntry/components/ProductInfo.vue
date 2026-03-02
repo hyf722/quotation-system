@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-28 09:33:35
+ * @LastEditTime: 2026-02-28 10:53:34
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -94,10 +94,7 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
-          <a-form-item
-            label="工艺"
-            name="routingId"
-          >
+          <a-form-item label="工艺" name="routingId">
             <a-select
               show-search
               v-model:value="product.routingId"
@@ -256,6 +253,7 @@ function setUpdate(data: any) {
   );
   store.setProduct(data.product, props.productIndex, productModelOptions.value);
   store.setMaterials(data.bom, props.productIndex);
+  store.setBomProcesses(props.productIndex);
 }
 
 watch(
@@ -274,7 +272,6 @@ watch(
   (newVal) => {
     store.setProcesses(operationField.value, props.productIndex, newVal);
     store.setSpecialOptions(props.productIndex);
-    store.setBomProcesses(props.productIndex, product.routingId);
     store.setManagementCostList(props.productIndex, newVal);
     store.setProductRoutingOptions(props.productIndex);
   },

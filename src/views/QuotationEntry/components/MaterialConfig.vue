@@ -35,6 +35,12 @@
             :show-search="{ filter }"
             placeholder="请输入材料"
           />
+          <a-button
+            type="primary"
+            size="small"
+            style="margin-left: 12px;"
+            >默认尺寸</a-button
+          >
         </template>
         <template v-else-if="column.key === 'specification'">
           <a-select
@@ -414,8 +420,8 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName" },
-  { title: "工艺", key: "routingId", width: 220 },
-  { title: "规格", key: "specification", width: 220 },
+  { title: "工艺", key: "routingId", },
+  // { title: "规格", key: "specification", width: 220 },
   { title: "数量", key: "useDigit", width: 120 },
   { title: "材料价格", key: "materialCost", width: 120 },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },

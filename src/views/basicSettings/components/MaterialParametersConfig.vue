@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-01-23 09:12:15
+ * @LastEditTime: 2026-02-28 17:43:13
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -216,6 +216,10 @@
                       <a-select-option value="下拉类型"
                         >下拉类型</a-select-option
                       >
+
+                      <!-- <a-select-option value="范围类型"
+                        >范围类型</a-select-option
+                      > -->
                     </a-select>
                   </template>
 
@@ -234,12 +238,35 @@
                         class="w-full"
                         style="width: 100%"
                       />
-                      <div v-else>
+                      <div v-else-if="record.dataType === '下拉类型'">
                         <a @click="openDropdownMaintenance(record)"
                           >维护下拉项</a
                         >
                       </div>
+                      <!-- <div v-if="record.dataType === '范围类型'">
+                        <a-input-number
+                          v-model:value="record.defaultValue"
+                          placeholder="默认值"
+                          size="small"
+                          class="w-full mr-2"
+                          style="width: 100%"
+                        />
+                        <br>
+                        <a 
+                        style="margin-left: 2px;"
+                        @click="openDropdownAdditionalCosts(record)"
+                          >维护成本范围</a
+                        >
+                      </div> -->
                     </a-form-item>
+                  </template>
+
+                  <template v-else-if="column.key === 'additionalCosts'">
+                    <a
+                      v-if="record.dataType === '数字类型'"
+                      @click="openDropdownAdditionalCosts(record)"
+                      >维护附加成本</a
+                    >
                   </template>
                   <template v-else-if="column.key === 'isReadOnly'">
                     <a-switch
@@ -248,6 +275,13 @@
                       size="small"
                     />
                   </template>
+
+                  <template v-if="column.key === 'isHighlightShow'">
+                    <a-switch
+                      v-model:checked="record.isHighlightShow"
+                      placeholder="是否高亮"
+                      size="small"
+                  /></template>
 
                   <template v-if="column.key === 'isShowOnSalesQuotationPage'">
                     <a-switch
@@ -321,6 +355,13 @@
       :parameterId="parameterId"
       @updateData="handleConfirm"
     ></DropdownMaintenanceModel>
+
+    <DropdownAdditionalCosts
+      v-model:visible="dropdownAdditionalCostsVisible"
+      :previewData="additionalCostsPreviewData"
+      :parameterId="parameterId"
+      @updateData="handleAdditionalCostsConfirm"
+    ></DropdownAdditionalCosts>
   </div>
 </template>
 
@@ -343,7 +384,7 @@ import {
 } from "@/api/quotation/index";
 
 import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
-import { fixSort } from "@/utils/fixSort";
+import DropdownAdditionalCosts from "./DropdownAdditionalCostsModel.vue";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -358,9 +399,11 @@ interface ParameterItem {
   defaultValue?: any;
   isReadOnly: boolean;
   isShowOnSalesQuotationPage?: boolean;
+  isHighlightShow?: boolean;
   isShowOnCostParameterPage?: boolean;
   fieldId?: string;
   dropDown?: any[];
+  additionalCosts?: any[];
   sortBy?: number;
 }
 
@@ -398,25 +441,27 @@ const filteredRoutings = computed(() =>
 const scrollHeight = computed(() => innerHeight.value - 320);
 
 const paramColumns = [
-  { title: "排序", key: "sortBy", width: "40px", align: "center" },
-  { title: "参数名称", key: "parameterId", width: "15%" },
-  // { title: "数据库字段名", key: "fieldId", width: "15%" },
+  { title: "排序", key: "sortBy", width: "60px", align: "center" },
+  { title: "参数名称", key: "parameterId", width: "10%" },
+  // { title: "数据库字段名", key: "fieldId", width: "10%" },
   { title: "输入类型", key: "dataType", width: "10%" },
-  { title: "默认值", key: "defaultValue", width: "15%" },
+  { title: "默认值", key: "defaultValue", width: "10%" },
+  { title: "附加成本", key: "additionalCosts", width: "10%" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
+  { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
   {
     title: "报价页面显示",
     key: "isShowOnSalesQuotationPage",
-    width: "15%",
+    width: "10%",
     align: "center",
   },
   {
     title: "成本页面显示",
     key: "isShowOnCostParameterPage",
-    width: "15%",
+    width: "10%",
     align: "center",
   },
-  { title: "操作", key: "action", width: "10%", align: "center" },
+  { title: "操作", key: "action", width: "60px", align: "center" },
 ];
 
 /* -------------------- 生命周期 -------------------- */
@@ -429,7 +474,7 @@ onUnmounted(() => window.removeEventListener("resize", updateHeight));
 // 获取列表
 const fetchOperations = async (selectId?: string) => {
   try {
-    const res = await parameterGroupListApi({});
+    const res: any = await parameterGroupListApi({});
     routings.value = (res?.list || []).map((r: any) => ({
       ...r,
       key: String(
@@ -476,6 +521,7 @@ const addParam = () => {
     defaultValue: 1,
     isShowOnSalesQuotationPage: false,
     isShowOnCostParameterPage: false,
+    isHighlightShow: false,
     fieldId: getFieldOptions(0).find((f) => !f.disabled)?.value,
     sortBy: sortBy,
   });
@@ -524,7 +570,7 @@ watch(activeRoutingId, async (newVal) => {
     clearFormula();
     // 如果是已有数据且未加载过详情，请求详情接口
     if (found.parameterGroupId) {
-      const res = await getParameterGroupApi({
+      const res: any = await getParameterGroupApi({
         parameterGroupId: found.parameterGroupId,
       });
       if (res?.list) {
@@ -536,6 +582,7 @@ watch(activeRoutingId, async (newVal) => {
               item.isShowOnCostParameterPage === 1 ? true : false,
             isShowOnSalesQuotationPage:
               item.isShowOnSalesQuotationPage === 1 ? true : false,
+            isHighlightShow: item.isHighlightShow === 1 ? true : false,
           };
         });
         activeRouting.value = {
@@ -759,8 +806,10 @@ const saveRouting = async () => {
       isReadOnly: param.isReadOnly ? 1 : 0,
       options: param.options,
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
+      isHighlightShow: param.isHighlightShow ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
       dropDown: param.dropDown,
+      additionalCosts: param.additionalCosts,
       sortBy: param.sortBy || 10,
     }));
     delete payload?.key;
@@ -833,6 +882,24 @@ const deleteRouting = () => {
       }
     },
   });
+};
+
+const dropdownAdditionalCostsVisible = ref(false);
+const additionalCostsPreviewData = ref([]);
+function openDropdownAdditionalCosts(record: any) {
+  dropdownAdditionalCostsVisible.value = true;
+  parameterId.value = record.parameterId;
+  additionalCostsPreviewData.value = record.additionalCosts || [];
+}
+const handleAdditionalCostsConfirm = (data) => {
+  const targetParam = activeRouting.value.parameter.filter(
+    (p) => p.parameterId === parameterId.value,
+  );
+  if (targetParam) {
+    targetParam[0].additionalCosts = data;
+  }
+  dropdownAdditionalCostsVisible.value = false;
+  saveRouting();
 };
 </script>
 

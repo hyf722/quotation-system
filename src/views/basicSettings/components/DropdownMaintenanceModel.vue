@@ -123,6 +123,7 @@ const openDropdownMaintenance = (record: any) => {
 };
 const handleConfirm = () => {
   emit("updateData", previewData.value);
+  emit("update:visible", false);
 };
 const handleCancel = () => {
   emit("update:visible", false);

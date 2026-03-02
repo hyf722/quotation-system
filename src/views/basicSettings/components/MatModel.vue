@@ -68,7 +68,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="4">
+            <!-- <a-col :span="4">
               <a-form-item
                 label="利润率"
                 name="profitRate"
@@ -86,7 +86,7 @@
                   :disabled="isViewMode"
                 />
               </a-form-item>
-            </a-col>
+            </a-col> -->
 
             <a-col :span="4">
               <a-form-item label="物料性质" name="matType">
@@ -132,7 +132,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="8">
+            <a-col :span="12">
               <a-form-item label="适用产品" name="matCodeFilter">
                 <a-cascader
                   multiple
@@ -147,8 +147,27 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="8">
+              <a-form-item label="物料图片" name="matCodeFilter">
+                <AttachmentUploader
+                  v-model="matForm.files"
+                  :fileList="matForm.fileJson"
+                  :docCode="matForm.docCode"
+                  :matCode="matForm.matCode"
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </section>
+
+        <!-- 附件上传 -->
+        <!-- <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+          <div class="flex justify-between items-center mb-4">
+            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+              物料图片
+            </h4>
+          </div>
+        </section> -->
 
         <!-- 参数项配置 -->
         <section
@@ -227,7 +246,28 @@
                 </a-form-item>
               </template>
             </a-table-column>
-
+            <a-table-column title="附加成本" data-index="additionalCosts">
+              <template #default="{ record }">
+                <a
+                  v-if="record.dataType === '数字类型'"
+                  @click="openDropdownAdditionalCosts(record)"
+                  >查看附加成本</a
+                >
+              </template>
+            </a-table-column>
+            <a-table-column
+              title="是否高亮"
+              data-index="isHighlightShow"
+              width="100"
+            >
+              <template #default="{ record }">
+                <a-switch
+                  v-model:checked="record.isHighlightShow"
+                  placeholder="是否高亮"
+                  size="small"
+                />
+              </template>
+            </a-table-column>
             <a-table-column title="是否只读" data-index="isReadOnly">
               <template #default="{ record }">
                 <a-switch
@@ -237,7 +277,6 @@
                 />
               </template>
             </a-table-column>
-
             <a-table-column
               title="报价页面显示"
               data-index="isShowOnSalesQuotationPage"
@@ -429,7 +468,7 @@
               </template>
             </a-table-column>
 
-            <a-table-column title="物料单位" data-index="uom">
+            <a-table-column title="物料单位" data-index="uom" width="100px">
               <template #default="{ record }">
                 <a-select
                   v-model:value="record.uom"
@@ -438,7 +477,6 @@
                   show-search
                   disabled
                   size="small"
-                  style="width: 100px"
                   :fieldNames="{ label: 'name', value: 'name' }"
                 />
               </template>
@@ -476,17 +514,9 @@
                 />
               </template>
             </a-table-column>
-            <a-table-column
-              title="固定用量"
-              data-index="itemMemo"
-            >
+            <a-table-column title="固定用量" data-index="isFixed" width="150px">
               <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.itemMemo"
-                  v-model:value="record.itemMemo"
-                  placeholder="请输入备注"
-                  size="small"
-                />
+                <a-switch v-model:checked="record.isFixed" size="small" />
               </template>
             </a-table-column>
 
@@ -505,7 +535,7 @@
               </template>
             </a-table-column> -->
 
-            <a-table-column title="备注" data-index="itemMemo" width="100px">
+            <a-table-column title="备注" data-index="itemMemo" width="150px">
               <template #default="{ record }">
                 <a-input
                   v-model:value="record.itemMemo"
@@ -528,21 +558,6 @@
               </template>
             </a-table-column>
           </a-table>
-        </section>
-
-        <!-- 附件上传 -->
-        <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
-          <div class="flex justify-between items-center mb-4">
-            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-              附件上传
-            </h4>
-          </div>
-          <AttachmentUploader
-            v-model="matForm.files"
-            :fileList="matForm.fileJson"
-            :docCode="matForm.docCode"
-            :matCode="matForm.matCode"
-          />
         </section>
       </a-form>
 
@@ -570,10 +585,19 @@
 
     <DropdownMaintenanceModel
       v-model:visible="dropdownVisible"
-      :type="'view'"
+      type="view"
       :previewData="previewData"
       :parameterId="parameterId"
+      :updateData="handleConfirm"
     />
+
+    <DropdownAdditionalCosts
+      v-model:visible="dropdownAdditionalCostsVisible"
+      type="view"
+      :previewData="additionalCostsPreviewData"
+      :parameterId="parameterId"
+      :updateData="handleAdditionalCostsConfirm"
+    ></DropdownAdditionalCosts>
   </div>
 </template>
 
@@ -598,6 +622,7 @@ import {
   getMatGroupInfoApi,
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
+import DropdownAdditionalCosts from "./DropdownAdditionalCostsModel.vue";
 import AttachmentUploader from "@/components/upload/index.vue";
 import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
@@ -612,8 +637,10 @@ interface ParameterItem {
   isReadOnly: boolean;
   isShowOnSalesQuotationPage: boolean;
   isShowOnCostParameterPage: boolean;
+  isHighlightShow: boolean;
   fieldId?: number;
   dropDown?: any[];
+  additionalCosts?: any[];
 }
 
 interface MatBomItem {
@@ -625,6 +652,8 @@ interface MatBomItem {
   scrapRate: number;
   itemMemo: string;
   matName?: string;
+  isFixed?: boolean;
+  sortBy?: number;
 }
 
 interface RoutingItem {
@@ -887,6 +916,8 @@ async function handleAddNewMat(isNext: boolean) {
       itemMemo: item.itemMemo,
       saleUom: item.saleUom,
       matName: item.matName,
+      isFixed: item.isFixed,
+      sortBy: item.sortBy,
     }));
     const payload = {
       ...matForm.value,
@@ -920,6 +951,7 @@ function formatParameterForSave(item: ParameterItem) {
     isReadOnly: item.isReadOnly ? 1 : 0,
     isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
     isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
+    isHighlightShow: item.isHighlightShow ? 1 : 0,
     fieldId: item.fieldId,
   };
 }
@@ -938,6 +970,7 @@ async function loadParameterGroup(parameterGroupId: number) {
       isShowOnSalesQuotationPage: Boolean(item.isShowOnSalesQuotationPage),
       isShowOnCostParameterPage: Boolean(item.isShowOnCostParameterPage),
       fieldId: item.fieldId,
+      isHighlightShow: Boolean(item.isHighlightShow),
     })) || [];
 }
 
@@ -986,6 +1019,8 @@ function addBomItem() {
     useDigit: 1,
     scrapRate: 0,
     itemMemo: "",
+    isFixed: false,
+    sortBy: matForm.value.matBom.length + 10 || 10,
   });
 }
 
@@ -1007,13 +1042,6 @@ function getFilteredOptions(currentValue: any) {
     ...opt,
     disabled: selectedIds.includes(opt.value) && opt.value !== currentValue,
   }));
-}
-
-// 打开下拉维护弹窗
-function openDropdownMaintenance(record: ParameterItem) {
-  dropdownVisible.value = true;
-  parameterId.value = record.parameterId;
-  previewData.value = record.dropDown || [];
 }
 
 // 销售单位变更
@@ -1053,6 +1081,7 @@ function handleCascaderChange(
     row.useDigit = row.useDigit ?? 1;
     row.scrapRate = row.scrapRate ?? 0;
     row.itemMemo = row.itemMemo ?? "";
+    row.isFixed = row.isFixed ?? false;
   } else {
     row.matCode = leafValue;
   }
@@ -1073,6 +1102,7 @@ function handleChange(val: string, index: number) {
     useDigit: 1,
     scrapRate: 0,
     itemMemo: "",
+    isFixed: false,
   };
 }
 
@@ -1129,4 +1159,39 @@ function findCascaderPath(
   }
   return null;
 }
+
+// 打开下拉维护弹窗
+function openDropdownMaintenance(record: ParameterItem) {
+  dropdownVisible.value = true;
+  parameterId.value = record.parameterId;
+  previewData.value = record.dropDown || [];
+}
+function handleConfirm(data) {
+  console.log('-------------------------33333');
+  
+  // const targetParam = matForm.value.parameter.filter(
+  //   (p) => p.parameterId === parameterId.value,
+  // );
+  // if (targetParam) {
+  //   targetParam[0].dropDown = data;
+  // }
+  dropdownVisible.value = false;
+}
+
+const dropdownAdditionalCostsVisible = ref(false);
+const additionalCostsPreviewData = ref([]);
+function openDropdownAdditionalCosts(record: any) {
+  dropdownAdditionalCostsVisible.value = true;
+  parameterId.value = record.parameterId;
+  additionalCostsPreviewData.value = record.additionalCosts || [];
+}
+const handleAdditionalCostsConfirm = (data) => {
+  const targetParam = matForm.value.parameter.filter(
+    (p) => p.parameterId === parameterId.value,
+  );
+  if (targetParam) {
+    targetParam[0].additionalCosts = data;
+  }
+  dropdownAdditionalCostsVisible.value = false;
+};
 </script>
