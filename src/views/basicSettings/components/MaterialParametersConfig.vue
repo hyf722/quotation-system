@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-02-28 17:43:13
+ * @LastEditTime: 2026-03-03 08:51:47
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -208,6 +208,9 @@
                       size="small"
                       class="w-full"
                       show-search
+                      @change="
+                        (value) => handleDataTypeChange(value, record, index)
+                      "
                     >
                       <a-select-option value="数字类型"
                         >数字类型</a-select-option
@@ -312,32 +315,19 @@
               </a-table>
 
               <!-- 公式配置 -->
-              <section
-                class="mt-6 bg-blue-50 p-6 rounded-lg border border-blue-100"
-              >
-                <h4 class="font-bold mb-4">计算公式配置</h4>
-                <a-input
-                  :value="activeRouting.formulaShow"
-                  :placeholder="'请输入计算公式，如：参数A + 参数B * 2'"
+              <section class="mt-6">
+                <FormulaEditor
+                  ref="editorRef"
+                  v-model="displayFormula"
+                  v-model:real-value="realFormula"
+                  title="价格计算公式"
+                  placeholder="请配置价格计算公式"
+                  :parameters="displayParamOptions"
+                  :show-help="true"
+                  :show-debug="true"
+                  @validate="handleValidate"
+                  @change="handleChange"
                 />
-                <div class="mt-2 flex gap-2" style="flex-wrap: wrap">
-                  <a-tag
-                    v-for="v in computationalFormulaList"
-                    :key="v.value"
-                    color="blue"
-                    class="cursor-pointer"
-                    @click="getComputeComputationalFormulaValue(v)"
-                    >{{ v.label }}</a-tag
-                  >
-                  <div class="flex gap-2">
-                    <a-button size="small" @click="removeLastFormulaToken"
-                      >回退</a-button
-                    >
-                    <a-button size="small" danger @click="clearFormula"
-                      >清空</a-button
-                    >
-                  </div>
-                </div>
               </section>
             </a-form>
           </div>
@@ -594,111 +584,69 @@ watch(activeRoutingId, async (newVal) => {
     }
   }
 });
-
-// 真正用于计算（后端 / 公式引擎）
-const computationalFormulaExpression = ref("");
-
-// 仅用于页面展示
-const computationalFormulaDisplay = ref("");
-
-const displayParamOptions = computed<
-  Array<{ label: string; value: string; fieldId: string }>
->(() => {
+import { useNormalizeParameterDefault } from "@/hooks/useNormalizeParameterDefault.ts";
+const { normalizedParameters } = useNormalizeParameterDefault(
+  computed(() => activeRouting.value.parameter),
+);
+const displayParamOptions = computed(() => {
   if (!activeRouting.value?.parameter?.length) return [];
 
   const optionMap = new Map(
     matParameterOptionsList.value.map((o: any) => [
       o.value,
-      { label: o.label, value: o.value, fieldId: o.fieldId },
+      {
+        label: o.label,
+        value: o.value,
+        fieldId: o.fieldId,
+      },
     ]),
   );
-
-  return activeRouting.value.parameter
-    .map((p: any) => optionMap.get(p.parameterId))
+  return normalizedParameters.value
+    .map((item: any) => {
+      const option = optionMap.get(item.parameterId);
+      if (!option || typeof option !== "object") return null;
+      return {
+        ...option,
+        bindValue: item.defaultValue,
+      };
+    })
     .filter(Boolean) as Array<{
     label: string;
     value: string;
     fieldId: string;
+    bindValue: any;
   }>;
 });
 
-const computationalFormulaList = computed(() => {
-  const option = displayParamOptions.value;
-  const symbols = [
-    ...option,
-    {
-      label: "(",
-      value: "(",
-    },
-    {
-      label: ")",
-      value: ")",
-    },
-    {
-      label: "+",
-      value: "+",
-    },
-    {
-      label: "-",
-      value: "-",
-    },
-    {
-      label: "*",
-      value: "*",
-    },
-    {
-      label: "/",
-      value: "/",
-    },
-    { label: "2", value: "2" },
-    { label: "3.14", value: "3.14" },
-    { label: "/10", value: "/10" },
-
-    { label: "/100", value: "/100" },
-    {
-      label: "/1000",
-      value: "/1000",
-    },
-    {
-      label: "/1000000",
-      value: "/1000000",
-    },
-  ];
-  //根据value去重
-  const uniqueSymbols = Array.from(
-    new Map(symbols.map((item) => [item.value, item])).values(),
-  );
-  return uniqueSymbols;
-});
-
-watch(computationalFormulaDisplay, (val) => {
-  activeRouting.value.formulaShow = val;
-  activeRouting.value.formulaReality = computationalFormulaExpression.value;
-});
-
-function getComputeComputationalFormulaValue(v: any) {
-  computationalFormulaExpression.value += v.fieldId || v.value;
-  computationalFormulaDisplay.value += v.label;
-}
-
-function removeLastFormulaToken() {
-  if (computationalFormulaExpression.value.length === 0) {
-    clearFormula();
-  }
-  computationalFormulaExpression.value =
-    computationalFormulaExpression.value.slice(0, -1);
-
-  computationalFormulaDisplay.value = computationalFormulaDisplay.value.slice(
-    0,
-    -1,
-  );
-}
-
 function clearFormula() {
-  computationalFormulaExpression.value = "";
-  computationalFormulaDisplay.value = "";
   activeRouting.value.formulaReality = "";
   activeRouting.value.formulaShow = "";
+}
+
+import FormulaEditor from "./FormulaEditor.vue";
+// 公式值
+const displayFormula = computed(() => activeRouting.value.formulaShow);
+const realFormula = computed(() => activeRouting.value.formulaReality);
+
+// 验证回调
+function handleValidate(isValid: boolean, error?: string) {
+  console.log("验证结果:", isValid, error);
+}
+
+// 变化回调
+function handleChange(display: string, real: string) {
+  console.log("公式变化:", { display, real });
+  activeRouting.value.formulaShow = display;
+  activeRouting.value.formulaReality = real;
+}
+
+// 编辑器实例
+const editorRef = ref();
+
+// 获取公式
+function getFormula() {
+  console.log("显示公式:", editorRef.value?.getDisplayFormula());
+  console.log("实际公式:", editorRef.value?.getRealFormula());
 }
 
 const selectedParameterIds = computed(() => {
@@ -706,7 +654,7 @@ const selectedParameterIds = computed(() => {
     return [];
   return activeRouting.value.parameter
     .map((r) => r.parameterId)
-    .filter((id) => id !== undefined && id !== null && id !== "");
+    .filter((id) => id !== undefined && id !== null);
 });
 
 // 2) 为某一行动态返回带 disabled 属性的 options
@@ -808,8 +756,9 @@ const saveRouting = async () => {
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
       isHighlightShow: param.isHighlightShow ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
-      dropDown: param.dropDown,
-      additionalCosts: param.additionalCosts,
+      dropDown: param.dataType === "数字类型" ? param.dropDown : [],
+      additionalCosts:
+        param.dataType === "数字类型" ? param.additionalCosts : [],
       sortBy: param.sortBy || 10,
     }));
     delete payload?.key;
@@ -900,6 +849,13 @@ const handleAdditionalCostsConfirm = (data) => {
   }
   dropdownAdditionalCostsVisible.value = false;
   saveRouting();
+};
+
+const handleDataTypeChange = (value: string, record: any, index: number) => {
+  if (value === "数字类型") {
+    record.dropDown = [];
+    record.additionalCosts = [];
+  }
 };
 </script>
 
