@@ -33,19 +33,19 @@ export function useNormalizeParameterDefault(
       }
 
       /* ---------- 2️⃣ additionalCosts ---------- */
-      else if (item.additionalCosts?.length) {
-        const numericValue = Number(item.defaultValue);
+      // else if (item.additionalCosts?.length) {
+      //   const numericValue = Number(item.defaultValue);
 
-        const matched = item.additionalCosts.find(
-          (cost) =>
-            numericValue >= cost.startValue &&
-            numericValue <= cost.endValue
-        );
+      //   const matched = item.additionalCosts.find(
+      //     (cost) =>
+      //       numericValue >= cost.startValue &&
+      //       numericValue <= cost.endValue
+      //   );
 
-        if (matched) {
-          newDefaultValue = matched.price;
-        }
-      }
+      //   if (matched) {
+      //     newDefaultValue = matched.price;
+      //   }
+      // }
 
       return {
         ...item,

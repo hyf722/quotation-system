@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-03-03 08:51:47
+ * @LastEditTime: 2026-03-03 14:07:15
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -590,7 +590,6 @@ const { normalizedParameters } = useNormalizeParameterDefault(
 );
 const displayParamOptions = computed(() => {
   if (!activeRouting.value?.parameter?.length) return [];
-
   const optionMap = new Map(
     matParameterOptionsList.value.map((o: any) => [
       o.value,
@@ -608,6 +607,7 @@ const displayParamOptions = computed(() => {
       return {
         ...option,
         bindValue: item.defaultValue,
+        additionalCosts: item.additionalCosts || [],
       };
     })
     .filter(Boolean) as Array<{
@@ -615,6 +615,7 @@ const displayParamOptions = computed(() => {
     value: string;
     fieldId: string;
     bindValue: any;
+    additionalCosts?: any[];
   }>;
 });
 
@@ -750,7 +751,7 @@ const saveRouting = async () => {
       parameterId: param.parameterId,
       dataType: param.dataType,
       description: param.description,
-      defaultValue: param.defaultValue,
+      defaultValue: Number(param.defaultValue),
       isReadOnly: param.isReadOnly ? 1 : 0,
       options: param.options,
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,

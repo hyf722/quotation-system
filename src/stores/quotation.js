@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, reactive, computed, nextTick } from 'vue'
 import dayjs from 'dayjs'
-import { calcByParameterField, formulaResultCost } from '@/utils/calcByParameterField.ts'
-import { computedBomProcessesRowPrice } from '@/utils/computedBomProcessesRowPrice.ts'
+import { calcByParameterField, formulaResultCost, computedBomProcessesRowPrice } from '@/utils/formula/index.ts'
+
 export const useQuotationStore = defineStore('quotation', () => {
    const cltName = ref('')
    const quoteDate = ref(dayjs().format('YYYY-MM-DD'))
@@ -284,12 +284,9 @@ export const useQuotationStore = defineStore('quotation', () => {
          bomItem.parameterField.forEach(param => {
             const key = param.value;
             if (!key) return;
-            param[key] = row[key];
+            param[key] = row[key] || param.defaultValue || 0;
             if (param.dataType === '下拉类型') {
                param.dropDown.forEach(item => {
-                  // if (item.price == row[key]) {
-                  //    param.dropDownId = item.dropDownId
-                  // }
                   if (item.dropDownId == param.dropDownId) {
                      param[key] = item.price
                   }

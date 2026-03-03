@@ -35,10 +35,7 @@
             :show-search="{ filter }"
             placeholder="请输入材料"
           />
-          <a-button
-            type="primary"
-            size="small"
-            style="margin-left: 12px;"
+          <a-button type="primary" size="small" style="margin-left: 12px"
             >默认尺寸</a-button
           >
         </template>
@@ -132,7 +129,10 @@
                 :key="item.value"
                 style="width: 240px"
               >
-                <div style="display: flex; align-items: center">
+                <div
+                  style="display: flex; align-items: center"
+                  v-if="item.isShowOnSalesQuotationPage"
+                >
                   <a-input-group compact>
                     <!-- 输入框部分 -->
                     <a-input
@@ -140,10 +140,8 @@
                       style="width: 100px"
                       disabled
                     />
-
                     <template v-if="item.dataType === '数字类型'">
                       <a-input
-                        v-if="item.isShowOnSalesQuotationPage"
                         v-model:value="item[item.value]"
                         :placeholder="item.label"
                         :disabled="item.isReadOnly === 1 ? true : false"
@@ -189,6 +187,7 @@
                   :aria-pressed="op.checked === 1"
                   tabindex="0"
                   style="display: flex"
+                  v-if="op.isShowOnSalesQuotationPage"
                 >
                   <!-- @click.stop="handleCardClick(record, op)" -->
                   <div
@@ -362,7 +361,7 @@ watch(
   { immediate: true, deep: true },
 );
 
-import { computedBomProcessesRowPrice } from "@/utils/computedBomProcessesRowPrice.ts";
+import { computedBomProcessesRowPrice } from "@/utils/formula/index.ts";
 watch(
   () =>
     product.value.bom.map((item) => ({
@@ -382,7 +381,6 @@ watch(
     product.value.bom.forEach(async (item, bomIndex) => {
       const operationField = item.operationField[item.routingId[0]] || [];
       const parameterField = item.parameterField || [];
-      // debugger
       const processes = await Promise.all(
         operationField.map(async (proc) => {
           const row = await computedBomProcessesRowPrice(proc, parameterField);
@@ -420,7 +418,7 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName" },
-  { title: "工艺", key: "routingId", },
+  { title: "工艺", key: "routingId" },
   // { title: "规格", key: "specification", width: 220 },
   { title: "数量", key: "useDigit", width: 120 },
   { title: "材料价格", key: "materialCost", width: 120 },
@@ -565,6 +563,7 @@ function handleCardClick(record: any, op: any) {
     op.checked = op.checked === 1 ? 0 : 1;
     // 如果需要在切换后立即触发费用计算
     calculateCost(record);
+    
   }
 }
 
