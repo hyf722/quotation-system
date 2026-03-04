@@ -148,16 +148,16 @@
               </template>
             </a-table-column>
 
-            <a-table-column
-              title="附加成本"
-              data-index="additionalCosts"
-            >
+            <a-table-column title="附加成本" data-index="additionalCosts">
               <template #default="{ record }">
-                  <a
-                    v-if="record.dataType === '数字类型'"
-                    @click="openDropdownAdditionalCosts(record)"
-                    >查看附加成本</a
-                  >
+                <div
+                  v-if="record.dataType === '数字类型'"
+                  @click="openDropdownAdditionalCosts(record)"
+                >
+                  <a v-if="record.additionalLabel">{{
+                    record.additionalLabel
+                  }}</a>
+                </div>
               </template>
             </a-table-column>
             <a-table-column
@@ -314,7 +314,6 @@
       :previewData="previewData"
       :parameterId="parameterId"
       @updateData="handleConfirm"
-
     ></DropdownMaintenanceModel>
 
     <DropdownAdditionalCosts
@@ -322,6 +321,9 @@
       :type="'view'"
       :previewData="additionalCostsPreviewData"
       :parameterId="parameterId"
+      :displayParam="matMatModeOption"
+      :showView="false"
+      :record="additionalCostsRecord"
       @updateData="handleAdditionalCostsConfirm"
     ></DropdownAdditionalCosts>
   </div>
@@ -466,7 +468,7 @@ async function getRoutingOptions() {
 
 async function getMatMatModeOption() {
   try {
-    const res:any = await parameterGroupListApi();
+    const res: any = await parameterGroupListApi();
     matMatModeOption.value = (res?.list || []).map((item: any) => ({
       label: item.parameterGroupName,
       value: item.parameterGroupId,
@@ -696,10 +698,12 @@ const handleConfirm = (data) => {
 
 const dropdownAdditionalCostsVisible = ref(false);
 const additionalCostsPreviewData = ref([]);
+const additionalCostsRecord = ref();
 function openDropdownAdditionalCosts(record: any) {
   dropdownAdditionalCostsVisible.value = true;
   parameterId.value = record.parameterId;
   additionalCostsPreviewData.value = record.additionalCosts || [];
+  additionalCostsRecord.value = record;
 }
 const handleAdditionalCostsConfirm = (data) => {
   const targetParam = parameter.value.filter(

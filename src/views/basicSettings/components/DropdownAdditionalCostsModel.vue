@@ -9,6 +9,16 @@
     okText="确定"
     destroyOnClose
   >
+    <div class="items-center mb-2">
+      <h4
+        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+      >
+        配置名称
+      </h4>
+
+      <a-input v-model:value="additionalLabel" style="width: 200px" />
+    </div>
+
     <div class="flex justify-between items-center mb-2">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -34,6 +44,7 @@
       bordered
       row-key="rowId"
       ref="tableRef"
+      :scroll="{ y: 250 }"
     >
       <a-table-column
         title="排序"
@@ -131,13 +142,38 @@
       </a-table-column>
     </a-table>
 
+    <section class="mt-6">
+      使用公式输出价格
+      <a-switch v-model:checked="pisAdditionalCostByFormula" />
+    </section>
+    <section class="mt-6" v-if="pisAdditionalCostByFormula">
+      <a-alert
+        message="存在公式的时候，输出价格=公式计算结果 × 范围成本价格。"
+        type="warning"
+        show-icon
+        style="margin-bottom: 8px"
+      />
+      <FormulaEditor
+        ref="editorRef"
+        v-model="displayFormula"
+        v-model:real-value="realFormula"
+        title="价格计算公式"
+        placeholder="请配置价格计算公式"
+        :parameters="displayParamOptions"
+        :show-help="false"
+        :show-debug="false"
+        :showView="showView"
+        @validate="handleValidate"
+        @change="handleChange"
+      />
+    </section>
     <!-- 提示信息 -->
     <a-alert
       v-if="props.type !== 'view'"
       message="取值范围不能重复，开始值必须小于结束值"
       type="info"
       show-icon
-      class="mt-4"
+      style="margin-top: 8px"
     />
   </a-modal>
 </template>
@@ -150,6 +186,7 @@ import {
   HolderOutlined,
 } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
+import FormulaEditor from "./FormulaEditor.vue";
 
 // ==================== Types ====================
 interface DropdownItem {
@@ -170,6 +207,9 @@ const props = defineProps<{
   previewData: any;
   visible: boolean;
   parameterId: number;
+  displayParam: any[];
+  record?: any;
+  showView?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -186,6 +226,10 @@ const title = computed(() => {
   }
 });
 
+const showView = ref(true);
+
+const pisAdditionalCostByFormula = ref(false);
+
 const visible = computed(() => props.visible);
 
 // ==================== Refs ====================
@@ -201,6 +245,11 @@ const { tableData, submitData } = useAntdTableDragSort({
   sortField: "sortBy",
 });
 
+const displayParamOptions = computed(() => props.displayParam || []);
+
+const displayFormula = ref("");
+const realFormula = ref("");
+const additionalLabel = ref("");
 // ==================== Watchers ====================
 watch(
   () => props.visible,
@@ -221,7 +270,14 @@ watch(
           parameterId: props.parameterId,
         }),
       );
+      displayFormula.value = props.record?.additionalFormulaShow || "";
+      realFormula.value = props.record?.additionalFormulaReality || "";
+      additionalLabel.value = props.record?.additionalLabel || "";
+      pisAdditionalCostByFormula.value = props.record?.additionalFormulaShow
+        ? true
+        : false;
 
+      showView.value = props.showView ?? true;
       // 初始加载时验证
       validateAllRanges();
     }
@@ -397,7 +453,13 @@ function handleConfirm() {
 
   // 移除错误字段
   const cleanData = sortedData.map(({ error, rowId, ...item }) => item);
-  emit("updateData", cleanData);
+  emit(
+    "updateData",
+    cleanData,
+    displayFormula.value,
+    realFormula.value,
+    additionalLabel.value,
+  );
   emit("update:visible", false);
   // message.success("保存成功");
 }
@@ -409,6 +471,21 @@ function handleCancel() {
   emit("update:visible", false);
   previewData.value = [];
 }
+
+// 验证回调
+function handleValidate(isValid: boolean, error?: string) {
+  console.log("验证结果:", isValid, error);
+}
+
+// 变化回调
+function handleChange(display: string, real: string) {
+  console.log("公式变化:", { display, real });
+  props.record.additionalFormulaShow = display;
+  props.record.additionalFormulaReality = real;
+}
+
+// 编辑器实例
+const editorRef = ref();
 </script>
 
 <style scoped>

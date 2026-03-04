@@ -1,40 +1,11 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-03-03 14:07:15
+ * @LastEditTime: 2026-03-04 16:24:28
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
   <div class="p-4 bg-gray-50">
-    <!-- 顶部操作栏 -->
-    <!-- <div
-      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
-    >
-      <div>
-        <h2 class="text-xl font-bold flex items-center">
-          <SlidersOutlined class="text-blue-500 mr-2" />参数组配置管理
-        </h2>
-        <p class="text-sm text-gray-500">管理不同参数组配置管理</p>
-      </div>
-      <a-space>
-        <a-button type="primary" @click="addRouting">
-          <template #icon><PlusOutlined /></template>新增参数组
-        </a-button>
-        <a-button type="primary" @click="saveRouting">
-          <template #icon><SaveOutlined /></template>保存配置
-        </a-button>
-        <a-button
-          type="primary"
-          danger
-          ghost
-          @click="deleteRouting"
-          :disabled="!activeRouting?.parameterGroupId"
-        >
-          <template #icon><DeleteOutlined /></template>删除参数组
-        </a-button>
-      </a-space>
-    </div> -->
-
     <a-row :gutter="12">
       <!-- 左侧：参数组列表 -->
       <a-col :span="5">
@@ -167,15 +138,6 @@
                   <!-- 参数名称 -->
 
                   <template v-if="column.key === 'sortBy'">
-                    <!-- <a-input-number
-                      v-model:value="record.sortBy"
-                      :min="0"
-                      :step="10"
-                      :precision="0"
-                      placeholder="排序值"
-                      size="small"
-                      @blur="() => fixSort(record)"
-                    /> -->
                     <HolderOutlined class="drag-handle" style="cursor: move" />
                   </template>
                   <template v-if="column.key === 'parameterId'">
@@ -215,14 +177,9 @@
                       <a-select-option value="数字类型"
                         >数字类型</a-select-option
                       >
-                      <!-- <a-select-option value="文本类型">文本类型</a-select-option> -->
                       <a-select-option value="下拉类型"
                         >下拉类型</a-select-option
                       >
-
-                      <!-- <a-select-option value="范围类型"
-                        >范围类型</a-select-option
-                      > -->
                     </a-select>
                   </template>
 
@@ -246,30 +203,22 @@
                           >维护下拉项</a
                         >
                       </div>
-                      <!-- <div v-if="record.dataType === '范围类型'">
-                        <a-input-number
-                          v-model:value="record.defaultValue"
-                          placeholder="默认值"
-                          size="small"
-                          class="w-full mr-2"
-                          style="width: 100%"
-                        />
-                        <br>
-                        <a 
-                        style="margin-left: 2px;"
-                        @click="openDropdownAdditionalCosts(record)"
-                          >维护成本范围</a
-                        >
-                      </div> -->
                     </a-form-item>
                   </template>
 
                   <template v-else-if="column.key === 'additionalCosts'">
-                    <a
+                    <div
                       v-if="record.dataType === '数字类型'"
                       @click="openDropdownAdditionalCosts(record)"
-                      >维护附加成本</a
                     >
+                      <a v-if="record.additionalLabel">{{
+                        record.additionalLabel
+                      }}</a>
+
+                      <a-button v-else type="text" size="small">
+                        <template #icon><PlusCircleOutlined /></template>
+                      </a-button>
+                    </div>
                   </template>
                   <template v-else-if="column.key === 'isReadOnly'">
                     <a-switch
@@ -349,7 +298,10 @@
     <DropdownAdditionalCosts
       v-model:visible="dropdownAdditionalCostsVisible"
       :previewData="additionalCostsPreviewData"
+      :record="additionalCostsPreviewRecord"
       :parameterId="parameterId"
+      :displayParam="displayParamOptions"
+      :showView="true"
       @updateData="handleAdditionalCostsConfirm"
     ></DropdownAdditionalCosts>
   </div>
@@ -364,6 +316,7 @@ import {
   SaveOutlined,
   SlidersOutlined,
   HolderOutlined,
+  PlusCircleOutlined,
 } from "@ant-design/icons-vue";
 import { nanoid } from "nanoid";
 import {
@@ -395,6 +348,9 @@ interface ParameterItem {
   dropDown?: any[];
   additionalCosts?: any[];
   sortBy?: number;
+  additionalFormulaShow?: string;
+  additionalFormulaReality?: string;
+  additionalLabel?: string;
 }
 
 interface RoutingTemplate {
@@ -436,7 +392,7 @@ const paramColumns = [
   // { title: "数据库字段名", key: "fieldId", width: "10%" },
   { title: "输入类型", key: "dataType", width: "10%" },
   { title: "默认值", key: "defaultValue", width: "10%" },
-  { title: "附加成本", key: "additionalCosts", width: "10%" },
+  { title: "附加成本", key: "additionalCosts", width: "10%", align: "center" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
   { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
   {
@@ -644,12 +600,6 @@ function handleChange(display: string, real: string) {
 // 编辑器实例
 const editorRef = ref();
 
-// 获取公式
-function getFormula() {
-  console.log("显示公式:", editorRef.value?.getDisplayFormula());
-  console.log("实际公式:", editorRef.value?.getRealFormula());
-}
-
 const selectedParameterIds = computed(() => {
   if (!activeRouting.value?.parameter || !activeRouting.value?.parameter)
     return [];
@@ -761,6 +711,10 @@ const saveRouting = async () => {
       additionalCosts:
         param.dataType === "数字类型" ? param.additionalCosts : [],
       sortBy: param.sortBy || 10,
+      additionalFormulaShow: param.additionalFormulaShow,
+      additionalFormulaReality: param.additionalFormulaReality,
+      additionalLabel:
+        param.additionalCosts.length > 0 ? param.additionalLabel : "",
     }));
     delete payload?.key;
     const res: any = await saveModelParameterGroupApi(payload);
@@ -836,17 +790,27 @@ const deleteRouting = () => {
 
 const dropdownAdditionalCostsVisible = ref(false);
 const additionalCostsPreviewData = ref([]);
+const additionalCostsPreviewRecord = ref<any>(null);
 function openDropdownAdditionalCosts(record: any) {
   dropdownAdditionalCostsVisible.value = true;
   parameterId.value = record.parameterId;
   additionalCostsPreviewData.value = record.additionalCosts || [];
+  additionalCostsPreviewRecord.value = record;
 }
-const handleAdditionalCostsConfirm = (data) => {
+const handleAdditionalCostsConfirm = (
+  data,
+  displayFormula,
+  realFormula,
+  additionalLabel,
+) => {
   const targetParam = activeRouting.value.parameter.filter(
     (p) => p.parameterId === parameterId.value,
   );
   if (targetParam) {
     targetParam[0].additionalCosts = data;
+    targetParam[0].additionalFormulaShow = displayFormula;
+    targetParam[0].additionalFormulaReality = realFormula;
+    targetParam[0].additionalLabel = additionalLabel;
   }
   dropdownAdditionalCostsVisible.value = false;
   saveRouting();
@@ -856,6 +820,9 @@ const handleDataTypeChange = (value: string, record: any, index: number) => {
   if (value === "数字类型") {
     record.dropDown = [];
     record.additionalCosts = [];
+    record.additionalFormulaShow = "";
+    record.additionalFormulaReality = "";
+    record.additionalLabel = "";
   }
 };
 </script>

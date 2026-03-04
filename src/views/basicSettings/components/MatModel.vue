@@ -248,11 +248,14 @@
             </a-table-column>
             <a-table-column title="附加成本" data-index="additionalCosts">
               <template #default="{ record }">
-                <a
+                <div
                   v-if="record.dataType === '数字类型'"
                   @click="openDropdownAdditionalCosts(record)"
-                  >查看附加成本</a
                 >
+                  <a v-if="record.additionalLabel">{{
+                    record.additionalLabel
+                  }}</a>
+                </div>
               </template>
             </a-table-column>
             <a-table-column
@@ -599,6 +602,9 @@
       :previewData="additionalCostsPreviewData"
       :parameterId="parameterId"
       :updateData="handleAdditionalCostsConfirm"
+      :displayParam="matMatModeOption"
+      :showView='false'
+      :record="additionalCostsRecord"
     ></DropdownAdditionalCosts>
   </div>
 </template>
@@ -610,6 +616,7 @@ import {
   DeleteOutlined,
   ExclamationCircleOutlined,
   HolderOutlined,
+  PlusCircleOutlined,
 } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import {
@@ -1186,10 +1193,12 @@ function handleConfirm(data) {
 
 const dropdownAdditionalCostsVisible = ref(false);
 const additionalCostsPreviewData = ref([]);
+const additionalCostsRecord = ref()
 function openDropdownAdditionalCosts(record: any) {
   dropdownAdditionalCostsVisible.value = true;
   parameterId.value = record.parameterId;
   additionalCostsPreviewData.value = record.additionalCosts || [];
+  additionalCostsRecord.value = record;
 }
 const handleAdditionalCostsConfirm = (data) => {
   const targetParam = matForm.value.parameter.filter(

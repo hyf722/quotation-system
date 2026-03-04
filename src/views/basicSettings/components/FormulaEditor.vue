@@ -1,160 +1,181 @@
 <template>
-  <section class="formula-editor">
-    <!-- 标题和操作按钮 -->
-    <div class="formula-header">
-      <h4 class="formula-title">{{ title }}</h4>
-      <a-space size="small">
-        <a-button size="small" type="primary" ghost @click="validateFormula">
-          <CheckOutlined /> 验证公式
-        </a-button>
-        <a-button size="small" @click="removeLastToken">
-          <RollbackOutlined /> 回退
-        </a-button>
-        <a-button size="small" danger @click="clearFormula">
-          <DeleteOutlined /> 清空
-        </a-button>
-      </a-space>
-    </div>
-
-    <!-- 公式显示框 -->
-    <a-input
-      :value="displayFormula"
-      :placeholder="placeholder"
-      readonly
-      size="large"
-      class="formula-input"
-    >
-      <template #suffix>
-        <a-tooltip v-if="formulaError" title="公式错误">
-          <ExclamationCircleOutlined class="text-red-500" />
-        </a-tooltip>
-        <a-tooltip v-else-if="formulaValid" title="公式有效">
-          <CheckCircleOutlined class="text-green-500" />
-        </a-tooltip>
-      </template>
-    </a-input>
-
-    <!-- 计算结果显示 -->
-    <div v-if="showResult && calculationResult !== null" class="formula-result">
-      <a-alert type="success" show-icon>
-        <template #message>
-          <span class="font-semibold"
-            >计算结果: {{ calculationResult.toFixed(2) }}</span
+  <div>
+    <section class="formula-editor" v-if="showView">
+      <!-- 标题和操作按钮 -->
+      <div class="formula-header">
+        <h4 class="formula-title">{{ title }}</h4>
+        <a-space size="small">
+          <a-button
+            size="small"
+            type="primary"
+            ghost
+            @click="validateFormula"
+            v-if="showHelp"
           >
+            <CheckOutlined /> 验证公式
+          </a-button>
+          <a-button size="small" @click="removeLastToken">
+            <RollbackOutlined /> 回退
+          </a-button>
+          <a-button size="small" danger @click="clearFormula">
+            <DeleteOutlined /> 清空
+          </a-button>
+        </a-space>
+      </div>
+
+      <!-- 公式显示框 -->
+      <a-input
+        :value="displayFormula"
+        :placeholder="placeholder"
+        readonly
+        size="large"
+        class="formula-input"
+      >
+        <template #suffix>
+          <a-tooltip v-if="formulaError" title="公式错误">
+            <ExclamationCircleOutlined class="text-red-500" />
+          </a-tooltip>
+          <a-tooltip v-else-if="formulaValid" title="公式有效">
+            <CheckCircleOutlined class="text-green-500" />
+          </a-tooltip>
+        </template>
+      </a-input>
+
+      <!-- 计算结果显示 -->
+      <div
+        v-if="showResult && calculationResult !== null"
+        class="formula-result"
+      >
+        <a-alert type="success" show-icon>
+          <template #message>
+            <span class="font-semibold"
+              >计算结果: {{ calculationResult.toFixed(2) }}</span
+            >
+          </template>
+        </a-alert>
+      </div>
+
+      <!-- 错误提示 -->
+      <a-alert
+        v-if="formulaError"
+        :message="formulaError"
+        type="error"
+        show-icon
+        closable
+        class="formula-error"
+        @close="formulaError = ''"
+      />
+
+      <!-- 实际表达式（调试用） -->
+      <div v-if="showDebug" class="formula-debug">
+        <div>实际公式: {{ realFormula || "空" }}</div>
+        <div>Token 历史: {{ tokenHistory.length }} 个</div>
+        <div v-if="calculationResult !== null">
+          当前结果: {{ calculationResult }}
+        </div>
+        <div class="mt-2">
+          <strong>参数绑定值:</strong>
+          <div v-for="param in parameters" :key="param.value" class="text-xs">
+            {{ param.label }}({{ param.fieldId || param.value }}):
+            {{ param.bindValue ?? "未设置" }}
+          </div>
+        </div>
+      </div>
+
+      <!-- 参数选择 -->
+      <div v-if="parameters.length > 0" class="formula-section">
+        <div class="section-title">参数</div>
+        <div class="section-content">
+          <a-tag
+            v-for="param in parameters"
+            :key="param.value"
+            color="processing"
+            class="formula-tag"
+            @click="addToFormula(param)"
+          >
+            {{ param.label }}
+          </a-tag>
+        </div>
+      </div>
+
+      <!-- 函数选择 -->
+      <div class="formula-section">
+        <div class="section-title">函数</div>
+        <div class="section-content">
+          <a-tooltip
+            v-for="func in functionOptions"
+            :key="func.value"
+            :title="func.description"
+          >
+            <a-tag
+              :color="func.color"
+              class="formula-tag"
+              @click="addToFormula(func)"
+            >
+              {{ func.label }}
+            </a-tag>
+          </a-tooltip>
+        </div>
+      </div>
+
+      <!-- 运算符 -->
+      <div class="formula-section">
+        <div class="section-title">运算符</div>
+        <div class="section-content">
+          <a-tag
+            v-for="op in operatorOptions"
+            :key="op.value"
+            :color="op.color"
+            class="formula-tag"
+            @click="addToFormula(op)"
+          >
+            {{ op.label }}
+          </a-tag>
+        </div>
+      </div>
+
+      <!-- 常用数值 -->
+      <div class="formula-section">
+        <div class="section-title">常用数值</div>
+        <div class="section-content">
+          <a-tag
+            v-for="num in numberOptions"
+            :key="num.value"
+            color="cyan"
+            class="formula-tag"
+            @click="addToFormula(num)"
+          >
+            {{ num.label }}
+          </a-tag>
+        </div>
+      </div>
+
+      <!-- 使用说明 -->
+      <a-alert v-if="showHelp" class="formula-help" type="info" show-icon>
+        <template #message>
+          <div class="help-content">
+            <div class="help-title">使用说明：</div>
+            <ul class="help-list">
+              <li>向上取整: CEIL(3.2) = 4，向上取整到整数</li>
+              <li>向下取整: FLOOR(3.8) = 3，向下取整到整数</li>
+              <li>四舍五入: ROUND(3.5) = 4，四舍五入到整数</li>
+              <li>示例公式: 向上取整((参数A + 参数B) ÷ 100) × 10</li>
+            </ul>
+          </div>
         </template>
       </a-alert>
-    </div>
-
-    <!-- 错误提示 -->
-    <a-alert
-      v-if="formulaError"
-      :message="formulaError"
-      type="error"
-      show-icon
-      closable
-      class="formula-error"
-      @close="formulaError = ''"
-    />
-
-    <!-- 实际表达式（调试用） -->
-    <div v-if="showDebug" class="formula-debug">
-      <div>实际公式: {{ realFormula || "空" }}</div>
-      <div>Token 历史: {{ tokenHistory.length }} 个</div>
-      <div v-if="calculationResult !== null">
-        当前结果: {{ calculationResult }}
+    </section>
+    <section class="formula-editor" v-else>
+      <div class="formula-input">
+        <a-input
+          :value="displayFormula"
+          :placeholder="placeholder"
+          readonly
+          size="large"
+        />
       </div>
-      <div class="mt-2">
-        <strong>参数绑定值:</strong>
-        <div v-for="param in parameters" :key="param.value" class="text-xs">
-          {{ param.label }}({{ param.fieldId || param.value }}):
-          {{ param.bindValue ?? "未设置" }}
-        </div>
-      </div>
-    </div>
-
-    <!-- 参数选择 -->
-    <div v-if="parameters.length > 0" class="formula-section">
-      <div class="section-title">参数</div>
-      <div class="section-content">
-        <a-tag
-          v-for="param in parameters"
-          :key="param.value"
-          color="processing"
-          class="formula-tag"
-          @click="addToFormula(param)"
-        >
-          {{ param.label }}
-        </a-tag>
-      </div>
-    </div>
-
-    <!-- 函数选择 -->
-    <div class="formula-section">
-      <div class="section-title">函数</div>
-      <div class="section-content">
-        <a-tooltip
-          v-for="func in functionOptions"
-          :key="func.value"
-          :title="func.description"
-        >
-          <a-tag
-            :color="func.color"
-            class="formula-tag"
-            @click="addToFormula(func)"
-          >
-            {{ func.label }}
-          </a-tag>
-        </a-tooltip>
-      </div>
-    </div>
-
-    <!-- 运算符 -->
-    <div class="formula-section">
-      <div class="section-title">运算符</div>
-      <div class="section-content">
-        <a-tag
-          v-for="op in operatorOptions"
-          :key="op.value"
-          :color="op.color"
-          class="formula-tag"
-          @click="addToFormula(op)"
-        >
-          {{ op.label }}
-        </a-tag>
-      </div>
-    </div>
-
-    <!-- 常用数值 -->
-    <div class="formula-section">
-      <div class="section-title">常用数值</div>
-      <div class="section-content">
-        <a-tag
-          v-for="num in numberOptions"
-          :key="num.value"
-          color="cyan"
-          class="formula-tag"
-          @click="addToFormula(num)"
-        >
-          {{ num.label }}
-        </a-tag>
-      </div>
-    </div>
-
-    <!-- 使用说明 -->
-    <a-alert v-if="showHelp" class="formula-help" type="info" show-icon>
-      <template #message>
-        <div class="help-content">
-          <div class="help-title">使用说明：</div>
-          <ul class="help-list">
-            <li>向上取整: CEIL(3.2) = 4，向上取整到整数</li>
-            <li>向下取整: FLOOR(3.8) = 3，向下取整到整数</li>
-            <li>四舍五入: ROUND(3.5) = 4，四舍五入到整数</li>
-            <li>示例公式: 向上取整((参数A + 参数B) ÷ 100) × 10</li>
-          </ul>
-        </div>
-      </template>
-    </a-alert>
-  </section>
+    </section>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -203,6 +224,8 @@ interface Props {
   disabled?: boolean;
   /** 是否显示计算结果 */
   showResult?: boolean;
+  /** 显示参数选项 */
+  showView?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -215,6 +238,7 @@ const props = withDefaults(defineProps<Props>(), {
   showDebug: false,
   disabled: false,
   showResult: true,
+  showView: true,
 });
 
 // ==================== Emits ====================
@@ -673,7 +697,7 @@ function parseFormula(display: string, real: string) {
   ) {
     console.error("❌ 解析失败，清空 token 历史");
     tokenHistory.value = [];
-    message.warning("公式解析失败，请重新配置公式", 3);
+    // message.warning("公式解析失败，请重新配置公式", 3);
     return false;
   }
 

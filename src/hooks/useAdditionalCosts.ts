@@ -1,5 +1,10 @@
 import { computed, unref, type Ref, type ComputedRef } from "vue";
-
+import {
+  calcByParameterField,
+  formulaResultCost,
+  computedBomProcessesRowPrice,
+  calculateFormula,
+} from "@/utils/formula/index.ts";
 type MaybeRef<T> = T | Ref<T> | ComputedRef<T>;
 
 interface AdditionalCost {
@@ -16,19 +21,16 @@ interface ParameterItem {
   [key: string]: any;
 }
 
-export function useAdditionalCosts(
-  parameterField: MaybeRef<ParameterItem[]>
-) {
+export function useAdditionalCosts(parameterField: MaybeRef<ParameterItem[]>) {
   const totalAdditionalCosts = computed<number>(() => {
     const list = unref(parameterField) ?? [];
-
     return list.reduce((total, item) => {
       if (!item.additionalCosts?.length) return total;
 
       const currentValue =
         item.value && item[item.value] !== undefined
           ? item[item.value]
-          : item.defaultValue ?? item.bindValue ?? 0;
+          : (item.defaultValue ?? item.bindValue ?? 0);
 
       const numericValue = Number(currentValue);
 
@@ -36,15 +38,36 @@ export function useAdditionalCosts(
 
       const matched = item.additionalCosts.find(
         (cost) =>
-          numericValue >= cost.startValue &&
-          numericValue <= cost.endValue
+          numericValue >= cost.startValue && numericValue <= cost.endValue,
+      );
+      const price = computeFinalPrice(
+        matched?.price,
+        item.additionalFormulaReality,
+        list,
       );
 
-      return total + (matched?.price ?? 0);
+      console.log("最终价格:", price);
+
+      return total + price;
     }, 0);
   });
 
   return {
     totalAdditionalCosts, // 保持 computed
   };
+}
+
+function computeFinalPrice(
+  basePrice: number | undefined,
+  formula: string | undefined,
+  context: any,
+): number {
+  let price = Number(basePrice) || 0;
+
+  if (!formula) return price;
+
+  const result = calculateFormula(formula, context);
+  const formulaResult = result.success ? result.result  : 0;
+  console.log(formulaResult,'--------------444444');
+  return Number.isFinite(formulaResult) ? price * formulaResult : price;
 }
