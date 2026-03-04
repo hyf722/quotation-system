@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-02-28 10:53:34
+ * @LastEditTime: 2026-03-04 08:54:59
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -116,14 +116,14 @@
               :options="product.specialList"
             />
             <a-input v-model:value="product.special" placeholder="请输入规格" /> -->
-            <a-button
+            <!-- <a-button
               type="primary"
               @click="
                 product.special = '';
                 product.specialList = [];
               "
               >引用默认尺寸</a-button
-            >
+            > -->
           </a-form-item>
         </a-col>
       </a-row>

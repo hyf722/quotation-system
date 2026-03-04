@@ -1,97 +1,107 @@
 <template>
-  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
-    <div class="flex justify-between items-center mb-4">
-      <h4
-        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-      >
-        物料信息
-      </h4>
-      <!-- <a-button size="small" @click="handleAddMaterial">
+  <div>
+    <a-card
+      :bordered="false"
+      class="shadow-sm"
+      :body-style="{ padding: '24px' }"
+    >
+      <div class="flex justify-between items-center mb-4">
+        <h4
+          class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+        >
+          物料信息
+        </h4>
+        <!-- <a-button size="small" @click="handleAddMaterial">
         <template #icon><plus-outlined /></template>添加物料
       </a-button> -->
-    </div>
-    <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
-    <a-table
-      :columns="columns"
-      :data-source="product.bom"
-      :pagination="false"
-      row-key="id"
-      size="small"
-      :expandedRowKeys="expandedRowKeys"
-      :expandIcon="expandIcon"
-      @expand="onExpand"
-      class="shadow-sm"
-    >
-      <template #bodyCell="{ column, record, index }">
-        <template v-if="column.key === 'index'">
-          {{ index + 1 }}
-        </template>
+      </div>
+      <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
+      <a-table
+        :columns="columns"
+        :data-source="product.bom"
+        :pagination="false"
+        row-key="id"
+        size="small"
+        :expandedRowKeys="expandedRowKeys"
+        :expandIcon="expandIcon"
+        @expand="onExpand"
+        class="shadow-sm"
+      >
+        <template #bodyCell="{ column, record, index }">
+          <template v-if="column.key === 'index'">
+            {{ index + 1 }}
+          </template>
 
-        <template v-else-if="column.key === 'matName'">
-          <a-cascader
-            v-model:value="record.matName"
-            :options="productModelOptions"
-            expand-trigger="hover"
-            :show-search="{ filter }"
-            placeholder="请输入材料"
-          />
-          <a-button type="primary" size="small" style="margin-left: 12px"
-            >默认尺寸</a-button
-          >
-        </template>
-        <template v-else-if="column.key === 'specification'">
-          <a-select
-            v-if="record.specialOptions?.length > 0"
-            v-model:value="record.special"
-            :options="record.specialOptions"
-            @change="
-              () => {
-                const row = record.specialData?.[record.special];
-                store.bomUpdateProcessesDefaultValue(
-                  row,
-                  props.productIndex,
-                  index,
-                );
-              }
-            "
-            style="width: 100%"
-          />
-        </template>
-
-        <template v-else-if="column.key === 'routingId'">
-          <a-select
-            v-if="record.routingSelect.length > 0"
-            v-model:value="record.routingId"
-            :options="record.routingSelect"
-            :field-names="{
-              label: 'routingName',
-              value: 'routingId',
-            }"
-            @change="() => calculateCostSelect(record)"
-            style="width: 100%"
-          />
-        </template>
-        <template v-else-if="column.key === 'useDigit'">
-          <div
-            style="display: flex; justify-content: start; align-items: center"
-          >
-            <a-input-number
-              v-model:value="record.useDigit"
-              placeholder="请输入数量"
-              :min="1"
-              :precision="0"
-              style="width: 80px"
+          <template v-else-if="column.key === 'matName'">
+            <a-cascader
+              v-model:value="record.matName"
+              :options="productModelOptions"
+              expand-trigger="hover"
+              :show-search="{ filter }"
+              placeholder="请输入材料"
             />
-            <span style="margin-left: 8px"> {{ record.baseUom }}</span>
-          </div>
-        </template>
-        <template v-else-if="column.key === 'materialCost'">
-          {{ product.bomMaterialCost(record) }}
-        </template>
+            <a-button
+              v-if="record.specialList?.length > 0"
+              type="primary"
+              size="small"
+              style="margin-left: 12px"
+              @click="selectSpecial(record,index)"
+              >默认尺寸</a-button
+            >
+          </template>
+          <template v-else-if="column.key === 'specification'">
+            <a-select
+              v-if="record.specialOptions?.length > 0"
+              v-model:value="record.special"
+              :options="record.specialOptions"
+              @change="
+                () => {
+                  const row = record.specialData?.[record.special];
+                  store.bomUpdateProcessesDefaultValue(
+                    row,
+                    props.productIndex,
+                    index,
+                  );
+                }
+              "
+              style="width: 100%"
+            />
+          </template>
 
-        <template v-else-if="column.key === 'actions'">
-          <a-space>
-            <!-- <a-button
+          <template v-else-if="column.key === 'routingId'">
+            <a-select
+              v-if="record.routingSelect.length > 0"
+              v-model:value="record.routingId"
+              :options="record.routingSelect"
+              :field-names="{
+                label: 'routingName',
+                value: 'routingId',
+              }"
+              @change="() => calculateCostSelect(record)"
+              style="width: 100%"
+            />
+          </template>
+          <template v-else-if="column.key === 'useDigit'">
+            <div
+              style="display: flex; justify-content: start; align-items: center"
+            >
+              <a-input-number
+                v-model:value="record.useDigit"
+                placeholder="请输入数量"
+                :min="1"
+                :precision="0"
+                style="width: 80px"
+              />
+              <span style="margin-left: 8px"> {{ record.baseUom }}</span>
+            </div>
+          </template>
+          <template v-else-if="column.key === 'materialCost'">
+            {{ product.bomMaterialCost(record) }}
+          </template>
+
+          <template v-else-if="column.key === 'actions'">
+            <a-space>
+              <!-- <a-button
               type="link"
               size="small"
               @click="handleCopyMaterial(record.id)"
@@ -100,191 +110,200 @@
                 <CopyOutlined />
               </template>
             </a-button> -->
-            <a-button
-              type="link"
-              danger
-              size="small"
-              @click="handleDeleteMaterial(record.id)"
-            >
-              <template #icon>
-                <DeleteOutlined />
-              </template>
-            </a-button>
-          </a-space>
+              <a-button
+                type="link"
+                danger
+                size="small"
+                @click="handleDeleteMaterial(record.id)"
+              >
+                <template #icon>
+                  <DeleteOutlined />
+                </template>
+              </a-button>
+            </a-space>
+          </template>
         </template>
-      </template>
 
-      <template #expandedRowRender="{ record }">
-        <div
-          style="margin-left: 50px; background-color: #fff"
-          class="p-4 rounded-lg border border-blue-100"
-        >
-          <div>
-            <div
-              class="params-inputs"
-              style="display: flex; justify-content: start"
-            >
+        <template #expandedRowRender="{ record }">
+          <div
+            style="margin-left: 50px; background-color: #fff"
+            class="p-4 rounded-lg border border-blue-100"
+          >
+            <div>
               <div
-                v-for="item in record.parameterField"
-                :key="item.value"
-                style="width: 240px"
+                class="params-inputs"
+                style="display: flex; justify-content: start"
               >
                 <div
-                  style="display: flex; align-items: center"
-                  v-if="item.isShowOnSalesQuotationPage"
+                  v-for="item in record.parameterField"
+                  :key="item.value"
+                  style="width: 240px"
                 >
+                  <div
+                    style="display: flex; align-items: center"
+                    v-if="item.isShowOnSalesQuotationPage"
+                  >
+                    <a-input-group compact>
+                      <!-- 输入框部分 -->
+                      <a-input
+                        v-model:value="item.label"
+                        style="width: 100px"
+                        disabled
+                      />
+                      <template v-if="item.dataType === '数字类型'">
+                        <a-input
+                          v-model:value="item[item.value]"
+                          :placeholder="item.label"
+                          :disabled="item.isReadOnly === 1 ? true : false"
+                          style="width: 120px"
+                          @blur="() => calculateCost(record)"
+                        />
+                      </template>
+
+                      <template v-else-if="item.dataType === '下拉类型'">
+                        <a-select
+                          v-model:value="item.dropDownId"
+                          :options="item.dropDown"
+                          :disabled="item.isReadOnly === 1 ? true : false"
+                          :fieldNames="{
+                            label: 'dropDownName',
+                            value: 'dropDownId',
+                          }"
+                          @change="() => calculateCostSelect(record)"
+                          style="width: 120px"
+                        />
+                      </template>
+                    </a-input-group>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- {{record.processes}} -->
+            <div style="padding-bottom: 12px">
+              <div
+                style="display: flex; flex-wrap: wrap"
+                v-if="record.processes?.length > 0"
+              >
+                <div
+                  v-for="op in record.processes"
+                  :key="op.value ?? op.id"
+                  style="margin-right: 8px; margin-top: 8px"
+                >
+                  <!-- v-if="!op.isReadOnly" -->
+                  <div
+                    class="operation-card p-2 rounded"
+                    :class="{ disabled: op.isUserInterface !== 1 }"
+                    role="button"
+                    :aria-pressed="op.checked === 1"
+                    tabindex="0"
+                    style="display: flex"
+                    v-if="op.isShowOnSalesQuotationPage"
+                  >
+                    <!-- @click.stop="handleCardClick(record, op)" -->
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: center;
+                        flex-direction: column;
+                      "
+                    >
+                      <a-checkbox
+                        :checked="op.checked"
+                        @change="
+                          (checked) => onCheckChange(record, op, !op.checked)
+                        "
+                        @click.stop
+                        :aria-label="`选择工序 ${op.label}`"
+                      >
+                        {{ op.label }}
+                      </a-checkbox>
+                      <a-select
+                        v-if="op.operationType === 2"
+                        v-model:value="op.operationDropDownId"
+                        :options="op.select"
+                        :disabled="op.isUserInterface !== 1 ? true : false"
+                        :fieldNames="{
+                          label: 'operationDropDownName',
+                          value: 'operationDropDownId',
+                        }"
+                        size="small"
+                        style="width: 180px; margin-top: 8px"
+                        @change="() => selectCalculateCost(record)"
+                      />
+                    </div>
+                    <div class="mt-2 ml-2">
+                      <div class="text-xs text-gray-400 mb-1">费用（元）</div>
+                      <a-input-number
+                        :value="op.price"
+                        class="w-full"
+                        size="small"
+                        :min="0"
+                        :precision="2"
+                        @change="(val) => onPriceChange(record, op, val)"
+                        @click.stop
+                        aria-label="工序费用"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style="display: flex; align-items: center; margin-top: 8px"
+                >
+                  <!-- <a-button type="dashed" @click="addProcess(record)"
+                ><plus-outlined />添加工序</a-button
+              > -->
+                </div>
+              </div>
+            </div>
+
+            <div
+              v-if="record.administrativeCost"
+              style="display: flex; width: 100%; justify-content: flex-start"
+            >
+              <div
+                v-for="item in record.administrativeCost"
+                :key="item.value"
+                style="margin-right: 16px"
+              >
+                <div style="display: flex; align-items: center">
                   <a-input-group compact>
                     <!-- 输入框部分 -->
                     <a-input
-                      v-model:value="item.label"
+                      v-model:value="item.administrativeExpensesName"
                       style="width: 100px"
                       disabled
                     />
-                    <template v-if="item.dataType === '数字类型'">
-                      <a-input
-                        v-model:value="item[item.value]"
-                        :placeholder="item.label"
-                        :disabled="item.isReadOnly === 1 ? true : false"
-                        style="width: 120px"
-                        @blur="() => calculateCost(record)"
-                      />
-                    </template>
-
-                    <template v-else-if="item.dataType === '下拉类型'">
-                      <a-select
-                        v-model:value="item.dropDownId"
-                        :options="item.dropDown"
-                        :disabled="item.isReadOnly === 1 ? true : false"
-                        :fieldNames="{
-                          label: 'dropDownName',
-                          value: 'dropDownId',
-                        }"
-                        @change="() => calculateCostSelect(record)"
-                        style="width: 120px"
-                      />
-                    </template>
+                    <a-input
+                      v-if="!item.isCalculatedBasedOnTheCostRate"
+                      v-model:value="item.defaultValue"
+                      :placeholder="item.administrativeExpensesName"
+                      disabled
+                      style="width: 100px"
+                    />
+                    <a-input
+                      v-else
+                      :value="item.defaultValue * 100"
+                      @change="(val) => (item.defaultValue = (val ?? 0) / 100)"
+                      addon-after="%"
+                      disabled
+                      style="width: 100px"
+                    />
                   </a-input-group>
                 </div>
               </div>
             </div>
           </div>
-          <!-- {{record.processes}} -->
-          <div style="padding-bottom: 12px">
-            <div
-              style="display: flex; flex-wrap: wrap"
-              v-if="record.processes?.length > 0"
-            >
-              <div
-                v-for="op in record.processes"
-                :key="op.value ?? op.id"
-                style="margin-right: 8px; margin-top: 8px"
-              >
-                <!-- v-if="!op.isReadOnly" -->
-                <div
-                  class="operation-card p-2 rounded"
-                  :class="{ disabled: op.isUserInterface !== 1 }"
-                  role="button"
-                  :aria-pressed="op.checked === 1"
-                  tabindex="0"
-                  style="display: flex"
-                  v-if="op.isShowOnSalesQuotationPage"
-                >
-                  <!-- @click.stop="handleCardClick(record, op)" -->
-                  <div
-                    style="
-                      display: flex;
-                      justify-content: center;
-                      flex-direction: column;
-                    "
-                  >
-                    <a-checkbox
-                      :checked="op.checked"
-                      @change="
-                        (checked) => onCheckChange(record, op, !op.checked)
-                      "
-                      @click.stop
-                      :aria-label="`选择工序 ${op.label}`"
-                    >
-                      {{ op.label }}
-                    </a-checkbox>
-                    <a-select
-                      v-if="op.operationType === 2"
-                      v-model:value="op.operationDropDownId"
-                      :options="op.select"
-                      :disabled="op.isUserInterface !== 1 ? true : false"
-                      :fieldNames="{
-                        label: 'operationDropDownName',
-                        value: 'operationDropDownId',
-                      }"
-                      size="small"
-                      style="width: 180px; margin-top: 8px"
-                      @change="() => selectCalculateCost(record)"
-                    />
-                  </div>
-                  <div class="mt-2 ml-2">
-                    <div class="text-xs text-gray-400 mb-1">费用（元）</div>
-                    <a-input-number
-                      :value="op.price"
-                      class="w-full"
-                      size="small"
-                      :min="0"
-                      :precision="2"
-                      @change="(val) => onPriceChange(record, op, val)"
-                      @click.stop
-                      aria-label="工序费用"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div style="display: flex; align-items: center; margin-top: 8px">
-                <!-- <a-button type="dashed" @click="addProcess(record)"
-                ><plus-outlined />添加工序</a-button
-              > -->
-              </div>
-            </div>
-          </div>
+          <a-divider style="margin-top: 12px" />
+        </template>
+      </a-table>
+    </a-card>
 
-          <div
-            v-if="record.administrativeCost"
-            style="display: flex; width: 100%; justify-content: flex-start"
-          >
-            <div
-              v-for="item in record.administrativeCost"
-              :key="item.value"
-              style="margin-right: 16px"
-            >
-              <div style="display: flex; align-items: center">
-                <a-input-group compact>
-                  <!-- 输入框部分 -->
-                  <a-input
-                    v-model:value="item.administrativeExpensesName"
-                    style="width: 100px"
-                    disabled
-                  />
-                  <a-input
-                    v-if="!item.isCalculatedBasedOnTheCostRate"
-                    v-model:value="item.defaultValue"
-                    :placeholder="item.administrativeExpensesName"
-                    disabled
-                    style="width: 100px"
-                  />
-                  <a-input
-                    v-else
-                    :value="item.defaultValue * 100"
-                    @change="(val) => (item.defaultValue = (val ?? 0) / 100)"
-                    addon-after="%"
-                    disabled
-                    style="width: 100px"
-                  />
-                </a-input-group>
-              </div>
-            </div>
-          </div>
-        </div>
-        <a-divider style="margin-top: 12px" />
-      </template>
-    </a-table>
-  </a-card>
+    <SelectDefaultSize
+      v-model:visible="selectDefaultVisible"
+      :record="currentRecord"
+      @updatedList="updatedDefaultSize"
+    ></SelectDefaultSize>
+  </div>
 </template>
 
 <script setup lang="tsx">
@@ -301,6 +320,8 @@ import {
   CaretRightOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
+
+import SelectDefaultSize from "./SelectDefaultSize.vue";
 
 const props = defineProps({
   productIndex: { type: Number, required: true },
@@ -563,7 +584,6 @@ function handleCardClick(record: any, op: any) {
     op.checked = op.checked === 1 ? 0 : 1;
     // 如果需要在切换后立即触发费用计算
     calculateCost(record);
-    
   }
 }
 
@@ -620,6 +640,21 @@ const expandIcon = ({
     style: { fontSize: "16px", color: "#1890ff" },
   });
 };
+
+const currentRecord = ref<any>(null);
+const selectDefaultVisible = ref(false);
+const selectDefaultVisibleIndex = ref(-1);
+
+function selectSpecial(record: any,index) {
+  currentRecord.value = record;
+  selectDefaultVisible.value = true;
+  selectDefaultVisibleIndex.value = index;
+}
+
+function updatedDefaultSize(data: any) {
+  const row = data;
+  store.bomUpdateProcessesDefaultValue(row, props.productIndex, selectDefaultVisibleIndex.value);
+}
 
 onMounted(async () => {
   await getMatFiltrationList();
