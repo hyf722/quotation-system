@@ -41,11 +41,11 @@
               placeholder="请输入材料"
             />
             <a-button
-              v-if="record.specialList?.length > 0"
+              v-if="record.routingSelect.length > 0"
               type="primary"
               size="small"
               style="margin-left: 12px"
-              @click="selectSpecial(record,index)"
+              @click="selectSpecial(record, index)"
               >默认尺寸</a-button
             >
           </template>
@@ -156,6 +156,9 @@
                           :placeholder="item.label"
                           :disabled="item.isReadOnly === 1 ? true : false"
                           style="width: 120px"
+                          :class="
+                            item.isHighlightShow ? 'inputIsHighlightShow' : ''
+                          "
                           @blur="() => calculateCost(record)"
                         />
                       </template>
@@ -171,6 +174,7 @@
                           }"
                           @change="() => calculateCostSelect(record)"
                           style="width: 120px"
+                          :class="item.isHighlightShow ? 'custom-select' : ''"
                         />
                       </template>
                     </a-input-group>
@@ -192,7 +196,7 @@
                   <!-- v-if="!op.isReadOnly" -->
                   <div
                     class="operation-card p-2 rounded"
-                    :class="{ disabled: op.isUserInterface !== 1 }"
+                    :class="[{ disabled: op.isUserInterface !== 1 }]"
                     role="button"
                     :aria-pressed="op.checked === 1"
                     tabindex="0"
@@ -228,6 +232,7 @@
                         }"
                         size="small"
                         style="width: 180px; margin-top: 8px"
+                        :class="op.isHighlightShow ? 'custom-select' : ''"
                         @change="() => selectCalculateCost(record)"
                       />
                     </div>
@@ -242,6 +247,9 @@
                         @change="(val) => onPriceChange(record, op, val)"
                         @click.stop
                         aria-label="工序费用"
+                        :class="
+                          op.isHighlightShow ? 'inputIsHighlightShow' : ''
+                        "
                       />
                     </div>
                   </div>
@@ -645,7 +653,7 @@ const currentRecord = ref<any>(null);
 const selectDefaultVisible = ref(false);
 const selectDefaultVisibleIndex = ref(-1);
 
-function selectSpecial(record: any,index) {
+function selectSpecial(record: any, index) {
   currentRecord.value = record;
   selectDefaultVisible.value = true;
   selectDefaultVisibleIndex.value = index;
@@ -653,7 +661,11 @@ function selectSpecial(record: any,index) {
 
 function updatedDefaultSize(data: any) {
   const row = data;
-  store.bomUpdateProcessesDefaultValue(row, props.productIndex, selectDefaultVisibleIndex.value);
+  store.bomUpdateProcessesDefaultValue(
+    row,
+    props.productIndex,
+    selectDefaultVisibleIndex.value,
+  );
 }
 
 onMounted(async () => {
@@ -717,5 +729,12 @@ onMounted(async () => {
 
 :deep(.ant-input) {
   color: #000 !important;
+}
+.inputIsHighlightShow {
+  background-color: #efb404d0;
+}
+
+.custom-select :deep(.ant-select-selector) {
+  background-color: #efb404d0 !important;
 }
 </style>

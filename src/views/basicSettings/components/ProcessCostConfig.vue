@@ -213,7 +213,14 @@
                       />
                     </a-form-item>
                   </template>
-
+                  <template v-else-if="column.key === 'isHighlightShow'">
+                    <a-switch
+                      v-model:checked="record.isHighlightShow"
+                      checked-children="是"
+                      un-checked-children="否"
+                      size="small"
+                    />
+                  </template>
                   <!-- 启用 -->
                   <template v-else-if="column.key === 'inActived'">
                     <a-switch
@@ -314,6 +321,13 @@
                   data-index="formulaExpression"
                   key="formulaExpression"
                   width="240"
+                />
+                                <a-table-column
+                  title="是否高亮"
+                  data-index="isHighlightShow"
+                  key="isHighlightShow"
+                  width="140"
+                  align="center"
                 />
                 <a-table-column
                   title="启用"
@@ -525,6 +539,7 @@ const routings = ref<any>([
         operationName: "MAT-001",
         inActived: true, // 工序启用
         isUserInterface: true, // 用户交互
+        isHighlightShow: false, // 高亮显示
         isReadOnly: false, // 只读
         isKeyInput: true, // 必录
         formulaExpression: "长度 * 单价",
@@ -556,9 +571,10 @@ const addRouting = () => {
         operationId: null,
         operationName: "",
         inActived: true, // 工序启用
-        isUserInterface: true, // 用户交互q
+        isUserInterface: true, // 用户交互
         isReadOnly: false, // 只读
         isKeyInput: true, // 必录
+        isHighlightShow: false, // 高亮显示
         formulaExpression: "",
         defaultValue: null,
         itemMemo: "",
@@ -585,6 +601,7 @@ const addOperation = () => {
     operationName: "",
     inActived: true,
     isUserInterface: false,
+    isHighlightShow: false,
     isReadOnly: false,
     isKeyInput: false,
     formulaExpression: "",
@@ -626,6 +643,7 @@ const saveRouting = async () => {
       ...op,
       inActived: op.inActived ? 0 : 1,
       isUserInterface: op.isUserInterface ? 1 : 0,
+      isHighlightShow: op.isHighlightShow ? 1 : 0,
       isReadOnly: op.isReadOnly ? 1 : 0,
       isKeyInput: op.isKeyInput ? 1 : 0,
     })),
@@ -731,6 +749,7 @@ watch(activeRoutingId, async (newVal) => {
           ...op,
           inActived: op.inActived === 0 ? true : false,
           isUserInterface: op.isUserInterface === 1,
+          isHighlightShow: op.isHighlightShow === 1,
           isReadOnly: op.isReadOnly === 1,
           isKeyInput: op.isKeyInput === 1,
         })),

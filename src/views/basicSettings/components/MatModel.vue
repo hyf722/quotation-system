@@ -147,7 +147,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="8">
+            <a-col :span="24">
               <a-form-item label="物料图片" name="matCodeFilter">
                 <AttachmentUploader
                   v-model="matForm.files"
@@ -569,6 +569,7 @@
             type="primary"
             ghost
             @click="handleAddNewMat(true)"
+            :loading="confirmLoading"
           >
             继续添加
           </a-button>
@@ -576,6 +577,7 @@
             v-if="!isViewMode"
             type="primary"
             @click="handleAddNewMat(false)"
+            :loading="confirmLoading"
           >
             {{ modalOkText }}
           </a-button>
@@ -691,7 +693,7 @@ interface Props {
   rowData: any;
   type?: "add" | "edit" | "view";
 }
-
+const confirmLoading = ref(false);
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
@@ -905,7 +907,7 @@ function handleCancel() {
 async function handleAddNewMat(isNext: boolean) {
   try {
     await matFormRef.value.validate();
-
+    confirmLoading.value = true;
     matForm.value.matBom = submitData.value;
     matForm.value.matBom = matForm.value.matBom.map((item, index) => ({
       matCode: item.matCode,
@@ -929,15 +931,19 @@ async function handleAddNewMat(isNext: boolean) {
       fileJson: undefined,
     };
 
-    await saveMatCodeApi(payload);
-    message.success("物料保存成功");
-    emit("updatedList", true);
-
+    const res: any = await saveMatCodeApi(payload);
+    if (res.code === 0) {
+      message.success("物料保存成功");
+      emit("updatedList", true);
+    }
     if (!isNext) {
       emit("update:visible", false);
     }
   } catch (error) {
     console.error("验证失败:", error);
+    confirmLoading.value = false;
+  } finally {
+    confirmLoading.value = false;
   }
 }
 
@@ -1167,8 +1173,8 @@ function openDropdownMaintenance(record: ParameterItem) {
   previewData.value = record.dropDown || [];
 }
 function handleConfirm(data) {
-  console.log('-------------------------33333');
-  
+  console.log("-------------------------33333");
+
   // const targetParam = matForm.value.parameter.filter(
   //   (p) => p.parameterId === parameterId.value,
   // );
