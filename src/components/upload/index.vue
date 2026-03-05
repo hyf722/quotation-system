@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { message } from "ant-design-vue";
 import { PlusOutlined } from "@ant-design/icons-vue";
 import type { UploadProps, UploadFile } from "ant-design-vue";
@@ -76,33 +76,37 @@ const getBase64 = (file: File) =>
 /* ================= 内部状态管理 ================= */
 const fileState = ref<UploadFile[]>([]);
 
-onMounted(() => {
-  fileState.value = [
-    ...props.fileList.map((item: any) => ({
-      uid: genLocalUid(),
-      __localUid: genLocalUid(),
-      name: item.fileName,
-      status: "done",
-      thumbUrl: item.downloadUrl,
-      url: item.downloadUrl,
-      size: item.fileSize,
-      type: item.fileType,
-      unid: item.unid,
-      seq: item.seq,
-      fileType: "attachment",
-    })),
-    ...props.modelValue.map((item) => ({
-      uid: genLocalUid(),
-      __localUid: genLocalUid(),
-      name: item.name,
-      status: "done",
-      thumbUrl: item.data,
-      url: item.data,
-      size: item.size,
-      type: item.type || "image/jpeg",
-    })),
-  ];
-});
+watch(
+  () => props.fileList,
+  (newValue) => {
+    fileState.value = [
+      ...props.fileList.map((item: any) => ({
+        uid: genLocalUid(),
+        __localUid: genLocalUid(),
+        name: item.fileName,
+        status: "done",
+        thumbUrl: item.downloadUrl,
+        url: item.downloadUrl,
+        size: item.fileSize,
+        type: item.fileType,
+        unid: item.unid,
+        seq: item.seq,
+        fileType: "attachment",
+      })),
+      ...props.modelValue.map((item) => ({
+        uid: genLocalUid(),
+        __localUid: genLocalUid(),
+        name: item.name,
+        status: "done",
+        thumbUrl: item.data,
+        url: item.data,
+        size: item.size,
+        type: item.type || "image/jpeg",
+      })),
+    ];
+  },
+);
+
 
 /* ================= innerFileList ================= */
 const innerFileList = computed<UploadFile[]>({
@@ -111,24 +115,28 @@ const innerFileList = computed<UploadFile[]>({
     fileState.value = list;
     emit(
       "update:modelValue",
-      list.filter((item) => !item.fileType).map((file) => ({
-        data: file.thumbUrl || file.url,
-        name: file.name,
-        size: file.size || 0,
-        type: file.type || "image",
-      }))
+      list
+        .filter((item) => !item.fileType)
+        .map((file) => ({
+          data: file.thumbUrl || file.url,
+          name: file.name,
+          size: file.size || 0,
+          type: file.type || "image",
+        })),
     );
     emit(
       "update:fileList",
-      list.filter((item) => item.fileType === "attachment").map((item) => ({
-        formid: item.uid,
-        fileName: item.name,
-        downloadUrl: item.url,
-        fileSize: item.size,
-        fileType: item.type,
-        unid: item.unid,
-        seq: item.seq,
-      }))
+      list
+        .filter((item) => item.fileType === "attachment")
+        .map((item) => ({
+          formid: item.uid,
+          fileName: item.name,
+          downloadUrl: item.url,
+          fileSize: item.size,
+          fileType: item.type,
+          unid: item.unid,
+          seq: item.seq,
+        })),
     );
   },
 });
@@ -201,7 +209,7 @@ onBeforeUnmount(() => window.removeEventListener("paste", handlePaste));
 /* ================= 删除 ================= */
 const handleRemove: UploadProps["onRemove"] = async (file) => {
   const removedIndex = fileState.value.findIndex(
-    (item) => item.__localUid === file.__localUid
+    (item) => item.__localUid === file.__localUid,
   );
   if (removedIndex === -1) return true;
 

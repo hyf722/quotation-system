@@ -274,7 +274,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         if (!item?.operationField || !Array.isArray(item.routingId))
           return item;
         const routingKey = item.routingId[0];
-        if (!routingKey) return item;
+      //   if (!routingKey) return item;
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
         const processes = await Promise.all(
@@ -444,6 +444,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     if (itemIndex === -1) return;
     product.bom[itemIndex] = Object.assign(product.bom[itemIndex], newData);
     console.log( products.value[index],'------------- products.value[index]');
+    setBomProcesses(index)
   }
 
   return {

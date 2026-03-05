@@ -132,6 +132,7 @@
           <div
             style="margin-left: 50px; background-color: #fff"
             class="p-4 rounded-lg border border-blue-100"
+            v-if="record.parameterField.length > 0 && record.processes.length > 0 && record.administrativeCost"
           >
             <div>
               <div

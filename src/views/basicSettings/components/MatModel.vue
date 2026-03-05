@@ -808,20 +808,24 @@ watch(
     if (!newVal) return;
 
     await initModal();
-  },
-);
-
-watch(
-  () => matForm.value.parameterGroupId,
-  async (newVal) => {
-    if (!newVal) {
-      matForm.value.parameter = []; // ✅ 修改：使用 matForm.value.parameter
-      return;
+    if (matForm.value.parameterGroupId) {
+      await loadParameterGroup(matForm.value.parameterGroupId);
+    }else{
+      matForm.value.parameter = [];
     }
-
-    await loadParameterGroup(newVal);
   },
 );
+
+// watch(
+//   () => matForm.value.parameterGroupId,
+//   async (newVal) => {
+//     if (!newVal) {
+//       matForm.value.parameter = []; // ✅ 修改：使用 matForm.value.parameter
+//       return;
+//     }
+//     await loadParameterGroup(newVal);
+//   },
+// );
 
 watch(
   () => salesUom.value,
