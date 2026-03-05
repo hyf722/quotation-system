@@ -519,8 +519,7 @@ async function handleGenerateQuote() {
     detailsList,
     files: [],
   };
-
-  debugger;
+  
   if (store.operationTypeProduct === "edit") {
     data.docCode = store.customerType;
   }

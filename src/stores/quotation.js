@@ -197,7 +197,7 @@ export const useQuotationStore = defineStore('quotation', () => {
          product?.routingId?.includes(r.value)
       );
       if (!routingOptions || routingOptions.length === 0) {
-         routingOptions = product.routingSelect.map(r => ({
+         routingOptions = product.routingSelect?.map(r => ({
             label: r.routingName,
             value: r.routingId,
          }));

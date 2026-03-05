@@ -1,48 +1,50 @@
 <!--
  * @Description: 
- * @Date: 2025-12-08 09:52:36
- * @LastEditTime: 2025-12-16 17:44:07
+ * @Date: 2025-12-27 18:08:09
+ * @LastEditTime: 2026-03-05 08:52:58
  * @FilePath: \quotation-system\src\components\layout\MainLayout.vue
 -->
 <template>
   <a-layout class="main-layout">
+    <!-- 顶部 -->
     <AppHeader />
 
+    <!-- 内容 -->
     <a-layout-content class="content">
-      <router-view />
+      <router-view v-slot="{ Component, route }">
+        <!-- 需要缓存 -->
+        <keep-alive>
+          <component
+            v-if="route.meta?.keepAlive"
+            :is="Component"
+            :key="route.name"
+          />
+        </keep-alive>
+
+        <!-- 不缓存 -->
+        <component
+          v-if="!route.meta?.keepAlive"
+          :is="Component"
+          :key="route.fullPath"
+        />
+      </router-view>
     </a-layout-content>
 
+    <!-- 底部 -->
     <a-layout-footer class="footer">
       <div class="footer-content">
         <div class="copyright footer-links">
-          <a href="http://www.onbus.cn/" target="_blank"
-            >Power By OnBus ©巴士软件 2006 - 2026</a
-          >
+          <a href="http://www.onbus.cn/" target="_blank">
+            Power By OnBus ©巴士软件 2006 - 2026
+          </a>
         </div>
       </div>
     </a-layout-footer>
   </a-layout>
 </template>
 
-<script setup>
-import { message } from "ant-design-vue";
+<script setup lang="ts">
 import AppHeader from "./Header.vue";
-
-const handleAbout = () => {
-  message.info("关于我们");
-};
-
-const handleContact = () => {
-  message.info("联系我们");
-};
-
-const handlePrivacy = () => {
-  message.info("隐私政策");
-};
-
-const handleTerms = () => {
-  message.info("使用条款");
-};
 </script>
 
 <style scoped>
