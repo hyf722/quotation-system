@@ -1,6 +1,6 @@
 <template>
   <div class="preview-pro">
-    <!-- 缩略图列表 -->
+    <!-- 缩略图 -->
     <div
       v-for="(item, index) in innerList"
       :key="item.unid || index"
@@ -8,13 +8,13 @@
       v-lazy="getThumb(item)"
       @click="open(index)"
     >
-      <img :data-src="getThumb(item)" class="thumb-img" />
+      <img class="thumb-img" />
     </div>
 
     <!-- 预览弹窗 -->
     <a-modal
       :open="visible"
-      width="100%"
+      width="60vw"
       :footer="null"
       :bodyStyle="{ padding: 0, background: '#000' }"
       destroyOnClose
@@ -23,12 +23,7 @@
       <div
         class="viewer"
         tabindex="0"
-        ref="viewerRef"
         @wheel="handleWheel"
-        @mousedown="startDrag"
-        @mousemove="onDrag"
-        @mouseup="endDrag"
-        @mouseleave="endDrag"
       >
         <img
           ref="imgRef"
@@ -43,9 +38,13 @@
           {{ watermark }}
         </div>
 
-        <!-- 导航 -->
-        <div class="nav left" @click="prev">‹</div>
-        <div class="nav right" @click="next">›</div>
+        <!-- 左右切换 -->
+        <div v-if="innerList.length > 1" class="nav left" @click="prev">
+          ‹
+        </div>
+        <div v-if="innerList.length > 1" class="nav right" @click="next">
+          ›
+        </div>
       </div>
     </a-modal>
   </div>
@@ -65,10 +64,7 @@ const props = defineProps<{
   watermark?: string;
 }>();
 
-const emit = defineEmits<{
-  (e: "update:list", val: ImageItem[]): void;
-}>();
-
+/* ================= 数据 ================= */
 const innerList = ref<ImageItem[]>([]);
 
 watch(
@@ -80,7 +76,7 @@ watch(
   { immediate: true },
 );
 
-/* ================== 预览控制 ================== */
+/* ================= 预览控制 ================= */
 const visible = ref(false);
 const currentIndex = ref(0);
 
@@ -91,30 +87,25 @@ const currentImage = computed(
 function open(index: number) {
   currentIndex.value = index;
   visible.value = true;
-  resetTransform();
+  resetScale();
 }
 
 function close() {
   visible.value = false;
 }
 
-/* ================== 图片变换 ================== */
+/* ================= 缩放控制 ================= */
 const scale = ref(1);
-const translateX = ref(0);
-const translateY = ref(0);
-const dragging = ref(false);
-const startX = ref(0);
-const startY = ref(0);
 
 const imageStyle = computed(() => ({
-  transform: `translate(${translateX.value}px, ${translateY.value}px) scale(${scale.value})`,
-  cursor: dragging.value ? "grabbing" : "grab",
+  transform: `
+    translate(-50%, -50%)
+    scale(${scale.value})
+  `,
 }));
 
-function resetTransform() {
+function resetScale() {
   scale.value = 1;
-  translateX.value = 0;
-  translateY.value = 0;
 }
 
 function handleWheel(e: WheelEvent) {
@@ -123,23 +114,7 @@ function handleWheel(e: WheelEvent) {
   scale.value = Math.min(Math.max(scale.value + delta, 0.2), 5);
 }
 
-function startDrag(e: MouseEvent) {
-  dragging.value = true;
-  startX.value = e.clientX - translateX.value;
-  startY.value = e.clientY - translateY.value;
-}
-
-function onDrag(e: MouseEvent) {
-  if (!dragging.value) return;
-  translateX.value = e.clientX - startX.value;
-  translateY.value = e.clientY - startY.value;
-}
-
-function endDrag() {
-  dragging.value = false;
-}
-
-/* ================== 键盘控制 ================== */
+/* ================= 键盘切换 ================= */
 function handleKey(e: KeyboardEvent) {
   if (!visible.value) return;
 
@@ -153,23 +128,24 @@ onBeforeUnmount(() =>
   window.removeEventListener("keydown", handleKey),
 );
 
-/* ================== 切换图片 ================== */
+/* ================= 图片切换 ================= */
 function prev() {
   if (currentIndex.value > 0) {
     currentIndex.value--;
-    resetTransform();
+    resetScale();
   }
 }
 
 function next() {
   if (currentIndex.value < innerList.value.length - 1) {
     currentIndex.value++;
-    resetTransform();
+    resetScale();
   }
 }
 
-/* ================== 自动比例计算 ================== */
+/* ================= 自动比例适配 ================= */
 const imgRef = ref<HTMLImageElement>();
+
 function handleImageLoad() {
   const img = imgRef.value;
   if (!img) return;
@@ -183,31 +159,27 @@ function handleImageLoad() {
   scale.value = Math.min(scaleX, scaleY, 1);
 }
 
-/* ================== 懒加载 ================== */
-const lazyDirective = {
+/* ================= 懒加载指令 ================= */
+const vLazy = {
   mounted(el: HTMLElement, binding: any) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
+    const img = el.querySelector("img");
+    if (!img) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
         if (entry.isIntersecting) {
-          const img = el.querySelector("img");
-          if (img) img.src = binding.value;
-          observer.disconnect();
+          img.src = binding.value;
+          observer.unobserve(el);
         }
-      });
-    });
+      },
+      { threshold: 0.1 },
+    );
+
     observer.observe(el);
   },
 };
 
-defineExpose({});
-
-defineOptions({
-  directives: {
-    lazy: lazyDirective,
-  },
-});
-
-/* ================== 大图预加载 ================== */
+/* ================= 预加载大图 ================= */
 function preloadImages() {
   innerList.value.forEach((item) => {
     const img = new Image();
@@ -215,7 +187,7 @@ function preloadImages() {
   });
 }
 
-/* ================== 工具 ================== */
+/* ================= 工具 ================= */
 function getThumb(item: ImageItem) {
   return item.thumbnailFileUrl || item.downloadUrl;
 }
@@ -229,8 +201,8 @@ function getThumb(item: ImageItem) {
 }
 
 .thumb-box {
-  width: 120px;
-  height: 120px;
+  width: 80px;
+  height: 80px;
   overflow: hidden;
   border-radius: 6px;
   border: 1px solid #eee;
@@ -245,9 +217,10 @@ function getThumb(item: ImageItem) {
 
 .viewer {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 60vw;
+  height: 60vh;
   overflow: hidden;
+  margin: 20px;
 }
 
 .viewer-img {
@@ -255,6 +228,7 @@ function getThumb(item: ImageItem) {
   top: 50%;
   left: 50%;
   transform-origin: center center;
+  transition: transform 0.15s ease;
 }
 
 .nav {
@@ -278,7 +252,7 @@ function getThumb(item: ImageItem) {
   position: absolute;
   bottom: 40px;
   right: 60px;
-  color: rgba(255,255,255,0.3);
+  color: rgba(255, 255, 255, 0.25);
   font-size: 40px;
   pointer-events: none;
 }

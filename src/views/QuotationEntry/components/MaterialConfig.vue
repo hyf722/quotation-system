@@ -49,6 +49,9 @@
               >默认尺寸</a-button
             >
           </template>
+          <template v-else-if="column.key === 'fileJson'"
+            ><ImagePreviewPro v-model:list="record.fileJson"></ImagePreviewPro
+          ></template>
           <template v-else-if="column.key === 'specification'">
             <a-select
               v-if="record.specialOptions?.length > 0"
@@ -331,6 +334,8 @@ import { calculateMaterialCost } from "@/utils/calculations";
 
 import SelectDefaultSize from "./SelectDefaultSize.vue";
 
+import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
+
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
@@ -447,6 +452,7 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName" },
+  { title: "", key: "fileJson" },
   { title: "工艺", key: "routingId" },
   // { title: "规格", key: "specification", width: 220 },
   { title: "数量", key: "useDigit", width: 120 },

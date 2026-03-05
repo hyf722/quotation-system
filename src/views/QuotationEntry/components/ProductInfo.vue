@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-04 08:54:59
+ * @LastEditTime: 2026-03-05 08:35:04
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -108,23 +108,22 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
-          <a-form-item name="special">
-            <!-- <a-select
+          <ImagePreviewPro v-model:list="product.product.fileJson"></ImagePreviewPro>
+          <!-- <a-form-item name="special">
+            <a-select
               show-search
               v-model:value="product.special"
               placeholder="请输入规格"
               :options="product.specialList"
             />
-            <a-input v-model:value="product.special" placeholder="请输入规格" /> -->
-            <!-- <a-button
+            <a-input v-model:value="product.special" placeholder="请输入规格"
               type="primary"
               @click="
                 product.special = '';
                 product.specialList = [];
               "
-              >引用默认尺寸</a-button
-            > -->
-          </a-form-item>
+              >引用默认尺寸</a-input>
+          </a-form-item> -->
         </a-col>
       </a-row>
     </a-form>
@@ -140,7 +139,7 @@ import {
   getCostBaseApi,
   listRoutingApi,
 } from "@/api/quotation/index";
-
+import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 
