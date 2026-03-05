@@ -60,3 +60,15 @@ export function getMatGroupInfoApi(params: any) {
     params,
   });
 }
+
+
+
+export function updateMatCodeGroupApi(params: any) {
+  return request({
+    url: "/quotation/base/matGroup/updateMatCodeGroup.do",
+    method: "get",
+    params,
+  });
+}
+
+

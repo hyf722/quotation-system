@@ -1,31 +1,5 @@
 <template>
   <div class="p-4 bg-gray-50">
-    <!-- 1. 顶部操作栏 -->
-    <!-- <div
-      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
-    >
-      <div>
-        <h2 class="text-xl font-bold flex items-center">
-          <BoxPlotOutlined class="text-blue-500 mr-2" />物料配置管理
-        </h2>
-        <p class="text-sm text-gray-500">配置物料的参数项、计算逻辑及默认值</p>
-      </div>
-      <a-space>
-        <a-button type="primary" @click="addMatGroup">
-          <template #icon><plus-outlined /></template>添加物料组
-        </a-button>
-        <a-button @click="editMatGroup" v-if="activeMaterial?.rowId">
-          <template #icon><edit-outlined /></template>编辑物料组
-        </a-button>
-        <a-button danger @click="deleteMatGroup">
-          <template #icon><delete-outlined /></template>删除物料组
-        </a-button>
-        <a-button type="primary" @click="addMat">
-          <plus-outlined /> 添加物料
-        </a-button>
-      </a-space>
-    </div> -->
-
     <!-- 2. 主内容区 -->
     <a-row :gutter="12">
       <!-- 左侧：物料树形列表 -->
@@ -220,6 +194,14 @@
                         <a-button
                           type="text"
                           size="small"
+                          @click.stop="moveRow(record)"
+                        >
+                          <InteractionOutlined />
+                        </a-button>
+
+                        <a-button
+                          type="text"
+                          size="small"
                           @click.stop="viewRow(record)"
                         >
                           <EyeOutlined />
@@ -283,6 +265,12 @@
       :form-id="importFormId"
       @success="handleImportSettingSuccess"
     />
+    <MoveMaterialModel
+      v-model:visible="moveMaterialVisible"
+      :record="moveRowRecord"
+      :selectedKeys="selectedKeys"
+      @updatedList="updateMatGroupId"
+    />
   </div>
 </template>
 
@@ -298,6 +286,7 @@ import {
   SearchOutlined,
   SettingOutlined,
   DownloadOutlined,
+  InteractionOutlined,
 } from "@ant-design/icons-vue";
 import {
   getMatGroupTreeApi,
@@ -311,6 +300,7 @@ import {
 } from "@/api/quotation/index";
 
 import MaterialModel from "./MaterialModel.vue";
+import MoveMaterialModel from "./MoveMaterialModel.vue";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -617,8 +607,11 @@ onMounted(() => {
 });
 
 import ExcelImportSettingModal from "@/components/ExcelImportSetting/index.vue";
-import { executeExcelSettingApi,downloadExcelSettingApi } from "@/api/quotation/index";
-import  { downloadFile } from "@/utils/export";
+import {
+  executeExcelSettingApi,
+  downloadExcelSettingApi,
+} from "@/api/quotation/index";
+import { downloadFile } from "@/utils/export";
 // ===== 导入 =====
 const handleImport = async (file) => {
   // 导入excel表格
@@ -654,7 +647,7 @@ const handleDownloadTemplate = async () => {
     });
     console.log("下载excel", res);
     if (res instanceof Blob || res.size || res.type) {
-      downloadFile(res, "基础设置导入模板.xls","application/vnd.ms-excel");
+      downloadFile(res, "基础设置导入模板.xls", "application/vnd.ms-excel");
       message.success("下载成功");
     } else {
       const msg = res.msg || "下载失败";
@@ -681,6 +674,18 @@ const openImportSetting = () => {
 
 const handleImportSettingSuccess = () => {
   message.success("导入设置保存成功");
+};
+
+const moveMaterialVisible = ref(false);
+const moveRowRecord = ref<any>(null);
+const moveRow = (record: any) => {
+  moveMaterialVisible.value = true;
+  moveRowRecord.value = record;
+};
+
+const updateMatGroupId = (id: any) => {
+  selectedKeys.value = id;
+  onTreeSelect(selectedKeys.value);
 };
 </script>
 

@@ -1,5 +1,10 @@
 <template>
-  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
+  <a-card
+    :bordered="false"
+    class="shadow-sm"
+    :body-style="{ padding: '24px' }"
+    v-if="product.customProcesses?.length > 0"
+  >
     <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-0 border-l-4 border-blue-500 pl-2"
@@ -123,7 +128,7 @@ import {
 } from "@/api/quotation/index";
 const routingOptionsList = ref([]);
 const fetchRouting = async (refresh = false, id?: any) => {
-  const res:any = await listRoutingApi({});
+  const res: any = await listRoutingApi({});
   routingOptionsList.value = res.list?.map((item: any) => ({
     label: item.routingName,
     value: item.routingId,
@@ -234,13 +239,13 @@ function onPriceChange(op: any, val: number) {
 }
 
 function selectCalculateCost(op: any) {
-    const selectedOption = op.select.find(
-      (option: any) => option.operationDropDownId === op.operationDropDownId,
-    );
-    if (selectedOption) {
-      op.price = selectedOption.price || 0;
-      onPriceChange(op, op.price); // 触发价格变更逻辑
-    }
+  const selectedOption = op.select.find(
+    (option: any) => option.operationDropDownId === op.operationDropDownId,
+  );
+  if (selectedOption) {
+    op.price = selectedOption.price || 0;
+    onPriceChange(op, op.price); // 触发价格变更逻辑
+  }
 }
 </script>
 
