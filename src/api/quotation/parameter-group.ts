@@ -78,3 +78,13 @@ export function deleteDropDownParameterGroupApi(params: any) {
     params,
   });
 }
+
+
+
+export function deleteSelectParameterGroupApi(params: any) {
+  return request({
+    url: "/quotation/base/parameterGroup/deleteSelect.do",
+    method: "get",
+    params,
+  });
+}

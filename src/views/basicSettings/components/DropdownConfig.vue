@@ -127,19 +127,18 @@
         label-col="{ span: 6 }"
         wrapper-col="{ span: 16 }"
       >
-        <a-form-item label="显示值" name="parameterName">
+        <a-form-item label="名称" name="parameterName">
           <a-input v-model:value="formModel.parameterName" />
         </a-form-item>
 
-        <a-form-item label="显示值" name="parameterId" v-if="false">
+        <a-form-item label="名称" name="parameterId" v-if="false">
           <a-input v-model:value="formModel.parameterId" />
         </a-form-item>
 
-        <a-form-item label="实际值" name="fieldId">
+        <a-form-item label="字段名" name="fieldId">
           <!-- <a-input v-model:value="formModel.fieldId" /> -->
           <a-select
             v-model:value="formModel.fieldId"
-            size="small"
             class="w-full"
             show-search
             placeholder="请选择数据库字段名"
@@ -147,8 +146,8 @@
             allow-clear
           />
         </a-form-item>
-        <a-form-item label="备注" name="memo">
-          <a-input v-model:value="formModel.memo" />
+        <a-form-item label="备注" name="itemMemo">
+          <a-input v-model:value="formModel.itemMemo" />
         </a-form-item>
         <!-- <a-form-item label="排序" name="sort">
           <a-input-number v-model:value="formModel.sort" :min="0" />
@@ -170,9 +169,9 @@ import {
 import {
   getSelectApi,
   saveSelectParameterGroupApi,
-  deleteParameterGroupApi,
+  deleteSelectParameterGroupApi,
 } from "@/api/quotation/index";
-import { memo } from "react";
+import { itemMemo } from "react";
 /* =======================
    状态
 ======================= */
@@ -207,9 +206,9 @@ const formModel = reactive<any>({
 ======================= */
 const columns = [
   // { title: "排序", dataIndex: "sort", width: 80 },
-  { title: "显示值", dataIndex: "parameterName" },
-  { title: "实际值", dataIndex: "parameterId" },
-  { title: "数据库字段名称", dataIndex: "fieldId" },
+  { title: "名称", dataIndex: "parameterName" },
+  { title: "ID", dataIndex: "parameterId" },
+  { title: "字段名", dataIndex: "fieldId" },
   { title: "备注", dataIndex: "itemMemo" },
   { title: "操作", key: "action", width: 140 },
 ];
@@ -289,7 +288,7 @@ const openAddModal = (value: any) => {
     value: "",
     sort: 0,
     enabled: true,
-    memo: "",
+    itemMemo: "",
   });
   modalVisible.value = true;
 };
@@ -306,7 +305,7 @@ const onSubmit = async () => {
     parameterId: formModel.parameterId,
     parameterName: formModel.parameterName,
     fieldId: formModel.fieldId,
-    memo: formModel.memo,
+    itemMemo: formModel.itemMemo,
   };
   const res = await saveSelectParameterGroupApi([data]);
   if (res.code === 0) {
@@ -322,10 +321,8 @@ const onSubmit = async () => {
 const onDelete = async (record: any) => {
   const data = {
     parameterId: record.parameterId,
-    parameterName: record.parameterName,
-    fieldId: record.fieldId,
   };
-  const res = await deleteParameterGroupApi(data);
+  const res = await deleteSelectParameterGroupApi(data);
   if (res.code === 0) {
     message.success(res.msg);
     loadOptions(currentGroupCode.value);
@@ -349,8 +346,8 @@ const filteredData = computed(() => {
     searchFields.some((key) =>
       String(row[key] ?? "")
         .toLowerCase()
-        .includes(keyword)
-    )
+        .includes(keyword),
+    ),
   );
 });
 const onToggleEnabled = async () => {

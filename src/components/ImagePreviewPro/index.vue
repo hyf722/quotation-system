@@ -8,7 +8,7 @@
     <!-- 预览弹窗 -->
     <a-modal
       :open="visible"
-      width="60vw"
+      width="90vw"
       :footer="null"
       :bodyStyle="{ padding: 0, background: '#000' }"
       destroyOnClose
@@ -201,8 +201,8 @@ function getThumb(item: ImageItem) {
 
 .viewer {
   position: relative;
-  width: 55vw;
-  height: 60vh;
+  width: 85vw;
+  height: 80vh;
   overflow: hidden;
   margin: 20px;
 }

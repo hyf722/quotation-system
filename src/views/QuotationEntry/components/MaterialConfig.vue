@@ -39,6 +39,7 @@
               expand-trigger="hover"
               :show-search="{ filter }"
               placeholder="请输入材料"
+              @change="materialChange($event, record, index)"
             />
             <a-button
               v-if="record.routingSelect.length > 0"
@@ -199,7 +200,10 @@
                   <!-- v-if="!op.isReadOnly" -->
                   <div
                     class="operation-card p-2 rounded"
-                    :class="[{ disabled: op.isUserInterface !== 1 }]"
+                    :class="[
+                      { disabled: op.isUserInterface !== 1 },
+                      op.isHighlightShow ? 'inputIsHighlightShow' : '',
+                    ]"
                     role="button"
                     :aria-pressed="op.checked === 1"
                     tabindex="0"
@@ -235,9 +239,9 @@
                         }"
                         size="small"
                         style="width: 180px; margin-top: 8px"
-                        :class="op.isHighlightShow ? 'custom-select' : ''"
                         @change="() => selectCalculateCost(record)"
                       />
+                      <!-- :class="op.isHighlightShow ? 'custom-select' : ''" -->
                     </div>
                     <div class="mt-2 ml-2">
                       <div class="text-xs text-gray-400 mb-1">费用（元）</div>
@@ -250,9 +254,6 @@
                         @change="(val) => onPriceChange(record, op, val)"
                         @click.stop
                         aria-label="工序费用"
-                        :class="
-                          op.isHighlightShow ? 'inputIsHighlightShow' : ''
-                        "
                       />
                     </div>
                   </div>
@@ -331,7 +332,7 @@ import {
   CaretRightOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
-
+import { getCostBaseBomApi } from "@/api/quotation/index";
 import SelectDefaultSize from "./SelectDefaultSize.vue";
 
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
@@ -467,6 +468,22 @@ const columns = [
   //   fixed: "right",
   // },
 ];
+
+const materialChange = async ($event: any, record: any, index: number) => {
+  console.log(product, record);
+const matCode = $event?.[$event.length - 1];
+  const data = {
+    matCode: product.value.matCode,
+    matCodeBom: matCode,
+    routingId: product.value.routingId,
+    special: product.value.special,
+    useDigit: product.value.useDigit,
+    salesUom: product.value.salesUom,
+    baseUOM: product.value.baseUOM,
+  };
+  const res: any = await getCostBaseBomApi(data);
+  store.updateBomItem(props.productIndex, index, record.matCode, res.list);
+};
 
 const handleAddMaterial = () => {
   if (!product.value || !product.value.addMaterial) {

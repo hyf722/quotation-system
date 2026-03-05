@@ -10,13 +10,15 @@
     destroyOnClose
   >
     <div class="items-center mb-2">
-      <h4
-        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-      >
-        配置名称
-      </h4>
-
-      <a-input v-model:value="additionalLabel" style="width: 200px" />
+      <a-form>
+        <a-form-item
+          label="附加成本名称"
+          name="additionalCostType"
+          :rules="[{ required: true, message: '请输入附加成本名称' }]"
+        >
+          <a-input v-model:value="additionalLabel" style="width: 200px" />
+        </a-form-item>
+      </a-form>
     </div>
 
     <div class="flex justify-between items-center mb-2">
@@ -220,9 +222,9 @@ const emit = defineEmits<{
 // ==================== Computed ====================
 const title = computed(() => {
   if (props.type === "view") {
-    return "查看下拉项";
+    return "查看附加成本范围";
   } else {
-    return "编辑下拉项";
+    return "编辑附加成本范围";
   }
 });
 

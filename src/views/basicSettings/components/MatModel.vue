@@ -603,7 +603,7 @@
       :parameterId="parameterId"
       :updateData="handleAdditionalCostsConfirm"
       :displayParam="matMatModeOption"
-      :showView='false'
+      :showView="false"
       :record="additionalCostsRecord"
     ></DropdownAdditionalCosts>
   </div>
@@ -925,7 +925,7 @@ async function handleAddNewMat(isNext: boolean) {
       itemMemo: item.itemMemo,
       saleUom: item.saleUom,
       matName: item.matName,
-      isFixed: item.isFixed,
+      isFixed: item.isFixed === true ? 1 : 0,
       sortBy: item.sortBy,
     }));
     const payload = {
@@ -1193,7 +1193,7 @@ function handleConfirm(data) {
 
 const dropdownAdditionalCostsVisible = ref(false);
 const additionalCostsPreviewData = ref([]);
-const additionalCostsRecord = ref()
+const additionalCostsRecord = ref();
 function openDropdownAdditionalCosts(record: any) {
   dropdownAdditionalCostsVisible.value = true;
   parameterId.value = record.parameterId;

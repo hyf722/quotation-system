@@ -35,10 +35,10 @@
         </a-col>
         <a-col :span="4">
           <a-form-item
-            label="销售单位"
+            label="销售单位数量"
             required
             name="salesUom"
-            :rules="[{ required: true, message: '请输入销售单位' }]"
+            :rules="[{ required: true, message: '请输入销售单位数量' }]"
           >
             <div style="display: flex; align-items: center">
               <a-input-group compact>
@@ -47,7 +47,7 @@
                   style="width: 80px"
                   :precision="0"
                   :min="0"
-                  placeholder="销售数量"
+                  placeholder="销售数量数量"
                 />
                 <a-form-item-rest>
                   <a-select
@@ -64,10 +64,10 @@
         </a-col>
         <a-col :span="4">
           <a-form-item
-            label="基本单位"
+            label="基本单位数量"
             required
             name="baseUom"
-            :rules="[{ required: true, message: '请输入基本单位' }]"
+            :rules="[{ required: true, message: '请输入基本单位数量' }]"
           >
             <div style="display: flex; align-items: center">
               <a-input-group compact>
@@ -76,7 +76,7 @@
                   style="width: 80px"
                   :precision="0"
                   :min="0"
-                  placeholder="数量"
+                  placeholder="基本单位数量"
                   disabled
                 />
                 <a-form-item-rest>
