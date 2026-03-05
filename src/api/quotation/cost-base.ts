@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:05:00
- * @LastEditTime: 2026-01-20 15:25:13
+ * @LastEditTime: 2026-03-05 09:52:52
  * @FilePath: \quotation-system\src\api\quotation\cost-base.ts
  */
 import request from "@/utils/axios.ts";
@@ -53,3 +53,12 @@ export function deleteCostBaseApi(params: any) {
   });
 }
 
+
+
+export function getCostBaseBomApi(data: any) {
+  return request({
+    url: "/quotation/base/costBase/getBom.do",
+    method: "post",
+    data,
+  });
+}

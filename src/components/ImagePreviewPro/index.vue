@@ -1,14 +1,8 @@
 <template>
   <div class="preview-pro">
     <!-- 缩略图 -->
-    <div
-      v-for="(item, index) in innerList"
-      :key="item.unid || index"
-      class="thumb-box"
-      v-lazy="getThumb(item)"
-      @click="open(index)"
-    >
-      <img class="thumb-img" />
+    <div v-if="innerList.length" class="thumb-box" @click="open(0)">
+      <img class="thumb-img" :src="getThumb(innerList[0])" />
     </div>
 
     <!-- 预览弹窗 -->
@@ -20,11 +14,7 @@
       destroyOnClose
       @cancel="close"
     >
-      <div
-        class="viewer"
-        tabindex="0"
-        @wheel="handleWheel"
-      >
+      <div class="viewer" tabindex="0" @wheel="handleWheel">
         <img
           ref="imgRef"
           :src="currentImage"
@@ -39,12 +29,8 @@
         </div>
 
         <!-- 左右切换 -->
-        <div v-if="innerList.length > 1" class="nav left" @click="prev">
-          ‹
-        </div>
-        <div v-if="innerList.length > 1" class="nav right" @click="next">
-          ›
-        </div>
+        <div v-if="innerList.length > 1" class="nav left" @click="prev">‹</div>
+        <div v-if="innerList.length > 1" class="nav right" @click="next">›</div>
       </div>
     </a-modal>
   </div>
@@ -124,9 +110,7 @@ function handleKey(e: KeyboardEvent) {
 }
 
 onMounted(() => window.addEventListener("keydown", handleKey));
-onBeforeUnmount(() =>
-  window.removeEventListener("keydown", handleKey),
-);
+onBeforeUnmount(() => window.removeEventListener("keydown", handleKey));
 
 /* ================= 图片切换 ================= */
 function prev() {
@@ -217,7 +201,7 @@ function getThumb(item: ImageItem) {
 
 .viewer {
   position: relative;
-  width: 60vw;
+  width: 55vw;
   height: 60vh;
   overflow: hidden;
   margin: 20px;
