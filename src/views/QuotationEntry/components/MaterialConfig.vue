@@ -132,7 +132,6 @@
           <div
             style="margin-left: 50px; background-color: #fff"
             class="p-4 rounded-lg border border-blue-100"
-            v-if="record.parameterField?.length > 0 && record.processes?.length > 0 && record.administrativeCost?.length > 0"
           >
             <div>
               <div
@@ -186,6 +185,13 @@
                   </div>
                 </div>
               </div>
+              <a-popconfirm
+                :title="record.formulaShow"
+                ok-text="确定"
+                showCancel
+              >
+                <a href="#" v-if="record.formulaShow">计算公式</a>
+              </a-popconfirm>
             </div>
             <!-- {{record.processes}} -->
             <div style="padding-bottom: 12px">
@@ -472,7 +478,7 @@ const columns = [
 
 const materialChange = async ($event: any, record: any, index: number) => {
   console.log(product, record);
-const matCode = $event?.[$event.length - 1];
+  const matCode = $event?.[$event.length - 1];
   const data = {
     matCode: product.value.matCode,
     matCodeBom: matCode,

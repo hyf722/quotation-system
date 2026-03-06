@@ -313,6 +313,7 @@
       :type="'view'"
       :previewData="previewData"
       :parameterId="parameterId"
+      :dropdownRecord="dropdownRecord"
       @updateData="handleConfirm"
     ></DropdownMaintenanceModel>
 
@@ -677,10 +678,12 @@ async function handleAddNewMat(isNext: boolean) {
 const dropdownVisible = ref(false);
 const parameterId = ref(0);
 const previewData = ref([]);
+const dropdownRecord = ref({});
 function openDropdownMaintenance(record: any) {
   dropdownVisible.value = true;
   parameterId.value = record.parameterId;
   previewData.value = record.dropDown || [];
+  dropdownRecord.value = record;
 }
 const handleConfirm = (data) => {
   // const targetParam = parameter.value.find(

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-03-04 16:24:28
+ * @LastEditTime: 2026-03-06 15:12:40
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -199,13 +199,14 @@
                         style="width: 100%"
                       />
                       <div v-else-if="record.dataType === '下拉类型'">
-                        <a @click="openDropdownMaintenance(record)"
+                        <a @click="openDropdownMaintenance(record, '下拉类型')"
                           >维护下拉项</a
                         >
                       </div>
                     </a-form-item>
                   </template>
-
+                  <template v-else-if="column.key === 'RelatedParameterId'">
+                  </template>
                   <template v-else-if="column.key === 'additionalCosts'">
                     <div
                       v-if="record.dataType === '数字类型'"
@@ -292,6 +293,9 @@
       v-model:visible="dropdownVisible"
       :previewData="previewData"
       :parameterId="parameterId"
+      :parameter="activeRouting.parameter"
+      :relatedParameterSelectOptions="matParameterOptionsList"
+      :dropdownRecord="dropdownRecord"
       @updateData="handleConfirm"
     ></DropdownMaintenanceModel>
 
@@ -332,7 +336,6 @@ import DropdownAdditionalCosts from "./DropdownAdditionalCostsModel.vue";
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
-
 /* -------------------- 接口定义 -------------------- */
 interface ParameterItem {
   parameterGroupId?: string;
@@ -350,6 +353,7 @@ interface ParameterItem {
   sortBy?: number;
   additionalFormulaShow?: string;
   additionalFormulaReality?: string;
+  relatedParameterId?: string;
   additionalLabel?: string;
 }
 
@@ -392,6 +396,7 @@ const paramColumns = [
   // { title: "数据库字段名", key: "fieldId", width: "10%" },
   { title: "输入类型", key: "dataType", width: "10%" },
   { title: "默认值", key: "defaultValue", width: "10%" },
+  { title: "受哪个参数影响", key: "RelatedParameterId", width: "10%" },
   { title: "附加成本", key: "additionalCosts", width: "10%", align: "center" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
   { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
@@ -665,18 +670,21 @@ const scrollToBottom = () => {
 const dropdownVisible = ref(false);
 const parameterId = ref(0);
 const previewData = ref([]);
-function openDropdownMaintenance(record: any) {
+const dropdownRecord = ref({});
+function openDropdownMaintenance(record: any, type: string) {
   dropdownVisible.value = true;
   parameterId.value = record.parameterId;
   previewData.value = record.dropDown || [];
+  dropdownRecord.value = record;
 }
 
-const handleConfirm = () => {
+const handleConfirm = (previewData) => {
   const targetParam = activeRouting.value.parameter.filter(
     (p) => p.parameterId === parameterId.value,
   );
   if (targetParam) {
-    targetParam[0].dropDown = previewData.value;
+    targetParam[0].dropDown = previewData.dropDown;
+    targetParam[0].relatedParameterId = previewData.relatedParameterId || "";
   }
   dropdownVisible.value = false;
   saveRouting();
@@ -707,7 +715,7 @@ const saveRouting = async () => {
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
       isHighlightShow: param.isHighlightShow ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
-      dropDown: param.dataType === "数字类型" ? param.dropDown : [],
+      dropDown: param.dataType === "下拉类型" ? param.dropDown : [],
       additionalCosts:
         param.dataType === "数字类型" ? param.additionalCosts : [],
       sortBy: param.sortBy || 10,
@@ -715,6 +723,7 @@ const saveRouting = async () => {
       additionalFormulaReality: param.additionalFormulaReality,
       additionalLabel:
         param.additionalCosts.length > 0 ? param.additionalLabel : "",
+      relatedParameterId: param.relatedParameterId || "",
     }));
     delete payload?.key;
     const res: any = await saveModelParameterGroupApi(payload);
@@ -797,20 +806,15 @@ function openDropdownAdditionalCosts(record: any) {
   additionalCostsPreviewData.value = record.additionalCosts || [];
   additionalCostsPreviewRecord.value = record;
 }
-const handleAdditionalCostsConfirm = (
-  data,
-  displayFormula,
-  realFormula,
-  additionalLabel,
-) => {
+const handleAdditionalCostsConfirm = (value: any) => {
   const targetParam = activeRouting.value.parameter.filter(
     (p) => p.parameterId === parameterId.value,
   );
   if (targetParam) {
-    targetParam[0].additionalCosts = data;
-    targetParam[0].additionalFormulaShow = displayFormula;
-    targetParam[0].additionalFormulaReality = realFormula;
-    targetParam[0].additionalLabel = additionalLabel;
+    targetParam[0].additionalCosts = value.cleanData || [];
+    targetParam[0].additionalFormulaShow = value.displayFormula || "";
+    targetParam[0].additionalFormulaReality = value.realFormula || "";
+    targetParam[0].additionalLabel = value.additionalLabel || "";
   }
   dropdownAdditionalCostsVisible.value = false;
   saveRouting();
@@ -823,6 +827,7 @@ const handleDataTypeChange = (value: string, record: any, index: number) => {
     record.additionalFormulaShow = "";
     record.additionalFormulaReality = "";
     record.additionalLabel = "";
+    record.relatedParameterId = "";
   }
 };
 </script>

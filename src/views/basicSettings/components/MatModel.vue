@@ -222,6 +222,7 @@
                 >
                   <a-select-option value="数字类型">数字类型</a-select-option>
                   <a-select-option value="下拉类型">下拉类型</a-select-option>
+                  <a-select-option value="关联类型">关联类型</a-select-option>
                 </a-select>
               </template>
             </a-table-column>
@@ -593,7 +594,8 @@
       type="view"
       :previewData="previewData"
       :parameterId="parameterId"
-      :updateData="handleConfirm"
+      :dropdownRecord="dropdownRecord"
+      @updateData="handleConfirm"
     />
 
     <DropdownAdditionalCosts
@@ -601,10 +603,10 @@
       type="view"
       :previewData="additionalCostsPreviewData"
       :parameterId="parameterId"
-      :updateData="handleAdditionalCostsConfirm"
       :displayParam="matMatModeOption"
       :showView="false"
       :record="additionalCostsRecord"
+      @updateData="handleAdditionalCostsConfirm"
     ></DropdownAdditionalCosts>
   </div>
 </template>
@@ -810,22 +812,22 @@ watch(
     await initModal();
     if (matForm.value.parameterGroupId) {
       await loadParameterGroup(matForm.value.parameterGroupId);
-    }else{
+    } else {
       matForm.value.parameter = [];
     }
   },
 );
 
-// watch(
-//   () => matForm.value.parameterGroupId,
-//   async (newVal) => {
-//     if (!newVal) {
-//       matForm.value.parameter = []; // ✅ 修改：使用 matForm.value.parameter
-//       return;
-//     }
-//     await loadParameterGroup(newVal);
-//   },
-// );
+watch(
+  () => matForm.value.parameterGroupId,
+  async (newVal) => {
+    if (!newVal) {
+      matForm.value.parameter = []; // ✅ 修改：使用 matForm.value.parameter
+      return;
+    }
+    await loadParameterGroup(newVal);
+  },
+);
 
 watch(
   () => salesUom.value,
@@ -1176,12 +1178,13 @@ function findCascaderPath(
   }
   return null;
 }
-
+const dropdownRecord = ref<any>(null);
 // 打开下拉维护弹窗
 function openDropdownMaintenance(record: ParameterItem) {
   dropdownVisible.value = true;
   parameterId.value = record.parameterId;
   previewData.value = record.dropDown || [];
+  dropdownRecord.value = record;
 }
 function handleConfirm(data) {
   console.log("-------------------------33333");

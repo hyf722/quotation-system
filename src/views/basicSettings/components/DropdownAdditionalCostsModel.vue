@@ -10,13 +10,13 @@
     destroyOnClose
   >
     <div class="items-center mb-2">
-      <a-form>
-        <a-form-item
-          label="附加成本名称"
-          name="additionalCostType"
-          :rules="[{ required: true, message: '请输入附加成本名称' }]"
-        >
-          <a-input v-model:value="additionalLabel" style="width: 200px" />
+      <a-form :model="formState" :rules="rules" ref="formRef">
+        <a-form-item label="附加成本名称" name="additionalLabel">
+          <a-input
+            v-model:value="formState.additionalLabel"
+            placeholder="请输入附加成本名称"
+            style="width: 200px"
+          />
         </a-form-item>
       </a-form>
     </div>
@@ -181,7 +181,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, reactive } from "vue";
 import {
   PlusOutlined,
   DeleteOutlined,
@@ -251,7 +251,17 @@ const displayParamOptions = computed(() => props.displayParam || []);
 
 const displayFormula = ref("");
 const realFormula = ref("");
-const additionalLabel = ref("");
+const formState = reactive({
+  additionalLabel: "",
+});
+
+const formRef = ref();
+
+const rules = {
+  additionalLabel: [
+    { required: true, message: "请输入附加成本名称", trigger: "blur" },
+  ],
+};
 // ==================== Watchers ====================
 watch(
   () => props.visible,
@@ -274,7 +284,7 @@ watch(
       );
       displayFormula.value = props.record?.additionalFormulaShow || "";
       realFormula.value = props.record?.additionalFormulaReality || "";
-      additionalLabel.value = props.record?.additionalLabel || "";
+      formState.additionalLabel = props.record?.additionalLabel || "";
       pisAdditionalCostByFormula.value = props.record?.additionalFormulaShow
         ? true
         : false;
@@ -420,9 +430,16 @@ function isRangeOverlap(
 /**
  * 确认
  */
-function handleConfirm() {
+async function handleConfirm() {
   // 验证所有数据
   validateAllRanges();
+
+  try {
+    await formRef.value?.validate();
+  } catch (error) {
+    message.error("请填写附加成本名称");
+    return;
+  }
 
   // 检查是否有错误
   const hasError = previewData.value.some((item) => item.error);
@@ -455,13 +472,13 @@ function handleConfirm() {
 
   // 移除错误字段
   const cleanData = sortedData.map(({ error, rowId, ...item }) => item);
-  emit(
-    "updateData",
+  const data = {
     cleanData,
-    displayFormula.value,
-    realFormula.value,
-    additionalLabel.value,
-  );
+    displayFormula: displayFormula.value,
+    realFormula: realFormula.value,
+    additionalLabel: formState.additionalLabel,
+  };
+  emit("updateData", data);
   emit("update:visible", false);
   // message.success("保存成功");
 }
