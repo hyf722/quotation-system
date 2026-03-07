@@ -7,7 +7,6 @@ import {
   computedBomProcessesRowPrice,
 } from "@/utils/formula/index.ts";
 
-import { useDropdownDropDownId } from "@/hooks/useDropdownDropDownId.ts";
 
 export const useQuotationStore = defineStore("quotation", () => {
   const cltName = ref("");
@@ -264,11 +263,7 @@ export const useQuotationStore = defineStore("quotation", () => {
             }
           }
         }
-        if (param.relatedParameterId ) {
-          const { dropDownId } = useDropdownDropDownId(bomItem.parameterField, param.relatedParameterId, param.dropDown);
-          param.dropDownId = dropDownId.value;
-          console.log(dropDownId.value)
-        }
+
       }
     }
   }
@@ -280,7 +275,7 @@ export const useQuotationStore = defineStore("quotation", () => {
       product.bom.map(async (item, bomIndex) => {
         if (!item?.operationField || !Array.isArray(item.routingId))
           return item;
-        const routingKey = item.routingId[0];
+        const routingKey = item.routingId[0] || item.routingId;
       //   if (!routingKey) return item;
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
@@ -301,7 +296,10 @@ export const useQuotationStore = defineStore("quotation", () => {
         );
         const specialOptions =
           item.specialList?.map((s) => ({ label: s, value: s })) || [];
-        const selectedRow = item.specialData?.[item.special];
+
+
+        const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
+
         if (selectedRow)
           bomUpdateProcessesDefaultValue(selectedRow, indexRow, bomIndex);
         const administrativeCost =

@@ -1,8 +1,8 @@
 /*
  * @Description: 
  * @Date: 2026-03-06 17:18:05
- * @LastEditTime: 2026-03-06 17:34:01
- * @FilePath: \quotation-system\src\hooks\useDropdownPrice.ts
+ * @LastEditTime: 2026-03-07 16:56:34
+ * @FilePath: \quotation-system\src\hooks\useDropdownDropDownId.ts
  */
 import { computed } from "vue";
 
@@ -26,5 +26,27 @@ export function useDropdownDropDownId(parameterField, relatedParameterId, dropDo
     return match?.dropDownId ?? null;
   });
 
+  return { dropDownId };
+}
+
+export function useDropdownSelectId(parameterField, relatedParameterId, dropDown) {
+
+  
+  const dropDownId = computed(() => { 
+
+    const param = parameterField.find(
+      item => item.value === relatedParameterId
+    );
+
+    if (!param) return null;
+
+    const val = Number(param[relatedParameterId]);
+
+    const match = dropDown.find(
+      item => val >= item.startValue && val <= item.endValue
+    );
+
+    return match?.operationDropDownId ?? null;
+  });
   return { dropDownId };
 }

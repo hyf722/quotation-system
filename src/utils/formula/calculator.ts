@@ -96,8 +96,6 @@ export function formulaResultCost(
     return Number(price.toFixed(4));
   }
   const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
-
-  console.log(totalAdditionalCosts, "-------------------------------333333");
   const result = calculateFormula(formulaReality, parameterField);
 
   const formulaResult = result.success
@@ -137,13 +135,6 @@ export function calcByParameterField(
     const result = calculateFormula(formulaReality, parameterField);
 
     const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
-
-    console.log(
-      totalAdditionalCosts,
-      "-------------------------------333333",
-      price,
-    );
-
     const formulaResult = result.success
       ? result.result + totalAdditionalCosts.value
       : 0;

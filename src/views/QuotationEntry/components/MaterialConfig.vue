@@ -100,7 +100,10 @@
             </div>
           </template>
           <template v-else-if="column.key === 'materialCost'">
-            {{ product.bomMaterialCost(record) }}
+            <a-tooltip :title="record.formulaShow" ok-text="确定" showCancel>
+              {{ product.bomMaterialCost(record) }}
+              <ExclamationCircleOutlined />
+            </a-tooltip>
           </template>
 
           <template v-else-if="column.key === 'actions'">
@@ -185,13 +188,6 @@
                   </div>
                 </div>
               </div>
-              <a-popconfirm
-                :title="record.formulaShow"
-                ok-text="确定"
-                showCancel
-              >
-                <a href="#" v-if="record.formulaShow">计算公式</a>
-              </a-popconfirm>
             </div>
             <!-- {{record.processes}} -->
             <div style="padding-bottom: 12px">
@@ -337,6 +333,7 @@ import {
   CaretUpOutlined,
   CaretDownOutlined,
   CaretRightOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
 import { getCostBaseBomApi } from "@/api/quotation/index";
@@ -404,6 +401,11 @@ watch(
 );
 
 import { computedBomProcessesRowPrice } from "@/utils/formula/index.ts";
+import {
+  useDropdownDropDownId,
+  useDropdownSelectId,
+} from "@/hooks/useDropdownDropDownId.ts";
+
 watch(
   () =>
     product.value.bom.map((item) => ({
@@ -421,8 +423,21 @@ watch(
   async (newVal, oldVal) => {
     if (!oldVal) return;
     product.value.bom.forEach(async (item, bomIndex) => {
-      const operationField = item.operationField[item.routingId[0]] || item.operationField[item.routingId] || [];
-      const parameterField = item.parameterField || [];
+      const operationField =
+        item.operationField[item.routingId[0]] ||
+        item.operationField[item.routingId] ||
+        [];
+      const parameterField =
+        item.parameterField.map((param) => {
+          if (param.relatedParameterId) {
+            const { dropDownId } = useDropdownDropDownId(
+              item.parameterField,
+              param.relatedParameterId,
+              param.dropDown,
+            );
+            param.dropDownId = dropDownId.value;
+          }
+        }) || [];
       const processes = await Promise.all(
         operationField.map(async (proc) => {
           const row = await computedBomProcessesRowPrice(proc, parameterField);
@@ -431,6 +446,14 @@ watch(
               row?.select.find(
                 (drop) => drop.operationDropDownId === row.operationDropDownId,
               )?.price || 0;
+          }
+          if (row.relatedParameterId) {
+            const { dropDownId } = useDropdownSelectId(
+              item.parameterField,
+              row.relatedParameterId,
+              row.select,
+            );
+            row.operationDropDownId = dropDownId.value;
           }
           return {
             ...row,
