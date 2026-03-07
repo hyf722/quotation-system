@@ -102,7 +102,7 @@
           <template v-else-if="column.key === 'materialCost'">
             <a-tooltip :title="record.formulaShow" ok-text="确定" showCancel>
               {{ product.bomMaterialCost(record) }}
-              <ExclamationCircleOutlined />
+              <ExclamationCircleOutlined v-if="record.formulaShow" />
             </a-tooltip>
           </template>
 
