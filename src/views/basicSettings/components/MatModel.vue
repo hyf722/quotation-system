@@ -808,7 +808,8 @@ watch(
   () => props.visible,
   async (newVal) => {
     if (!newVal) return;
-
+    matFormRef.value?.resetFields(); // ✅ 重置表单验证状态
+    salesUom.value = null
     await initModal();
     if (matForm.value.parameterGroupId) {
       await loadParameterGroup(matForm.value.parameterGroupId);

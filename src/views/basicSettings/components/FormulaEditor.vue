@@ -23,13 +23,17 @@
         </a-space>
       </div>
 
-      <!-- 公式显示框 -->
+      <!-- 公式输入框：可直接编辑 -->
       <a-input
-        :value="displayFormula"
+        v-model:value="displayFormula"
         :placeholder="placeholder"
-        readonly
+        :readonly="disabled"
         size="large"
         class="formula-input"
+        @input="onDisplayInput"
+        @blur="onDisplayBlur"
+        @compositionstart="isComposing = true"
+        @compositionend="onCompositionEnd"
       >
         <template #suffix>
           <a-tooltip v-if="formulaError" title="公式错误">
@@ -42,15 +46,10 @@
       </a-input>
 
       <!-- 计算结果显示 -->
-      <div
-        v-if="showResult && calculationResult !== null"
-        class="formula-result"
-      >
+      <div v-if="showResult && calculationResult !== null" class="formula-result">
         <a-alert type="success" show-icon>
           <template #message>
-            <span class="font-semibold"
-              >计算结果: {{ calculationResult.toFixed(2) }}</span
-            >
+            <span class="font-semibold">计算结果: {{ calculationResult.toFixed(4) }}</span>
           </template>
         </a-alert>
       </div>
@@ -65,88 +64,18 @@
         class="formula-error"
         @close="formulaError = ''"
       />
-
       <!-- 实际表达式（调试用） -->
       <div v-if="showDebug" class="formula-debug">
         <div>实际公式: {{ realFormula || "空" }}</div>
+        <div>显示公式: {{ displayFormula || "空" }}</div>
         <div>Token 历史: {{ tokenHistory.length }} 个</div>
-        <div v-if="calculationResult !== null">
-          当前结果: {{ calculationResult }}
-        </div>
+        <div v-if="calculationResult !== null">当前结果: {{ calculationResult }}</div>
         <div class="mt-2">
           <strong>参数绑定值:</strong>
           <div v-for="param in parameters" :key="param.value" class="text-xs">
             {{ param.label }}({{ param.fieldId || param.value }}):
             {{ param.bindValue ?? "未设置" }}
           </div>
-        </div>
-      </div>
-
-      <!-- 参数选择 -->
-      <div v-if="parameters.length > 0" class="formula-section">
-        <div class="section-title">参数</div>
-        <div class="section-content">
-          <a-tag
-            v-for="param in parameters"
-            :key="param.value"
-            color="processing"
-            class="formula-tag"
-            @click="addToFormula(param)"
-          >
-            {{ param.label }}
-          </a-tag>
-        </div>
-      </div>
-
-      <!-- 函数选择 -->
-      <div class="formula-section">
-        <div class="section-title">函数</div>
-        <div class="section-content">
-          <a-tooltip
-            v-for="func in functionOptions"
-            :key="func.value"
-            :title="func.description"
-          >
-            <a-tag
-              :color="func.color"
-              class="formula-tag"
-              @click="addToFormula(func)"
-            >
-              {{ func.label }}
-            </a-tag>
-          </a-tooltip>
-        </div>
-      </div>
-
-      <!-- 运算符 -->
-      <div class="formula-section">
-        <div class="section-title">运算符</div>
-        <div class="section-content">
-          <a-tag
-            v-for="op in operatorOptions"
-            :key="op.value"
-            :color="op.color"
-            class="formula-tag"
-            @click="addToFormula(op)"
-          >
-            {{ op.label }}
-          </a-tag>
-        </div>
-      </div>
-
-      <!-- 常用数值 -->
-      <div class="formula-section">
-        <div class="section-title">常用数值</div>
-        <div class="section-content">
-          <a-tag
-            v-for="num in numberOptions"
-            :key="num.value"
-            color="cyan"
-            class="formula-tag"
-            @click="addToFormula(num)"
-          >
-            {{ num.label }}
-          </a-tag>
         </div>
       </div>
 
@@ -165,14 +94,10 @@
         </template>
       </a-alert>
     </section>
+
     <section class="formula-editor" v-else>
       <div class="formula-input">
-        <a-input
-          :value="displayFormula"
-          :placeholder="placeholder"
-          readonly
-          size="large"
-        />
+        <a-input :value="displayFormula" :placeholder="placeholder" readonly size="large" />
       </div>
     </section>
   </div>
@@ -188,6 +113,7 @@ import {
   ExclamationCircleOutlined,
   CheckCircleOutlined,
 } from "@ant-design/icons-vue";
+import { useAdditionalCosts } from "@/hooks/useAdditionalCosts.ts";
 
 // ==================== Types ====================
 interface FormulaItem {
@@ -257,6 +183,8 @@ const formulaValid = ref(false);
 const tokenHistory = ref<FormulaToken[]>([]);
 const calculationResult = ref<number | null>(null);
 
+const isComposing = ref(false);
+
 // ==================== Computed ====================
 
 /** 去重后的参数列表 */
@@ -270,7 +198,7 @@ const parameters = computed(() => {
   return Array.from(uniqueParams.values());
 });
 
-/** 函数选项 */
+/** 函数选项（仅要求支持：CEIL/FLOOR/ROUND/ABS；大小写不敏感） */
 const functionOptions = computed<FormulaItem[]>(() => [
   {
     label: "向上取整",
@@ -295,18 +223,6 @@ const functionOptions = computed<FormulaItem[]>(() => [
     value: "ABS",
     color: "geekblue",
     description: "取绝对值，如 ABS(-5) = 5",
-  },
-  {
-    label: "平方根",
-    value: "SQRT",
-    color: "geekblue",
-    description: "计算平方根，如 SQRT(16) = 4",
-  },
-  {
-    label: "幂运算",
-    value: "POW",
-    color: "geekblue",
-    description: "幂运算，如 POW(2,3) = 8",
   },
 ]);
 
@@ -333,76 +249,238 @@ const numberOptions = computed<FormulaItem[]>(() => [
   { label: "÷1000000", value: "/1000000" },
 ]);
 
-// ==================== Methods ====================
+// ==================== helpers ====================
+
+function escapeRegExp(str: string) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function isFunctionValue(v: string) {
+  return ["CEIL", "FLOOR", "ROUND", "ABS"].includes(v.toUpperCase());
+}
 
 /**
- * 添加到公式（记录完整的 token）
+ * 自定义 token 匹配（支持 fieldId/value 含 '.' '-' 等）
+ * 边界规则：token 左右不能是 [0-9A-Za-z_中文.-]
  */
+function makeTokenRegex(token: string) {
+  const escaped = escapeRegExp(token);
+  return new RegExp(
+    `(^|[^0-9A-Za-z_\\u4e00-\\u9fa5.\\-])(${escaped})(?=[^0-9A-Za-z_\\u4e00-\\u9fa5.\\-]|$)`,
+    "g",
+  );
+}
+
+/** eval/计算错误转中文 */
+function toZhEvalError(err: any) {
+  const msg = String(err?.message || err || "");
+
+  if (/Unexpected token/i.test(msg)) return "公式包含非法字符或运算符位置不正确";
+  if (/Unexpected end of input/i.test(msg)) return "公式不完整，可能缺少右括号或数字";
+  if (/Invalid or unexpected token/i.test(msg)) return "公式包含不可识别字符（请检查中文符号/空格）";
+
+  if (/is not defined/i.test(msg)) {
+    const m = msg.match(/(.+?) is not defined/i);
+    const name = m?.[1]?.trim();
+    return name ? `参数或函数“${name}”未定义（请从参数列表选择或检查拼写）` : "存在未定义的参数或函数";
+  }
+
+  if (/is not a function/i.test(msg)) return "函数调用格式错误（请检查是否漏了括号或函数名不支持）";
+  if (/Infinity/i.test(msg)) return "计算结果无穷大（可能出现除以 0）";
+
+  return "公式格式错误，请检查运算符、括号和参数是否正确";
+}
+
+/** 预校验：给出中文错误（更友好） */
+function preValidateFormula(formula: string): { ok: boolean; error?: string } {
+  const f = (formula || "").trim();
+  if (!f) return { ok: false, error: "公式不能为空" };
+
+  // 允许: 数字/字母/下划线/中文/点/横杠/空格/()+-*/逗号
+  if (/[^0-9a-zA-Z_\u4e00-\u9fa5\.\-\s\+\-\*\/\(\),]/.test(f)) {
+    return {
+      ok: false,
+      error: "公式包含非法字符（仅支持数字、运算符、括号、逗号、参数名与函数名）",
+    };
+  }
+
+  // 括号匹配
+  let brackets = 0;
+  for (const ch of f) {
+    if (ch === "(") brackets++;
+    if (ch === ")") brackets--;
+    if (brackets < 0) return { ok: false, error: "括号不匹配：右括号数量过多" };
+  }
+  if (brackets !== 0) return { ok: false, error: "括号不匹配：请检查是否缺少右括号" };
+
+  // 不支持的函数名检测：出现 xxx( 但不是白名单
+  const callNames = [...f.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)].map((x) => x[1]);
+  const allowFuncs = new Set(["CEIL", "FLOOR", "ROUND", "ABS"]);
+  for (const name of callNames) {
+    if (!allowFuncs.has(name.toUpperCase())) {
+      return { ok: false, error: `不支持的函数：${name}（仅支持 CEIL/FLOOR/ROUND/ABS）` };
+    }
+  }
+
+  // 明显除 0（友好提示，非完整解析）
+  if (/\/\s*\(?\s*0+(\.0+)?\s*\)?/.test(f)) {
+    return { ok: false, error: "公式存在除以 0 的情况，请修改" };
+  }
+
+  return { ok: true };
+}
+
+/** display -> real */
+function displayToReal(display: string): string {
+  if (!display) return "";
+
+  let s = display;
+
+  // 运算符映射
+  s = s.replace(/×/g, "*").replace(/÷/g, "/");
+
+  // 函数名归一化
+  s = s
+    .replace(/\bceil\s*\(/gi, "CEIL(")
+    .replace(/\bfloor\s*\(/gi, "FLOOR(")
+    .replace(/\bround\s*\(/gi, "ROUND(")
+    .replace(/\babs\s*\(/gi, "ABS(");
+
+  // 参数 label -> fieldId/value（按长度降序避免短名误替换）
+  const sortedParamsByLabel = [...parameters.value].sort((a, b) => b.label.length - a.label.length);
+
+  for (const p of sortedParamsByLabel) {
+    const realKey = p.fieldId || p.value;
+    const re = makeTokenRegex(p.label);
+    s = s.replace(re, (_m, g1) => `${g1}${realKey}`);
+  }
+
+  return s;
+}
+
+/** real -> display */
+function realToDisplay(real: string): string {
+  if (!real) return "";
+  let s = real;
+
+  const sortedParamsByReal = [...parameters.value].sort((a, b) => {
+    const ar = a.fieldId || a.value;
+    const br = b.fieldId || b.value;
+    return br.length - ar.length;
+  });
+
+  for (const p of sortedParamsByReal) {
+    const realKey = p.fieldId || p.value;
+    const re = makeTokenRegex(realKey);
+    s = s.replace(re, (_m, g1) => `${g1}${p.label}`);
+  }
+
+  s = s.replace(/\*/g, "×").replace(/\//g, "÷");
+  return s;
+}
+
+/**
+ * 把“整段输入”作为一个 token 保存，确保回退/清空仍然可用
+ */
+function pushSnapshotToken() {
+  tokenHistory.value.push({
+    display: displayFormula.value,
+    real: realFormula.value,
+  });
+}
+
+/** 输入时：同步 realFormula & 触发 update/change，但不做 validate */
+function onDisplayInput() {
+  if (props.disabled) return;
+  if (isComposing.value) return;
+
+  realFormula.value = displayToReal(displayFormula.value);
+
+  formulaError.value = "";
+  formulaValid.value = false;
+  calculationResult.value = null;
+
+  updateFormula();
+}
+
+/** 失焦时：保存一次快照到 tokenHistory（用于回退） */
+function onDisplayBlur() {
+  if (props.disabled) return;
+  if (!displayFormula.value && !realFormula.value) return;
+
+  const last = tokenHistory.value[tokenHistory.value.length - 1];
+  if (last?.display === displayFormula.value && last?.real === realFormula.value) return;
+
+  pushSnapshotToken();
+}
+
+/** 中文输入法结束时触发一次同步 */
+function onCompositionEnd() {
+  isComposing.value = false;
+  onDisplayInput();
+}
+
+// ==================== Methods ====================
+
 function addToFormula(item: FormulaItem) {
   if (props.disabled) return;
 
   const realValue = item.fieldId || item.value;
   const displayLabel = item.label;
 
-  // 如果是函数，自动添加括号
-  const isFunction = ["CEIL", "FLOOR", "ROUND", "ABS", "SQRT", "POW"].includes(
-    item.value,
-  );
+  const isFunc = isFunctionValue(item.value);
 
-  let token: FormulaToken;
+  const token: FormulaToken = isFunc
+    ? { display: `${displayLabel}(`, real: `${item.value.toUpperCase()}(` }
+    : { display: displayLabel, real: realValue };
 
-  if (isFunction) {
-    token = {
-      display: `${displayLabel}(`,
-      real: `${realValue}(`,
-    };
-  } else {
-    token = {
-      display: displayLabel,
-      real: realValue,
-    };
+  // 插入前快照
+  if (displayFormula.value || realFormula.value) {
+    const last = tokenHistory.value[tokenHistory.value.length - 1];
+    if (!last || last.display !== displayFormula.value || last.real !== realFormula.value) {
+      tokenHistory.value.push({
+        display: displayFormula.value,
+        real: realFormula.value,
+      });
+    }
   }
 
-  // 添加到历史记录
-  tokenHistory.value.push(token);
+  // 追加插入（末尾）
+  displayFormula.value = (displayFormula.value || "") + token.display;
+  realFormula.value = displayToReal(displayFormula.value);
 
-  // 重建公式
-  rebuildFormula();
-
-  formulaError.value = "";
-  formulaValid.value = false;
-  calculationResult.value = null;
-}
-
-/**
- * 回退（删除最后一个 token）
- */
-function removeLastToken() {
-  if (props.disabled || tokenHistory.value.length === 0) return;
-
-  // 删除最后一个 token
-  tokenHistory.value.pop();
-
-  // 重建公式
-  rebuildFormula();
+  // 插入后快照
+  tokenHistory.value.push({
+    display: displayFormula.value,
+    real: realFormula.value,
+  });
 
   formulaError.value = "";
   formulaValid.value = false;
   calculationResult.value = null;
-}
-
-/**
- * 根据 token 历史重建公式
- */
-function rebuildFormula() {
-  displayFormula.value = tokenHistory.value.map((t) => t.display).join("");
-  realFormula.value = tokenHistory.value.map((t) => t.real).join("");
   updateFormula();
 }
 
-/**
- * 清空公式
- */
+function removeLastToken() {
+  if (props.disabled || tokenHistory.value.length === 0) return;
+
+  tokenHistory.value.pop();
+  const prev = tokenHistory.value[tokenHistory.value.length - 1];
+
+  if (!prev) {
+    displayFormula.value = "";
+    realFormula.value = "";
+  } else {
+    displayFormula.value = prev.display;
+    realFormula.value = prev.real;
+  }
+
+  formulaError.value = "";
+  formulaValid.value = false;
+  calculationResult.value = null;
+  updateFormula();
+}
+
 function clearFormula() {
   if (props.disabled) return;
 
@@ -416,42 +494,20 @@ function clearFormula() {
 }
 
 /**
- * 验证公式（使用绑定值计算）
+ * 验证公式（中文错误提示）
  */
 function validateFormula() {
   const formula = realFormula.value;
 
-  if (!formula) {
-    formulaError.value = "公式不能为空";
+  const pre = preValidateFormula(formula);
+  if (!pre.ok) {
+    formulaError.value = pre.error || "公式格式错误";
     formulaValid.value = false;
     calculationResult.value = null;
-    emit("validate", false, "公式不能为空");
+    emit("validate", false, formulaError.value);
     return false;
   }
 
-  // 检查括号匹配
-  let brackets = 0;
-  for (const char of formula) {
-    if (char === "(") brackets++;
-    if (char === ")") brackets--;
-    if (brackets < 0) {
-      formulaError.value = "括号不匹配";
-      formulaValid.value = false;
-      calculationResult.value = null;
-      emit("validate", false, "括号不匹配");
-      return false;
-    }
-  }
-
-  if (brackets !== 0) {
-    formulaError.value = "括号不匹配，请检查是否缺少右括号";
-    formulaValid.value = false;
-    calculationResult.value = null;
-    emit("validate", false, "括号不匹配");
-    return false;
-  }
-
-  // 使用绑定值计算
   try {
     const testResult = calculateWithBindValues(formula);
 
@@ -471,17 +527,14 @@ function validateFormula() {
     emit("validate", true, undefined, testResult.result);
     return true;
   } catch (err: any) {
-    formulaError.value = err.message || "公式验证失败";
+    formulaError.value = toZhEvalError(err);
     formulaValid.value = false;
     calculationResult.value = null;
     emit("validate", false, formulaError.value);
     return false;
   }
 }
-import { useAdditionalCosts } from "@/hooks/useAdditionalCosts.ts";
-/**
- * 使用绑定值计算公式
- */
+
 function calculateWithBindValues(formula: string): {
   success: boolean;
   error?: string;
@@ -489,244 +542,83 @@ function calculateWithBindValues(formula: string): {
 } {
   try {
     let calcFormula = formula;
-    // 替换参数为绑定值
+
+    // 替换参数为绑定值（支持 '.' '-'）
     parameters.value.forEach((param) => {
       const fieldId = param.fieldId || param.value;
-      const bindValue = param.bindValue ?? 0; // 使用绑定值，默认为 0
+      const bindValue = param.bindValue ?? 0;
 
-      // 全局替换该参数
-      const regex = new RegExp(`\\b${fieldId}\\b`, "g"); // 加边界
-      calcFormula = calcFormula.replace(regex, String(bindValue));
+      const re = makeTokenRegex(fieldId);
+      calcFormula = calcFormula.replace(re, (_m, g1) => `${g1}${String(bindValue)}`);
     });
-    console.log(formula, parameters.value);
 
-    // 替换函数为 JavaScript 函数
+    // 替换函数为 JS Math（大小写不敏感）
     calcFormula = calcFormula
-      .replace(/CEIL\(/g, "Math.ceil(")
-      .replace(/FLOOR\(/g, "Math.floor(")
-      .replace(/ROUND\(/g, "Math.round(")
-      .replace(/ABS\(/g, "Math.abs(")
-      .replace(/SQRT\(/g, "Math.sqrt(")
-      .replace(/POW\(/g, "Math.pow(");
+      .replace(/\bCEIL\s*\(/gi, "Math.ceil(")
+      .replace(/\bFLOOR\s*\(/gi, "Math.floor(")
+      .replace(/\bROUND\s*\(/gi, "Math.round(")
+      .replace(/\bABS\s*\(/gi, "Math.abs(");
 
     console.log("📊 计算公式:", calcFormula);
 
-    // 计算结果
+    // eslint-disable-next-line no-eval
     const result = eval(calcFormula);
 
     if (typeof result !== "number" || isNaN(result) || !isFinite(result)) {
-      return { success: false, error: "计算结果无效" };
+      return { success: false, error: "计算结果无效（请检查是否除以 0 或公式不正确）" };
     }
-    const { totalAdditionalCosts } = useAdditionalCosts(parameters.value);
 
+    const { totalAdditionalCosts } = useAdditionalCosts(parameters.value);
     return { success: true, result: result + totalAdditionalCosts.value };
   } catch (err: any) {
     console.error("计算错误:", err);
-    return { success: false, error: err.message };
+    return { success: false, error: toZhEvalError(err) };
   }
 }
 
-/**
- * 更新公式（触发事件）
- */
 function updateFormula() {
   emit("update:modelValue", displayFormula.value);
   emit("update:realValue", realFormula.value);
   emit("change", displayFormula.value, realFormula.value);
 }
 
-/**
- * 从现有公式解析 token（用于初始化）
- */
-function parseFormula(display: string, real: string) {
-  if (!display || !real) {
-    tokenHistory.value = [];
-    return;
+function initFromProps(display: string, real: string) {
+  if (display) {
+    displayFormula.value = display;
+    realFormula.value = displayToReal(displayFormula.value);
+  } else if (real) {
+    realFormula.value = real;
+    displayFormula.value = realToDisplay(realFormula.value);
+  } else {
+    displayFormula.value = "";
+    realFormula.value = "";
   }
 
-  console.log("🔍 开始解析公式");
-  console.log("显示公式:", display);
-  console.log("实际公式:", real);
-
-  const tokens: FormulaToken[] = [];
-  let displayIndex = 0;
-  let realIndex = 0;
-
-  // 按长度降序排序（优先匹配长名称）
-  const sortedParams = [...parameters.value].sort((a, b) => {
-    const aReal = a.fieldId || a.value;
-    const bReal = b.fieldId || b.value;
-    return bReal.length - aReal.length;
-  });
-
-  const sortedFunctions = [...functionOptions.value].sort((a, b) => {
-    return b.label.length - a.label.length;
-  });
-
-  let parseError = false;
-
-  while (displayIndex < display.length && realIndex < real.length) {
-    let matched = false;
-
-    // 1. 检查函数
-    for (const func of sortedFunctions) {
-      const funcDisplay = func.label + "(";
-      const funcReal = func.value + "(";
-
-      if (
-        display.substring(displayIndex).startsWith(funcDisplay) &&
-        real.substring(realIndex).startsWith(funcReal)
-      ) {
-        tokens.push({
-          display: funcDisplay,
-          real: funcReal,
-        });
-        displayIndex += funcDisplay.length;
-        realIndex += funcReal.length;
-        matched = true;
-        console.log("✅ 匹配函数:", funcDisplay);
-        break;
-      }
-    }
-
-    if (matched) continue;
-
-    // 2. 检查参数
-    for (const param of sortedParams) {
-      const paramDisplay = param.label;
-      const paramReal = param.fieldId || param.value;
-
-      if (
-        display.substring(displayIndex).startsWith(paramDisplay) &&
-        real.substring(realIndex).startsWith(paramReal)
-      ) {
-        tokens.push({
-          display: paramDisplay,
-          real: paramReal,
-        });
-        displayIndex += paramDisplay.length;
-        realIndex += paramReal.length;
-        matched = true;
-        console.log("✅ 匹配参数:", paramDisplay, "->", paramReal);
-        break;
-      }
-    }
-
-    if (matched) continue;
-
-    // 3. 检查运算符和数字
-    const currentDisplayChar = display[displayIndex];
-    const currentRealChar = real[realIndex];
-
-    // 特殊字符映射
-    const charMap: Record<string, string> = {
-      "×": "*",
-      "÷": "/",
-    };
-
-    if (currentDisplayChar === currentRealChar) {
-      // 直接匹配
-      tokens.push({
-        display: currentDisplayChar,
-        real: currentRealChar,
-      });
-      displayIndex++;
-      realIndex++;
-      console.log("✅ 匹配字符:", currentDisplayChar);
-    } else if (charMap[currentDisplayChar] === currentRealChar) {
-      // 映射匹配
-      tokens.push({
-        display: currentDisplayChar,
-        real: currentRealChar,
-      });
-      displayIndex++;
-      realIndex++;
-      console.log(
-        "✅ 匹配映射字符:",
-        currentDisplayChar,
-        "->",
-        currentRealChar,
-      );
-    } else {
-      // 无法匹配
-      console.error("❌ 无法匹配字符:", {
-        displayChar: currentDisplayChar,
-        realChar: currentRealChar,
-        displayIndex,
-        realIndex,
-        displayContext: display.substring(
-          Math.max(0, displayIndex - 5),
-          displayIndex + 5,
-        ),
-        realContext: real.substring(Math.max(0, realIndex - 5), realIndex + 5),
-      });
-      parseError = true;
-      break;
-    }
+  tokenHistory.value = [];
+  if (displayFormula.value || realFormula.value) {
+    tokenHistory.value.push({
+      display: displayFormula.value,
+      real: realFormula.value,
+    });
   }
-
-  // 验证解析结果
-  if (
-    !parseError &&
-    displayIndex === display.length &&
-    realIndex === real.length
-  ) {
-    const rebuiltDisplay = tokens.map((t) => t.display).join("");
-    const rebuiltReal = tokens.map((t) => t.real).join("");
-
-    if (rebuiltDisplay === display && rebuiltReal === real) {
-      tokenHistory.value = tokens;
-      console.log("✅ 解析成功!");
-      console.log("Token 数量:", tokens.length);
-      return true;
-    } else {
-      console.error("❌ 解析结果验证失败");
-      console.error("期望显示:", display);
-      console.error("实际显示:", rebuiltDisplay);
-      console.error("期望实际:", real);
-      console.error("实际实际:", rebuiltReal);
-      parseError = true;
-    }
-  }
-
-  // 解析失败
-  if (
-    parseError ||
-    displayIndex !== display.length ||
-    realIndex !== real.length
-  ) {
-    console.error("❌ 解析失败，清空 token 历史");
-    tokenHistory.value = [];
-    // message.warning("公式解析失败，请重新配置公式", 3);
-    return false;
-  }
-
-  return true;
 }
 
 // ==================== Watchers ====================
 
-// 监听外部变化（初始化）
 watch(
   [() => props.modelValue, () => props.realValue],
   ([newDisplay, newReal]) => {
     if (newDisplay !== displayFormula.value || newReal !== realFormula.value) {
-      displayFormula.value = newDisplay;
-      realFormula.value = newReal;
-
-      // 解析现有公式为 tokens
-      parseFormula(newDisplay, newReal);
+      initFromProps(newDisplay, newReal);
     }
   },
   { immediate: true },
 );
 
-// 监听参数值变化，自动重新计算
 watch(
   () => props.parameters,
   () => {
     if (formulaValid.value && realFormula.value) {
-      // 参数值变化时，自动重新计算
       const result = calculateWithBindValues(realFormula.value);
       if (result.success) {
         calculationResult.value = result.result!;
@@ -793,7 +685,7 @@ defineExpose({
 }
 
 .formula-error {
-  margin-bottom: 8px;
+  margin-bottom:  8px;
 }
 
 .formula-debug {
