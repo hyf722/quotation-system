@@ -1,32 +1,5 @@
 <template>
   <div class="p-4 bg-gray-50">
-    <!-- <div
-      class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
-    >
-      <div>
-        <h2 class="text-xl font-bold flex items-center">
-          <ControlOutlined class="text-blue-500 mr-2" />工序配置管理
-        </h2>
-        <p class="text-sm text-gray-500">工序规则配置</p>
-      </div>
-      <a-space>
-       <a-button type="primary" @click="addRouting" style="margin-right: 4px">
-          <PlusOutlined /> 新增工序
-        </a-button>
-         <a-button type="primary" @click="saveRouting" style="margin-right: 4px"
-          ><SaveOutlined />保存工序配置</a-button
-        > 
-         <a-button
-          type="primary"
-          danger
-          ghost
-          @click="deleteRouting"
-          :disabled="!activeRouting?.operationId"
-        >
-          <DeleteOutlined /> 删除工序配置</a-button
-        > 
-      </a-space>
-    </div> -->
     <a-row :gutter="12">
       <!-- 左侧工序列表 -->
       <a-col :span="5">
@@ -172,7 +145,19 @@
                     </a-select>
                   </a-form-item>
                 </a-col>
-
+                <a-col :span="4" v-if="activeRouting.operationType === 2">
+                  <a-form-item label="受哪个参数影响" name="price">
+                    <a-select
+                      v-model:value="activeRouting.relatedParameterId"
+                      class="w-full"
+                      show-search
+                      style="width: 200px"
+                      :fieldNames="{ label: 'label', value: 'fieldId' }"
+                      :options="matParameterOptionsList"
+                      :allowClear="true"
+                    />
+                  </a-form-item>
+                </a-col>
                 <a-col :span="6" v-if="activeRouting.operationType === 1">
                   <a-form-item
                     label="单价"
@@ -223,17 +208,6 @@
                         :name="['select', index, 'sortBy']"
                         :no-style="true"
                       >
-                        <!-- <a-input-number
-                          v-model:value="record.sortBy"
-                          :min="0"
-                          :step="10"
-                          :precision="0"
-                          placeholder="排序值"
-                          size="small"
-                          @blur="() => fixSort(record)"
-                          style="width: 80px"
-                        >
-                        </a-input-number> -->
                         <HolderOutlined
                           class="drag-handle"
                           style="cursor: move"
@@ -244,7 +218,7 @@
                   <a-table-column title="下拉名称">
                     <template #default="{ record, index }">
                       <a-form-item
-                        :rules="[{ required: true, message: '请输入条件名称' }]"
+                        :rules="[{ required: true, message: '请输入下拉名称' }]"
                         :name="['select', index, 'operationDropDownName']"
                         :no-style="true"
                       >
@@ -256,7 +230,51 @@
                       </a-form-item>
                     </template>
                   </a-table-column>
+                  <a-table-column
+                    title="开始值"
+                    data-index="startValue"
+                    width="120px"
+                    v-if="activeRouting.relatedParameterId"
+                  >
+                    <template #default="{ record }">
+                      <a-input-number
+                        v-model:value="record.startValue"
+                        placeholder="请输入"
+                        size="small"
+                        style="width: 100%"
+                        :precision="2"
+                        :controls="false"
+                        @change="handleValueChange"
+                      />
 
+                      <div
+                        v-if="record.error"
+                        class="text-red-500 text-xs mt-1"
+                      >
+                        {{ record.error }}
+                      </div>
+                    </template>
+                  </a-table-column>
+
+                  <!-- 结束值 -->
+                  <a-table-column
+                    title="结束值"
+                    data-index="endValue"
+                    width="120px"
+                    v-if="activeRouting.relatedParameterId"
+                  >
+                    <template #default="{ record }">
+                      <a-input-number
+                        v-model:value="record.endValue"
+                        placeholder="请输入"
+                        size="small"
+                        style="width: 100%"
+                        :precision="2"
+                        :controls="false"
+                        @change="handleValueChange"
+                      />
+                    </template>
+                  </a-table-column>
                   <a-table-column title="单价">
                     <template #default="{ record, index }">
                       <a-form-item
@@ -273,7 +291,7 @@
                     </template>
                   </a-table-column>
 
-                  <a-table-column title="默认选中" width="220px">
+                  <a-table-column title="默认选中" width="100px" align="center">
                     <template #default="{ record, index }">
                       <a-form-item
                         :rules="[{ required: true, message: '请输入开始值' }]"
@@ -626,7 +644,17 @@ const deleteDropdownOptions = (list: [], record: any) => {
 const formRef = ref();
 const saveRouting = async () => {
   const payload: any = activeRouting.value;
-  payload.select = submitData.value;
+  payload.select = submitData.value.map((item) => {
+    return {
+      endValue: item.endValue,
+      isDefaultSelected: item.isDefaultSelected,
+      itemMemo: item.itemMemo,
+      operationDropDownName: item.operationDropDownName,
+      price: item.price,
+      sortBy: item.sortBy,
+      startValue: item.startValue,
+    };
+  });
   delete payload?.key;
   try {
     const is = await formRef.value.validate();
@@ -776,7 +804,7 @@ function addSelect(op: any) {
     op.select = [];
   }
   op.select.push({
-    operationDropDownName: "",
+    operationDropDownName: "新建项",
     price: 0,
     sortBy: op.select[op.select.length - 1]?.sortBy + 10 || 10,
     isDefaultSelected: 0,
@@ -808,6 +836,48 @@ onMounted(() => {
   getRoutingOptionsList();
   getMatMatModeOption();
 });
+
+function handleValueChange() {
+  validateRanges();
+}
+
+/* 范围校验 */
+function validateRanges() {
+  const list = activeRouting.value.select;
+
+  list.forEach((i) => (i.error = ""));
+
+  const sorted = list
+    .map((i, index) => ({ ...i, index }))
+    .filter((i) => i.startValue != null && i.endValue != null)
+    .sort((a, b) => a.startValue - b.startValue);
+
+  for (let i = 0; i < sorted.length; i++) {
+    const curr = sorted[i];
+
+    if (curr.startValue >= curr.endValue) {
+      list[curr.index].error = "开始值必须小于结束值";
+      continue;
+    }
+
+    if (i > 0) {
+      const prev = sorted[i - 1];
+
+      if (curr.startValue < prev.endValue) {
+        list[curr.index].error = "范围重叠";
+        list[prev.index].error = "范围重叠";
+      }
+
+      if (curr.startValue === prev.startValue) {
+        list[curr.index].error = "开始值重复";
+      }
+
+      if (curr.endValue === prev.endValue) {
+        list[curr.index].error = "结束值重复";
+      }
+    }
+  }
+}
 </script>
 
 <style scoped>

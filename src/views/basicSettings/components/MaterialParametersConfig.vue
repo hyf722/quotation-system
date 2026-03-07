@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-03-06 15:12:40
+ * @LastEditTime: 2026-03-06 15:43:10
  * @FilePath: \quotation-system\src\views\basicSettings\components\MaterialParametersConfig.vue
 -->
 <template>
@@ -205,7 +205,8 @@
                       </div>
                     </a-form-item>
                   </template>
-                  <template v-else-if="column.key === 'RelatedParameterId'">
+                  <template v-else-if="column.key === 'relatedParameterId'">
+                    {{ getParameterValue(record.relatedParameterId) }}
                   </template>
                   <template v-else-if="column.key === 'additionalCosts'">
                     <div
@@ -396,7 +397,7 @@ const paramColumns = [
   // { title: "数据库字段名", key: "fieldId", width: "10%" },
   { title: "输入类型", key: "dataType", width: "10%" },
   { title: "默认值", key: "defaultValue", width: "10%" },
-  { title: "受哪个参数影响", key: "RelatedParameterId", width: "10%" },
+  { title: "受哪个参数影响", key: "relatedParameterId", width: "10%" , align: "center",},
   { title: "附加成本", key: "additionalCosts", width: "10%", align: "center" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
   { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
@@ -722,7 +723,7 @@ const saveRouting = async () => {
       additionalFormulaShow: param.additionalFormulaShow,
       additionalFormulaReality: param.additionalFormulaReality,
       additionalLabel:
-        param.additionalCosts.length > 0 ? param.additionalLabel : "",
+        param.additionalCosts?.length > 0 ? param.additionalLabel : "",
       relatedParameterId: param.relatedParameterId || "",
     }));
     delete payload?.key;
@@ -829,6 +830,11 @@ const handleDataTypeChange = (value: string, record: any, index: number) => {
     record.additionalLabel = "";
     record.relatedParameterId = "";
   }
+};
+
+const getParameterValue = (id: number) => {
+  const row = matParameterOptionsList.value.filter((p) => p.fieldId === id);
+  return row[0]?.label || '';
 };
 </script>
 

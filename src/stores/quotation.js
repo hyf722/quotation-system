@@ -7,6 +7,8 @@ import {
   computedBomProcessesRowPrice,
 } from "@/utils/formula/index.ts";
 
+import { useDropdownDropDownId } from "@/hooks/useDropdownDropDownId.ts";
+
 export const useQuotationStore = defineStore("quotation", () => {
   const cltName = ref("");
   const quoteDate = ref(dayjs().format("YYYY-MM-DD"));
@@ -262,6 +264,11 @@ export const useQuotationStore = defineStore("quotation", () => {
             }
           }
         }
+        if (param.relatedParameterId ) {
+          const { dropDownId } = useDropdownDropDownId(bomItem.parameterField, param.relatedParameterId, param.dropDown);
+          param.dropDownId = dropDownId.value;
+          console.log(dropDownId.value)
+        }
       }
     }
   }
@@ -443,7 +450,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     const itemIndex = product.bom?.findIndex((b) => b.matCode === itemId);
     if (itemIndex === -1) return;
     product.bom[itemIndex] = Object.assign(product.bom[itemIndex], newData);
-    console.log( products.value[index],'------------- products.value[index]');
     setBomProcesses(index)
   }
 

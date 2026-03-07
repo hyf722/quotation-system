@@ -421,7 +421,7 @@ watch(
   async (newVal, oldVal) => {
     if (!oldVal) return;
     product.value.bom.forEach(async (item, bomIndex) => {
-      const operationField = item.operationField[item.routingId[0]] || [];
+      const operationField = item.operationField[item.routingId[0]] || item.operationField[item.routingId] || [];
       const parameterField = item.parameterField || [];
       const processes = await Promise.all(
         operationField.map(async (proc) => {

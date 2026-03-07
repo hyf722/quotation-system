@@ -38,6 +38,7 @@
               :fieldNames="{ label: 'label', value: 'fieldId' }"
               :options="selectOptions"
               :allowClear="true"
+              :disabled="props.type === 'view'"
             />
           </a-form-item>
         </a-form>
