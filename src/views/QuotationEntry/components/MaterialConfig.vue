@@ -11,9 +11,9 @@
         >
           物料信息
         </h4>
-        <!-- <a-button size="small" @click="handleAddMaterial">
-        <template #icon><plus-outlined /></template>添加物料
-      </a-button> -->
+        <a-button size="small" @click="handleAddMaterial">
+          <template #icon><plus-outlined /></template>添加物料
+        </a-button>
       </div>
       <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
       <a-table
@@ -492,13 +492,13 @@ const columns = [
   { title: "材料价格", key: "materialCost", width: 120 },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
   { title: "成本(元)", dataIndex: "cost", width: 100 },
-  // {
-  //   title: "操作",
-  //   key: "actions",
-  //   width: 80,
-  //   align: "center",
-  //   fixed: "right",
-  // },
+  {
+    title: "操作",
+    key: "actions",
+    width: 80,
+    align: "center",
+    fixed: "right",
+  },
 ];
 
 const materialChange = async ($event: any, record: any, index: number) => {
@@ -525,12 +525,25 @@ const handleAddMaterial = () => {
   product.value.addMaterial({
     // matCode:随机数,
     id: Math.random().toString(36).substring(2),
-    type: "aluminum",
-    name: "铝板",
-    params: { inLength: "", width: "", thickness: "", density: "" },
-    price: 0,
-    formulaShow: "weight",
-    cost: 0,
+    matCode: null,
+    matName: null,
+    special: null,
+    useDigit: 1,
+    profitRate: null,
+    photoPath: "",
+    fileJson: [],
+    baseDigit: null,
+    purchasePrice: 1,
+    parameterField: [],
+    routingId: [],
+    specialList: [],
+    routingSelect: [],
+    operationField: {},
+    data: {},
+    specialData: {},
+    administrativeExpenses: {},
+    formulaShow: null,
+    formulaReality: null,
   });
 };
 
@@ -550,7 +563,7 @@ const handleDeleteMaterial = (id: any) => {
 
   Modal.confirm({
     title: "确认删除",
-    content: "确定要删除这条材料记录吗?",
+    content: "确定要删除这条材料吗?",
     onOk() {
       if (product.value?.removeMaterial) {
         product.value.removeMaterial(id);
