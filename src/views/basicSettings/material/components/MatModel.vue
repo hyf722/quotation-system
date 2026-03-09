@@ -632,8 +632,8 @@ import {
   getBaseSelectApi,
   getMatGroupInfoApi,
 } from "@/api/quotation/index";
-import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
-import DropdownAdditionalCosts from "./DropdownAdditionalCostsModel.vue";
+import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
+import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
 import AttachmentUploader from "@/components/upload/index.vue";
 import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
@@ -809,7 +809,7 @@ watch(
   async (newVal) => {
     if (!newVal) return;
     matFormRef.value?.resetFields(); // ✅ 重置表单验证状态
-    salesUom.value = null
+    salesUom.value = null;
     await initModal();
     if (matForm.value.parameterGroupId) {
       await loadParameterGroup(matForm.value.parameterGroupId);

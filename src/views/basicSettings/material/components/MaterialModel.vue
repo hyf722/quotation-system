@@ -344,9 +344,8 @@ import {
   getMatCodeSelectApi,
   getBaseSelectApi,
 } from "@/api/quotation/index";
-import DropdownMaintenanceModel from "./DropdownMaintenanceModel.vue";
-
-import DropdownAdditionalCosts from "./DropdownAdditionalCostsModel.vue";
+import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
+import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);

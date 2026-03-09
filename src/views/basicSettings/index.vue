@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-01-14 10:25:49
+ * @LastEditTime: 2026-03-09 15:48:52
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
@@ -40,14 +40,14 @@
 <script setup>
 import { ref } from "vue";
 // import SystemSettings from "./components/SystemSettings.vue";
-import MaterialConfig from "./components/MaterialConfig.vue";
-import ProcessCostConfig from "./components/ProcessCostConfig.vue";
+import MaterialConfig from "./material/MaterialConfig.vue";
+import ProcessCostConfig from "./ProcessCostConfig/RoutingPage.vue";
 // import ProductCreate from "./components/ProductCreate.vue";
-import OperationsConfig from "./components/OperationsConfig.vue";
-import MaterialParametersConfig from "./components/MaterialParametersConfig.vue";
-import DropdownConfig from "./components/DropdownConfig.vue";
-import Overhead from "./components/Overhead.vue";
-import UnitConversion from "./components/UnitConversion.vue";
+import OperationsConfig from "./OperationsConfig/index.vue";
+import MaterialParametersConfig from "./MaterialParametersConfig/index.vue";
+import DropdownConfig from "./DropdownConfig/index.vue";
+import Overhead from "./Overhead/index.vue";
+import UnitConversion from "./UnitConversion/index.vue";
 
 // 默认选中标签页
 const activeKey = ref("material");

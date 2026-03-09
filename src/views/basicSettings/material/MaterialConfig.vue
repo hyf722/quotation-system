@@ -299,8 +299,8 @@ import {
   listRoutingApi,
 } from "@/api/quotation/index";
 
-import MaterialModel from "./MaterialModel.vue";
-import MoveMaterialModel from "./MoveMaterialModel.vue";
+import MaterialModel from "./components/MaterialModel.vue";
+import MoveMaterialModel from "./components/MoveMaterialModel.vue";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -514,7 +514,7 @@ const deleteMatGroup = () => {
   });
 };
 
-import matModel from "./MatModel.vue";
+import matModel from "./components/MatModel.vue";
 // 物料表
 
 const isMatVisible = ref(false);
@@ -585,7 +585,7 @@ const customRow = (record: any) => {
     },
   };
 };
-import CostBasisTable from "./CostBasisTableModel.vue";
+import CostBasisTable from "./components/CostBasisTableModel.vue";
 const isCostBasisTableVisible = ref();
 
 const currentRouting = ref<any>(null);

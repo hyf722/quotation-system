@@ -188,7 +188,7 @@ import {
   HolderOutlined,
 } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
-import FormulaEditor from "./FormulaEditor.vue";
+import FormulaEditor from "@/views/basicSettings/components/FormulaEditor.vue";
 
 // ==================== Types ====================
 interface DropdownItem {
