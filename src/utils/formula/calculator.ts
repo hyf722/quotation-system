@@ -325,7 +325,7 @@ export async function computedBomProcessesRowPrice(
 
     const multiplier = result.success ? result.result : 1;
     console.log("📊 公式结果（倍数）:", multiplier);
-
+    
     applyPriceMultiplier(row, multiplier);
     console.log("💰 计算后价格:", row.price);
     console.log("🔵 ===== 计算完成 =====");

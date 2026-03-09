@@ -2,7 +2,6 @@ import { computed, unref, type Ref, type ComputedRef } from "vue";
 import {
   calcByParameterField,
   formulaResultCost,
-  computedBomProcessesRowPrice,
   calculateFormula,
 } from "@/utils/formula/index.ts";
 type MaybeRef<T> = T | Ref<T> | ComputedRef<T>;

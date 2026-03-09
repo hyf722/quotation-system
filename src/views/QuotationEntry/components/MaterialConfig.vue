@@ -427,17 +427,19 @@ watch(
         item.operationField[item.routingId[0]] ||
         item.operationField[item.routingId] ||
         [];
-      const parameterField =
-        item.parameterField.map((param) => {
-          if (param.relatedParameterId) {
-            const { dropDownId } = useDropdownDropDownId(
-              item.parameterField,
-              param.relatedParameterId,
-              param.dropDown,
-            );
-            param.dropDownId = dropDownId.value;
-          }
-        }) || [];
+      const parameterField = item.parameterField || [];
+
+      parameterField.forEach((param) => {
+        if (!param.relatedParameterId) return;
+
+        const { dropDownId } = useDropdownDropDownId(
+          parameterField,
+          param.relatedParameterId,
+          param.dropDown,
+        );
+
+        param.dropDownId = dropDownId.value;
+      });
       const processes = await Promise.all(
         operationField.map(async (proc) => {
           const row = await computedBomProcessesRowPrice(proc, parameterField);
