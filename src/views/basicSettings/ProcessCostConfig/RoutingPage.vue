@@ -252,6 +252,7 @@ function openConfigModal() {
 
 function selectRoutingAndOpen(record: any) {
   getRouting(record.key);
+  getOperationOptionsList();
   configModalOpen.value = true;
 }
 
@@ -435,7 +436,6 @@ const removeAdministrativeExpensesJson = (list: any[], record: any) => {
 
 onMounted(() => {
   fetchRouting();
-  getOperationOptionsList();
   loadOptions();
 });
 </script>
