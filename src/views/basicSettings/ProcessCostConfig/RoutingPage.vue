@@ -130,15 +130,17 @@ const scrollToBottom = () => {
  * 新增工艺分组（你原逻辑：打开分组弹窗）
  */
 const saveRoutingGroupModalOpen = ref(false);
+const saveRoutingGroupType = ref()
 const saveRoutingGroupForm = ref<any>({
   routingGroupName: "",
   itemMemo: "",
 });
 const saveRoutingGroupModalOpenType = ref("add");
 
-const addRouting = () => {
+const addRouting = (type) => {
   saveRoutingGroupModalOpen.value = true;
   saveRoutingGroupModalOpenType.value = "add";
+  saveRoutingGroupType.value = type;
 };
 
 const editRouting = () => {
@@ -166,6 +168,11 @@ const saveRoutingGroup = async () => {
       ...payload,
       parentRowId: activeRoutingRow.value?.rowId || null,
     };
+
+    if(saveRoutingGroupType.value == 0){
+      payload.parentRowId = null
+    }
+
   } else {
     payload = {
       ...payload,

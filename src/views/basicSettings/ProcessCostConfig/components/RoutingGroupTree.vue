@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-03-09 15:27:57
- * @LastEditTime: 2026-03-09 16:00:20
+ * @LastEditTime: 2026-03-10 17:35:21
  * @FilePath: \quotation-system\src\views\basicSettings\ProcessCostConfig\components\RoutingGroupTree.vue
 -->
 <template>
@@ -17,7 +17,7 @@
       <a-button
         size="small"
         type="primary"
-        @click="$emit('add-group')"
+        @click="$emit('add-group',0)"
         style="margin-right: 4px"
       >
         <PlusOutlined /> 新增工艺组
@@ -98,7 +98,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "update:searchKeyword", v: string): void;
-  (e: "add-group"): void;
+  (e: "add-group", type: number): void;
   (e: "edit-group"): void;
   (e: "delete-group"): void;
   (e: "select", keys: any[]): void;
@@ -110,7 +110,7 @@ const kw = computed({
 });
 
 const addMatGroup = () => {
-  emit("add-group");
+  emit("add-group",1);
 };
 const editMatGroup = () => {
   emit("edit-group");

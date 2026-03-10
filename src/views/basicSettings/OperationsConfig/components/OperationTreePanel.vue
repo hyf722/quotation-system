@@ -17,7 +17,7 @@
       <a-button
         size="small"
         type="primary"
-        @click="$emit('add')"
+        @click="$emit('add', 0)"
         style="margin-right: 4px"
       >
         <PlusOutlined /> 新增工序组
@@ -99,7 +99,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "update:searchKeyword", v: string): void;
-  (e: "add"): void;
+  (e: "add",type: number): void;
   (e: "select", keys: any[]): void;
   (e: "delete"): void;
   (e: "edit"): void;
@@ -110,7 +110,7 @@ const kw = computed({
   set: (v) => emit("update:searchKeyword", v),
 });
 const addMatGroup = () => {
-  emit("add");
+  emit("add", 1);
 };
 const editMatGroup = () => {
   emit("edit");

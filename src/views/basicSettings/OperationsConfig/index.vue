@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-26 17:34:35
- * @LastEditTime: 2026-03-10 16:29:56
+ * @LastEditTime: 2026-03-10 17:26:34
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\index.vue
 -->
 <template>
@@ -24,6 +24,7 @@
       <!-- 右侧：工序列表表 -->
       <a-col :span="19">
         <OperationListTable
+          v-model:filterName="filterName"
           :tableHeight="tableHeight"
           :data="filteredOperations"
           :activeKey="activeOperationId"
@@ -135,8 +136,12 @@ const activeOperation = ref<any | null>(null);
 
 /* -------------------- 左侧过滤（原逻辑保留） -------------------- */
 const searchKeyword = ref("");
+
+// 右侧全表搜索
+const filterName = ref("");
+
 const filteredOperations = computed(() =>
-  filterListByKeyword(operations.value, searchKeyword.value, "operationName"),
+  filterListByKeyword(operations.value, filterName.value, "operationName"),
 );
 
 /**
@@ -239,15 +244,17 @@ const scrollToBottom = () => {
 };
 
 const saveOperationGroupModalOpen = ref(false);
+const saveOperationGroupType = ref(0)
 const saveOperationGroupForm = ref<any>({
   operationGroupName: "",
   itemMemo: "",
 });
 const saveOperationGroupModalOpenType = ref("add");
-const addOperation = () => {
+const addOperation = (type) => {
   saveOperationGroupModalOpen.value = true;
   saveOperationGroupModalOpenType.value = "add";
   saveOperationGroupForm.value = { operationGroupName: "", itemMemo: "" };
+  saveOperationGroup.value = type
 };
 
 const editOperation = () => {
@@ -266,6 +273,9 @@ const saveOperationGroup = async () => {
       ...payload,
       parentRowId: activeOperationIdRow.value?.rowId || null,
     };
+    if(saveOperationGroup.value == 0){
+      payload.parentRowId = null
+    }
   } else {
     payload = {
       ...payload,
