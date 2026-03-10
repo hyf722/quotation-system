@@ -21,6 +21,7 @@
           :tableHeight="tableHeight"
           :filteredRoutings="filteredRoutings"
           :currentRouting="currentRouting"
+          :activeRoutingId="activeRoutingId"
           @open-config="openConfigModal"
           @config="selectRoutingAndOpen"
           @delete="onDeleteFromList"

@@ -26,6 +26,7 @@
       <a-button
         type="primary"
         size="small"
+        v-if='activeRoutingId'
         :disabled="!currentRouting"
         @click="$emit('open-config')"
       >
@@ -66,6 +67,7 @@ const props = defineProps<{
   tableHeight: number;
   filteredRoutings: any[];
   currentRouting: any;
+  activeRoutingId:any
 }>();
 
 const emit = defineEmits<{

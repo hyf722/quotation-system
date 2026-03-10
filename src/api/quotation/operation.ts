@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:03:39
- * @LastEditTime: 2026-01-05 10:07:03
+ * @LastEditTime: 2026-03-10 14:39:22
  * @FilePath: \quotation-system\src\api\quotation\operation.ts
  */
 import request from "@/utils/axios.ts";
@@ -17,11 +17,11 @@ export function saveOperationApi(data: any) {
 }
 
 /** 操作列表 */
-export function listOperationApi(data: any) {
+export function listOperationApi(params: any) {
   return request({
     url: "/quotation/base/operation/list.do",
     method: "get",
-    data,
+    params,
   });
 }
 
@@ -38,6 +38,42 @@ export function getOperationApi(params: any) {
 export function deleteOperationApi(params: any) {
   return request({
     url: "/quotation/base/operation/delete.do",
+    method: "get",
+    params,
+  });
+}
+
+
+
+export function saveOperationGroupApi(data: any) {
+  return request({
+    url: "/quotation/base/operation/saveGroup.do",
+    method: "post",
+    data,
+  });
+}
+
+
+export function listOperationGroupApi(params: any) {
+  return request({
+    url: "/quotation/base/operation/listGroup.do",
+    method: "get",
+    params,
+  });
+}
+
+export function moveOperationGroupApi(params: any) {
+  return request({
+    url: "/quotation/base/operation/moveGroup.do",
+    method: "get",
+    params,
+  });
+}
+
+
+export function deleteOperationGroupApi(params: any) {
+  return request({
+    url: "/quotation/base/operation/deleteGroup.do",
     method: "get",
     params,
   });
