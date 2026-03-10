@@ -1,26 +1,25 @@
 <template>
   <a-modal
     v-model:open="openProxy"
-    :title="title"
+    :title="title + '工艺分组'"
     width="31%"
     :destroyOnClose="false"
     @cancel="openProxy = false"
-    @ok="$emit('ok')"
+    @ok="ok"
   >
-    <a-form :ref="formRef" :model="formProxy">
+    <a-form ref="formRef" :model="formProxy">
       <a-form-item
         label="工艺分组名称"
         name="routingGroupName"
         :rules="[{ required: true, message: '请输入工艺分组名称' }]"
       >
-        <a-input v-model:value="formProxy.routingGroupName" placeholder="请输入工艺分组名称" />
+        <a-input
+          v-model:value="formProxy.routingGroupName"
+          placeholder="请输入工艺分组名称"
+        />
       </a-form-item>
 
-      <a-form-item
-        label="工艺分组描述"
-        name="itemMemo"
-        :rules="[{ required: true, message: '请输入工艺分组描述' }]"
-      >
+      <a-form-item label="工艺分组描述" name="itemMemo">
         <a-textarea
           v-model:value="formProxy.itemMemo"
           placeholder="请输入工艺分组描述"
@@ -32,15 +31,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 
 const props = defineProps<{
   open: boolean;
   title: string;
-  formRef: any;
   form: { routingGroupName: string; itemMemo: string; [k: string]: any };
+  type: string;
 }>();
-
+const title = computed(() => (props.type === "add" ? "新增" : "编辑"));
 const emit = defineEmits<{
   (e: "update:open", v: boolean): void;
   (e: "update:form", v: any): void;
@@ -56,4 +55,23 @@ const formProxy = computed({
   get: () => props.form,
   set: (v) => emit("update:form", v),
 });
+
+const formRef = ref();
+watch(
+  () => openProxy.value,
+  (newVal) => {
+    if (!newVal) {
+      // 关闭时重置表单
+      formProxy.value = { routingGroupName: "", itemMemo: "" };
+      formRef.value?.resetFields();
+    }
+  },
+);
+
+async function ok() {
+  const is = await formRef.value.validate();
+  if (is) {
+    emit("ok");
+  }
+}
 </script>

@@ -47,7 +47,7 @@
               size="small"
               style="margin-left: 12px"
               @click="selectSpecial(record, index)"
-              >默认尺寸</a-button
+              >选择默认尺寸</a-button
             >
           </template>
           <template v-else-if="column.key === 'fileJson'"

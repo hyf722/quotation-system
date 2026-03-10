@@ -30,11 +30,13 @@
           padding: '24px',
         }"
       >
-        <h4 class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2">
+        <h4
+          class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+        >
           工艺基本信息
         </h4>
 
-        <a-form :ref="formRef" :model="currentRouting">
+        <a-form ref="formRef" :model="currentRouting">
           <a-row :gutter="16">
             <a-col :span="8">
               <a-form-item
@@ -55,7 +57,9 @@
           <a-divider style="margin: 10px" />
 
           <div class="flex justify-between items-center mb-3">
-            <h4 class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2">
+            <h4
+              class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+            >
               工序配置
             </h4>
             <a-button size="small" @click="$emit('add-operation')">
@@ -73,7 +77,11 @@
           >
             <template #bodyCell="{ column, record, index }">
               <template v-if="column.key === 'sortBy'">
-                <a-form-item :name="['advanced', index, 'sortBy']" class="mb-0" :no-style="true">
+                <a-form-item
+                  :name="['advanced', index, 'sortBy']"
+                  class="mb-0"
+                  :no-style="true"
+                >
                   <HolderOutlined class="drag-handle" style="cursor: move" />
                 </a-form-item>
               </template>
@@ -89,7 +97,10 @@
                     v-model:value="record.operationId"
                     placeholder="请选择工序名称"
                     :options="operationOptionsList"
-                    :fieldNames="{ label: 'operationName', value: 'operationId' }"
+                    :fieldNames="{
+                      label: 'operationName',
+                      value: 'operationId',
+                    }"
                     show-search
                     size="small"
                   />
@@ -97,7 +108,11 @@
               </template>
 
               <template v-else-if="column.key === 'formulaExpression'">
-                <a-form-item :name="['advanced', index, 'formulaExpression']" class="mb-0" :no-style="true">
+                <a-form-item
+                  :name="['advanced', index, 'formulaExpression']"
+                  class="mb-0"
+                  :no-style="true"
+                >
                   <a-input
                     v-model:value="record.formulaExpression"
                     placeholder="单支单价=材料尺寸/单价*尺寸"
@@ -107,16 +122,31 @@
               </template>
 
               <template v-else-if="column.key === 'isHighlightShow'">
-                <a-switch v-model:checked="record.isHighlightShow" checked-children="是" un-checked-children="否" size="small" />
+                <a-switch
+                  v-model:checked="record.isHighlightShow"
+                  checked-children="是"
+                  un-checked-children="否"
+                  size="small"
+                />
               </template>
 
               <template v-else-if="column.key === 'inActived'">
-                <a-switch v-model:checked="record.inActived" checked-children="是" un-checked-children="否" size="small" />
+                <a-switch
+                  v-model:checked="record.inActived"
+                  checked-children="是"
+                  un-checked-children="否"
+                  size="small"
+                />
               </template>
 
               <template v-else-if="column.key === 'isUserInterface'">
                 <a-space>
-                  <a-switch v-model:checked="record.isUserInterface" checked-children="是" un-checked-children="否" size="small" />
+                  <a-switch
+                    v-model:checked="record.isUserInterface"
+                    checked-children="是"
+                    un-checked-children="否"
+                    size="small"
+                  />
                   <a-popover placement="topRight">
                     <template #content>
                       <p style="width: 220px; font-size: 12px; color: #959595">
@@ -125,7 +155,9 @@
                         不需要交互：每次计算都累加。
                       </p>
                     </template>
-                    <ExclamationCircleOutlined style="font-size: 12px; color: #959595" />
+                    <ExclamationCircleOutlined
+                      style="font-size: 12px; color: #959595"
+                    />
                   </a-popover>
                 </a-space>
               </template>
@@ -139,32 +171,100 @@
               </template>
 
               <template v-else-if="column.key === 'itemMemo'">
-                <a-textarea v-model:value="record.itemMemo" :rows="1" placeholder="请输入备注" size="small" />
+                <a-textarea
+                  v-model:value="record.itemMemo"
+                  :rows="1"
+                  placeholder="请输入备注"
+                  size="small"
+                />
               </template>
 
               <template v-else-if="column.key === 'action'" width="80">
-                <a-button type="text" size="small" danger @click="$emit('remove-operation', index, record)">
+                <a-button
+                  type="text"
+                  size="small"
+                  danger
+                  @click="$emit('remove-operation', index, record)"
+                >
                   <template #icon><DeleteOutlined /></template>
                 </a-button>
               </template>
             </template>
 
-            <a-table-column title="排序" data-index="sortBy" key="sortBy" width="80" align="center" />
-            <a-table-column title="工序名称" data-index="operationId" key="operationId" width="200" />
-            <a-table-column title="公式" data-index="formulaExpression" key="formulaExpression" width="240" />
-            <a-table-column title="是否高亮" data-index="isHighlightShow" key="isHighlightShow" width="140" align="center" />
-            <a-table-column title="启用" data-index="inActived" key="inActived" width="80" align="center" />
-            <a-table-column title="用户交互" data-index="isUserInterface" key="isUserInterface" width="140" align="center" />
-            <a-table-column title="只读" data-index="isReadOnly" key="isReadOnly" width="80" align="center" />
-            <a-table-column title="必录" data-index="isKeyInput" key="isKeyInput" width="80" align="center" />
-            <a-table-column title="备注" data-index="itemMemo" key="itemMemo" width="240" />
-            <a-table-column title="操作" key="action" width="80" align="center" />
+            <a-table-column
+              title="排序"
+              data-index="sortBy"
+              key="sortBy"
+              width="80"
+              align="center"
+            />
+            <a-table-column
+              title="工序名称"
+              data-index="operationId"
+              key="operationId"
+              width="200"
+            />
+            <a-table-column
+              title="公式"
+              data-index="formulaExpression"
+              key="formulaExpression"
+              width="240"
+            />
+            <a-table-column
+              title="是否高亮"
+              data-index="isHighlightShow"
+              key="isHighlightShow"
+              width="140"
+              align="center"
+            />
+            <a-table-column
+              title="启用"
+              data-index="inActived"
+              key="inActived"
+              width="80"
+              align="center"
+            />
+            <a-table-column
+              title="用户交互"
+              data-index="isUserInterface"
+              key="isUserInterface"
+              width="140"
+              align="center"
+            />
+            <a-table-column
+              title="只读"
+              data-index="isReadOnly"
+              key="isReadOnly"
+              width="80"
+              align="center"
+            />
+            <a-table-column
+              title="必录"
+              data-index="isKeyInput"
+              key="isKeyInput"
+              width="80"
+              align="center"
+            />
+            <a-table-column
+              title="备注"
+              data-index="itemMemo"
+              key="itemMemo"
+              width="240"
+            />
+            <a-table-column
+              title="操作"
+              key="action"
+              width="80"
+              align="center"
+            />
           </a-table>
 
           <a-divider dashed style="margin: 10px" />
 
           <div class="flex justify-between items-center mb-2">
-            <h4 class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2">
+            <h4
+              class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+            >
               管理费用
             </h4>
             <a-button size="small" @click="$emit('add-admin', currentRouting)">
@@ -179,10 +279,18 @@
             size="small"
             bordered
           >
-            <a-table-column title="管理费用名称" align="administrativeExpensesId" width="200px">
+            <a-table-column
+              title="管理费用名称"
+              align="administrativeExpensesId"
+              width="200px"
+            >
               <template #default="{ record, index }">
                 <a-form-item
-                  :name="['administrativeExpensesJson', index, 'administrativeExpensesId']"
+                  :name="[
+                    'administrativeExpensesJson',
+                    index,
+                    'administrativeExpensesId',
+                  ]"
                   :rules="[{ required: true, message: '请选择管理费用名称' }]"
                   class="mb-0"
                   :no-style="true"
@@ -190,8 +298,13 @@
                   <a-select
                     v-model:value="record.administrativeExpensesId"
                     placeholder="请选择管理费用名称"
-                    :options="getFilteredOptions(record.administrativeExpensesId)"
-                    :fieldNames="{ label: 'administrativeExpensesName', value: 'administrativeExpensesId' }"
+                    :options="
+                      getFilteredOptions(record.administrativeExpensesId)
+                    "
+                    :fieldNames="{
+                      label: 'administrativeExpensesName',
+                      value: 'administrativeExpensesId',
+                    }"
                     show-search
                     size="small"
                     style="width: 100%"
@@ -218,13 +331,21 @@
 
             <a-table-column title="管理费用是否按成本比例计算">
               <template #default="{ record }">
-                <a-switch v-model:checked="record.isCalculatedBasedOnTheCostRate" disabled size="small" />
+                <a-switch
+                  v-model:checked="record.isCalculatedBasedOnTheCostRate"
+                  disabled
+                  size="small"
+                />
               </template>
             </a-table-column>
 
             <a-table-column title="备注">
               <template #default="{ record }">
-                <a-input v-model:value="record.itemMemo" disabled size="small" />
+                <a-input
+                  v-model:value="record.itemMemo"
+                  disabled
+                  size="small"
+                />
               </template>
             </a-table-column>
 
@@ -232,7 +353,13 @@
               <template #default="{ record }">
                 <a-popconfirm
                   title="确定删除此条规则吗？"
-                  @confirm="$emit('remove-admin', currentRouting.administrativeExpensesJson, record)"
+                  @confirm="
+                    $emit(
+                      'remove-admin',
+                      currentRouting.administrativeExpensesJson,
+                      record,
+                    )
+                  "
                 >
                   <a-button type="text" danger size="small">
                     <template #icon><DeleteOutlined /></template>
@@ -248,7 +375,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import {
   PlusOutlined,
   DeleteOutlined,
@@ -263,10 +390,11 @@ const props = defineProps<{
   tableHeight: number;
   currentRouting: any;
   operationOptionsList: any[];
-  formRef: any;
   tableRef: any;
   getFilteredOptions: (v: any) => any[];
 }>();
+
+const formRef = ref();
 
 const emit = defineEmits<{
   (e: "update:open", v: boolean): void;
@@ -281,5 +409,10 @@ const emit = defineEmits<{
 const openProxy = computed({
   get: () => props.open,
   set: (v) => emit("update:open", v),
+});
+
+//抛出
+defineExpose({
+  formRef,
 });
 </script>

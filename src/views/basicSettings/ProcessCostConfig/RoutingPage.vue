@@ -5,11 +5,12 @@
         <RoutingGroupTree
           v-model:searchKeyword="searchKeyword"
           :tableHeight="tableHeight"
-          :treeData="treeData"
+          :treeData="filteredTreeData"
           :activeRoutingId="activeRoutingId"
           @add-group="addRouting"
-          @select="onTreeSelect"
+          @edit-group="editRouting"
           @delete-group="deleteRouting"
+          @select="onTreeSelect"
           ref="listRef"
         />
       </a-col>
@@ -28,6 +29,7 @@
     </a-row>
 
     <RoutingConfigModal
+      ref="configModalRef"
       v-model:open="configModalOpen"
       :title="'工序配置'"
       :tableHeight="tableHeight"
@@ -47,7 +49,7 @@
     <RoutingGroupModal
       v-model:open="saveRoutingGroupModalOpen"
       :title="saveRoutingGroupModalOpenType + '工艺分组配置'"
-      :formRef="routingFormRef"
+      :type="saveRoutingGroupModalOpenType"
       v-model:form="saveRoutingGroupForm"
       @ok="saveRoutingGroup"
     />
@@ -67,6 +69,7 @@ import {
   getRoutingApi,
   listRoutingApi,
   deleteRoutingApi,
+  deleteRoutingGroupApi,
   listOperationApi,
   administrativeExpensesListApi,
   saveRoutingGroupApi,
@@ -83,6 +86,7 @@ import RoutingGroupModal from "./components/RoutingGroupModal.vue";
 
 // 当前选中的工艺 ID
 const activeRoutingId = ref<any>();
+const activeRoutingRow = ref<any>();
 
 // 搜索关键字（左侧树）
 const searchKeyword = ref("");
@@ -98,7 +102,9 @@ const routings = ref<any>([]);
 
 // 分组树数据
 const treeData = ref<any[]>([]);
-
+const filteredTreeData = computed(() =>
+  filterListByKeyword(treeData.value, searchKeyword.value, "routingGroupName"),
+);
 // 获取当前选中的工艺对象
 const currentRouting = ref<any>({
   administrativeExpensesJson: [],
@@ -106,7 +112,7 @@ const currentRouting = ref<any>({
 });
 
 const filteredRoutings = computed(() =>
-  filterListByKeyword(routings.value, searchKeyword.value, "routingName"),
+  filterListByKeyword(routings.value, filterName.value, "routingName"),
 );
 
 const listRef = ref<HTMLElement | null>(null);
@@ -122,23 +128,49 @@ const scrollToBottom = () => {
 /**
  * 新增工艺分组（你原逻辑：打开分组弹窗）
  */
-const routingFormRef = ref();
 const saveRoutingGroupModalOpen = ref(false);
 const saveRoutingGroupForm = ref<any>({
   routingGroupName: "",
   itemMemo: "",
 });
-const saveRoutingGroupModalOpenType = ref("新增");
+const saveRoutingGroupModalOpenType = ref("add");
 
 const addRouting = () => {
+  saveRoutingGroupModalOpen.value = true;
+  saveRoutingGroupModalOpenType.value = "add";
+};
+
+const editRouting = () => {
+  if (!activeRoutingId.value) {
+    message.error("请选择要编辑的工艺分组");
+    return;
+  }
+  const group = findTreeNode(treeData.value, activeRoutingId.value);
+  if (!group) {
+    message.error("未找到对应的工艺分组");
+    return;
+  }
+  saveRoutingGroupForm.value = { ...group };
+  saveRoutingGroupModalOpenType.value = "edit";
   saveRoutingGroupModalOpen.value = true;
 };
 
 const saveRoutingGroup = async () => {
-  const payload = {
+  let payload = {
     ...saveRoutingGroupForm.value,
     parentRowId: activeRoutingId.value || null,
   };
+  if (saveRoutingGroupModalOpenType.value === "add") {
+    payload = {
+      ...payload,
+      parentRowId: activeRoutingRow.value?.rowId || null,
+    };
+  } else {
+    payload = {
+      ...payload,
+      ...saveRoutingGroupForm.value,
+    };
+  }
   const res: any = await saveRoutingGroupApi(payload);
   message.success(res.msg);
   saveRoutingGroupModalOpen.value = false;
@@ -147,42 +179,27 @@ const saveRoutingGroup = async () => {
 
 /**
  * 删除工艺（你原逻辑：deleteRouting）
- * 这里直接复用你原 deleteRoutingApi 方式
  */
 function deleteRouting() {
-  if (!currentRouting.value || !currentRouting.value.routingId) {
-    message.error("请选择要删除的工序");
-    return;
-  }
-
-  const idx = routings.value.findIndex((r: any) => r.key === currentRouting.value.key);
-
-  deleteRoutingApi({ routingId: currentRouting.value.routingId })
-    .then(() => {
-      message.success("工艺删除成功");
-
-      if (idx >= 0) {
-        routings.value.splice(idx, 1);
-
-        let newIndex: number;
-        if (idx < routings.value.length) newIndex = idx;
-        else newIndex = routings.value.length - 1;
-
-        if (newIndex >= 0) activeRoutingId.value = routings.value[newIndex].key;
-        else activeRoutingId.value = null;
-      } else {
-        routings.value = routings.value.filter((r: any) => r.key !== currentRouting.value.key);
-        activeRoutingId.value = routings.value.length ? routings.value[0].key : null;
-      }
+  deleteRoutingGroupApi({ routingGroupId: activeRoutingId.value })
+    .then((res) => {
+      message.success("工艺组删除成功");
+      fetchRouting();
     })
-    .catch(() => {
-      message.error("工艺删除失败");
+    .catch((res) => {
+      message.error(res.msg);
     });
 }
 
 function onDeleteFromList(record: any) {
-  activeRoutingId.value = record.key;
-  deleteRouting();
+  deleteRoutingApi({ routingId: record.routingId })
+    .then((res) => {
+      message.success("工艺删除成功");
+      listRouting(activeRoutingId.value);
+    })
+    .catch((res) => {
+      message.error(res.msg);
+    });
 }
 
 /**
@@ -192,12 +209,28 @@ const fetchRouting = async (_refresh = false, _selectId?: any) => {
   const res: any = await listRoutingGroupApi({});
   treeData.value = res.list || [];
 };
+function findTreeNode(tree, id) {
+  for (const node of tree) {
+    if (node.routingGroupId === id) {
+      return node;
+    }
 
+    if (node.children?.length) {
+      const found = findTreeNode(node.children, id);
+      if (found) return found;
+    }
+  }
+
+  return null;
+}
 function onTreeSelect(keys: any[]) {
   activeRoutingId.value = keys?.[0];
+  activeRoutingRow.value = findTreeNode(treeData.value, activeRoutingId.value);
+  listRouting(activeRoutingId.value);
+}
 
-  // 你原逻辑：select 后去 listRoutingApi 拿列表
-  listRoutingApi({ routingGroupId: 0 }).then((res: any) => {
+function listRouting(id) {
+  listRoutingApi({ routingGroupId: id }).then((res: any) => {
     const list = res.list || [];
     routings.value = list.map((item: any) => ({
       ...item,
@@ -217,23 +250,20 @@ function openConfigModal() {
 }
 
 function selectRoutingAndOpen(record: any) {
-  activeRoutingId.value = record.key;
+  getRouting(record.key);
   configModalOpen.value = true;
 }
 
-/**
- * watch activeRoutingId：你原逻辑保留
- */
-watch(activeRoutingId, async (newVal) => {
-  if (!newVal) return;
-
+async function getRouting(newVal) {
   const localRouting = routings.value.find((r: any) => r.key == newVal);
 
   if (localRouting) {
     currentRouting.value = localRouting;
 
     if (localRouting.routingId) {
-      const res: any = await getRoutingApi({ routingId: localRouting.routingId });
+      const res: any = await getRoutingApi({
+        routingId: localRouting.routingId,
+      });
       currentRouting.value = {
         ...localRouting,
         ...res.list,
@@ -250,13 +280,14 @@ watch(activeRoutingId, async (newVal) => {
           res.list.administrativeExpensesJson?.map((item: any) => ({
             ...item,
             inActived: item.inActived === 0 ? true : false,
-            isCalculatedBasedOnTheCostRate: item.isCalculatedBasedOnTheCostRate === 1,
+            isCalculatedBasedOnTheCostRate:
+              item.isCalculatedBasedOnTheCostRate === 1,
             rowKey: nanoid(),
           })) || [],
       };
     }
   }
-});
+}
 
 /**
  * 工序配置（你原逻辑保留）
@@ -283,13 +314,17 @@ const addOperation = () => {
 const removeOperation = (index: number, op: any) => {
   currentRouting.value.advanced.splice(index, 1);
   if (!op.operationId) return;
-  deleteRoutingApi({ routingId: currentRouting.value.routingId, operationId: op.operationId })
+  deleteRoutingApi({
+    routingId: currentRouting.value.routingId,
+    operationId: op.operationId,
+  })
     .then(() => message.success("工艺删除成功"))
     .catch(() => message.error("工艺删除失败"));
 };
 
 const formRef = ref();
 const tableRef = ref();
+const configModalRef = ref();
 
 const { submitData } = useAntdTableDragSort({
   source: () => currentRouting.value.advanced,
@@ -314,17 +349,17 @@ const saveRouting = async () => {
         inActived: item.inActived ? 0 : 1,
         sortBy: item.sortBy,
       })) || [],
+    routingGroupId: activeRoutingId.value,
   };
   delete payload.key;
-
-  const is = await formRef.value.validate();
+  const is = await configModalRef.value.formRef.validate();
   if (!is) return;
 
   const res: any = await saveRoutingApi(payload);
   if (res.code === 0) {
-    const newModelId = res.list?.routingId ?? currentRouting.value.routingId;
     message.success(res.msg);
-    await fetchRouting(true, newModelId);
+    listRouting(activeRoutingId.value);
+    configModalOpen.value = false;
   }
 };
 
@@ -355,7 +390,8 @@ function handleChange(record: any) {
   if (selectedOption) {
     record.defaultValue = selectedOption.defaultValue;
     record.inActived = selectedOption.inActived;
-    record.isCalculatedBasedOnTheCostRate = selectedOption.isCalculatedBasedOnTheCostRate;
+    record.isCalculatedBasedOnTheCostRate =
+      selectedOption.isCalculatedBasedOnTheCostRate;
     record.itemMemo = selectedOption.itemMemo;
   }
 }

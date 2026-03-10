@@ -1,15 +1,15 @@
 <!--
  * @Description: 
  * @Date: 2026-03-09 15:27:57
- * @LastEditTime: 2026-03-09 15:28:05
- * @FilePath: \quotation-system\src\views\basicSettings\components\ProcessCostConfig\components\RoutingGroupTree.vue
+ * @LastEditTime: 2026-03-09 16:00:20
+ * @FilePath: \quotation-system\src\views\basicSettings\ProcessCostConfig\components\RoutingGroupTree.vue
 -->
 <template>
   <a-card :on-header="false" :body-style="{ padding: '12px' }">
     <div style="display: flex">
       <a-input-search
         v-model:value="kw"
-        placeholder="搜索工艺名称"
+        placeholder="搜索工艺组名称"
         style="margin-bottom: 12px"
         size="small"
         allow-clear
@@ -20,7 +20,7 @@
         @click="$emit('add-group')"
         style="margin-right: 4px"
       >
-        <PlusOutlined /> 新增工艺
+        <PlusOutlined /> 新增工艺组
       </a-button>
     </div>
 
@@ -42,23 +42,38 @@
         block-node
         @select="(keys) => $emit('select', keys)"
       >
-        <template #title="{ routingGroupName, routingGroupId }">
+        <template #title="node">
           <div
-            :class="[
-              'p-2 pt-1 pb-1 rounded-lg cursor-pointer transition-colors',
-              activeRoutingId === routingGroupId || !routingGroupId
-                ? 'bg-blue-50 border-blue-500'
-                : 'bg-white border-transparent hover:bg-neutral-50',
-            ]"
-            style="display: flex; justify-content: space-between; align-items: center"
+            class="tree-node-item group flex justify-between items-center w-full pr-2"
           >
-            <div class="flex items-center font-medium">
-              {{ routingGroupName }}
+            <span class="flex items-center">
+              <component
+                :is="
+                  node.children?.length
+                    ? 'cluster-outlined'
+                    : 'subnode-outlined'
+                "
+                class="mr-1 text-blue-500 text-xs"
+              />
+              {{ node.routingGroupName }}
+              <!-- {{ node }} -->
+            </span>
+            <div v-if="node.selected">
+              <a-button type="text" @click.stop="addMatGroup" size="small">
+                <template #icon><plus-outlined /></template>
+              </a-button>
+              <a-button @click.stop="editMatGroup" size="small" type="text">
+                <template #icon><edit-outlined /></template>
+              </a-button>
+              <a-button
+                danger
+                @click.stop="deleteMatGroup"
+                size="small"
+                type="text"
+              >
+                <template #icon><delete-outlined /></template>
+              </a-button>
             </div>
-
-            <a-button type="text" danger size="small" @click.stop="$emit('delete-group')">
-              <DeleteOutlined />
-            </a-button>
           </div>
         </template>
       </a-tree>
@@ -68,7 +83,11 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { PlusOutlined, DeleteOutlined } from "@ant-design/icons-vue";
+import {
+  PlusOutlined,
+  DeleteOutlined,
+  EditOutlined,
+} from "@ant-design/icons-vue";
 
 const props = defineProps<{
   searchKeyword: string;
@@ -80,6 +99,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: "update:searchKeyword", v: string): void;
   (e: "add-group"): void;
+  (e: "edit-group"): void;
   (e: "delete-group"): void;
   (e: "select", keys: any[]): void;
 }>();
@@ -88,4 +108,14 @@ const kw = computed({
   get: () => props.searchKeyword,
   set: (v) => emit("update:searchKeyword", v),
 });
+
+const addMatGroup = () => {
+  emit("add-group");
+};
+const editMatGroup = () => {
+  emit("edit-group");
+};
+const deleteMatGroup = () => {
+  emit("delete-group");
+};
 </script>
