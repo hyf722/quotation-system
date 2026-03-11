@@ -355,14 +355,12 @@
               >
                 <div class="flex justify-between items-end mb-2">
                   <a-form-item label="工艺名称" class="mb-2" :no-style="true">
-                    <a-select
-                      v-model:value="process.id"
+                    <LeafCascader
+                      v-model="process.id"
+                      :options="routingOptions"
                       placeholder="选择工艺"
-                      size="small"
-                      :options="getProcessOptions(process.id)"
-                      show-search
                       :disabled="isViewMode"
-                    />
+                    ></LeafCascader>
                   </a-form-item>
                   <a-button
                     type="text"
@@ -622,7 +620,7 @@ import {
 } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import {
-  listRoutingApi,
+  getRoutingTreeApi,
   parameterGroupListApi,
   getParameterGroupApi,
   saveMatCodeApi,
@@ -639,7 +637,7 @@ import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
-
+import LeafCascader from "@/components/LeafCascader.vue/index.vue";
 // ==================== Types ====================
 interface ParameterItem {
   parameterId: number;
@@ -735,6 +733,7 @@ const DEFAULT_MAT_FORM: MatForm = {
   matType: "制造",
   purchasePrice: 1,
   parameter: [], // ✅ 添加默认 parameter
+  vndName: "",
 };
 
 // ==================== Store & Refs ====================
@@ -996,29 +995,35 @@ async function loadParameterGroup(parameterGroupId: number) {
 
 // 加载工艺选项
 async function loadRoutingOptions() {
-  const res: any = await listRoutingApi();
-  routingOptions.value = res.list?.map((item: any) => ({
-    ...item,
-    label: item.routingName,
-    value: item.routingId,
-  }));
+  const res: any = await getRoutingTreeApi({});
+  routingOptions.value = res.list;
 }
 
 // 获取工艺选项（带禁用状态）
 function getProcessOptions(currentId?: string) {
-  return routingOptions.value?.map((opt: any) => ({
-    ...opt,
-    disabled:
-      selectedProcessIds.value.includes(opt.value) && opt.value !== currentId,
-  }));
+  const disableTree = (options: any[]): any[] => {
+    return options.map((opt: any) => {
+      const children = opt.children?.length
+        ? disableTree(opt.children)
+        : undefined;
+      return {
+        ...opt,
+        disabled:
+          selectedProcessIds.value.includes(opt.value) &&
+          opt.value !== currentId,
+        ...(children ? { children } : {}),
+      };
+    });
+  };
+  return disableTree(routingOptions.value ?? []);
 }
 
 // 添加工艺
 function addProcesses() {
-  if (availableProcessOptions.value.length === 0) {
-    message.warning("所有工艺已添加，重复添加");
-    return;
-  }
+  // if (availableProcessOptions.value.length === 0) {
+  //   message.warning("所有工艺已添加，重复添加");
+  //   return;
+  // }
 
   routingJson.value.push({
     id: availableProcessOptions.value[0]?.value,

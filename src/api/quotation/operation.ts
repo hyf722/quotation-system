@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:03:39
- * @LastEditTime: 2026-03-10 14:39:22
+ * @LastEditTime: 2026-03-11 08:50:37
  * @FilePath: \quotation-system\src\api\quotation\operation.ts
  */
 import request from "@/utils/axios.ts";
@@ -74,6 +74,16 @@ export function moveOperationGroupApi(params: any) {
 export function deleteOperationGroupApi(params: any) {
   return request({
     url: "/quotation/base/operation/deleteGroup.do",
+    method: "get",
+    params,
+  });
+}
+
+
+
+export function treeOperationGroupApi(params: any) {
+  return request({
+    url: "/quotation/base/operation/tree.do",
     method: "get",
     params,
   });

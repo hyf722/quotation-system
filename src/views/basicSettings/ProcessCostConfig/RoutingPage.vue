@@ -32,12 +32,13 @@
     <RoutingConfigModal
       ref="configModalRef"
       v-model:open="configModalOpen"
-      :title="'工序配置'"
+      :title="'工艺配置'"
       :tableHeight="tableHeight"
       :currentRouting="currentRouting"
       :operationOptionsList="operationOptionsList"
       :formRef="formRef"
       :tableRef="tableRef"
+      :routingGroupTreeData="treeData"
       @save="saveRouting"
       @add-operation="addOperation"
       @remove-operation="removeOperation"
@@ -75,6 +76,7 @@ import {
   administrativeExpensesListApi,
   saveRoutingGroupApi,
   listRoutingGroupApi,
+  treeOperationGroupApi,
 } from "@/api/quotation/index";
 import { nanoid } from "nanoid";
 import { filterListByKeyword } from "@/utils/filterListByKeyword";
@@ -130,7 +132,7 @@ const scrollToBottom = () => {
  * 新增工艺分组（你原逻辑：打开分组弹窗）
  */
 const saveRoutingGroupModalOpen = ref(false);
-const saveRoutingGroupType = ref()
+const saveRoutingGroupType = ref();
 const saveRoutingGroupForm = ref<any>({
   routingGroupName: "",
   itemMemo: "",
@@ -169,10 +171,9 @@ const saveRoutingGroup = async () => {
       parentRowId: activeRoutingRow.value?.rowId || null,
     };
 
-    if(saveRoutingGroupType.value == 0){
-      payload.parentRowId = null
+    if (saveRoutingGroupType.value == 0) {
+      payload.parentRowId = null;
     }
-
   } else {
     payload = {
       ...payload,
@@ -254,6 +255,12 @@ const configModalOpen = ref(false);
 
 function openConfigModal() {
   if (!currentRouting.value) return;
+  currentRouting.value = {
+    routingName: null,
+    routingGroupId: activeRoutingId.value,
+    administrativeExpensesJson: [],
+    advanced: [],
+  };
   configModalOpen.value = true;
 }
 
@@ -358,7 +365,7 @@ const saveRouting = async () => {
         inActived: item.inActived ? 0 : 1,
         sortBy: item.sortBy,
       })) || [],
-    routingGroupId: activeRoutingId.value,
+    routingGroupId: currentRouting.value.routingGroupId || activeRoutingId.value,
   };
   delete payload.key;
   const is = await configModalRef.value.formRef.validate();
@@ -377,7 +384,7 @@ const saveRouting = async () => {
  */
 const operationOptionsList = ref<any>([]);
 function getOperationOptionsList() {
-  listOperationApi({}).then((res: any) => {
+  treeOperationGroupApi({}).then((res: any) => {
     operationOptionsList.value = res.list || [];
   });
 }

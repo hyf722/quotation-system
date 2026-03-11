@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-01-05 10:03:55
- * @LastEditTime: 2026-03-09 14:42:12
+ * @LastEditTime: 2026-03-11 09:58:28
  * @FilePath: \quotation-system\src\api\quotation\routing.ts
  */
 import request from "@/utils/axios.ts";
@@ -75,6 +75,16 @@ export function moveRoutingGroupApi(params: any) {
 export function deleteRoutingGroupApi(params: any) {
   return request({
     url: "/quotation/base/routing/deleteGroup.do",
+    method: "get",
+    params,
+  });
+}
+
+
+
+export function getRoutingTreeApi(params: any) {
+  return request({
+    url: "/quotation/base/routing/tree.do",
     method: "get",
     params,
   });

@@ -35,10 +35,30 @@
         >
           工序基本信息
         </h4>
-
         <!-- 原右侧表单内容：不改逻辑，只搬进 modal -->
         <a-form ref="formRef" :model="activeOperation">
           <a-row :gutter="16">
+            <a-col :span="6">
+              <a-form-item
+                label="工序组"
+                name="operationGroupId"
+                :rules="[{ required: true, message: '请输入工序组名称' }]"
+              >
+                <LeafCascader
+                  v-model="activeOperation.operationGroupId"
+                  :options="operationGroupTreeData"
+                  placeholder="请选择工序组"
+                  :showChildren="false"
+                  :size="'default'"
+                  :style="{ width: '100%' }"
+                  :fieldNames="{
+                    label: 'operationGroupName',
+                    value: 'operationGroupId',
+                    children: 'children',
+                  }"
+                ></LeafCascader>
+              </a-form-item>
+            </a-col>
             <a-col :span="6">
               <a-form-item
                 label="工序名称"
@@ -118,12 +138,11 @@
               </a-form-item>
             </a-col>
 
-            <a-col :span="12">
+            <a-col :span="6">
               <a-form-item label="备注">
                 <a-textarea
                   v-model:value="activeOperation.itemMemo"
                   style="width: 100%"
-                  :rows="2"
                 />
               </a-form-item>
             </a-col>
@@ -293,7 +312,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed,ref } from "vue";
+import { computed, ref } from "vue";
 import {
   PlusOutlined,
   DeleteOutlined,
@@ -301,7 +320,7 @@ import {
   HolderOutlined,
   ExclamationCircleOutlined,
 } from "@ant-design/icons-vue";
-
+import LeafCascader from "@/components/LeafCascader.vue/index.vue";
 const props = defineProps<{
   open: boolean;
   title: string;
@@ -312,9 +331,10 @@ const props = defineProps<{
   operationOptionsList: any[];
   tableRef: any;
   getSubmitData: () => any[];
+  operationGroupTreeData:any[];
 }>();
 
-const formRef = ref()
+const formRef = ref();
 
 const emit = defineEmits<{
   (e: "update:open", v: boolean): void;

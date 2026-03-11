@@ -177,7 +177,7 @@
 
                   <a-table-column title="单位" data-index="baseUom">
                   </a-table-column>
-                  <a-table-column title="利润率" data-index="profitRate" />
+                  <!-- <a-table-column title="利润率" data-index="profitRate" /> -->
                   <a-table-column title="工艺" data-index="baseUom">
                     <template #default="{ record }">
                       <span v-for="value in record.routing"

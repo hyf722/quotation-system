@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-26 17:34:35
- * @LastEditTime: 2026-03-10 17:26:34
+ * @LastEditTime: 2026-03-11 14:02:57
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\index.vue
 -->
 <template>
@@ -48,6 +48,7 @@
       :operationOptionsList="operationOptionsList"
       :tableRef="tableRef"
       :getSubmitData="() => submitData"
+      :operationGroupTreeData="treeData"
       @save="saveOperation"
       @addSelect="addSelect"
       @removeCondition="removeCondition"
@@ -206,7 +207,8 @@ function openAddModal() {
   activeOperation.value = {
     operationName: "",
     operationType: 1,
-    parameterGroupId: 0,
+    operationGroupId: activeOperationId.value,
+    parameterGroupId:0,
     price: 0,
     condition: [],
     select: [],
@@ -244,7 +246,7 @@ const scrollToBottom = () => {
 };
 
 const saveOperationGroupModalOpen = ref(false);
-const saveOperationGroupType = ref(0)
+const saveOperationGroupType = ref(0);
 const saveOperationGroupForm = ref<any>({
   operationGroupName: "",
   itemMemo: "",
@@ -254,7 +256,7 @@ const addOperation = (type) => {
   saveOperationGroupModalOpen.value = true;
   saveOperationGroupModalOpenType.value = "add";
   saveOperationGroupForm.value = { operationGroupName: "", itemMemo: "" };
-  saveOperationGroup.value = type
+  saveOperationGroupType.value = type;
 };
 
 const editOperation = () => {
@@ -273,8 +275,8 @@ const saveOperationGroup = async () => {
       ...payload,
       parentRowId: activeOperationIdRow.value?.rowId || null,
     };
-    if(saveOperationGroup.value == 0){
-      payload.parentRowId = null
+    if (saveOperationGroupType.value == 0) {
+      payload.parentRowId = null;
     }
   } else {
     payload = {

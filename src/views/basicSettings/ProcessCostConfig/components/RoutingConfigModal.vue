@@ -16,7 +16,7 @@
           :disabled="!currentRouting"
           @click="$emit('save')"
         >
-          <SaveOutlined /> 保存工序配置
+          <SaveOutlined /> 保存工艺配置
         </a-button>
       </a-space>
     </template>
@@ -35,9 +35,29 @@
         >
           工艺基本信息
         </h4>
-
         <a-form ref="formRef" :model="currentRouting">
           <a-row :gutter="16">
+            <a-col :span="8">
+              <a-form-item
+                label="工艺组"
+                name="routingGroupId"
+                :rules="[{ required: true, message: '请输入工艺名称' }]"
+              >
+                <LeafCascader
+                  v-model="currentRouting.routingGroupId"
+                  :options="routingGroupTreeData"
+                  placeholder="请选择工序"
+                  :showChildren="false"
+                  :size="'default'"
+                  :style="{ width: '100%' }"
+                  :fieldNames="{
+                    label: 'routingGroupName',
+                    value: 'routingGroupId',
+                    children: 'children',
+                  }"
+                ></LeafCascader>
+              </a-form-item>
+            </a-col>
             <a-col :span="8">
               <a-form-item
                 label="工艺名称"
@@ -93,17 +113,11 @@
                   class="mb-0"
                   :no-style="true"
                 >
-                  <a-select
-                    v-model:value="record.operationId"
-                    placeholder="请选择工序名称"
+                  <LeafCascader
+                    v-model="record.operationId"
                     :options="operationOptionsList"
-                    :fieldNames="{
-                      label: 'operationName',
-                      value: 'operationId',
-                    }"
-                    show-search
-                    size="small"
-                  />
+                    placeholder="请选择工序"
+                  ></LeafCascader>
                 </a-form-item>
               </template>
 
@@ -384,6 +398,8 @@ import {
   HolderOutlined,
 } from "@ant-design/icons-vue";
 
+import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+
 const props = defineProps<{
   open: boolean;
   title: string;
@@ -392,6 +408,7 @@ const props = defineProps<{
   operationOptionsList: any[];
   tableRef: any;
   getFilteredOptions: (v: any) => any[];
+  routingGroupTreeData: any[];
 }>();
 
 const formRef = ref();
