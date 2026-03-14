@@ -395,7 +395,7 @@ const handleLogout = () => {
           console.log('登出成功')
           userStore.logout();
           message.success("已退出登录");
-          router.push("/login");
+          router.replace("/login");
         } else {
           console.error('登出失败')
         }
