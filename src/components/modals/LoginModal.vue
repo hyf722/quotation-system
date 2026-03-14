@@ -70,6 +70,9 @@ import {message} from 'ant-design-vue';
 import {UserOutlined, LockOutlined} from '@ant-design/icons-vue';
 import {loginApi} from "@/api/quotation/index.ts";
 import {getCookie, setCookie} from '@/utils/cookies';
+import {useUserStore} from "@/stores/user";
+
+const userStore = useUserStore();
 
 const visible = ref(false);
 const loading = ref(false);
@@ -105,7 +108,7 @@ const rules = {
 
 const handleLogin = async () => {
   loading.value = true;
-  let domain = decodeURIComponent(getCookie('domain')??"");
+  let domain = decodeURIComponent(getCookie('domain') ?? "");
   // 移除http://和https://
   domain = domain.replace(/^https?:\/\//, '');
 
@@ -114,18 +117,22 @@ const handleLogin = async () => {
       usercode: loginForm.usercode,
       password: loginForm.password,
       dbid: getCookie('selectDatabase'),
-      dbstr: decodeURIComponent(getCookie('dbstr')??""),
+      dbstr: decodeURIComponent(getCookie('dbstr') ?? ""),
       domain: domain,
 
     });
-    console.log("login res", result)
+    console.log("login res", result);
 
     if (result.state === 0) {
       message.success(result.msg);
       setCookie('userCode', result.info.userCode, 7);
       setCookie('userName', result.info.userName, 7);
       setCookie('jsHRCode', result.info.userCode, 7);
-      handleCancel()
+      userStore.updateUserInfo({
+        username: result.info.userName,
+        id: result.info.userCode,
+      })
+      handleCancel();
     } else {
       message.error(result.msg);
     }

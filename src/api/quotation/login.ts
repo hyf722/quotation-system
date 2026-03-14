@@ -4,6 +4,7 @@ import { JSEncrypt } from 'jsencrypt';
 enum Api {
   GET_SYS = '/getDateDemo.do',
   Login = '/againLogin.do', // 过期时重登录
+  EXIT = '/quotation/base/loginOut/exit.do', // 退出登录
 }
 
 /**
@@ -50,6 +51,16 @@ export function getSysMode(params) {
       url: Api.GET_SYS,
       method: "post",
       params,
+    },
+  );
+}
+
+// 退出登录
+export function loginOutApi() {
+  return request(
+    {
+      url: Api.EXIT,
+      method: "get",
     },
   );
 }
