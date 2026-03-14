@@ -30,7 +30,7 @@ const handleAfterClose = () => {
       console.error('Error in afterClose callback:', e);
     }
     // 每次调用后重置回调，避免重复触发（根据需求可选，这里选择重置以保证每次调用的独立性）
-    currentAfterClose = null; 
+    currentAfterClose = null;
   }
 };
 
@@ -39,6 +39,9 @@ const handleAfterClose = () => {
  * @param options 配置选项，包含 afterClose 回调
  */
 export const showLoginModal = (options?: { afterClose?: () => void }) => {
+  // 当前登录弹窗会在会话失效时弹出，但是当已经在路由为/login的页面时，不需要再弹出登录弹窗
+  if (window.location.pathname === '/login') return;
+
   // 更新当前的关闭回调
   if (options?.afterClose) {
     currentAfterClose = options.afterClose;

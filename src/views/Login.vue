@@ -13,7 +13,7 @@
         @finish="handleLogin"
         layout="vertical"
       >
-        <a-form-item name="username" label="用户名">
+        <a-form-item name="usercode" label="用户名">
           <a-input
             v-model:value="loginForm.usercode"
             size="large"
