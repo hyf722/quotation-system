@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-12 16:47:11
+ * @LastEditTime: 2026-03-16 17:43:16
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -14,9 +14,8 @@
       borderBottom: '1px solid #f0f0f0',
     }"
   >
-  
     <a-form layout="vertical" :model="product" ref="formRef">
-     <a-row :gutter="16">
+      <a-row :gutter="16">
         <a-col :span="6">
           <a-form-item
             label="产品型号"
@@ -30,7 +29,11 @@
               expand-trigger="hover"
               :show-search="{ filter }"
               placeholder="请输入产品型号"
-              :fieldNames="{ label: 'label', value: 'value', children: 'children' }"
+              :fieldNames="{
+                label: 'label',
+                value: 'value',
+                children: 'children',
+              }"
               :size="'default'"
               @change="onSelectChange"
             />
@@ -97,6 +100,21 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
+          <a-form-item label="规格" name="special">
+            <!-- <a-select
+              show-search
+              v-model:value="product.special"
+              placeholder="请输入规格"
+              :options="product.specialList"
+            /> -->
+            <a-input
+              v-model:value="product.special"
+              placeholder="请输入规格"
+              type="primary"
+            ></a-input>
+          </a-form-item>
+        </a-col>
+        <a-col :span="3">
           <a-form-item label="工艺" name="routingId">
             <a-select
               show-search
@@ -110,23 +128,11 @@
             />
           </a-form-item>
         </a-col>
+
         <a-col :span="3">
-          <ImagePreviewPro v-model:list="product.product.fileJson"></ImagePreviewPro>
-          <!-- <a-form-item name="special">
-            <a-select
-              show-search
-              v-model:value="product.special"
-              placeholder="请输入规格"
-              :options="product.specialList"
-            />
-            <a-input v-model:value="product.special" placeholder="请输入规格"
-              type="primary"
-              @click="
-                product.special = '';
-                product.specialList = [];
-              "
-              >引用默认尺寸</a-input>
-          </a-form-item> -->
+          <ImagePreviewPro
+            v-model:list="product.product.fileJson"
+          ></ImagePreviewPro>
         </a-col>
       </a-row>
     </a-form>
@@ -205,7 +211,7 @@ function clearProduct() {
   product.baseUom = null;
 }
 /* 选中型号 → 自动回填名称 */
-const onSelectChange = ({ value,label, path, labels }) => {
+const onSelectChange = ({ value, label, path, labels }) => {
   if (!path) return;
   product.productName = label;
   product.matCode = value;
