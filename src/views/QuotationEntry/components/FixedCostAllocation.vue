@@ -10,7 +10,6 @@
     <a-form layout="vertical">
       <a-row :gutter="16">
         <a-col :span="8" v-for="item in product.managementCost">
-          {{item}}
           <a-form-item :label="item.administrativeExpensesName">
             <a-input-group compact>
               <a-input-number
