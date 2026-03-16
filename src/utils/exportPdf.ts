@@ -16,22 +16,21 @@ export async function exportToPdf(element: HTMLElement, filename: string = '报�
       allowTaint: true,
       backgroundColor: '#ffffff',
       onclone: (clonedDoc) => {
-        // 彻底解决 oklch 报错：遍历所有样式标签
+        // 1. 处理图片跨域：将远程域名替换为当前域名（后端已做映射）
+        const images = Array.from(clonedDoc.getElementsByTagName('img'));
+        const currentOrigin = window.location.origin;
+        images.forEach(img => {
+          if (img.src && img.src.includes('img.onbus.cn')) {
+            // 将 https://img.onbus.cn/xxx 替换为 http://localhost:3000/xxx (或其他生产域名)
+            img.src = img.src.replace(/^https?:\/\/img\.onbus\.cn/, currentOrigin);
+          }
+        });
+
+        // 2. 彻底解决 oklch 报错：遍历所有样式标签
         const styles = Array.from(clonedDoc.getElementsByTagName('style'));
         styles.forEach(s => {
           if (s.innerHTML.includes('oklch')) {
-            // 尝试移除有问题的 CSS 变量或规则，或者干脆清空
-            // 更好的做法是正则替换
             s.innerHTML = s.innerHTML.replace(/oklch\([^)]+\)/g, '#666');
-          }
-        });
-        
-        // 处理外部 link 样式表
-        const links = Array.from(clonedDoc.getElementsByTagName('link'));
-        links.forEach(l => {
-          if (l.rel === 'stylesheet') {
-            // 如果外部样式表加载失败或包含 oklch，这步比较难处理
-            // 但 html2canvas 会自动处理大部分情况
           }
         });
       }
@@ -41,14 +40,13 @@ export async function exportToPdf(element: HTMLElement, filename: string = '报�
     const pdf = new jsPDF('p', 'mm', 'a4');
 
     const pdfWidth = pdf.internal.pageSize.getWidth();
-    // 使用 canvas 计算出的高度
     const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
     const pageHeight = pdf.internal.pageSize.getHeight();
 
     let heightLeft = pdfHeight;
     let position = 0;
 
-    // 添加第一页
+    // 第一页
     pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
     heightLeft -= pageHeight;
 
