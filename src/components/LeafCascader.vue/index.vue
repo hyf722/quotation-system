@@ -5,11 +5,13 @@
     :options="normalizedOptions"
     :fieldNames="fieldNames"
     expand-trigger="hover"
-    :changeOnSelect="true" 
+    :changeOnSelect="true"
     :placeholder="placeholder"
     :style="style"
     :size="size"
     allow-clear
+    show-search
+    @change="changeFn"
   />
 </template>
 
@@ -33,7 +35,7 @@ const props = defineProps({
   showChildren: { type: Boolean, default: true }, // ✅ 父组件控制子节点显示
 });
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "change"]);
 
 const pathMap = ref(new Map());
 
@@ -65,7 +67,9 @@ const normalizeTree = (tree) =>
     const newNode = { ...node };
     if (node[childrenKey]?.length) {
       // 父组件决定是否显示子节点
-      newNode.children = props.showChildren ? normalizeTree(node[childrenKey]) : undefined;
+      newNode.children = props.showChildren
+        ? normalizeTree(node[childrenKey])
+        : undefined;
     }
     return newNode;
   });
@@ -86,4 +90,27 @@ const internalValue = computed({
     emit("update:modelValue", val[val.length - 1]); // 输出父节点或叶子节点 id
   },
 });
+
+const changeFn = (val = [], selectedOptions = []) => {
+  // 最终 id
+  const value = val?.length ? val[val.length - 1] : null;
+  const label = selectedOptions?.length
+    ? selectedOptions[selectedOptions.length - 1][props.fieldNames.label]
+    : null;
+
+  // label 路径
+  const labels = selectedOptions.map(
+    (item) => item[props.fieldNames.label],
+  );
+  // id 路径
+  const values = val || [];
+
+  emit("change", {
+    value,        // 最终 id
+    label,
+    path: values, // id路径
+    labels,       // 文本路径
+    nodes: selectedOptions, // 原始节点
+  });
+};
 </script>

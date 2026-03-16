@@ -89,6 +89,7 @@ function addTab() {
   });
 
   activeKey.value = key;
+  console.log(store.products);
 }
 
 function removeTab(targetKey) {
@@ -130,28 +131,69 @@ const docCode = computed(() => route.query.doccode);
 watch(
   () => docCode.value,
   async (newDocCode) => {
-    if (newDocCode) {
-      const res = await getQuotationDetailsApi({ docCode: newDocCode });
-      const data = {
-        cltName: res.list.cltName,
-        cltCode: res.list.cltCode,
-        validityPeriod: res.list.effectiveDays,
-        product: res.list.costJson,
-        operationTypeProduct:'edit'
-      };
-      store.setQuotationData(data);
+
+    getQuotationDetails().then(() => {
+      // 获取数据后同步 tabs 和 products
+      syncTabsWithProducts(); 
     }
+  )
+  },
+  { immediate: true },
+);
+async function getQuotationDetails() {
+  if (!docCode.value) {
+   return;
+  }
+  const res = await getQuotationDetailsApi({ docCode: docCode.value });
+  const data = {
+    cltName: res.list.cltName,
+    cltCode: res.list.cltCode,
+    validityPeriod: res.list.effectiveDays,
+    product: res.list.costJson,
+    operationTypeProduct: "edit",
+  };
+  store.setQuotationData(data);
+}
+function syncTabsWithProducts() {
+  const productLen = store.updateProduct.length;
+  const tabLen = tabs.value.length;
+
+  // products 多 → 补 tab
+  if (productLen > tabLen) {
+    for (let i = tabLen; i < productLen; i++) {
+      const key = `product-${uid++}`;
+      tabs.value.push({
+        key,
+        title: `产品 ${i + 1}`,
+        index: i,
+      });
+    }
+  }
+
+  // products 少 → 删 tab
+  if (productLen < tabLen) {
+    tabs.value.splice(productLen);
+  }
+}
+
+watch(
+  () => store.products.length,
+  () => {
+    // syncTabsWithProducts();
   },
   { immediate: true },
 );
 
-const productInfoRef = ref(null);
+const productInfoRef = ref([]);
+
 watch(
   () => store.updateEdit,
-  (newVal) => {
-    store.updateProduct.map((item, index) => {
-      productInfoRef.value[index].setUpdate(item);
-    });
+  () => {
+    const index = getIndex.value;
+    const comp = productInfoRef.value[index];
+    if (comp?.setUpdate) {
+      comp.setUpdate(store.updateProduct[index]);
+    }
   },
 );
 onMounted(() => {});

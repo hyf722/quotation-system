@@ -115,7 +115,7 @@
       <a-button
         class="save-routing-btn"
         type="primary"
-        @click="handleGenerateQuote"
+        @click="handleGenerateQuote('add')"
       >
         生成报价单
       </a-button>
@@ -133,7 +133,7 @@
       >
         退出编辑
       </a-button>
-      <a-button type="primary" @click="handleGenerateQuote">
+      <a-button type="primary" @click="handleGenerateQuote('edit')">
         保存报价单
       </a-button>
     </div>
@@ -205,9 +205,12 @@ const INDUSTRY_OPTIONS: IndustryOption[] = [
   { label: "门店", value: "门店" },
   { label: "电商", value: "电商" },
 ];
+import { useRoute } from "vue-router";
 
+const route = useRoute();
 const store = useQuotationStore();
 const router = useRouter();
+
 const product = store.products[props.productIndex];
 
 const formRef = ref<any>(null);
@@ -501,7 +504,7 @@ function buildDetailsList(productList: any[]) {
 }
 
 // 生成报价单
-async function handleGenerateQuote() {
+async function handleGenerateQuote(type) {
   const isValid = await verificationRequiredFields();
   if (!isValid) return;
 
@@ -511,7 +514,7 @@ async function handleGenerateQuote() {
 
   const detailsList = buildDetailsList(productList);
 
-  const data = {
+  const data: any = {
     cltName: store.cltName,
     cltCode: store.cltCode,
     customerRequirements: store.customerRequirements,
@@ -519,9 +522,9 @@ async function handleGenerateQuote() {
     detailsList,
     files: [],
   };
-  
-  if (store.operationTypeProduct === "edit") {
-    data.docCode = store.customerType;
+
+  if (type === "edit") {
+    data.docCode = route.query.doccode;
   }
 
   try {

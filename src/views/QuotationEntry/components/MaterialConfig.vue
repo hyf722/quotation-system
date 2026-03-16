@@ -33,11 +33,16 @@
           </template>
 
           <template v-else-if="column.key === 'matName'">
-            <a-cascader
+            <LeafCascader
               v-model:value="record.matName"
               :options="productModelOptions"
               expand-trigger="hover"
-              :show-search="{ filter }"
+              :fieldNames="{
+                label: 'label',
+                value: 'value',
+                children: 'children',
+              }"
+              :size="'default'"
               placeholder="请输入材料"
               @change="materialChange($event, record, index)"
             />
@@ -189,7 +194,6 @@
                 </div>
               </div>
             </div>
-            <!-- {{record.processes}} -->
             <div style="padding-bottom: 12px">
               <div
                 style="display: flex; flex-wrap: wrap"
@@ -211,7 +215,6 @@
                     :aria-pressed="op.checked === 1"
                     tabindex="0"
                     style="display: flex"
-                    v-if="op.isShowOnSalesQuotationPage"
                   >
                     <!-- @click.stop="handleCardClick(record, op)" -->
                     <div
@@ -341,6 +344,8 @@ import SelectDefaultSize from "./SelectDefaultSize.vue";
 
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 
+import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
@@ -463,7 +468,8 @@ watch(
           };
         }),
       );
-      item.processes = processes;
+
+      item.processes = processes || [];
     });
   },
   { deep: false },
@@ -502,8 +508,7 @@ const columns = [
 ];
 
 const materialChange = async ($event: any, record: any, index: number) => {
-  console.log(product, record);
-  const matCode = $event?.[$event.length - 1];
+  const matCode = $event?.value;
   const data = {
     matCode: product.value.matCode,
     matCodeBom: matCode,

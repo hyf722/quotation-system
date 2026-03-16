@@ -10,6 +10,7 @@ import {
 
 export const useQuotationStore = defineStore("quotation", () => {
   const cltName = ref("");
+  const cltCode = ref("");
   const quoteDate = ref(dayjs().format("YYYY-MM-DD"));
   const customerRequirements = ref("");
   const validityPeriod = ref(30);
@@ -276,7 +277,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         if (!item?.operationField || !Array.isArray(item.routingId))
           return item;
         const routingKey = item.routingId[0] || item.routingId;
-      //   if (!routingKey) return item;
+        //   if (!routingKey) return item;
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
         const processes = await Promise.all(
@@ -412,6 +413,8 @@ export const useQuotationStore = defineStore("quotation", () => {
 
   function resetAll() {
     cltName.value = "";
+    cltNameValue.value = null;
+    cltCode.value = "";
     customerRequirements.value = "";
     validityPeriod.value = 30;
     quoteDate.value = dayjs().format("YYYY-MM-DD");
@@ -434,6 +437,7 @@ export const useQuotationStore = defineStore("quotation", () => {
 
   function setQuotationData(data) {
     cltName.value = data.cltName || "";
+    cltCode.value = data.cltCode || "";
     customerRequirements.value = data.customerRequirements || "";
     validityPeriod.value = data.validityPeriod || 30;
     cltNameValue.value = [data.cltName] || null;
@@ -442,8 +446,8 @@ export const useQuotationStore = defineStore("quotation", () => {
     operationTypeProduct.value = data?.operationTypeProduct || "edit";
   }
 
-  function updateBomItem(index,indexRow, itemId, newData) {
-    const product =  products.value[index];
+  function updateBomItem(index, indexRow, itemId, newData) {
+    const product = products.value[index];
     if (!product?.bom) return;
     const itemIndex = product.bom?.findIndex((b) => b.matCode === itemId);
     if (itemIndex === -1) return;
@@ -456,6 +460,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     addProduct,
     removeProduct,
     cltName,
+    cltCode,
     quoteDate,
     cltNameValue,
     customerRequirements,

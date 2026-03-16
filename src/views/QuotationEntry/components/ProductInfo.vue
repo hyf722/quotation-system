@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-05 08:35:04
+ * @LastEditTime: 2026-03-12 16:47:11
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -14,21 +14,24 @@
       borderBottom: '1px solid #f0f0f0',
     }"
   >
+  
     <a-form layout="vertical" :model="product" ref="formRef">
-      <a-row :gutter="16">
+     <a-row :gutter="16">
         <a-col :span="6">
           <a-form-item
             label="产品型号"
             required
-            name="productModel"
+            name="matCode"
             :rules="[{ required: true, message: '请输入产品型号' }]"
           >
-            <a-cascader
-              v-model:value="product.productModel"
+            <LeafCascader
+              v-model="product.matCode"
               :options="productModelOptions"
               expand-trigger="hover"
               :show-search="{ filter }"
               placeholder="请输入产品型号"
+              :fieldNames="{ label: 'label', value: 'value', children: 'children' }"
+              :size="'default'"
               @change="onSelectChange"
             />
           </a-form-item>
@@ -141,6 +144,7 @@ import {
 } from "@/api/quotation/index";
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 import { useSelectStore } from "@/stores/select";
+import LeafCascader from "@/components/LeafCascader.vue/index.vue";
 const selectStore = useSelectStore();
 
 const matBaseUomOptionsList = computed(() => selectStore.getRateTxtOptions);
@@ -201,11 +205,10 @@ function clearProduct() {
   product.baseUom = null;
 }
 /* 选中型号 → 自动回填名称 */
-const onSelectChange = (value: any, selectedOptions: any) => {
-  if (!selectedOptions) return;
-  const matCode = selectedOptions[selectedOptions?.length - 1].value;
-  product.productName = selectedOptions[selectedOptions?.length - 1].label;
-  product.matCode = matCode;
+const onSelectChange = ({ value,label, path, labels }) => {
+  if (!path) return;
+  product.productName = label;
+  product.matCode = value;
   clearProduct();
   getRead(product);
 };
@@ -237,14 +240,10 @@ const getRead = async (product: any) => {
 import { findPathInTree } from "@/utils/treePathFinder";
 
 function setUpdate(data: any) {
+  if (!data.product) return;
   operationField.value = data.product?.operationField || [];
   operationData.value = data.product?.data || [];
-  if (store.operationTypeProduct === "edit") {
-    product.productModel = findPathInTree(
-      productModelOptions.value,
-      data.product?.matCode,
-    );
-  }
+  product.matCode = data.product?.matCode || null;
   store.setRoutingOptions(
     data.product,
     props.productIndex,
@@ -286,13 +285,6 @@ watch(
     store.productUpdateProcessesDefaultValue(record, props.productIndex);
   },
 );
-function onSelectSalesUomChange(val) {
-  const row = matBaseUomOptionsList.value.find(
-    (item: any) => item.label === val,
-  );
-  product.baseDigit = product.useDigit * row.baseDigit;
-  product.baseUom = row.value;
-}
 
 import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";
