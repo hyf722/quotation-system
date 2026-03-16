@@ -13,9 +13,9 @@
         @finish="handleLogin"
         layout="vertical"
       >
-        <a-form-item name="username" label="用户名">
+        <a-form-item name="usercode" label="用户名">
           <a-input
-            v-model:value="loginForm.username"
+            v-model:value="loginForm.usercode"
             size="large"
             placeholder="请输入用户名"
             allow-clear
@@ -39,11 +39,6 @@
           </a-input-password>
         </a-form-item>
 
-        <a-form-item>
-          <a-checkbox v-model:checked="loginForm.remember">
-            记住我
-          </a-checkbox>
-        </a-form-item>
 
         <a-form-item>
           <a-button
@@ -57,10 +52,6 @@
           </a-button>
         </a-form-item>
       </a-form>
-
-      <div class="login-tips">
-        <p>测试账号: admin / 任意密码</p>
-      </div>
     </div>
   </div>
 </template>
@@ -71,6 +62,8 @@ import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { UserOutlined, LockOutlined } from '@ant-design/icons-vue'
 import { useUserStore } from '@/stores/user'
+import {getCookie, setCookie} from "@/utils/cookies.ts";
+import {loginApi} from "@/api/quotation/index.ts";
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -78,13 +71,12 @@ const userStore = useUserStore()
 const loading = ref(false)
 
 const loginForm = reactive({
-  username: '',
-  password: '',
-  remember: true
+  usercode: '',
+  password: ''
 })
 
 const rules = {
-  username: [
+  usercode: [
     { required: true, message: '请输入用户名', trigger: 'blur' }
   ],
   password: [
@@ -94,25 +86,40 @@ const rules = {
 }
 
 const handleLogin = async () => {
-  loading.value = true
+  loading.value = true;
+  let domain = decodeURIComponent(getCookie('domain') ?? "");
+  // 移除http://和https://
+  domain = domain.replace(/^https?:\/\//, '');
 
   try {
-    const result = await userStore.login({
-      username: loginForm.username,
+    const result = await loginApi({
+      usercode: loginForm.usercode,
       password: loginForm.password,
-      remember: loginForm.remember
-    })
+      dbid: getCookie('selectDatabase'),
+      dbstr: decodeURIComponent(getCookie('dbstr') ?? ""),
+      domain: domain,
 
-    if (result.success) {
-      message.success(result.message)
-      router.push('/')
+    });
+    console.log("login res", result);
+
+    if (result.state === 0) {
+      message.success(result.msg);
+      setCookie('userCode', result.info.userCode, 7);
+      setCookie('userName', result.info.userName, 7);
+      setCookie('jsHRCode', result.info.userCode, 7);
+      userStore.updateUserInfo({
+        username: result.info.userName,
+        id: result.info.userCode,
+      })
+      router.replace('/')
     } else {
-      message.error(result.message)
+      message.error(result.msg);
     }
   } catch (error) {
-    message.error('登录失败，请稍后重试')
+    console.error('登录失败',error)
+    message.error('登录失败，请稍后重试');
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 </script>

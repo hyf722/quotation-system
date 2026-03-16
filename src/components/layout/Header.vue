@@ -204,6 +204,7 @@ import {
 } from "@ant-design/icons-vue";
 import { useUserStore } from "@/stores/user";
 import logoPng from "@/assets/logo.png";
+import { loginOutApi } from "@/api/quotation/index.ts";
 
 const router = useRouter();
 const route = useRoute();
@@ -389,9 +390,18 @@ const handleLogout = () => {
     okText: "确定",
     cancelText: "取消",
     onOk() {
-      userStore.logout();
-      message.success("已退出登录");
-      router.push("/login");
+      loginOutApi().then((res) => {
+        if (res.code === 0) {
+          console.log('登出成功')
+          userStore.logout();
+          message.success("已退出登录");
+          router.replace("/login");
+        } else {
+          console.error('登出失败')
+        }
+      }).catch((err) => {
+        message.error('登出失败')
+      })
     },
   });
 };

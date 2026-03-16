@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getCookie } from '@/utils/cookies';
+import { getCookie, clearAllCookies } from '@/utils/cookies';
 
 /**
  * 用户状态管理
@@ -97,6 +97,9 @@ export const useUserStore = defineStore('user', () => {
       token.value = ''
       isLoggedIn.value = false
       permissions.value = []
+
+      clearAllCookies();
+      console.warn('已清除所有cookies')
 
       // 清除 localStorage
       localStorage.removeItem('user_token')
