@@ -284,7 +284,7 @@ async function onSubmit() {
       ? 1
       : 0,
   };
-  if (formModel.inActived) {
+  if (!formModel.inActived) {
     delete payload.administrativeMinAmount;
   }
   const res: any = await administrativeExpensesSaveApi(payload);

@@ -28,6 +28,9 @@ export interface RecordData {
     isCalculatedBasedOnTheCostRate: boolean;
     defaultValue: number;
     name?: string;
+    cost?: number;
+    administrativeMinAmount?: number;
+    sumCost?: number;
   }>;
   [key: string]: any;
 }
@@ -173,7 +176,7 @@ export function calcByParameterField(
     const defaultValue = Number(admin.defaultValue) || 0;
 
     if (admin.isCalculatedBasedOnTheCostRate) {
-      const cost = defaultValue * baseCost;
+      let cost = defaultValue * baseCost;
       console.log(
         "  💼 管理费（比率）:",
         admin.name || "未命名",
@@ -182,6 +185,10 @@ export function calcByParameterField(
         "成本:",
         cost,
       );
+      if(admin.administrativeMinAmount){
+        cost =  Math.max(cost, admin.administrativeMinAmount)
+      }
+      admin.sumCost = sum + cost;
       return sum + cost;
     } else {
       console.log(
@@ -190,6 +197,7 @@ export function calcByParameterField(
         "金额:",
         defaultValue,
       );
+      admin.sumCost = sum + defaultValue;
       return sum + defaultValue;
     }
   }, 0);
@@ -202,64 +210,6 @@ export function calcByParameterField(
   console.log("🔵 ===== 计算完成 =====");
 
   return Number(total.toFixed(2));
-}
-
-/**
- * 计算总成本（带成本明细）
- * @param formulaReality 公式
- * @param parameterField 参数字段数组
- * @param purchasePrice 单价
- * @param digit 数量
- * @param record 记录数据
- * @returns 成本明细
- */
-export function calcByParameterFieldWithBreakdown(
-  formulaReality: string,
-  parameterField: ParameterField[],
-  purchasePrice: number = 1,
-  digit: number = 1,
-  record: RecordData = {},
-): CostBreakdown {
-  const price = Number(purchasePrice) || 0;
-  const useDigit = record.useDigit || digit || 1;
-  const hasFormula = Boolean(formulaReality && formulaReality.trim());
-
-  // 1. 基础成本
-  let baseCost = 0;
-  if (hasFormula) {
-    const result = calculateFormula(formulaReality, parameterField);
-    const formulaResult = result.success ? result.result : 0;
-    baseCost = formulaResult * price * useDigit;
-  } else {
-    baseCost = price * useDigit;
-  }
-
-  // 2. 工序费用
-  const processes = record.processes || [];
-  const processesCost = processes.reduce((sum, proc) => {
-    return proc.checked ? sum + (Number(proc.price) || 0) : sum;
-  }, 0);
-  const totalProcessesCost = processesCost * useDigit;
-
-  // 3. 管理费用
-  const administrativeCost = record.administrativeCost || [];
-  const totalAdministrativeCost = administrativeCost.reduce((sum, admin) => {
-    const defaultValue = Number(admin.defaultValue) || 0;
-    if (admin.isCalculatedBasedOnTheCostRate) {
-      return sum + defaultValue * baseCost;
-    }
-    return sum + defaultValue;
-  }, 0);
-
-  // 4. 总成本
-  const totalCost = baseCost + totalProcessesCost + totalAdministrativeCost;
-
-  return {
-    baseCost: Number(baseCost.toFixed(2)),
-    processesCost: Number(totalProcessesCost.toFixed(2)),
-    administrativeCost: Number(totalAdministrativeCost.toFixed(2)),
-    totalCost: Number(totalCost.toFixed(2)),
-  };
 }
 
 /**

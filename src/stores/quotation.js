@@ -307,6 +307,7 @@ export const useQuotationStore = defineStore("quotation", () => {
           item.administrativeExpenses?.[routingKey]?.map((i) => ({
             ...i,
             defaultValue: i.defaultValue || i.amount,
+            sumCost:0
           })) || [];
         return {
           ...item,
@@ -359,6 +360,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     products.value[index].managementCost = apiList.map((item) => ({
       ...item,
       [item.key]: item.defaultValue || item.amount,
+      sumCost: 0
     }));
   }
 
