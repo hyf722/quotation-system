@@ -442,7 +442,6 @@ watch(
           param.relatedParameterId,
           param.dropDown,
         );
-
         param.dropDownId = dropDownId.value;
       });
       const processes = await Promise.all(

@@ -39,8 +39,8 @@
         >
           <div
             style="
-              padding: 0 12px;
-              line-height: 39px;
+              padding: 0 11px;
+              line-height: 40px;
               font-family: 'Courier New', monospace;
               font-size: 15px;
               font-weight: 500;
