@@ -34,7 +34,7 @@
 
           <template v-else-if="column.key === 'matName'">
             <LeafCascader
-              v-model:value="record.matName"
+              v-model="record.matCode"
               :options="productModelOptions"
               expand-trigger="hover"
               :fieldNames="{
@@ -44,6 +44,7 @@
               }"
               :size="'default'"
               placeholder="请输入材料"
+              :style="{ width: '50%' }"
               @change="materialChange($event, record, index)"
             />
             <a-button
@@ -461,6 +462,10 @@ watch(
             );
             row.operationDropDownId = dropDownId.value;
           }
+
+          if (row.operationMinAmount) {
+            row.price = Math.max(row.price, row.operationMinAmount);
+          }
           return {
             ...row,
             checked: proc.isKeyInput === 1 ? true : false,
@@ -491,7 +496,7 @@ const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName" },
   { title: "", key: "fileJson" },
-  { title: "工艺", key: "routingId" },
+  { title: "工艺", key: "routingId", width: 220 },
   // { title: "规格", key: "specification", width: 220 },
   { title: "数量", key: "useDigit", width: 120 },
   { title: "材料价格", key: "materialCost", width: 120 },
@@ -603,6 +608,9 @@ const selectCalculateCost = (record: any) => {
         item.select.find(
           (drop: any) => drop.operationDropDownId === item.operationDropDownId,
         )?.price || 0;
+    }
+    if (item.operationMinAmount) {
+      item.price = Math.max(item.price, item.operationMinAmount);
     }
   });
   record.cost = calculateMaterialCost(record);

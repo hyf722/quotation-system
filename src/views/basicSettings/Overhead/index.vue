@@ -101,55 +101,18 @@
       cancel-text="取消"
       ok-text="保存"
     >
-      <a-form
-        ref="formRef"
-        :model="formModel"
-        label-col="{ span: 6 }"
-        wrapper-col="{ span: 16 }"
-      >
+      <a-form ref="formRef" :model="formModel" :labelAlign="'left'">
         <a-row :gutter="24">
-          <a-col :span="18">
-            <a-form-item
-              label="管理费用名称"
-              name="administrativeExpensesName"
-              :rules="[{ required: true, message: '请输入管理费用名称' }]"
-            >
-              <a-input
-                v-model:value="formModel.administrativeExpensesName"
-              /> </a-form-item
-          ></a-col>
-          <a-col :span="18">
-            <a-form-item
-              label="缺省值"
-              name="defaultValue"
-              :rules="[{ required: true, message: '请输入缺省值' }]"
-            >
-              <a-input-number
-                v-if="formModel.isCalculatedBasedOnTheCostRate"
-                :value="formModel.defaultValue * 100"
-                @change="(val) => (formModel.defaultValue = (val ?? 0) / 100)"
-                :min="0"
-                :max="100"
-                :precision="2"
-                addon-after="%"
-              />
-              <a-input
-                v-else
-                v-model:value="formModel.defaultValue"
-              /> </a-form-item
-          ></a-col>
-          <a-col :span="18">
-            <a-form-item label="备注" name="itemMemo">
-              <a-input v-model:value="formModel.itemMemo" /> </a-form-item
-          ></a-col>
-          <a-col :span="18">
+          <a-col :span="8">
             <a-form-item label="状态" name="inActived">
               <a-switch v-model:checked="formModel.inActived" /> </a-form-item
           ></a-col>
-          <a-col :span="18">
+          <a-col :span="16">
             <a-form-item name="isCalculatedBasedOnTheCostRate">
               <template #label>
-                <span>
+                <span
+                  style="display: inline-block; width: 100%; text-align: right"
+                >
                   管理费用是否按成本比例计算
                   <a-popover placement="topRight">
                     <template #content>
@@ -167,6 +130,54 @@
               <a-switch
                 v-model:checked="formModel.isCalculatedBasedOnTheCostRate"
               /> </a-form-item
+          ></a-col>
+          <a-col :span="24">
+            <a-form-item
+              label="管理费用名称"
+              name="administrativeExpensesName"
+              :rules="[{ required: true, message: '请输入管理费用名称' }]"
+            >
+              <a-input
+                v-model:value="formModel.administrativeExpensesName"
+              /> </a-form-item
+          ></a-col>
+          <a-col :span="24">
+            <a-form-item
+              label="缺省值"
+              name="defaultValue"
+              :rules="[{ required: true, message: '请输入缺省值' }]"
+            >
+              <a-input-number
+                v-if="formModel.isCalculatedBasedOnTheCostRate"
+                :value="formModel.defaultValue * 100"
+                @change="(val) => (formModel.defaultValue = (val ?? 0) / 100)"
+                :min="0"
+                :max="100"
+                :precision="2"
+                addon-after="%"
+                style="width: 100%"
+              />
+              <a-input
+                v-else
+                v-model:value="formModel.defaultValue"
+              /> </a-form-item
+          ></a-col>
+
+          <a-col
+            :span="24"
+            v-if="formModel.isCalculatedBasedOnTheCostRate === true"
+          >
+            <a-form-item label="最低金额" name="minValue">
+              <a-input-number
+                v-model:value="formModel.administrativeMinAmount"
+                style="width: 100%"
+              />
+            </a-form-item>
+          </a-col>
+
+          <a-col :span="24">
+            <a-form-item label="备注" name="itemMemo">
+              <a-input v-model:value="formModel.itemMemo" /> </a-form-item
           ></a-col>
         </a-row>
       </a-form>
@@ -210,7 +221,7 @@ const tableHeight = computed(() => innerHeight.value - 350);
 const optionList = ref<any[]>([]);
 
 async function loadOptions() {
-  const res = await administrativeExpensesListApi();
+  const res: any = await administrativeExpensesListApi({});
   optionList.value = res.list.map((item: any) => ({
     ...item,
     inActived: item.inActived === 0 ? true : false,
@@ -232,7 +243,7 @@ const formModel = reactive<any>({
   administrativeExpensesName: "",
   defaultValue: "",
   itemMemo: "",
-  inActived: false,
+  inActived: true,
   isCalculatedBasedOnTheCostRate: false,
 });
 
@@ -243,7 +254,7 @@ function resetForm() {
     administrativeExpensesName: "",
     defaultValue: "",
     itemMemo: "",
-    inActived: false,
+    inActived: true,
     isCalculatedBasedOnTheCostRate: false,
   });
 }
@@ -273,8 +284,10 @@ async function onSubmit() {
       ? 1
       : 0,
   };
-
-  const res = await administrativeExpensesSaveApi(payload);
+  if (formModel.inActived) {
+    delete payload.administrativeMinAmount;
+  }
+  const res: any = await administrativeExpensesSaveApi(payload);
   if (res.code === 0) {
     message.success(res.msg || "保存成功");
     modalVisible.value = false;
@@ -301,7 +314,7 @@ watch(
     if (!val) {
       formModel.value.defaultValue = 0;
     }
-  }
+  },
 );
 
 /* =======================
@@ -338,8 +351,8 @@ const filteredData = computed(() => {
     searchFields.some((key) =>
       String(row[key] ?? "")
         .toLowerCase()
-        .includes(keyword)
-    )
+        .includes(keyword),
+    ),
   );
 });
 </script>

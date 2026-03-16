@@ -160,15 +160,6 @@
           </a-row>
         </section>
 
-        <!-- 附件上传 -->
-        <!-- <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
-          <div class="flex justify-between items-center mb-4">
-            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-              物料图片
-            </h4>
-          </div>
-        </section> -->
-
         <!-- 参数项配置 -->
         <section
           v-if="isNotPurchaseType"
@@ -561,6 +552,114 @@
             </a-table-column>
           </a-table>
         </section>
+
+        <!-- 管理费用 -->
+
+        <!-- <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+          <div class="flex justify-between items-center mb-2">
+            <h4
+              class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+            >
+              管理费用
+            </h4>
+            <a-button size="small">
+              <PlusOutlined /> 添加管理费用
+            </a-button>
+          </div>
+
+          <a-table
+            :data-source="matForm.administrativeExpensesJson"
+            rowKey="rowKey"
+            :pagination="false"
+            size="small"
+            bordered
+          >
+            <a-table-column
+              title="管理费用名称"
+              align="administrativeExpensesId"
+              width="200px"
+            >
+              <template #default="{ record, index }">
+                <a-form-item
+                  :name="[
+                    'administrativeExpensesJson',
+                    index,
+                    'administrativeExpensesId',
+                  ]"
+                  :rules="[{ required: true, message: '请选择管理费用名称' }]"
+                  class="mb-0"
+                  :no-style="true"
+                >
+                  <a-select
+                    v-model:value="record.administrativeExpensesId"
+                    placeholder="请选择管理费用名称"
+                    :options="
+                      getFilteredOptions(record.administrativeExpensesId)
+                    "
+                    :fieldNames="{
+                      label: 'administrativeExpensesName',
+                      value: 'administrativeExpensesId',
+                    }"
+                    show-search
+                    size="small"
+                    style="width: 100%"
+                    @change="$emit('handle-change', record, index)"
+                  />
+                </a-form-item>
+              </template>
+            </a-table-column>
+
+            <a-table-column title="默认值">
+              <template #default="{ record }">
+                <span v-if="record.isCalculatedBasedOnTheCostRate">
+                  {{ (record.defaultValue * 100).toFixed(1) }} %
+                </span>
+                <span v-else>{{ record.defaultValue }}</span>
+              </template>
+            </a-table-column>
+
+            <a-table-column title="状态">
+              <template #default="{ record }">
+                <a-switch v-model:checked="record.inActived" size="small" />
+              </template>
+            </a-table-column>
+
+            <a-table-column title="管理费用是否按成本比例计算">
+              <template #default="{ record }">
+                <a-switch
+                  v-model:checked="record.isCalculatedBasedOnTheCostRate"
+                  disabled
+                  size="small"
+                />
+              </template>
+            </a-table-column>
+
+            <a-table-column title="备注">
+              <template #default="{ record }">
+                <a-input
+                  v-model:value="record.itemMemo"
+                  disabled
+                  size="small"
+                />
+              </template>
+            </a-table-column>
+
+            <a-table-column title="操作" width="60px" align="center">
+              <template #default="{ record }">
+                <a-popconfirm
+                  title="确定删除此条规则吗？"
+                  
+                >
+                  <a-button type="text" danger size="small">
+                    <template #icon><DeleteOutlined /></template>
+                  </a-button>
+                </a-popconfirm>
+              </template>
+            </a-table-column>
+          </a-table>
+        </section> -->
+
+
       </a-form>
 
       <template #footer>

@@ -75,7 +75,7 @@
       <div v-if="showResult && calculationResult !== null" class="formula-result">
         <a-alert type="success" show-icon>
           <template #message>
-            <span class="font-semibold">计算结果: {{ calculationResult.toFixed(4) }}</span>
+            <span class="font-semibold">计算结果: {{ calculationResult.toFixed(10) }}</span>
           </template>
         </a-alert>
       </div>

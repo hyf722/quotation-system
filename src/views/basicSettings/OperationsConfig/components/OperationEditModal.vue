@@ -137,10 +137,17 @@
                 />
               </a-form-item>
             </a-col>
-
+            <a-col :span="6">
+              <a-form-item label="最低金额" name="operationMinAmount">
+                <a-input-number
+                  v-model:value="activeOperation.operationMinAmount"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="6">
               <a-form-item label="备注">
-                <a-textarea
+                <a-input
                   v-model:value="activeOperation.itemMemo"
                   style="width: 100%"
                 />
@@ -331,7 +338,7 @@ const props = defineProps<{
   operationOptionsList: any[];
   tableRef: any;
   getSubmitData: () => any[];
-  operationGroupTreeData:any[];
+  operationGroupTreeData: any[];
 }>();
 
 const formRef = ref();
