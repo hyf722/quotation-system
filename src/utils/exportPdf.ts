@@ -1,5 +1,6 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { message } from 'ant-design-vue';
 
 /**
  * 将 HTML 元素导出为 PDF
@@ -59,6 +60,23 @@ export async function exportToPdf(element: HTMLElement, filename: string = '报�
     }
 
     pdf.save(filename);
+
+    // 复制到剪贴板
+    try {
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        if (navigator.clipboard && window.ClipboardItem) {
+          const item = new ClipboardItem({ 'image/png': blob });
+          await navigator.clipboard.write([item]);
+          message.success('报价单图片已复制到剪贴板');
+        } else {
+          console.warn('浏览器不支持 ClipboardItem API');
+        }
+      }, 'image/png');
+    } catch (clipError) {
+      console.error('复制到剪贴板失败:', clipError);
+    }
+
   } catch (error) {
     console.error('导出 PDF 失败:', error);
     throw error;
