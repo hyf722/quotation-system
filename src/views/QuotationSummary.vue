@@ -118,23 +118,39 @@
               <template v-if="column.key === 'price'">
                 {{ Number(record.totalMoney / record.digit).toFixed(2) }}
               </template>
+              <template v-if="column.key === 'fileJson'">
+                <div class="flex w-full items-center py-5 gap-5 print:pb-2">
+                  <div
+                    class=""
+                    v-for="item in record.fileJson"
+                    :key="item.rowId"
+                    style="width: 100px"
+                  >
+                    <a-image
+                      style="width: 100px"
+                      :src="item.downloadUrl"
+                      :preview="{ src: item.downloadUrl }"
+                    />
+                  </div>
+                </div>
+              </template>
             </template>
           </a-table>
           <!--     在此展示photoPaths图片列表     -->
-          <div class="flex w-full items-center py-5 gap-5 print:pb-2">
-            <div
-              class=""
-              v-for="item in photoPaths"
-              :key="item.rowId"
-              style="width: 230px"
-            >
-              <a-image
-                style="width: 230px"
-                :src="'https://img.onbus.cn'+item.downloadUrl"
-                :preview="{ src: item.downloadUrl }"
-              />
-            </div>
-          </div>
+<!--          <div class="flex w-full items-center py-5 gap-5 print:pb-2">-->
+<!--            <div-->
+<!--              class=""-->
+<!--              v-for="item in photoPaths"-->
+<!--              :key="item.rowId"-->
+<!--              style="width: 230px"-->
+<!--            >-->
+<!--              <a-image-->
+<!--                style="width: 230px"-->
+<!--                :src="'https://img.onbus.cn'+item.downloadUrl"-->
+<!--                :preview="{ src: item.downloadUrl }"-->
+<!--              />-->
+<!--            </div>-->
+<!--          </div>-->
 
         </div>
         <div
@@ -209,7 +225,7 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref, nextTick} from "vue";
+import {computed, onMounted, ref, nextTick, onActivated} from "vue";
 import {useRouter} from "vue-router";
 import {message} from "ant-design-vue";
 import {PrinterOutlined, DownloadOutlined} from "@ant-design/icons-vue";
@@ -221,7 +237,7 @@ import {exportToPdf} from "@/utils/exportPdf.ts";
 const logoUrl = ref(logoPng);
 const router = useRouter();
 
-const tableScroll = ref({y: 300});
+const tableScroll = ref(null);
 const printContent = ref(null);
 
 const materialColumns = [
@@ -232,6 +248,7 @@ const materialColumns = [
 const processColumns = [
   {title: "商品编码", dataIndex: "matCode", key: "matCode"},
   {title: "品名", dataIndex: "matName", key: "matName"},
+  {title: "图片", dataIndex: "fileJson", key: "fileJson"},
   {title: "规格", dataIndex: "special", key: "special"},
   {title: "厚度", dataIndex: "cv9", key: "cv9"},
   {title: "颜色", dataIndex: "color", key: "color"},
@@ -245,7 +262,7 @@ const processColumns = [
   {title: "备注", dataIndex: "itemMemo", key: "itemMemo"},
 ];
 
-onMounted(() => {
+onActivated(() => {
   getQuotationSummary();
   console.log("页面doccode为", docCode.value);
 });
@@ -293,7 +310,7 @@ const handlePrint = async () => {
   await nextTick();
   window.print();
   // 打印后恢复
-  tableScroll.value = {y: 300};
+  // tableScroll.value = {y: 600};
 };
 
 const handleExportPdf = async () => {
