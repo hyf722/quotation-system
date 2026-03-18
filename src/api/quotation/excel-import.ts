@@ -41,6 +41,7 @@ interface ExcelSettingResponse {
 /* excel导入参数 */
 interface ExcelImportParams {
   formId: string | number;
+  matGroup: string;
   file: File;
 }
 /* excel导出参数 */
@@ -73,6 +74,7 @@ export function saveExcelSettingApi(data: Partial<IExcelSettingItem>[])  {
 export function executeExcelSettingApi(params: ExcelImportParams): Promise<ExcelSettingResponse>  {
   const formData = new FormData();
   formData.append('formId', String(params.formId));
+  formData.append('matGroup', String(params.matGroup));
   formData.append('file', params.file);
   return request({
     url: "/quotation/base/import/execute.do",
