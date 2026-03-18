@@ -20,10 +20,12 @@
             </template>
             打印报价单
           </a-button>
-          <!--          <a-button type="primary" ghost @click="handleExport">-->
-          <!--            <template #icon><DownloadOutlined /></template>-->
-          <!--            导出 Excel-->
-          <!--          </a-button>-->
+          <a-button type="primary" ghost @click="handleExportPdf">
+            <template #icon>
+              <DownloadOutlined/>
+            </template>
+            导出 PDF
+          </a-button>
         </a-space>
       </template>
       <template #title>
@@ -36,7 +38,7 @@
           <div class="flex justify-between items-center mb-2">
             <div class="flex w-[45%] flex-col pl-10 print:px-0 ">
               <div class="flex gap-3 items-center mb-4">
-                <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="h-[42px]" />
+                <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="h-[42px]"/>
                 <h1 class="text-2xl font-bold  mb-0!">
                   报价单
                 </h1>
@@ -97,7 +99,7 @@
           </div>
         </div>
 
-        <a-divider class="print:hidden!" />
+        <a-divider class="print:hidden!"/>
 
         <!-- 产品列表 -->
         <div class="products-section" v-if="totalData.detailsList">
@@ -128,7 +130,7 @@
             >
               <a-image
                 style="width: 230px"
-                :src="item.downloadUrl"
+                :src="'https://img.onbus.cn'+item.downloadUrl"
                 :preview="{ src: item.downloadUrl }"
               />
             </div>
@@ -214,10 +216,13 @@ import {PrinterOutlined, DownloadOutlined} from "@ant-design/icons-vue";
 import {getQuotationSummaryApi} from "@/api/quotation/index";
 import {digitUppercase} from "@/utils/digitUppercase";
 import logoPng from "@/assets/logo.png";
+import {exportToPdf} from "@/utils/exportPdf.ts";
+
 const logoUrl = ref(logoPng);
 const router = useRouter();
 
 const tableScroll = ref({y: 300});
+const printContent = ref(null);
 
 const materialColumns = [
   {title: "项目", dataIndex: "name", key: "name"},
@@ -291,14 +296,24 @@ const handlePrint = async () => {
   tableScroll.value = {y: 300};
 };
 
-const handleExport = () => {
-  message.success("导出功能开发中...");
+const handleExportPdf = async () => {
+  if (!printContent.value) return;
+  const hide = message.loading("正在生成 PDF...", 0);
+  try {
+    const filename = `报价单_${totalData.value.cltName || "未命名"}_${totalData.value.docCode}.pdf`;
+    await exportToPdf(printContent.value, filename);
+    message.success("导出成功");
+  } catch (error) {
+    message.error("导出失败，请重试");
+  } finally {
+    hide();
+  }
 };
 // 收集totalData中所有产品的图片整理到一个数组
 const photoPaths = computed(() => {
   return totalData.value.detailsList
     .map((product) => product.fileJson)
-    .flat()
+    .flat();
 });
 </script>
 <style scoped>
@@ -311,9 +326,11 @@ const photoPaths = computed(() => {
   :deep(.ant-table-placeholder) {
     display: none;
   }
+
   :deep(.ant-card-head) {
     display: none;
   }
+
   :deep(.ant-card-body) {
     //padding: 0 !important;
   }
