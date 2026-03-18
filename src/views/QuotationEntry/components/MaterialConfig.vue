@@ -296,7 +296,6 @@
                       v-if="!item.isCalculatedBasedOnTheCostRate"
                       v-model:value="item.defaultValue"
                       :placeholder="item.administrativeExpensesName"
-                      disabled
                       style="width: 100px"
                     />
                     <a-input
@@ -304,7 +303,6 @@
                       :value="item.defaultValue * 100"
                       @change="(val) => (item.defaultValue = (val ?? 0) / 100)"
                       addon-after="%"
-                      disabled
                       style="width: 100px"
                     />
                   </a-input-group>
@@ -429,15 +427,10 @@ watch(
   async (newVal, oldVal) => {
     if (!oldVal) return;
     product.value.bom.forEach(async (item, bomIndex) => {
-      const operationField =
-        item.operationField[item.routingId[0]] ||
-        item.operationField[item.routingId] ||
-        [];
       const parameterField = item.parameterField || [];
 
       parameterField.forEach((param) => {
         if (!param.relatedParameterId) return;
-
         const { dropDownId } = useDropdownDropDownId(
           parameterField,
           param.relatedParameterId,
@@ -445,8 +438,13 @@ watch(
         );
         param.dropDownId = dropDownId.value;
       });
+
+      if (!item.processes) {
+        return;
+      }
+
       const processes = await Promise.all(
-        operationField.map(async (proc) => {
+        item.processes.map(async (proc) => {
           const row = await computedBomProcessesRowPrice(proc, parameterField);
           if (row.operationType === 2) {
             row.price =
@@ -467,8 +465,8 @@ watch(
             row.price = Math.max(row.price, row.operationMinAmount);
           }
           return {
+            ...proc,
             ...row,
-            checked: proc.isKeyInput === 1 ? true : false,
           };
         }),
       );

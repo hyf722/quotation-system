@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-17 14:20:02
+ * @LastEditTime: 2026-03-18 16:27:07
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -39,19 +39,7 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="3">
-          <a-form-item
-            label="产品名称"
-            name="special"
-            :rules="[{ required: true, message: '请输入产品名称' }]"
-          >
-            <a-input
-              v-model:value="product.special"
-              placeholder="请输入产品名称"
-              type="primary"
-            ></a-input>
-          </a-form-item>
-        </a-col>
+
         <a-col :span="4">
           <a-form-item
             label="销售单位数量"
@@ -110,6 +98,15 @@
                 /></a-form-item-rest>
               </a-input-group>
             </div>
+          </a-form-item>
+        </a-col>
+        <a-col :span="3">
+          <a-form-item label="产品别称" name="productName">
+            <a-input
+              v-model:value="product.productName"
+              placeholder="请输入产品别称"
+              type="primary"
+            ></a-input>
           </a-form-item>
         </a-col>
         <a-col :span="3">

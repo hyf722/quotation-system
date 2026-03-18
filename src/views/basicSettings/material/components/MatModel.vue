@@ -830,7 +830,7 @@ const DEFAULT_MAT_FORM: MatForm = {
   matBom: [],
   matCodeFilter: [],
   matType: "制造",
-  purchasePrice: 1,
+  purchasePrice: 0,
   parameter: [], // ✅ 添加默认 parameter
   vndName: "",
 };
@@ -979,7 +979,7 @@ async function loadEditData() {
     }),
     matCodeFilter: data.matCodeFilter || [],
     matType: data.matType || "制造",
-    purchasePrice: data.purchasePrice || 1,
+    purchasePrice: data.purchasePrice,
     refDocCode: data.refDocCode || "",
     salesUom: data.salesUom,
     fileJson: data.fileJson || [],

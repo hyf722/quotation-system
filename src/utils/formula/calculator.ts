@@ -124,7 +124,7 @@ export function calcByParameterField(
   digit: number = 1,
   record: RecordData = {},
 ): number {
-  console.log("🔵 ===== 开始计算总成本 =====");
+
 
   let price = Number(purchasePrice) || 0;
   const useDigit = record.useDigit || digit || 1;
@@ -134,7 +134,7 @@ export function calcByParameterField(
 
   /* ================== 1️⃣ 基础成本 ================== */
   if (hasFormula) {
-    console.log("📝 使用公式计算基础成本");
+
     const result = calculateFormula(formulaReality, parameterField);
 
     const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
@@ -147,11 +147,8 @@ export function calcByParameterField(
     } else {
       baseCost = formulaResult * price * useDigit;
     }
-    console.log("📊 公式结果:", formulaResult, "基础成本:", baseCost);
   } else {
-    console.log("📝 无公式，使用单价计算");
     baseCost = price * useDigit;
-    console.log("📊 基础成本:", baseCost);
   }
 
   /* ================== 2️⃣ 工序费用 ================== */
@@ -161,14 +158,13 @@ export function calcByParameterField(
   const processesCost = processes.reduce((sum, proc) => {
     if (proc.checked) {
       const procPrice = Number(proc.price) || 0;
-      console.log("  ✅ 工序:", proc.name || "未命名", "价格:", procPrice);
       return sum + procPrice;
     }
     return sum;
   }, 0);
 
   const totalProcessesCost = processesCost * useDigit;
-  console.log("🔧 工序总费用:", totalProcessesCost);
+
 
   /* ================== 3️⃣ 管理费用 ================== */
   const administrativeCost = record.administrativeCost || [];
@@ -177,37 +173,19 @@ export function calcByParameterField(
 
     if (admin.isCalculatedBasedOnTheCostRate) {
       let cost = defaultValue * baseCost;
-      console.log(
-        "  💼 管理费（比率）:",
-        admin.name || "未命名",
-        "比率:",
-        defaultValue,
-        "成本:",
-        cost,
-      );
       if(admin.administrativeMinAmount){
         cost =  Math.max(cost, admin.administrativeMinAmount)
       }
       admin.sumCost = sum + cost;
       return sum + cost;
     } else {
-      console.log(
-        "  💼 管理费（固定）:",
-        admin.name || "未命名",
-        "金额:",
-        defaultValue,
-      );
       admin.sumCost = sum + defaultValue;
       return sum + defaultValue;
     }
   }, 0);
-
-  console.log("💼 管理费总计:", totalAdministrativeCost);
   const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
   /* ================== 4️⃣ 合计 ================== */
   const total = baseCost + totalProcessesCost + totalAdministrativeCost;
-  console.log("💰 总成本:", total);
-  console.log("🔵 ===== 计算完成 =====");
 
   return Number(total.toFixed(2));
 }
@@ -252,20 +230,13 @@ export async function computedBomProcessesRowPrice(
   const groupId = row.parameterGroupId;
   const useDigit = Number(row.useDigit ?? 1);
 
-  console.log(`🔵 ===== 计算行价格 =====`);
-  console.log("参数组 ID:", groupId);
-  console.log("数量:", useDigit);
-
   try {
     // 获取公式
     const formulaReality = await getFormula(groupId);
 
     // 无公式：使用数量作为倍数
     if (!formulaReality) {
-      console.log("📝 无公式，使用数量:", useDigit);
       applyPriceMultiplier(row, useDigit);
-      console.log("💰 计算后价格:", row.price);
-      console.log("🔵 ===== 计算完成 =====");
       return row;
     }
 
@@ -274,11 +245,7 @@ export async function computedBomProcessesRowPrice(
     const result = calculateFormula(formulaReality, parameterField);
 
     const multiplier = result.success ? result.result : 1;
-    console.log("📊 公式结果（倍数）:", multiplier);
-    
     applyPriceMultiplier(row, multiplier);
-    console.log("💰 计算后价格:", row.price);
-    console.log("🔵 ===== 计算完成 =====");
   } catch (err) {
     console.error("❌ 行价格计算异常:", err);
   }

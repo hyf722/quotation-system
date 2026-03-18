@@ -271,6 +271,7 @@ export const useQuotationStore = defineStore("quotation", () => {
 
   async function setBomProcesses(indexRow) {
     const product = products.value[indexRow];
+
     if (!product?.bom) return;
     const bomTemp = await Promise.all(
       product.bom.map(async (item, bomIndex) => {
@@ -280,6 +281,10 @@ export const useQuotationStore = defineStore("quotation", () => {
         //   if (!routingKey) return item;
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
+
+        operationField.forEach((p) => {
+          p.checked = Number(p.isKeyInput) === 1;
+        });
         const processes = await Promise.all(
           operationField.map(async (proc) => {
             const row = await computedBomProcessesRowPrice(
@@ -292,7 +297,7 @@ export const useQuotationStore = defineStore("quotation", () => {
                   (d) => d.operationDropDownId === row.operationDropDownId,
                 )?.price || 0;
             }
-            return { ...row, checked: proc.isKeyInput === 1 ? true : false };
+            return { ...row, };
           }),
         );
         const specialOptions =
@@ -306,8 +311,8 @@ export const useQuotationStore = defineStore("quotation", () => {
         const administrativeCost =
           item.administrativeExpenses?.[routingKey]?.map((i) => ({
             ...i,
-            defaultValue: i.defaultValue || i.amount,
-            sumCost:0
+            defaultValue: i.defaultValue || i.amount || 0,
+            sumCost: 0
           })) || [];
         return {
           ...item,
@@ -319,6 +324,55 @@ export const useQuotationStore = defineStore("quotation", () => {
       }),
     );
     product.bom = bomTemp;
+  }
+
+  async function updateItemBomProcesses(item, indexRow, itemIndex) {
+        if (!item?.operationField || !Array.isArray(item.routingId))
+          return item;
+        const routingKey = item.routingId[0] || item.routingId;
+        //   if (!routingKey) return item;
+        const operationField = item.operationField[routingKey] || [];
+        const parameterField = item.parameterField || [];
+        operationField.forEach((p) => {
+          p.checked = Number(p.isKeyInput) === 1;
+        });
+        const processes = await Promise.all(
+          operationField.map(async (proc) => {
+            const row = await computedBomProcessesRowPrice(
+              proc,
+              parameterField,
+            );
+            if (row.operationType === 2) {
+              row.price =
+                row?.select?.find(
+                  (d) => d.operationDropDownId === row.operationDropDownId,
+                )?.price || 0;
+            }
+            return { ...row, };
+          }),
+        );
+        const specialOptions =
+          item.specialList?.map((s) => ({ label: s, value: s })) || [];
+
+
+        const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
+
+        if (selectedRow)
+          bomUpdateProcessesDefaultValue(selectedRow, indexRow, itemIndex);
+        const administrativeCost =
+          item.administrativeExpenses?.[routingKey]?.map((i) => ({
+            ...i,
+            defaultValue: i.defaultValue || i.amount || 0,
+            sumCost: 0
+          })) || [];
+        return {
+          ...item,
+          id: Math.random().toString(36).substring(2),
+          processes,
+          administrativeCost,
+          specialOptions,
+        };
+
   }
 
   function bomUpdateRowUseDigit(val, indexRow) {
@@ -357,11 +411,16 @@ export const useQuotationStore = defineStore("quotation", () => {
     if (!routingId) return;
     const apiList = product.administrativeExpenses?.[routingId] || [];
     if (!Array.isArray(apiList)) return;
-    products.value[index].managementCost = apiList.map((item) => ({
-      ...item,
-      [item.key]: item.defaultValue || item.amount,
-      sumCost: 0
-    }));
+    products.value[index].managementCost = apiList.map((item) => {
+      const value = item.defaultValue ?? item.amount ?? 0;
+
+      return {
+        ...item,
+        [item.key]: value,
+        defaultValue: value,
+        sumCost: 0,
+      };
+    });
   }
 
   function setMaterials(apiList, index) {
@@ -448,13 +507,12 @@ export const useQuotationStore = defineStore("quotation", () => {
     operationTypeProduct.value = data?.operationTypeProduct || "edit";
   }
 
-  function updateBomItem(index, indexRow, itemId, newData) {
+  async function updateBomItem(index, itemIndex, itemId, newData) {
     const product = products.value[index];
     if (!product?.bom) return;
-    const itemIndex = product.bom?.findIndex((b) => b.matCode === itemId);
+    const row = await updateItemBomProcesses(newData, index, itemIndex);
     if (itemIndex === -1) return;
-    product.bom[itemIndex] = Object.assign(product.bom[itemIndex], newData);
-    setBomProcesses(index)
+    product.bom[itemIndex] = Object.assign(product.bom[itemIndex], row);
   }
 
   return {
