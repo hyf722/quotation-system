@@ -60,7 +60,6 @@
               placeholder="请选择或输入所属行业"
               show-search
               :options="industryOptions"
-              disabled
             />
           </a-form-item>
         </a-col>
@@ -75,11 +74,33 @@
               :options="departmentOptions"
               :field-names="{ label: 'ccName', value: 'ccCode' }"
               :filter-option="false"
-              disabled
             />
           </a-form-item>
         </a-col>
-
+        <!-- <a-col :span="24">
+          <a-form-item
+            label="电话"
+            name="phone"
+          >
+            <a-input
+              v-model:value="store.phone"
+              placeholder="请输入电话"
+              style="width: 100%"
+            />
+          </a-form-item>
+        </a-col>
+        <a-col :span="24">
+          <a-form-item
+            label="地址"
+            name="address"
+          >
+            <a-input
+              v-model:value="store.address"
+              placeholder="请输入地址"
+              style="width: 100%"
+            />
+          </a-form-item>
+        </a-col> -->
         <!-- 有效期 -->
         <a-col :span="24">
           <a-form-item
