@@ -18,7 +18,7 @@ const debouncedError = debounce((msg: string) => {
 // 创建 Axios 实例
 const service = axios.create({
   baseURL: (import.meta as any).env.VITE_API_BASE,
-  timeout: 10000,
+  timeout: 100000,
 });
 
 // 请求拦截器
