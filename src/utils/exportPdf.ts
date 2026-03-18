@@ -18,14 +18,14 @@ export async function exportToPdf(element: HTMLElement, filename: string = '报�
       allowTaint: true,
       backgroundColor: '#ffffff',
       onclone: (clonedDoc) => {
-        // 处理图片跨域
-        const images = Array.from(clonedDoc.getElementsByTagName('img'));
-        const currentOrigin = window.location.origin;
-        images.forEach(img => {
-          if (img.src && img.src.includes('img.onbus.cn')) {
-            img.src = img.src.replace(/^https?:\/\/img\.onbus\.cn/, currentOrigin);
-          }
-        });
+        // 替换图片域名处理图片跨域，目前后端已处理
+        // const images = Array.from(clonedDoc.getElementsByTagName('img'));
+        // const currentOrigin = window.location.origin;
+        // images.forEach(img => {
+        //   if (img.src && img.src.includes('img.onbus.cn')) {
+        //     img.src = img.src.replace(/^https?:\/\/img\.onbus\.cn/, currentOrigin);
+        //   }
+        // });
       }
     });
 

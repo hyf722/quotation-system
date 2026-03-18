@@ -119,11 +119,13 @@
               </a-button>
 
               <a-upload
+                v-if="activeMaterial?.matGroup"
                 :before-upload="handleImport"
+                :disabled="loading"
                 :show-upload-list="false"
                 accept=".xlsx,.xls"
               >
-                <a-button size="small"> <PlusOutlined /> 导入</a-button>
+                <a-button size="small" :loading="loading"> <PlusOutlined /> 导入</a-button>
               </a-upload>
 
               <a-button size="small" @click="handleDownloadTemplate">
@@ -613,13 +615,16 @@ import {
   downloadExcelSettingApi,
 } from "@/api/quotation/index";
 import { downloadFile } from "@/utils/export";
+const loading = ref(false); // 导入loading
 // ===== 导入 =====
 const handleImport = async (file) => {
+  loading.value = true;
   // 导入excel表格
   let msg = "";
   try {
     const res = await executeExcelSettingApi({
       formId: importFormId.value,
+      matGroup: activeMaterial.value?.matGroup || '',
       file: file,
     });
     console.log("导入excel", res);
@@ -635,6 +640,8 @@ const handleImport = async (file) => {
     // message.error(msg);
     console.error("导入excel错误：", err);
     return false;
+  } finally {
+    loading.value = false;
   }
   return false;
 };
