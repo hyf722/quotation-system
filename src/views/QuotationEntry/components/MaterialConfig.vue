@@ -44,7 +44,7 @@
               }"
               :size="'default'"
               placeholder="请输入材料"
-              :style="{ width: '50%' }"
+              :style="{ width: '55%' }"
               @change="materialChange($event, record, index)"
             />
             <a-button

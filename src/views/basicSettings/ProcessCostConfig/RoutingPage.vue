@@ -261,6 +261,7 @@ function openConfigModal() {
     administrativeExpensesJson: [],
     advanced: [],
   };
+  getOperationOptionsList();
   configModalOpen.value = true;
 }
 
@@ -329,7 +330,7 @@ const addOperation = () => {
 
 const removeOperation = (index: number, op: any) => {
   currentRouting.value.advanced.splice(index, 1);
-  if (!op.operationId) return;
+  if (!op.operationId || !currentRouting.value.routingId) return;
   deleteRoutingApi({
     routingId: currentRouting.value.routingId,
     operationId: op.operationId,
@@ -365,7 +366,8 @@ const saveRouting = async () => {
         inActived: item.inActived ? 0 : 1,
         sortBy: item.sortBy,
       })) || [],
-    routingGroupId: currentRouting.value.routingGroupId || activeRoutingId.value,
+    routingGroupId:
+      currentRouting.value.routingGroupId || activeRoutingId.value,
   };
   delete payload.key;
   const is = await configModalRef.value.formRef.validate();

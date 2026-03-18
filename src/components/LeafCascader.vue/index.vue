@@ -9,6 +9,7 @@
     :placeholder="placeholder"
     :style="style"
     :size="size"
+    :display-render="({ labels }) => labels[labels.length - 1]"
     allow-clear
     show-search
     @change="changeFn"

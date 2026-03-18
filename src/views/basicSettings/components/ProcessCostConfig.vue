@@ -51,7 +51,7 @@
                   <div
                     :class="[
                       'p-2 pt-1 pb-1 rounded-lg cursor-pointer transition-colors',
-                      activeRoutingId === routingGroupId || !routingGroupId 
+                      activeRoutingId === routingGroupId || !routingGroupId
                         ? 'bg-blue-50 border-blue-500'
                         : 'bg-white border-transparent hover:bg-neutral-50',
                     ]"
@@ -782,7 +782,7 @@ function deleteRouting() {
 
 const fetchRouting = async (refresh = false, selectId?: any) => {
   const res: any = await listRoutingGroupApi({});
-  treeData.value = res.list
+  treeData.value = res.list;
 };
 
 watch(activeRoutingId, async (newVal) => {
@@ -977,10 +977,10 @@ function onTreeSelect(keys: any[]) {
       key: String(item.routingId),
     }));
   });
-
 }
 
 const filterName = ref("");
+
 </script>
 
 <style scoped>

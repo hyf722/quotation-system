@@ -18,7 +18,7 @@
             基本信息
           </h4>
           <a-row :gutter="24">
-            <a-col :span="4">
+            <a-col :span="4" v-if="typeMat === 'edit' || typeMat === 'view'">
               <a-form-item
                 label="物料编码"
                 name="matCode"
@@ -26,7 +26,7 @@
               >
                 <a-input
                   v-model:value="matForm.matCode"
-                  :disabled="isViewMode"
+                  :disabled="true"
                 />
               </a-form-item>
             </a-col>

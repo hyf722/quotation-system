@@ -31,7 +31,7 @@
             :rules="{ required: true, message: '请选择参数' }"
           >
             <a-select
-              v-model:value="formState.relatedParameterId"
+              v-model:value="relatedParameterId"
               class="w-full"
               show-search
               style="width: 200px"
@@ -39,6 +39,7 @@
               :options="selectOptions"
               :allowClear="true"
               :disabled="props.type === 'view'"
+              @change='relatedParameterIdChange'
             />
           </a-form-item>
         </a-form>
@@ -195,7 +196,7 @@ const title = computed(() => {
 });
 
 const previewData = ref<any[]>([]);
-const relatedParameterId = ref("");
+
 const parameterId = ref();
 
 const formState = ref({
@@ -340,6 +341,12 @@ async function handleConfirm() {
 function handleCancel() {
   emit("update:visible", false);
   previewData.value = [];
+}
+
+
+const relatedParameterId = ref()
+const relatedParameterIdChange = ($event,option)=>{
+   formState.value.relatedParameterId = option.fieldId
 }
 </script>
 

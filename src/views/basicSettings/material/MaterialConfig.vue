@@ -174,8 +174,9 @@
                       <span v-html="renderText(text)"></span>
                     </template>
                   </a-table-column>
-
-                  <a-table-column title="单位" data-index="baseUom">
+                  <a-table-column title="销售单位" data-index="salesUom">
+                  </a-table-column>
+                  <a-table-column title="基本单位" data-index="baseUom">
                   </a-table-column>
                   <!-- <a-table-column title="利润率" data-index="profitRate" /> -->
                   <a-table-column title="工艺" data-index="baseUom">

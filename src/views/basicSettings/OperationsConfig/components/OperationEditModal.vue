@@ -115,12 +115,13 @@
             <a-col :span="6" v-if="activeOperation.operationType === 2">
               <a-form-item label="受哪个参数影响" name="price">
                 <a-select
-                  v-model:value="activeOperation.relatedParameterId"
+                  v-model:value="relatedParameterId"
                   class="w-full"
                   show-search
-                  :fieldNames="{ label: 'label', value: 'fieldId' }"
+                  :fieldNames="{ label: 'label', value: 'value' }"
                   :options="matParameterOptionsList"
                   :allowClear="true"
+                  @change="relatedParameterIdChange"
                 />
               </a-form-item>
             </a-col>
@@ -292,16 +293,22 @@
                       placeholder="请输入备注"
                       size="small"
                     />
+                    {{ record.rowKey }}
                   </a-form-item>
                 </template>
               </a-table-column>
 
               <a-table-column title="操作" width="60px" align="center">
-                <template #default="{ record }">
+                <template #default="{ record, index }">
                   <a-popconfirm
                     title="确定删除此条规则吗？"
                     @confirm="
-                      $emit('removeCondition', activeOperation.select, record)
+                      $emit(
+                        'removeCondition',
+                        activeOperation.select,
+                        record,
+                        index,
+                      )
                     "
                   >
                     <a-button type="text" danger size="small">
@@ -347,7 +354,7 @@ const emit = defineEmits<{
   (e: "update:open", v: boolean): void;
   (e: "save"): void;
   (e: "addSelect", op: any): void;
-  (e: "removeCondition", list: any[], record: any): void;
+  (e: "removeCondition", list: any[], record: any, index: number): void;
   (e: "onDefaultSwitchChange", val: number, index: number): void;
   (e: "handleValueChange"): void;
 }>();
@@ -356,6 +363,11 @@ const openProxy = computed({
   get: () => props.open,
   set: (v) => emit("update:open", v),
 });
+
+const relatedParameterId = ref()
+const relatedParameterIdChange = ($event,option)=>{
+   props.activeOperation.relatedParameterId = option.fieldId
+}
 
 //导出
 defineExpose({

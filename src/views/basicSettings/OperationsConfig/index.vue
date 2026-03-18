@@ -208,7 +208,7 @@ function openAddModal() {
     operationName: "",
     operationType: 1,
     operationGroupId: activeOperationId.value,
-    parameterGroupId:0,
+    parameterGroupId: 0,
     price: 0,
     condition: [],
     select: [],
@@ -290,9 +290,8 @@ const saveOperationGroup = async () => {
   listOperationGroup();
 };
 
-const removeCondition = (list: ConditionRule[], record: any) => {
-  const idx = list.findIndex((i) => i.rowKey === record.rowKey);
-  if (idx !== -1) list.splice(idx, 1);
+const removeCondition = (list: ConditionRule[],  record: any,index: any) => {
+  if (index !== -1) list.splice(index, 1);
   if (!record.formulaId) return;
   deleteOperationApi({
     operationId: activeOperationId.value,
