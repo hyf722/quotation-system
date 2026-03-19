@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-03-10 14:10:01
- * @LastEditTime: 2026-03-19 14:39:21
+ * @LastEditTime: 2026-03-19 17:02:54
  * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\components\ParameterGroupTree.vue
 -->
 <template>
@@ -23,7 +23,6 @@
         <PlusOutlined /> 新增参数组
       </a-button>
     </div>
-
     <div
       :style="{
         maxHeight: tableHeight + 'px',
@@ -38,8 +37,8 @@
         :defaultExpandAll="true"
         block-node
         :fieldNames="{
-          title: 'operationGroupName',
-          key: 'operationGroupId',
+          title: 'name',
+          key: 'id',
         }"
         @select="(keys) => $emit('select', keys)"
       >
@@ -56,7 +55,7 @@
                 "
                 class="mr-1 text-blue-500 text-xs"
               />
-              {{ node.operationGroupName }}
+              {{ node.name }}
               <!-- {{ node }} -->
             </span>
             <div v-if="node.selected">
@@ -92,7 +91,7 @@ import {
 
 const props = defineProps<{
   searchKeyword: string;
-  tableHeight: number;
+  tableHeight: any;
   treeData: any[];
   activeKey?: any;
 }>();

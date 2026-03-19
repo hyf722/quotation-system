@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-19 16:04:26
+ * @LastEditTime: 2026-03-19 17:41:28
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -125,12 +125,14 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
+          <!-- {{ product.productRouting }} -->
           <a-form-item label="工艺" name="routingId">
             <a-select
               show-search
               v-model:value="product.routingId"
               placeholder="请输入绑定工艺"
               :options="product.productRouting"
+              :fieldNames="{ label: 'routingName', value: 'routingId' }"
             />
           </a-form-item>
         </a-col>
@@ -277,16 +279,16 @@ function setUpdate(data: any) {
 //   { deep: true },
 // );
 
-// watch(
-//   () => product.routingId,
-//   (newVal) => {
-//     store.setProcesses(operationField.value, props.productIndex, newVal);
-//     store.setSpecialOptions(props.productIndex);
-//     store.setManagementCostList(props.productIndex, newVal);
-//     store.setProductRoutingOptions(props.productIndex);
-//   },
-//   { deep: true },
-// );
+watch(
+  () => product.routingId,
+  (newVal) => {
+    store.setProcesses(operationField.value, props.productIndex, newVal);
+    store.setSpecialOptions(props.productIndex);
+    store.setManagementCostList(props.productIndex, newVal);
+    store.setProductRoutingOptions(props.productIndex);
+  },
+  { deep: true },
+);
 
 // watch(
 //   () => product.special,

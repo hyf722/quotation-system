@@ -437,6 +437,7 @@
                     expand-trigger="hover"
                     :show-search="{ filter }"
                     :change-on-select="false"
+                    :display-render="({ labels }) => labels[labels.length - 1]"
                     style="width: 250px"
                     @change="handleCascaderChange($event, index)"
                   />
@@ -1315,7 +1316,7 @@ const handleAdditionalCostsConfirm = (data) => {
  const  handleMainMaterialChange = (record) => {
     if (record.isMainMaterial) {
       matForm.value.matBom.forEach(item => {
-        if (item.id !== record.id) {
+        if (item.id !== record.id || item.matCode !== record.matCode) {
           item.isMainMaterial = false;
         }
       });

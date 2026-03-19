@@ -186,6 +186,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     if (routingOptions.length === 0) {
       routingOptions =
         product.routingSelect?.map((r) => ({
+          ...r,
           label: r.routingName,
           value: r.routingId,
         })) || [];
@@ -296,7 +297,7 @@ export const useQuotationStore = defineStore("quotation", () => {
                 row?.select?.find(
                   (d) => d.operationDropDownId === row.operationDropDownId,
                 )?.price || 0;
-                console.log(row.price ,'---4857');
+              console.log(row.price, '---4857');
             }
             return { ...row, };
           }),
@@ -328,51 +329,51 @@ export const useQuotationStore = defineStore("quotation", () => {
   }
 
   async function updateItemBomProcesses(item, indexRow, itemIndex) {
-        if (!item?.operationField || !Array.isArray(item.routingId))
-          return item;
-        const routingKey = item.routingId[0] || item.routingId;
-        //   if (!routingKey) return item;
-        const operationField = item.operationField[routingKey] || [];
-        const parameterField = item.parameterField || [];
-        operationField.forEach((p) => {
-          p.checked = Number(p.isKeyInput) === 1;
-        });
-        const processes = await Promise.all(
-          operationField.map(async (proc) => {
-            const row = await computedBomProcessesRowPrice(
-              proc,
-              parameterField,
-            );
-            if (row.operationType === 2) {
-              row.price =
-                row?.select?.find(
-                  (d) => d.operationDropDownId === row.operationDropDownId,
-                )?.price || 0;
-            }
-            return { ...row, };
-          }),
+    if (!item?.operationField || !Array.isArray(item.routingId))
+      return item;
+    const routingKey = item.routingId[0] || item.routingId;
+    //   if (!routingKey) return item;
+    const operationField = item.operationField[routingKey] || [];
+    const parameterField = item.parameterField || [];
+    operationField.forEach((p) => {
+      p.checked = Number(p.isKeyInput) === 1;
+    });
+    const processes = await Promise.all(
+      operationField.map(async (proc) => {
+        const row = await computedBomProcessesRowPrice(
+          proc,
+          parameterField,
         );
-        const specialOptions =
-          item.specialList?.map((s) => ({ label: s, value: s })) || [];
+        if (row.operationType === 2) {
+          row.price =
+            row?.select?.find(
+              (d) => d.operationDropDownId === row.operationDropDownId,
+            )?.price || 0;
+        }
+        return { ...row, };
+      }),
+    );
+    const specialOptions =
+      item.specialList?.map((s) => ({ label: s, value: s })) || [];
 
 
-        const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
+    const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
 
-        if (selectedRow)
-          bomUpdateProcessesDefaultValue(selectedRow, indexRow, itemIndex);
-        const administrativeCost =
-          item.administrativeExpenses?.[routingKey]?.map((i) => ({
-            ...i,
-            defaultValue: i.defaultValue || i.amount || 0,
-            sumCost: 0
-          })) || [];
-        return {
-          ...item,
-          id: Math.random().toString(36).substring(2),
-          processes,
-          administrativeCost,
-          specialOptions,
-        };
+    if (selectedRow)
+      bomUpdateProcessesDefaultValue(selectedRow, indexRow, itemIndex);
+    const administrativeCost =
+      item.administrativeExpenses?.[routingKey]?.map((i) => ({
+        ...i,
+        defaultValue: i.defaultValue || i.amount || 0,
+        sumCost: 0
+      })) || [];
+    return {
+      ...item,
+      id: Math.random().toString(36).substring(2),
+      processes,
+      administrativeCost,
+      specialOptions,
+    };
 
   }
 

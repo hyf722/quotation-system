@@ -1,8 +1,8 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-03-19 14:44:01
- * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\index.vue
+ * @LastEditTime: 2026-03-19 17:13:15
+ * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\index2.vue
 -->
 <template>
   <div class="p-4 bg-gray-50">
@@ -71,9 +71,9 @@
       <a-col :span="5">
         <ParameterGroupTree
           v-model:searchKeyword="searchKeyword"
-          :tableHeight="tableHeight"
+          :tableHeight="updateHeight"
           :treeData="filteredTreeData"
-          :activeKey="activeOperationId"
+          :activeKey="parameterGroupId"
           @add="addOperation"
           @select="onTreeSelect"
           @delete="deleteOperationGroup"
@@ -342,6 +342,7 @@ import {
   parameterGroupListApi,
   getParameterGroupApi,
   deleteParameterGroupApi,
+  getParameterGroupTreeApi,
 } from "@/api/quotation/index";
 import { filterListByKeyword } from "@/utils/filterListByKeyword";
 
@@ -416,11 +417,7 @@ const filteredOperations = computed(() =>
 const treeData = ref();
 
 const filteredTreeData = computed(() =>
-  filterListByKeyword(
-    treeData.value,
-    searchKeyword.value,
-    "parameterGroupName",
-  ),
+  filterListByKeyword(treeData.value, searchKeyword.value, "name"),
 );
 
 const scrollHeight = computed(() => innerHeight.value - 320);
@@ -460,9 +457,11 @@ const updateHeight = () => (innerHeight.value = window.innerHeight);
 
 onUnmounted(() => window.removeEventListener("resize", updateHeight));
 // 获取列表
-const fetchOperations = async (selectId?: string) => {
+const fetchOperations = async (selectId?: any) => {
   try {
-    const res: any = await parameterGroupListApi({});
+    const res: any = await parameterGroupListApi({
+      parameterGroupId: selectId,
+    });
     routings.value = (res?.list || []).map((r: any) => ({
       ...r,
       key: String(
@@ -551,7 +550,7 @@ watch(activeRoutingId, async (newVal) => {
     activeRouting.value = {} as any;
     return;
   }
-
+  return;
   const found: any = routings.value.find((r) => r.key == newVal);
   if (found) {
     activeRouting.value = found;
@@ -873,17 +872,72 @@ const getParameterValue = (id: number) => {
   return row[0]?.label || "";
 };
 
+function findTreeNode(tree, id) {
+  for (const node of tree) {
+    if (node.operationGroupId === id) {
+      return node;
+    }
 
-function listOperationGroup() {
-  listOperationGroupApi({}).then((res: any) => {
+    if (node.children?.length) {
+      const found = findTreeNode(node.children, id);
+      if (found) return found;
+    }
+  }
+
+  return null;
+}
+
+const parameterGroupId = ref<string | number>("");
+const activeParameterGroupIdRow = ref<any>(null);
+function getParameterGroupTree() {
+  getParameterGroupTreeApi({}).then((res: any) => {
     treeData.value = res.list || [];
   });
 }
+const onTreeSelect = (selectedKey: string) => {
+  parameterGroupId.value = selectedKey?.[0];
+  activeParameterGroupIdRow.value = findTreeNode(
+    treeData.value,
+    parameterGroupId.value,
+  );
+};
 
-
+watch(parameterGroupId, (newVal) => {
+  if (!newVal) return;
+  fetchOperations(newVal);
+});
+const addOperation = () => {};
+const deleteOperationGroup = (groupId: string) => {
+  Modal.confirm({
+    title: "确认删除",
+    content: "确定要删除此参数组吗？",
+    cancelText: "取消",
+    okText: "确定",
+    onCancel() {
+      return;
+    },
+    onOk() {
+      deleteParameterGroupApi({
+        parameterGroupId: groupId,
+      })
+        .then((res: any) => {
+          message.success(res.msg);
+          getParameterGroupTree();
+          if (activeRouting.value?.parameterGroupId === groupId) {
+            activeRoutingId.value = null;
+          }
+        })
+        .catch(() => {
+          message.error("删除参数组失败");
+        });
+    },
+  });
+};
+const editOperation = () => {};
 onMounted(() => {
   window.addEventListener("resize", updateHeight);
-  fetchOperations();
+  // fetchOperations();
+  getParameterGroupTree();
 });
 </script>
 
