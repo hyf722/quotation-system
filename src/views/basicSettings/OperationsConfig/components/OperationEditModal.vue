@@ -146,6 +146,15 @@
                 />
               </a-form-item>
             </a-col>
+
+            <a-col :span="6">
+              <a-form-item label="设置为主颜色" name="isMainColor">
+                <a-switch
+                  v-model:checked="activeOperation.isMainColor"
+                  size="small"
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="6">
               <a-form-item label="备注">
                 <a-input
@@ -364,10 +373,10 @@ const openProxy = computed({
   set: (v) => emit("update:open", v),
 });
 
-const relatedParameterId = ref()
-const relatedParameterIdChange = ($event,option)=>{
-   props.activeOperation.relatedParameterId = option.fieldId
-}
+const relatedParameterId = ref();
+const relatedParameterIdChange = ($event, option) => {
+  props.activeOperation.relatedParameterId = option.fieldId;
+};
 
 //导出
 defineExpose({
