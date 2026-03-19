@@ -244,7 +244,7 @@
                         :options="
                           op.select.map((d) => ({
                             ...d,
-                            label: `${d.operationDropDownName} (${d.price})`,
+                            label: `${d.operationDropDownName} (${d.price.toFixed(4)})`,
                             value: d.operationDropDownId,
                           }))
                         "
@@ -441,14 +441,17 @@ watch(
     product.value.bom.forEach(async (item, bomIndex) => {
       const parameterField = item.parameterField || [];
 
-      parameterField.forEach((param) => {
+      parameterField.forEach(async (param) => {
         if (!param.relatedParameterId) return;
-        const { dropDownId } = useDropdownDropDownId(
+        const { dropDownId } = await useDropdownDropDownId(
           parameterField,
           param.relatedParameterId,
           param.dropDown,
         );
         param.dropDownId = dropDownId.value;
+        param.price =
+          param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
+            ?.price || 0;
       });
 
       if (!item.processes) {
@@ -465,12 +468,16 @@ watch(
               )?.price || 0;
           }
           if (row.relatedParameterId) {
-            const { dropDownId } = useDropdownSelectId(
+            const { dropDownId } = await useDropdownSelectId(
               item.parameterField,
               row.relatedParameterId,
               row.select,
             );
             row.operationDropDownId = dropDownId.value;
+            row.price =
+              row?.select.find(
+                (drop) => drop.operationDropDownId === row.operationDropDownId,
+              )?.price || 0;
           }
 
           if (row.operationMinAmount) {

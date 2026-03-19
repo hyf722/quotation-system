@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-18 16:27:07
+ * @LastEditTime: 2026-03-19 16:04:26
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -131,10 +131,6 @@
               v-model:value="product.routingId"
               placeholder="请输入绑定工艺"
               :options="product.productRouting"
-              :field-names="{
-                label: 'routingName',
-                value: 'routingId',
-              }"
             />
           </a-form-item>
         </a-col>
@@ -270,37 +266,37 @@ function setUpdate(data: any) {
   store.setBomProcesses(props.productIndex);
 }
 
-watch(
-  () => product.digit,
-  (newVal) => {
-    const record = product.specialList.find(
-      (item: any) => item.special === product.special,
-    );
-    store.productUpdateProcessesDefaultValue(record, props.productIndex);
-  },
-  { deep: true },
-);
+// watch(
+//   () => product.digit,
+//   (newVal) => {
+//     const record = product.specialList.find(
+//       (item: any) => item.special === product.special,
+//     );
+//     store.productUpdateProcessesDefaultValue(record, props.productIndex);
+//   },
+//   { deep: true },
+// );
 
-watch(
-  () => product.routingId,
-  (newVal) => {
-    store.setProcesses(operationField.value, props.productIndex, newVal);
-    store.setSpecialOptions(props.productIndex);
-    store.setManagementCostList(props.productIndex, newVal);
-    store.setProductRoutingOptions(props.productIndex);
-  },
-  { deep: true },
-);
+// watch(
+//   () => product.routingId,
+//   (newVal) => {
+//     store.setProcesses(operationField.value, props.productIndex, newVal);
+//     store.setSpecialOptions(props.productIndex);
+//     store.setManagementCostList(props.productIndex, newVal);
+//     store.setProductRoutingOptions(props.productIndex);
+//   },
+//   { deep: true },
+// );
 
-watch(
-  () => product.special,
-  (newVal) => {
-    const record = product.specialList.find(
-      (item: any) => item.special === newVal,
-    );
-    store.productUpdateProcessesDefaultValue(record, props.productIndex);
-  },
-);
+// watch(
+//   () => product.special,
+//   (newVal) => {
+//     const record = product.specialList.find(
+//       (item: any) => item.special === newVal,
+//     );
+//     store.productUpdateProcessesDefaultValue(record, props.productIndex);
+//   },
+// );
 
 import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";

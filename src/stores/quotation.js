@@ -296,6 +296,7 @@ export const useQuotationStore = defineStore("quotation", () => {
                 row?.select?.find(
                   (d) => d.operationDropDownId === row.operationDropDownId,
                 )?.price || 0;
+                console.log(row.price ,'---4857');
             }
             return { ...row, };
           }),
