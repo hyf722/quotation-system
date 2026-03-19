@@ -375,14 +375,7 @@ export const useQuotationStore = defineStore("quotation", () => {
 
   }
 
-  function bomUpdateRowUseDigit(val, indexRow) {
-    const product = products.value[indexRow];
-    if (!product?.bom) return;
-    for (let i = 0; i < product.bom.length; i++) {
-      const bomItem = product.bom[i];
-      bomItem.useDigit = val * bomItem.useDigitTemp || bomItem.useDigit;
-    }
-  }
+
 
   function setProcesses(operationField, index, routingId) {
     if (!operationField) return;
@@ -434,14 +427,14 @@ export const useQuotationStore = defineStore("quotation", () => {
       products.value[index].baseUom = "";
       products.value[index].salesUom = "";
       products.value[index].baseDigit = 1;
-      products.value[index].useDigit = 1;
+      // products.value[index].useDigit = 1;
       return;
     }
     products.value[index].product = row;
     products.value[index].baseUom = row.baseUom;
     products.value[index].salesUom = row.salesUom;
     products.value[index].baseDigit = row.baseDigit || 1;
-    products.value[index].useDigit = row.useDigit || 1;
+    // products.value[index].useDigit = row.useDigit || 1;
   }
 
   function setCustomProcesses(apiList, index) {
@@ -541,7 +534,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     bomUpdateProcessesDefaultValue,
     createProduct,
     resetAll,
-    bomUpdateRowUseDigit,
     setQuotationData,
     updateProduct,
     updateEdit,

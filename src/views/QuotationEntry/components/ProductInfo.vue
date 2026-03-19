@@ -101,10 +101,10 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
-          <a-form-item label="产品别称" name="productName">
+          <a-form-item label="自定义名称" name="productName">
             <a-input
               v-model:value="product.productName"
-              placeholder="请输入产品别称"
+              placeholder="请输入自定义名称"
               type="primary"
             ></a-input>
           </a-form-item>
@@ -205,7 +205,7 @@ import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
   const res: any = await getMatFiltrationListApi({ actionType: 0 });
   productModelOptions.value = adaptToCascaderOptions(res.list);
-  const row: any = await listRoutingApi();
+  const row: any = await listRoutingApi({});
   routingList.value = row.list?.map((item: any) => ({
     value: item.routingId,
     label: item.routingName,
