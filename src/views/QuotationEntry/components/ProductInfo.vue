@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-19 17:41:28
+ * @LastEditTime: 2026-03-20 09:43:28
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -125,7 +125,6 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
-          <!-- {{ product.productRouting }} -->
           <a-form-item label="工艺" name="routingId">
             <a-select
               show-search
@@ -266,6 +265,15 @@ function setUpdate(data: any) {
   store.setProduct(data.product, props.productIndex, productModelOptions.value);
   store.setMaterials(data.bom, props.productIndex);
   store.setBomProcesses(props.productIndex);
+
+  store.setProcesses(
+    operationField.value,
+    props.productIndex,
+    product.routingId,
+  );
+  store.setSpecialOptions(props.productIndex);
+  store.setManagementCostList(props.productIndex, product.routingId);
+  store.setProductRoutingOptions(props.productIndex);
 }
 
 // watch(
@@ -279,16 +287,16 @@ function setUpdate(data: any) {
 //   { deep: true },
 // );
 
-watch(
-  () => product.routingId,
-  (newVal) => {
-    store.setProcesses(operationField.value, props.productIndex, newVal);
-    store.setSpecialOptions(props.productIndex);
-    store.setManagementCostList(props.productIndex, newVal);
-    store.setProductRoutingOptions(props.productIndex);
-  },
-  { deep: true },
-);
+// watch(
+//   () => product.routingId,
+//   (newVal) => {
+//     store.setProcesses(operationField.value, props.productIndex, newVal);
+//     store.setSpecialOptions(props.productIndex);
+//     store.setManagementCostList(props.productIndex, newVal);
+//     store.setProductRoutingOptions(props.productIndex);
+//   },
+//   { deep: true },
+// );
 
 // watch(
 //   () => product.special,

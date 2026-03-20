@@ -181,21 +181,12 @@ export const useQuotationStore = defineStore("quotation", () => {
   // ---- 多产品管理 ----
   function setRoutingOptions(product, index, routingList) {
     if (!product) return;
-    let routingOptions =
-      routingList?.filter((r) => product?.routingId?.includes(r.value)) || [];
+    let routingOptions = routingList
     if (routingOptions.length === 0) {
-      routingOptions =
-        product.routingSelect?.map((r) => ({
-          ...r,
-          label: r.routingName,
-          value: r.routingId,
-        })) || [];
+      routingOptions = product.routingSelect
     }
     products.value[index].productRouting = routingOptions;
-    products.value[index].routingId =
-      operationTypeProduct.value !== "edit"
-        ? routingOptions[0]?.value || null
-        : product.routingId?.[0] || null;
+    products.value[index].routingId = product.routingId 
   }
 
   function setProductRoutingOptions(index) {
@@ -276,9 +267,9 @@ export const useQuotationStore = defineStore("quotation", () => {
     if (!product?.bom) return;
     const bomTemp = await Promise.all(
       product.bom.map(async (item, bomIndex) => {
-        if (!item?.operationField || !Array.isArray(item.routingId))
+        if (!item?.operationField)
           return item;
-        const routingKey = item.routingId[0] || item.routingId;
+        const routingKey = item.routingId;
         //   if (!routingKey) return item;
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
@@ -297,7 +288,6 @@ export const useQuotationStore = defineStore("quotation", () => {
                 row?.select?.find(
                   (d) => d.operationDropDownId === row.operationDropDownId,
                 )?.price || 0;
-              console.log(row.price, '---4857');
             }
             return { ...row, };
           }),
@@ -329,9 +319,9 @@ export const useQuotationStore = defineStore("quotation", () => {
   }
 
   async function updateItemBomProcesses(item, indexRow, itemIndex) {
-    if (!item?.operationField || !Array.isArray(item.routingId))
+    if (!item?.operationField)
       return item;
-    const routingKey = item.routingId[0] || item.routingId;
+    const routingKey = item.routingId;
     //   if (!routingKey) return item;
     const operationField = item.operationField[routingKey] || [];
     const parameterField = item.parameterField || [];

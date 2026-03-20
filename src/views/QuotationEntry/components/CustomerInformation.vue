@@ -482,7 +482,7 @@ function getParameterJsonList(bom: any[] = []) {
       digit: bomItem.useDigit,
       profitRate: bomItem.profitRate,
       price: bomItem.cost,
-      routingId: bomItem.routingId?.[0] || null,
+      routingId: bomItem.routingId || null,
       ...exportCvNumberMap(bomItem.parameterField),
       operationList,
       administrativeExpensesList,

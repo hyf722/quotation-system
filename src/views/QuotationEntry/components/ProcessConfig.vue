@@ -129,10 +129,7 @@ import {
 const routingOptionsList = ref([]);
 const fetchRouting = async (refresh = false, id?: any) => {
   const res: any = await listRoutingApi({});
-  routingOptionsList.value = res.list?.map((item: any) => ({
-    label: item.routingName,
-    value: item.routingId,
-  }));
+  routingOptionsList.value = res.list
 };
 
 // 操作逻辑
