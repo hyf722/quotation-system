@@ -143,7 +143,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="12">
+            <a-col :span="6">
               <a-form-item label="适用产品" name="matCodeFilter">
                 <a-cascader
                   multiple
@@ -180,7 +180,7 @@
             <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
               参数项配置
 
-              <a-select
+              <!-- <a-select
                 v-model:value="matForm.parameterGroupId"
                 size="small"
                 placeholder="请选择"
@@ -189,7 +189,20 @@
                 :disabled="isViewMode"
                 style="width: 200px; margin-left: 16px"
                 allowClear
-              />
+              /> -->
+
+              <LeafCascader
+                v-model="matForm.parameterGroupId"
+                :options="matMatModeGroupTreeOption"
+                placeholder="请选择参数分组"
+                :size="'small'"
+                :style="{ width: '100%' }"
+                :fieldNames="{
+                  label: 'name',
+                  value: 'id',
+                  children: 'children',
+                }"
+              ></LeafCascader>
             </h4>
           </div>
           <a-table
@@ -720,6 +733,7 @@ import {
   getMatCodeSelectApi,
   getBaseSelectApi,
   getMatGroupInfoApi,
+  getParameterGroupParameterTreeApi,
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
@@ -941,6 +955,7 @@ async function initModal() {
     getMatCodeSelect(),
     getMatFiltrationOption(),
     getBaseSelect(),
+    getParameterGroupTree(),
   ]);
 
   typeMat.value = props.type || "add";
@@ -970,8 +985,8 @@ async function loadEditData() {
         const path = findCascaderPath(matFiltrationOption.value, row.matCode);
 
         row.matCodeTemp = path || [];
-        row.isFixed = row.isFixed === 1? true : false;
-        row.isMainMaterial = row.isMainMaterial === 1? true : false;
+        row.isFixed = row.isFixed === 1 ? true : false;
+        row.isMainMaterial = row.isMainMaterial === 1 ? true : false;
       }
       return row;
     }),
@@ -1314,15 +1329,22 @@ const handleAdditionalCostsConfirm = (data) => {
   dropdownAdditionalCostsVisible.value = false;
 };
 
-
- const  handleMainMaterialChange = (record) => {
-    if (record.isMainMaterial) {
-      matForm.value.matBom.forEach(item => {
-        if (item.id !== record.id || item.matCode !== record.matCode) {
-          item.isMainMaterial = false;
-        }
-      });
-    }
-    matForm.value.matBom = [...matForm.value.matBom];
+const handleMainMaterialChange = (record) => {
+  if (record.isMainMaterial) {
+    matForm.value.matBom.forEach((item) => {
+      if (item.id !== record.id || item.matCode !== record.matCode) {
+        item.isMainMaterial = false;
+      }
+    });
   }
+  matForm.value.matBom = [...matForm.value.matBom];
+};
+
+const matMatModeGroupTreeOption = ref([]);
+
+function getParameterGroupTree() {
+  getParameterGroupParameterTreeApi({}).then((res: any) => {
+    matMatModeGroupTreeOption.value = res.list || [];
+  });
+}
 </script>

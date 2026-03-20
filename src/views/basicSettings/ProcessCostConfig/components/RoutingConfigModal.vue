@@ -47,7 +47,6 @@
                   v-model="currentRouting.routingGroupId"
                   :options="routingGroupTreeData"
                   placeholder="请选择工序"
-                  :showChildren="false"
                   :size="'default'"
                   :style="{ width: '100%' }"
                   :fieldNames="{

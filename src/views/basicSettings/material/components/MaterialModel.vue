@@ -76,7 +76,7 @@
           <div class="flex justify-between items-center mb-4">
             <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
               参数项配置
-              <a-select
+              <!-- <a-select
                 v-model:value="matForm.parameterGroupId"
                 placeholder="请选择参数模板"
                 :options="matMatModeOption"
@@ -85,7 +85,20 @@
                 allowClear
                 size="small"
                 style="margin-left: 8px; width: 220px"
-              />
+              /> -->
+
+              <LeafCascader
+                v-model="matForm.parameterGroupId"
+                :options="matMatModeGroupTreeOption"
+                placeholder="请选择参数分组"
+                :size="'small'"
+                :style="{ width: '100%' }"
+                :fieldNames="{
+                  label: 'name',
+                  value: 'id',
+                  children: 'children',
+                }"
+              ></LeafCascader>
             </h4>
           </div>
           <a-table
@@ -343,10 +356,13 @@ import {
   getMatFiltrationListApi,
   getMatCodeSelectApi,
   getBaseSelectApi,
+  getParameterGroupParameterTreeApi,
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
 import { useSelectStore } from "@/stores/select";
+
+import LeafCascader from "@/components/LeafCascader.vue/index.vue";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
@@ -401,6 +417,7 @@ watch(
       getMatMatModeOption(),
       getRoutingOptions(),
       getBaseSelect(),
+      getParameterGroupTree(),
     ]);
 
     typeMat.value = props.type || "add";
@@ -716,6 +733,14 @@ const handleAdditionalCostsConfirm = (data) => {
   }
   dropdownAdditionalCostsVisible.value = false;
 };
+
+const matMatModeGroupTreeOption = ref([]);
+
+function getParameterGroupTree() {
+  getParameterGroupParameterTreeApi({}).then((res: any) => {
+    matMatModeGroupTreeOption.value = res.list || [];
+  });
+}
 </script>
 
 <style scoped>

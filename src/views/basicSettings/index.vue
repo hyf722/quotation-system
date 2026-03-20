@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-03-19 18:01:36
+ * @LastEditTime: 2026-03-20 11:40:37
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
@@ -40,7 +40,7 @@ import { ref } from "vue";
 import MaterialConfig from "./material/MaterialConfig.vue";
 import ProcessCostConfig from "./ProcessCostConfig/RoutingPage.vue";
 import OperationsConfig from "./OperationsConfig/index.vue";
-import MaterialParametersConfig from "./MaterialParametersConfig/index.vue";
+import MaterialParametersConfig from "./MaterialParametersConfig/index2.vue";
 import DropdownConfig from "./DropdownConfig/index.vue";
 import Overhead from "./Overhead/index.vue";
 import UnitConversion from "./UnitConversion/index.vue";

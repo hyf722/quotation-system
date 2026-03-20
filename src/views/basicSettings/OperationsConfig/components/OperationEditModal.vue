@@ -48,7 +48,6 @@
                   v-model="activeOperation.operationGroupId"
                   :options="operationGroupTreeData"
                   placeholder="请选择工序组"
-                  :showChildren="false"
                   :size="'default'"
                   :style="{ width: '100%' }"
                   :fieldNames="{

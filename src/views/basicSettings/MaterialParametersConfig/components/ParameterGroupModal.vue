@@ -1,13 +1,13 @@
 <!--
  * @Description: 
  * @Date: 2026-03-19 14:34:50
- * @LastEditTime: 2026-03-20 10:29:43
+ * @LastEditTime: 2026-03-20 13:52:20
  * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\components\ParameterGroupModal.vue
 -->
 <template>
   <a-modal
     v-model:open="openProxy"
-    :title="title + '参数组'"
+    :title="title + '参数分组'"
     width="31%"
     :destroyOnClose="false"
     @cancel="openProxy = false"
@@ -15,20 +15,20 @@
   >
     <a-form ref="formRef" :model="formProxy">
       <a-form-item
-        label="参数组名称"
+        label="参数分组名称"
         name="parameterGroupName"
-        :rules="[{ required: true, message: '请输入参数组名称' }]"
+        :rules="[{ required: true, message: '请输入参数分组名称' }]"
       >
         <a-input
           v-model:value="formProxy.parameterGroupName"
-          placeholder="请输入参数组名称"
+          placeholder="请输入参数分组名称"
         />
       </a-form-item>
 
-      <a-form-item label="参数组描述" name="itemMemo">
+      <a-form-item label="参数分组描述" name="itemMemo">
         <a-textarea
           v-model:value="formProxy.itemMemo"
-          placeholder="请输入参数组描述"
+          placeholder="请输入参数分组描述"
           :auto-size="{ minRows: 2, maxRows: 6 }"
         />
       </a-form-item>

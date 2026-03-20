@@ -1,9 +1,3 @@
-<!--
- * @Description: 
- * @Date: 2026-03-10 14:10:22
- * @LastEditTime: 2026-03-20 10:14:48
- * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\components\ParameterItemsTable.vue
--->
 <template>
   <a-card>
     <template #title>
@@ -37,7 +31,7 @@
     <div
       v-if="data.length > 0"
       :style="{
-        height: tableHeight - 40 + 'px',
+        height: 620 + 'px',
         overflowY: 'auto',
         width: '100%',
       }"
@@ -52,21 +46,24 @@
         @row="onRow"
       >
         <a-table-column
-          title="工序名称"
-          data-index="operationName"
-          key="operationName"
+          title="参数组名称"
+          data-index="parameterGroupName"
+          key="parameterGroupName"
         />
         <a-table-column
-          title="类型"
-          data-index="operationType"
-          key="operationType"
+          title="显示公式"
+          data-index="formulaShow"
+          key="formulaShow"
           width="120"
         >
-          <template #default="{ record }">
-            <span>{{
-              record.operationType === 2 ? "下拉类型" : "数字类型"
-            }}</span>
-          </template>
+        </a-table-column>
+
+        <a-table-column
+          title="实际公式"
+          data-index="formulaReality"
+          key="formulaReality"
+          width="120"
+        >
         </a-table-column>
         <a-table-column title="操作" key="action" width="120px" align="center">
           <template #default="{ record }">
@@ -93,7 +90,7 @@
     </div>
     <a-empty
       v-else
-      description="请在左侧选择一个工序以开始配置"
+      description="请在左侧选择一个参数分组以开始配置"
       class="mt-20"
     />
   </a-card>
@@ -109,10 +106,10 @@ import {
 } from "@ant-design/icons-vue";
 
 const props = defineProps<{
-  tableHeight: number;
+  tableHeight: any;
   data: any[];
-  activeKey?: string;
-  filterName?: string;
+  activeKey?: any;
+  filterName?: any;
 }>();
 
 const emit = defineEmits<{

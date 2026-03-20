@@ -9,7 +9,7 @@
     <div style="display: flex">
       <a-input-search
         v-model:value="kw"
-        placeholder="搜索参数组名称"
+        placeholder="搜索参数分组名称"
         style="margin-bottom: 12px"
         size="small"
         allow-clear
@@ -20,7 +20,7 @@
         @click="$emit('add', 0)"
         style="margin-right: 4px"
       >
-        <PlusOutlined /> 新增参数组
+        <PlusOutlined /> 新增参数分组名称
       </a-button>
     </div>
     <div
