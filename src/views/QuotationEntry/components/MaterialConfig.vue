@@ -11,9 +11,14 @@
         >
           物料信息
         </h4>
-        <a-button size="small" @click="handleAddMaterial">
-          <template #icon><plus-outlined /></template>添加物料
-        </a-button>
+        <div class="relative z-20">
+          <a-button type="primary" size="small" ghost @click="openAiImageDrawer" style="margin-right: 8px;">
+            <template #icon><PictureOutlined /></template>AI 生图
+          </a-button>
+          <a-button size="small" @click="handleAddMaterial">
+            <template #icon><plus-outlined /></template>添加物料
+          </a-button>
+        </div>
       </div>
       <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
       <a-table
@@ -320,6 +325,13 @@
       :record="currentRecord"
       @updatedList="updatedDefaultSize"
     ></SelectDefaultSize>
+
+    <AiImageDrawer
+      v-model:visible="aiImageDrawerVisible"
+      :initialImages="currentAiImages"
+      @reCollect="handleReCollectAiImages"
+      @generated="handleAiImageGenerated"
+    />
   </div>
 </template>
 
@@ -336,14 +348,15 @@ import {
   CaretDownOutlined,
   CaretRightOutlined,
   ExclamationCircleOutlined,
+  PictureOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
 import { getCostBaseBomApi } from "@/api/quotation/index";
 import SelectDefaultSize from "./SelectDefaultSize.vue";
 
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
-
 import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import AiImageDrawer from "./AiImageDrawer.vue";
 
 const props = defineProps({
   productIndex: { type: Number, required: true },
@@ -745,6 +758,53 @@ function updatedDefaultSize(data: any) {
     selectDefaultVisibleIndex.value,
   );
 }
+
+const aiImageDrawerVisible = ref(false);
+const currentAiImages = ref<any[]>([]);
+
+const collectAiImages = () => {
+  let images: any[] = [];
+  const currProduct: any = product.value;
+  if (currProduct?.product?.fileJson && Array.isArray(currProduct.product.fileJson)) {
+    images = [...images, ...currProduct.product.fileJson];
+  }
+  if (currProduct?.bom && Array.isArray(currProduct.bom)) {
+    currProduct.bom.forEach((bomItem: any) => {
+      if (bomItem.fileJson && Array.isArray(bomItem.fileJson)) {
+        images = [...images, ...bomItem.fileJson];
+      }
+    });
+  }
+
+  // 根据 unid 去重
+  const uniqueUrls = new Set();
+  const uniqueImages: any[] = [];
+  for (const img of images) {
+    const key = img.unid || img.downloadUrl || img.url;
+    if (key && !uniqueUrls.has(key)) {
+      uniqueUrls.add(key);
+      uniqueImages.push(img);
+    }
+  }
+  return uniqueImages;
+};
+
+const openAiImageDrawer = () => {
+  console.log("openAiImageDrawer");
+  currentAiImages.value = collectAiImages();
+  aiImageDrawerVisible.value = true;
+};
+
+const handleReCollectAiImages = () => {
+  currentAiImages.value = collectAiImages();
+  message.success("已重新获取物料图片");
+};
+
+const handleAiImageGenerated = (res: any) => {
+  console.log("AI 图片生成返回:", res);
+  // 对于未来可能将生成的图片放到某个模块，预留了入口，这里处理简单的交互闭环
+  aiImageDrawerVisible.value = false;
+};
 
 onMounted(async () => {
   await getMatFiltrationList();
