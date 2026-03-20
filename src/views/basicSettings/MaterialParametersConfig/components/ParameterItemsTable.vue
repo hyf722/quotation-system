@@ -1,116 +1,147 @@
+<!--
+ * @Description: 
+ * @Date: 2026-03-10 14:10:22
+ * @LastEditTime: 2026-03-20 10:14:48
+ * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\components\ParameterItemsTable.vue
+-->
 <template>
-  <a-card :on-header="false" :body-style="{ padding: '12px' }">
-    <div style="display: flex">
-      <a-input-search
-        v-model:value="kw"
-        placeholder="搜索参数组名称"
-        style="margin-bottom: 12px"
-        size="small"
-        allow-clear
-      />
-      <a-button
-        size="small"
-        type="primary"
-        @click="$emit('add', 0)"
-        style="margin-right: 4px"
-      >
-        <PlusOutlined /> 新增参数组
-      </a-button>
-    </div>
+  <a-card>
+    <template #title>
+      <div>
+        <a-input
+          v-model:value="fn"
+          type="search"
+          placeholder="全表搜索"
+          clearable
+          size="small"
+          style="width: 200px; margin-right: 8px"
+          allow-clear
+        >
+          <template #prefix><SearchOutlined /></template>
+        </a-input>
+      </div>
+    </template>
+    <template #extra>
+      <a-space>
+        <a-button
+          v-if="props.activeKey"
+          type="primary"
+          size="small"
+          @click="$emit('add')"
+        >
+          <PlusOutlined /> 新增参数组
+        </a-button>
+      </a-space>
+    </template>
 
     <div
+      v-if="data.length > 0"
       :style="{
-        maxHeight: tableHeight + 'px',
+        height: tableHeight - 40 + 'px',
         overflowY: 'auto',
-        paddingRight: '24px',
+        width: '100%',
       }"
-      ref="listRef"
     >
-      <a-tree
-        :tree-data="treeData"
-        :selectedKeys="activeKey ? [activeKey] : []"
-        :defaultExpandAll="true"
-        block-node
-        :fieldNames="{
-          title: 'operationGroupName',
-          key: 'operationGroupId',
-        }"
-        @select="(keys) => $emit('select', keys)"
+      <a-table
+        :data-source="data"
+        :pagination="false"
+        row-key="key"
+        size="small"
+        bordered
+        :rowClassName="rowClassName"
+        @row="onRow"
       >
-        <template #title="node">
-          <div
-            class="tree-node-item group flex justify-between items-center w-full pr-2"
-          >
-            <span class="flex items-center">
-              <component
-                :is="
-                  node.children?.length
-                    ? 'cluster-outlined'
-                    : 'subnode-outlined'
-                "
-                class="mr-1 text-blue-500 text-xs"
-              />
-              {{ node.operationGroupName }}
-              <!-- {{ node }} -->
-            </span>
-            <div v-if="node.selected">
-              <a-button type="text" @click.stop="addMatGroup" size="small">
-                <template #icon><plus-outlined /></template>
-              </a-button>
-              <a-button @click.stop="editMatGroup" size="small" type="text">
-                <template #icon><edit-outlined /></template>
-              </a-button>
+        <a-table-column
+          title="工序名称"
+          data-index="operationName"
+          key="operationName"
+        />
+        <a-table-column
+          title="类型"
+          data-index="operationType"
+          key="operationType"
+          width="120"
+        >
+          <template #default="{ record }">
+            <span>{{
+              record.operationType === 2 ? "下拉类型" : "数字类型"
+            }}</span>
+          </template>
+        </a-table-column>
+        <a-table-column title="操作" key="action" width="120px" align="center">
+          <template #default="{ record }">
+            <a-space>
               <a-button
-                danger
-                @click.stop="deleteMatGroup"
                 size="small"
                 type="text"
+                @click="$emit('open-edit', record)"
               >
-                <template #icon><delete-outlined /></template>
+                <EditOutlined />
               </a-button>
-            </div>
-          </div>
-        </template>
-      </a-tree>
+              <a-button
+                size="small"
+                type="text"
+                danger
+                @click="$emit('delete', record)"
+              >
+                <DeleteOutlined />
+              </a-button>
+            </a-space>
+          </template>
+        </a-table-column>
+      </a-table>
     </div>
+    <a-empty
+      v-else
+      description="请在左侧选择一个工序以开始配置"
+      class="mt-20"
+    />
   </a-card>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import {
   PlusOutlined,
-  DeleteOutlined,
   EditOutlined,
+  DeleteOutlined,
+  SearchOutlined,
 } from "@ant-design/icons-vue";
 
 const props = defineProps<{
-  searchKeyword: string;
   tableHeight: number;
-  treeData: any[];
-  activeKey?: any;
+  data: any[];
+  activeKey?: string;
+  filterName?: string;
 }>();
 
 const emit = defineEmits<{
-  (e: "update:searchKeyword", v: string): void;
-  (e: "add",type: number): void;
-  (e: "select", keys: any[]): void;
-  (e: "delete"): void;
-  (e: "edit"): void;
+  (e: "select", record: any): void;
+  (e: "open-edit", record?: any): void;
+  (e: "delete", record: any): void;
+  (e: "add"): void;
+  (e: "update:filterName", value: string): void;
 }>();
 
-const kw = computed({
-  get: () => props.searchKeyword,
-  set: (v) => emit("update:searchKeyword", v),
+function rowClassName(record: any) {
+  return props.activeKey === record.key ? "row-active" : "";
+}
+
+function onRow(record: any) {
+  return {
+    onClick: () => emit("select", record),
+    onDblclick: () => emit("open-edit", record),
+  };
+}
+
+const fn = computed({
+  get: () => props.filterName,
+  set: (v) => emit("update:filterName", v),
 });
-const addMatGroup = () => {
-  emit("add", 1);
-};
-const editMatGroup = () => {
-  emit("edit");
-};
-const deleteMatGroup = () => {
-  emit("delete");
-};
-const listRef = ref<HTMLElement | null>(null);
 </script>
+
+<style scoped>
+.row-active td {
+  background: #eff6ff !important;
+}
+</style>

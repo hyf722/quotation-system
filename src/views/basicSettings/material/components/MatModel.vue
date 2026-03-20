@@ -752,10 +752,10 @@ interface MatBomItem {
   scrapRate: number;
   itemMemo: string;
   matName?: string;
-  isFixed?: boolean;
+  isFixed?: any;
   sortBy?: number;
-  isMainMaterial?: boolean;
-  id: number;
+  isMainMaterial?: any;
+  id?: number;
 }
 
 interface RoutingItem {
@@ -970,6 +970,8 @@ async function loadEditData() {
         const path = findCascaderPath(matFiltrationOption.value, row.matCode);
 
         row.matCodeTemp = path || [];
+        row.isFixed = row.isFixed === 1? true : false;
+        row.isMainMaterial = row.isMainMaterial === 1? true : false;
       }
       return row;
     }),

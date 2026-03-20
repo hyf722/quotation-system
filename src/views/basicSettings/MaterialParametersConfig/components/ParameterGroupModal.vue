@@ -1,3 +1,9 @@
+<!--
+ * @Description: 
+ * @Date: 2026-03-19 14:34:50
+ * @LastEditTime: 2026-03-20 10:29:43
+ * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\components\ParameterGroupModal.vue
+-->
 <template>
   <a-modal
     v-model:open="openProxy"
@@ -10,11 +16,11 @@
     <a-form ref="formRef" :model="formProxy">
       <a-form-item
         label="参数组名称"
-        name="operationGroupName"
+        name="parameterGroupName"
         :rules="[{ required: true, message: '请输入参数组名称' }]"
       >
         <a-input
-          v-model:value="formProxy.operationGroupName"
+          v-model:value="formProxy.parameterGroupName"
           placeholder="请输入参数组名称"
         />
       </a-form-item>
@@ -36,7 +42,7 @@ import { computed, ref, watch } from "vue";
 const props = defineProps<{
   open: boolean;
   title: string;
-  form: { operationGroupName: string; itemMemo: string; [k: string]: any };
+  form: { parameterGroupName: string; itemMemo: string; [k: string]: any };
   type: string;
 }>();
 const title = computed(() => (props.type === "add" ? "新增" : "编辑"));
@@ -62,7 +68,7 @@ watch(
   (newVal) => {
     if (!newVal) {
       // 关闭时重置表单
-      formProxy.value = { operationGroupName: "", itemMemo: "" };
+      formProxy.value = { parameterGroupName: "", itemMemo: "" };
       formRef.value?.resetFields();
     }
   },

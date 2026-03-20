@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-09 16:03:06
- * @LastEditTime: 2026-03-19 17:13:15
+ * @LastEditTime: 2026-03-20 11:10:14
  * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\index2.vue
 -->
 <template>
@@ -9,75 +9,15 @@
     <a-row :gutter="12">
       <!-- 左侧：参数组列表 -->
       <a-col :span="5">
-        <a-card :on-header="false" :body-style="{ padding: '12px' }">
-          <div style="display: flex">
-            <a-input-search
-              v-model:value="searchKeyword"
-              placeholder="搜索参数组名称"
-              style="margin-bottom: 12px"
-              size="small"
-              allow-clear
-            />
-            <a-button
-              size="small"
-              type="primary"
-              @click="addRouting"
-              style="margin-right: 4px"
-            >
-              <PlusOutlined /> 新增参数组
-            </a-button>
-          </div>
-          <div
-            :style="{
-              maxHeight: scrollHeight + 'px',
-              overflowY: 'auto',
-              paddingRight: '24px',
-            }"
-            ref="listRef"
-          >
-            <a-list :data-source="filteredRoutings" :split="false">
-              <template #renderItem="{ item }">
-                <div
-                  :class="[
-                    'p-2 pt-1 pb-1 rounded-lg cursor-pointer transition-colors mb-2 border',
-                    activeRoutingId === item.key
-                      ? 'bg-blue-50 border-blue-500'
-                      : 'bg-white border-transparent hover:bg-neutral-50',
-                  ]"
-                  @click="activeRoutingId = item.key"
-                >
-                  <div class="flex justify-between items-center mb-1">
-                    <div class="flex items-center font-medium">
-                      {{ item.parameterGroupName }}
-                    </div>
-                    <a-button
-                      v-show="activeRoutingId === item.key"
-                      type="text"
-                      danger
-                      size="small"
-                      @click.stop="deleteRouting"
-                      :disabled="!activeRouting?.parameterGroupId"
-                    >
-                      <DeleteOutlined />
-                    </a-button>
-                  </div>
-                </div>
-              </template>
-            </a-list>
-          </div>
-        </a-card>
-      </a-col>
-
-      <a-col :span="5">
         <ParameterGroupTree
           v-model:searchKeyword="searchKeyword"
           :tableHeight="updateHeight"
           :treeData="filteredTreeData"
           :activeKey="parameterGroupId"
-          @add="addOperation"
+          @add="addParameter"
           @select="onTreeSelect"
-          @delete="deleteOperationGroup"
-          @edit="editOperation"
+          @delete="deleteParameterGroup"
+          @edit="editParameter"
         />
       </a-col>
       <!-- 右侧：配置详情 -->
@@ -322,6 +262,14 @@
       :showView="true"
       @updateData="handleAdditionalCostsConfirm"
     ></DropdownAdditionalCosts>
+
+    <ParameterGroupModal
+      v-model:open="saveParameterGroupModalOpen"
+      :title="saveParameterGroupModalOpenType + '参数分组配置'"
+      :type="saveParameterGroupModalOpenType"
+      v-model:form="saveParameterGroupForm"
+      @ok="saveParameterGroup"
+    />
   </div>
 </template>
 
@@ -350,6 +298,7 @@ import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownM
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
 
 import ParameterGroupTree from "./components/ParameterGroupTree.vue";
+import ParameterGroupModal from "./components/ParameterGroupModal.vue";
 
 import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
@@ -378,7 +327,7 @@ interface ParameterItem {
 interface RoutingTemplate {
   parameterGroupId?: string;
   parameterGroupName: string;
-  // operationType: number;
+  // ParameterType: number;
   parameter: ParameterItem[];
   formulaReality?: string;
   formulaShow?: string;
@@ -407,7 +356,7 @@ const searchKeyword = ref("");
 // 右侧全表搜索
 const filterName = ref("");
 
-const filteredOperations = computed(() =>
+const filteredParameters = computed(() =>
   filterListByKeyword(routings.value, filterName.value, "parameterGroupName"),
 );
 
@@ -457,7 +406,7 @@ const updateHeight = () => (innerHeight.value = window.innerHeight);
 
 onUnmounted(() => window.removeEventListener("resize", updateHeight));
 // 获取列表
-const fetchOperations = async (selectId?: any) => {
+const fetchParameters = async (selectId?: any) => {
   try {
     const res: any = await parameterGroupListApi({
       parameterGroupId: selectId,
@@ -487,7 +436,7 @@ const addRouting = () => {
   const tempId = "TMP_" + nanoid(8);
   const newTemplate: RoutingTemplate = {
     parameterGroupName: "新参数模板",
-    // operationType: 1,
+    // ParameterType: 1,
     parameter: [],
     key: tempId,
   };
@@ -768,7 +717,7 @@ const saveRouting = async () => {
         res.list?.parameterGroupId ?? activeRouting.value.parameterGroupId;
       message.success("保存成功");
       // 直接用 newModelId（转为字符串）刷新并选中
-      await fetchOperations(newModelId);
+      await fetchParameters(newModelId);
     }
   } catch (error) {
     console.log(error);
@@ -874,7 +823,7 @@ const getParameterValue = (id: number) => {
 
 function findTreeNode(tree, id) {
   for (const node of tree) {
-    if (node.operationGroupId === id) {
+    if (node.id === id) {
       return node;
     }
 
@@ -904,10 +853,10 @@ const onTreeSelect = (selectedKey: string) => {
 
 watch(parameterGroupId, (newVal) => {
   if (!newVal) return;
-  fetchOperations(newVal);
+  fetchParameters(newVal);
 });
-const addOperation = () => {};
-const deleteOperationGroup = (groupId: string) => {
+
+const deleteParameterGroup = () => {
   Modal.confirm({
     title: "确认删除",
     content: "确定要删除此参数组吗？",
@@ -918,12 +867,12 @@ const deleteOperationGroup = (groupId: string) => {
     },
     onOk() {
       deleteParameterGroupApi({
-        parameterGroupId: groupId,
+        parameterGroupId: activeParameterGroupIdRow.value?.id,
       })
         .then((res: any) => {
           message.success(res.msg);
           getParameterGroupTree();
-          if (activeRouting.value?.parameterGroupId === groupId) {
+          if (activeRouting.value?.parameterGroupId === activeParameterGroupIdRow.value?.id) {
             activeRoutingId.value = null;
           }
         })
@@ -933,10 +882,56 @@ const deleteOperationGroup = (groupId: string) => {
     },
   });
 };
-const editOperation = () => {};
+
+const saveParameterGroupModalOpen = ref(false);
+const saveParameterGroupType = ref(0);
+const saveParameterGroupForm = ref<any>({
+  parameterGroupName: "",
+  itemMemo: "",
+});
+const saveParameterGroupModalOpenType = ref("add");
+const addParameter = (type) => {
+  saveParameterGroupModalOpen.value = true;
+  saveParameterGroupModalOpenType.value = "add";
+  saveParameterGroupForm.value = { parameterGroupName: "", itemMemo: "" };
+  saveParameterGroupType.value = type;
+};
+
+const editParameter = () => {
+  saveParameterGroupModalOpen.value = true;
+  saveParameterGroupModalOpenType.value = "edit";
+  saveParameterGroupForm.value = activeParameterGroupIdRow.value;
+};
+
+const saveParameterGroup = async () => {
+  let payload = {
+    ...saveParameterGroupForm.value,
+    parentRowId: activeParameterGroupIdRow.value?.rowId || null,
+  };
+  if (saveParameterGroupModalOpenType.value === "add") {
+    payload = {
+      ...payload,
+      parentRowId: activeParameterGroupIdRow.value?.rowId || null,
+    };
+    if (saveParameterGroupType.value == 0) {
+      payload.parentRowId = null;
+    }
+  } else {
+    payload = {
+      ...payload,
+      ...saveParameterGroupForm.value,
+    };
+  }
+  // debugger
+  const res: any = await saveModelParameterGroupApi(payload);
+  message.success(res.msg);
+  saveParameterGroupModalOpen.value = false;
+  getParameterGroupTree();
+};
+
 onMounted(() => {
   window.addEventListener("resize", updateHeight);
-  // fetchOperations();
+  // fetchParameters();
   getParameterGroupTree();
 });
 </script>
