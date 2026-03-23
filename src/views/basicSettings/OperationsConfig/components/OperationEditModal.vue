@@ -334,7 +334,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref,watch } from "vue";
 import {
   PlusOutlined,
   DeleteOutlined,
@@ -375,7 +375,22 @@ const openProxy = computed({
 const relatedParameterId = ref();
 const relatedParameterIdChange = ($event, option) => {
   props.activeOperation.relatedParameterId = option.fieldId;
+  relatedParameterId.value = option.value;
 };
+
+
+watch(
+  () => openProxy.value,
+  (newVal) => {
+    if (newVal) {
+      console.log( props.activeOperation,'-----------');
+      
+      relatedParameterId.value = props.matParameterOptionsList.find(
+        (item) => item.fieldId === props.activeOperation?.relatedParameterId,
+      )?.value;
+    }
+  },
+);
 
 //导出
 defineExpose({

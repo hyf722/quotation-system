@@ -124,7 +124,6 @@ export const useQuotationStore = defineStore("quotation", () => {
           record.formulaReality,
           record.parameterField,
           record.purchasePrice,
-          product.digit.value,
           record,
         );
       },

@@ -988,6 +988,7 @@ async function loadEditData() {
     parameterGroupId: data.parameterGroupId,
     special: data.special || "",
     profitRate: data.profitRate,
+    minSalesPrice: data.minSalesPrice,
     matBom: data.matBom.map((row: any) => {
       if (row.matCode) {
         const path = findCascaderPath(matFiltrationOption.value, row.matCode);

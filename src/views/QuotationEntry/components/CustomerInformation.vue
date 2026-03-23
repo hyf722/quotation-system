@@ -494,14 +494,13 @@ function getParameterJsonList(bom: any[] = []) {
 function buildDetailsList(productList: any[]) {
   return productList.map((item) => {
     const cvMap = exportCvNumberMap(item.product?.parameterField);
-
     return {
       rowId: item.rowId,
       matCode: item.matCode,
       matName: item.productName,
       special: item.special,
       uom: item.salesUom,
-      digit: item.digit,
+      digit: item.useDigit,
       operationCost: 0,
       surfaceTreatmentCost: 0,
       administrativeExpensesCost: item.totalFixedCost || 0,

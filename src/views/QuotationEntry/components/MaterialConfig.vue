@@ -301,7 +301,7 @@
                     <!-- 输入框部分 -->
                     <a-input
                       v-model:value="item.administrativeExpensesName"
-                      style="width: 100px"
+                      style="width: 150px"
                       disabled
                     />
                     <a-input
@@ -366,19 +366,6 @@ const product = computed(
 );
 
 const expandedRowKeys = ref<string[]>([]);
-function watchRecordParameterField(record: any) {
-  if (!Array.isArray(record.parameterField)) return;
-
-  watch(
-    () => record.parameterField.map((item: any) => item.dropDownId),
-    (newVal, oldVal) => {
-      // 避免首次初始化空触发
-      if (!oldVal) return;
-
-      calculateCostSelect(record);
-    },
-  );
-}
 
 watch(
   () => product.value?.bom,
@@ -423,50 +410,42 @@ import {
 } from "@/hooks/useDropdownDropDownId.ts";
 
 watch(
-  () =>
-    product.value.bom.map((item) => ({
-      useDigit: item.useDigit,
-      routingId: item.routingId,
-      special: item.special,
-      parameterField: item.parameterField,
-      formulaReality: item.formulaReality,
-      parameter: item.parameterField?.map((p) => [
-        p.value,
-        p[p.value],
-        p.dropDownId,
-      ]),
-    })),
-  async (newVal, oldVal) => {
-    if (!oldVal) return;
+  () => product.value.bom.map((item) => item.routingId),
+  async (newRoutingIds, oldRoutingIds) => {
+    if (!oldRoutingIds) return;
+
     product.value.bom.forEach(async (item, bomIndex) => {
-      const parameterField = item.parameterField || [];
+      const newId = newRoutingIds?.[bomIndex];
+      const oldId = oldRoutingIds?.[bomIndex];
 
-      parameterField.forEach(async (param) => {
-        if (!param.relatedParameterId) return;
-        const { dropDownId } = await useDropdownDropDownId(
-          parameterField,
-          param.relatedParameterId,
-          param.dropDown,
-        );
-        param.dropDownId = dropDownId.value;
-        param.price =
-          param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
-            ?.price || 0;
-      });
+      // ✅ 只有 routingId 真变了才执行
+      if (newId === oldId) return;
 
-      if (!item.processes) {
-        return;
+      // 1) 切换 processes 数据源
+      const routingKey: any = item.routingId;
+      if (item.operationField && routingKey != null) {
+        const next = item.operationField?.[routingKey];
+
+        item.processes = Array.isArray(next)
+          ? next.map((p: any) => ({ ...p }))
+          : [];
+      } else {
+        item.processes = [];
       }
+      const parameterField = item.parameterField || [];
+      if (!item.processes?.length) return;
 
       const processes = await Promise.all(
         item.processes.map(async (proc) => {
           const row = await computedBomProcessesRowPrice(proc, parameterField);
+
           if (row.operationType === 2) {
             row.price =
               row?.select.find(
                 (drop) => drop.operationDropDownId === row.operationDropDownId,
               )?.price || 0;
           }
+
           if (row.relatedParameterId) {
             const { dropDownId } = await useDropdownSelectId(
               item.parameterField,
@@ -483,10 +462,79 @@ watch(
           if (row.operationMinAmount) {
             row.price = Math.max(row.price, row.operationMinAmount);
           }
-          return {
-            ...proc,
-            ...row,
-          };
+
+          return { ...proc, ...row };
+        }),
+      );
+
+      item.processes = processes || [];
+    });
+  },
+  { deep: false },
+);
+
+watch(
+  () =>
+    product.value.bom.map((item) => ({
+      useDigit: item.useDigit,
+      special: item.special,
+      parameterField: item.parameterField,
+      formulaReality: item.formulaReality,
+      parameter: item.parameterField?.map((p) => [
+        p.value,
+        p[p.value],
+        p.dropDownId,
+      ]),
+    })),
+  async (newVal, oldVal) => {
+    if (!oldVal) return;
+
+    product.value.bom.forEach(async (item) => {
+      const parameterField = item.parameterField || [];
+
+      parameterField.forEach(async (param) => {
+        if (!param.relatedParameterId) return;
+        const { dropDownId } = await useDropdownDropDownId(
+          parameterField,
+          param.relatedParameterId,
+          param.dropDown,
+        );
+        param.dropDownId = dropDownId.value;
+        param.price =
+          param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
+            ?.price || 0;
+      });
+      if (!item.processes) return;
+
+      const processes = await Promise.all(
+        item.processes.map(async (proc) => {
+          const row = await computedBomProcessesRowPrice(proc, parameterField);
+
+          if (row.operationType === 2) {
+            row.price =
+              row?.select.find(
+                (drop) => drop.operationDropDownId === row.operationDropDownId,
+              )?.price || 0;
+          }
+
+          if (row.relatedParameterId) {
+            const { dropDownId } = await useDropdownSelectId(
+              item.parameterField,
+              row.relatedParameterId,
+              row.select,
+            );
+            row.operationDropDownId = dropDownId.value;
+            row.price =
+              row?.select.find(
+                (drop) => drop.operationDropDownId === row.operationDropDownId,
+              )?.price || 0;
+          }
+
+          if (row.operationMinAmount) {
+            row.price = Math.max(row.price, row.operationMinAmount);
+          }
+
+          return { ...proc, ...row };
         }),
       );
 

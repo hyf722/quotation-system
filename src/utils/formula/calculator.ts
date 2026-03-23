@@ -92,21 +92,29 @@ export function formulaResultCost(
   formulaReality: string,
   parameterField: ParameterField[],
   purchasePrice: number = 1,
+  record: any,
 ): number {
-  let price = Number(purchasePrice) || 0;
+  const minSalesPrice = Number(record?.minSalesPrice) || 0;
 
+  const applyMinSalesPrice = (val: number) =>
+    minSalesPrice > 0 ? Math.max(val, minSalesPrice) : val;
+
+  const round4 = (val: number) => Number(val.toFixed(4));
+
+  // 无公式：直接用采购价（或传入的 purchasePrice）作为基础价
   if (!formulaReality || !formulaReality.trim()) {
-    return Number(price.toFixed(4));
-  }else { 
-    price = 1
+    const base = Number(purchasePrice) || 0;
+    return round4(applyMinSalesPrice(base));
   }
-  const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
-  const result = calculateFormula(formulaReality, parameterField);
-  const formulaResult = result.success
-    ? result.result + totalAdditionalCosts.value
-    : 0;
 
-  return Number((formulaResult * price).toFixed(4));
+  // 有公式：按你原逻辑，purchasePrice 不参与（乘数固定为 1）
+  const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
+  const { result } = calculateFormula(formulaReality, parameterField);
+
+  const salesPrice = applyMinSalesPrice(Number(result) || 0);
+  const formulaResult = salesPrice ? salesPrice + (Number(totalAdditionalCosts.value) || 0) : 0;
+
+  return round4(formulaResult); // * 1
 }
 
 /**
@@ -133,26 +141,27 @@ export function calcByParameterField(
 
   let baseCost = 0;
 
-  /* ================== 1️⃣ 基础成本 ================== */
+  const minSalesPrice = Number(record?.minSalesPrice) || 0;
+  const applyMinSalesPrice = (val: number) =>
+    minSalesPrice > 0 ? Math.max(val, minSalesPrice) : val;
   if (hasFormula) {
     console.log("📝 使用公式计算基础成本");
     const result = calculateFormula(formulaReality, parameterField);
-
     const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
-    const formulaResult = result.success
-      ? result.result + totalAdditionalCosts.value
-      : 0;
 
-    if (formulaReality) {
-      baseCost = formulaResult * useDigit;
-    } else {
-      baseCost = formulaResult * price * useDigit;
-    }
-    console.log("📊 公式结果:", formulaResult, "基础成本:", baseCost);
+    const formulaResult = result.success
+      ? (Number(result.result) || 0) + (Number(totalAdditionalCosts.value) || 0)
+      : 0;
+    const unitBase = applyMinSalesPrice(formulaResult);
+    baseCost = unitBase * useDigit;
+
+    console.log("📊 公式结果(单件):", formulaResult, "兜底后(单件):", unitBase, "基础成本:", baseCost);
   } else {
     console.log("📝 无公式，使用单价计算");
-    baseCost = price * useDigit;
-    console.log("📊 基础成本:", baseCost);
+    const unitBase = applyMinSalesPrice(price);
+    baseCost = unitBase * useDigit;
+
+    console.log("📊 单价(单件):", price, "兜底后(单件):", unitBase, "基础成本:", baseCost);
   }
 
   /* ================== 2️⃣ 工序费用 ================== */
