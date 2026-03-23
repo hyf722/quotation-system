@@ -9,63 +9,65 @@
       cancel-text="取消"
       @cancel="handleCancel"
     >
-      <a-form layout="vertical" :model="matForm" ref="matFormRef">
-        <!-- 基本信息 -->
-        <section class="mb-8">
-          <h4
-            class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-          >
-            基本信息
-          </h4>
-          <a-row :gutter="24">
-            <a-col :span="4" v-if="typeMat === 'edit' || typeMat === 'view'">
-              <a-form-item
-                label="物料编码"
-                name="matCode"
-                :rules="[{ required: true, message: '请输入物料编码' }]"
-              >
-                <a-input v-model:value="matForm.matCode" :disabled="true" />
-              </a-form-item>
-            </a-col>
-            <a-col :span="8">
-              <a-form-item
-                label="物料名称"
-                name="matName"
-                :rules="[{ required: true, message: '请输入物料名称' }]"
-              >
-                <a-input
-                  v-model:value="matForm.matName"
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col>
+      <div @paste.capture.stop>
+        <a-form layout="vertical" :model="matForm" ref="matFormRef">
+          <!-- 基本信息 -->
+          <section class="mb-8">
+            <h4
+              class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+            >
+              基本信息
+            </h4>
+            <a-row :gutter="24">
+              <a-col :span="4" v-if="typeMat === 'edit' || typeMat === 'view'">
+                <a-form-item
+                  label="物料编码"
+                  name="matCode"
+                  :rules="[{ required: true, message: '请输入物料编码' }]"
+                >
+                  <a-input v-model:value="matForm.matCode" :disabled="true" />
+                </a-form-item>
+              </a-col>
+              <a-col :span="8">
+                <a-form-item
+                  label="物料名称"
+                  name="matName"
+                  :rules="[{ required: true, message: '请输入物料名称' }]"
+                >
+                  <a-input
+                    v-model:value="matForm.matName"
+                    :disabled="isViewMode"
+                    @paste="onMatNamePaste"
+                  />
+                </a-form-item>
+              </a-col>
 
-            <a-col :span="4">
-              <a-form-item label="销售单位" name="salesUom">
-                <a-select
-                  v-model:value="salesUom"
-                  placeholder="请选择"
-                  :options="matSalesUomOptionsList"
-                  show-search
-                  :disabled="isViewMode"
-                  @change="onSelectChange"
-                  :fieldNames="{ label: 'name', value: 'label' }"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="4">
-              <a-form-item label="基本单位" name="baseUom">
-                <a-select
-                  v-model:value="matForm.baseUom"
-                  placeholder="请选择"
-                  :options="matBaseUomOptionsList"
-                  :fieldNames="{ label: 'value', value: 'value' }"
-                  show-search
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col>
-            <!-- <a-col :span="4">
+              <a-col :span="4">
+                <a-form-item label="销售单位" name="salesUom">
+                  <a-select
+                    v-model:value="salesUom"
+                    placeholder="请选择"
+                    :options="matSalesUomOptionsList"
+                    show-search
+                    :disabled="isViewMode"
+                    @change="onSelectChange"
+                    :fieldNames="{ label: 'name', value: 'label' }"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="4">
+                <a-form-item label="基本单位" name="baseUom">
+                  <a-select
+                    v-model:value="matForm.baseUom"
+                    placeholder="请选择"
+                    :options="matBaseUomOptionsList"
+                    :fieldNames="{ label: 'value', value: 'value' }"
+                    show-search
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
+              <!-- <a-col :span="4">
               <a-form-item
                 label="利润率"
                 name="profitRate"
@@ -85,102 +87,102 @@
               </a-form-item>
             </a-col> -->
 
-            <a-col :span="4">
-              <a-form-item label="物料性质" name="matType">
-                <a-select
-                  v-model:value="matForm.matType"
-                  placeholder="请选择"
-                  :options="matTypeOption"
-                  show-search
-                  :disabled="isViewMode"
-                  :maxLength="8"
-                />
-              </a-form-item>
-            </a-col>
+              <a-col :span="4">
+                <a-form-item label="物料性质" name="matType">
+                  <a-select
+                    v-model:value="matForm.matType"
+                    placeholder="请选择"
+                    :options="matTypeOption"
+                    show-search
+                    :disabled="isViewMode"
+                    :maxLength="8"
+                  />
+                </a-form-item>
+              </a-col>
 
-            <a-col :span="4">
-              <a-form-item label="规格" name="special">
-                <a-input
-                  v-model:value="matForm.special"
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col>
+              <a-col :span="4">
+                <a-form-item label="规格" name="special">
+                  <a-input
+                    v-model:value="matForm.special"
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
 
-            <a-col :span="4" v-if="!matForm.parameterGroupId">
-              <a-form-item label="单价" name="purchasePrice">
-                <a-input-number
-                  v-model:value="matForm.purchasePrice"
-                  :min="0"
-                  :precision="2"
-                  :step="0.1"
-                  style="width: 100%"
-                  placeholder="请输入单价"
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col>
+              <a-col :span="4" v-if="!matForm.parameterGroupId">
+                <a-form-item label="单价" name="purchasePrice">
+                  <a-input-number
+                    v-model:value="matForm.purchasePrice"
+                    :min="0"
+                    :precision="2"
+                    :step="0.1"
+                    style="width: 100%"
+                    placeholder="请输入单价"
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
 
-            <a-col :span="4">
-              <a-form-item label="最低销售价格" name="minSalesPrice">
-                <a-input-number
-                  v-model:value="matForm.minSalesPrice"
-                  :min="0"
-                  :precision="2"
-                  :step="0.1"
-                  style="width: 100%"
-                  placeholder="请输入最低销售价格"
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col>
+              <a-col :span="4">
+                <a-form-item label="最低销售价格" name="minSalesPrice">
+                  <a-input-number
+                    v-model:value="matForm.minSalesPrice"
+                    :min="0"
+                    :precision="2"
+                    :step="0.1"
+                    style="width: 100%"
+                    placeholder="请输入最低销售价格"
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
 
-            <a-col :span="4">
-              <a-form-item label="供应商" name="vndName">
-                <a-input
-                  v-model:value="matForm.vndName"
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="6">
-              <a-form-item label="适用产品" name="matCodeFilter">
-                <a-cascader
-                  multiple
-                  max-tag-count="responsive"
-                  v-model:value="matForm.matCodeFilter"
-                  placeholder="请选择"
-                  allow-clear
-                  :options="matFiltrationOption"
-                  :disabled="isViewMode"
-                  expand-trigger="hover"
-                  :show-search="{ filter }"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item label="物料图片" name="matCodeFilter">
-                <AttachmentUploader
-                  v-model="matForm.files"
-                  :fileList="matForm.fileJson"
-                  :docCode="matForm.docCode"
-                  :matCode="matForm.matCode"
-                />
-              </a-form-item>
-            </a-col>
-          </a-row>
-        </section>
+              <a-col :span="4">
+                <a-form-item label="供应商" name="vndName">
+                  <a-input
+                    v-model:value="matForm.vndName"
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="6">
+                <a-form-item label="适用产品" name="matCodeFilter">
+                  <a-cascader
+                    multiple
+                    max-tag-count="responsive"
+                    v-model:value="matForm.matCodeFilter"
+                    placeholder="请选择"
+                    allow-clear
+                    :options="matFiltrationOption"
+                    :disabled="isViewMode"
+                    expand-trigger="hover"
+                    :show-search="{ filter }"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item label="物料图片" name="matCodeFilter">
+                  <AttachmentUploader
+                    v-model="matForm.files"
+                    :fileList="matForm.fileJson"
+                    :docCode="matForm.docCode"
+                    :matCode="matForm.matCode"
+                  />
+                </a-form-item>
+              </a-col>
+            </a-row>
+          </section>
 
-        <!-- 参数项配置 -->
-        <section
-          v-if="isNotPurchaseType"
-          class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
-        >
-          <div class="flex justify-between items-center mb-4">
-            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-              参数项配置
+          <!-- 参数项配置 -->
+          <section
+            v-if="isNotPurchaseType"
+            class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
+          >
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+                参数项配置
 
-              <!-- <a-select
+                <!-- <a-select
                 v-model:value="matForm.parameterGroupId"
                 size="small"
                 placeholder="请选择"
@@ -191,378 +193,384 @@
                 allowClear
               /> -->
 
-              <LeafCascader
-                v-model="matForm.parameterGroupId"
-                :options="matMatModeGroupTreeOption"
-                placeholder="请选择参数分组"
-                :size="'small'"
-                :style="{ width: '100%' }"
-                :fieldNames="{
-                  label: 'name',
-                  value: 'id',
-                  children: 'children',
-                }"
-              ></LeafCascader>
-            </h4>
-          </div>
-          <a-table
-            v-if="matForm.parameter.length"
-            :data-source="matForm.parameter"
-            :pagination="false"
-            size="small"
-            bordered
-            row-key="parameterId"
-          >
-            <a-table-column title="参数名称" data-index="parameterId">
-              <template #default="{ record }">
-                <a-select
-                  v-model:value="record.parameterId"
-                  size="small"
-                  style="width: 100%"
-                  :options="getFilteredOptions(record.parameterId)"
-                  show-search
-                  disabled
-                />
-              </template>
-            </a-table-column>
+                <LeafCascader
+                  v-model="matForm.parameterGroupId"
+                  :options="matMatModeGroupTreeOption"
+                  placeholder="请选择参数分组"
+                  :size="'small'"
+                  :style="{ width: '100%' }"
+                  :fieldNames="{
+                    label: 'name',
+                    value: 'id',
+                    children: 'children',
+                  }"
+                ></LeafCascader>
+              </h4>
+            </div>
+            <a-table
+              v-if="matForm.parameter.length"
+              :data-source="matForm.parameter"
+              :pagination="false"
+              size="small"
+              bordered
+              row-key="parameterId"
+            >
+              <a-table-column title="参数名称" data-index="parameterId">
+                <template #default="{ record }">
+                  <a-select
+                    v-model:value="record.parameterId"
+                    size="small"
+                    style="width: 100%"
+                    :options="getFilteredOptions(record.parameterId)"
+                    show-search
+                    disabled
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column title="输入类型" data-index="type">
-              <template #default="{ record }">
-                <a-select
-                  v-model:value="record.dataType"
-                  size="small"
-                  class="w-full"
-                  show-search
-                  disabled
-                >
-                  <a-select-option value="数字类型">数字类型</a-select-option>
-                  <a-select-option value="下拉类型">下拉类型</a-select-option>
-                  <a-select-option value="关联类型">关联类型</a-select-option>
-                </a-select>
-              </template>
-            </a-table-column>
-
-            <a-table-column title="默认值" data-index="defaultValue">
-              <template #default="{ record, index }">
-                <a-form-item
-                  :name="['parameter', index, 'defaultValue']"
-                  :no-style="true"
-                >
-                  <a-input-number
-                    v-if="record.dataType === '数字类型'"
-                    v-model:value="record.defaultValue"
-                    placeholder="默认值"
+              <a-table-column title="输入类型" data-index="type">
+                <template #default="{ record }">
+                  <a-select
+                    v-model:value="record.dataType"
                     size="small"
                     class="w-full"
-                    style="width: 100%"
-                  />
-                  <a v-else @click="openDropdownMaintenance(record)">
-                    查看下拉项
-                  </a>
-                </a-form-item>
-              </template>
-            </a-table-column>
-            <a-table-column title="附加成本" data-index="additionalCosts">
-              <template #default="{ record }">
-                <div
-                  v-if="record.dataType === '数字类型'"
-                  @click="openDropdownAdditionalCosts(record)"
-                >
-                  <a v-if="record.additionalLabel">{{
-                    record.additionalLabel
-                  }}</a>
-                </div>
-              </template>
-            </a-table-column>
-            <a-table-column
-              title="是否高亮"
-              data-index="isHighlightShow"
-              width="100"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isHighlightShow"
-                  placeholder="是否高亮"
-                  size="small"
-                />
-              </template>
-            </a-table-column>
-            <a-table-column title="是否只读" data-index="isReadOnly">
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isReadOnly"
-                  placeholder="是否只读"
-                  size="small"
-                />
-              </template>
-            </a-table-column>
-            <a-table-column
-              title="报价页面显示"
-              data-index="isShowOnSalesQuotationPage"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isShowOnSalesQuotationPage"
-                  placeholder="报价页面显示"
-                  size="small"
-                />
-              </template>
-            </a-table-column>
+                    show-search
+                    disabled
+                  >
+                    <a-select-option value="数字类型">数字类型</a-select-option>
+                    <a-select-option value="下拉类型">下拉类型</a-select-option>
+                    <a-select-option value="关联类型">关联类型</a-select-option>
+                  </a-select>
+                </template>
+              </a-table-column>
 
-            <a-table-column
-              title="成本页面显示"
-              data-index="isShowOnCostParameterPage"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isShowOnCostParameterPage"
-                  placeholder="成本页面显示"
-                  size="small"
-                />
-              </template>
-            </a-table-column>
-
-            <a-table-column title="操作" data-index="action">
-              <template #default="{ record }">
-                <a-button
-                  type="text"
-                  danger
-                  size="small"
-                  @click="deleteParameterItem(record)"
-                >
-                  <delete-outlined />
-                </a-button>
-              </template>
-            </a-table-column>
-          </a-table>
-        </section>
-
-        <!-- 工艺项配置 -->
-        <section
-          v-if="isNotPurchaseType"
-          class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
-        >
-          <div class="flex justify-between items-center mb-4">
-            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-              工艺项配置
-            </h4>
-            <a-button
-              v-if="!isViewMode"
-              size="small"
-              type="primary"
-              ghost
-              @click="addProcesses"
-            >
-              <template #icon><plus-outlined /></template>
-              添加工艺
-            </a-button>
-          </div>
-          <a-row :gutter="[16, 16]">
-            <a-col
-              v-for="(process, index) in routingJson"
-              :key="index"
-              :xs="24"
-              :sm="12"
-              :md="8"
-            >
-              <div
-                class="p-3 bg-white rounded border border-gray-200 shadow-sm"
-              >
-                <div class="flex justify-between items-end mb-2">
-                  <a-form-item label="工艺名称" class="mb-2" :no-style="true">
-                    <LeafCascader
-                      v-model="process.id"
-                      :options="routingOptions"
-                      placeholder="选择工艺"
-                      :disabled="isViewMode"
-                    ></LeafCascader>
+              <a-table-column title="默认值" data-index="defaultValue">
+                <template #default="{ record, index }">
+                  <a-form-item
+                    :name="['parameter', index, 'defaultValue']"
+                    :no-style="true"
+                  >
+                    <a-input-number
+                      v-if="record.dataType === '数字类型'"
+                      v-model:value="record.defaultValue"
+                      placeholder="默认值"
+                      size="small"
+                      class="w-full"
+                      style="width: 100%"
+                    />
+                    <a v-else @click="openDropdownMaintenance(record)">
+                      查看下拉项
+                    </a>
                   </a-form-item>
+                </template>
+              </a-table-column>
+              <a-table-column title="附加成本" data-index="additionalCosts">
+                <template #default="{ record }">
+                  <div
+                    v-if="record.dataType === '数字类型'"
+                    @click="openDropdownAdditionalCosts(record)"
+                  >
+                    <a v-if="record.additionalLabel">{{
+                      record.additionalLabel
+                    }}</a>
+                  </div>
+                </template>
+              </a-table-column>
+              <a-table-column
+                title="是否高亮"
+                data-index="isHighlightShow"
+                width="100"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isHighlightShow"
+                    placeholder="是否高亮"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+              <a-table-column title="是否只读" data-index="isReadOnly">
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isReadOnly"
+                    placeholder="是否只读"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+              <a-table-column
+                title="报价页面显示"
+                data-index="isShowOnSalesQuotationPage"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isShowOnSalesQuotationPage"
+                    placeholder="报价页面显示"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+
+              <a-table-column
+                title="成本页面显示"
+                data-index="isShowOnCostParameterPage"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isShowOnCostParameterPage"
+                    placeholder="成本页面显示"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+
+              <a-table-column title="操作" data-index="action">
+                <template #default="{ record }">
                   <a-button
                     type="text"
                     danger
                     size="small"
-                    @click="deleteProcesses(index)"
+                    @click="deleteParameterItem(record)"
                   >
                     <delete-outlined />
                   </a-button>
-                </div>
-              </div>
-            </a-col>
-          </a-row>
-        </section>
+                </template>
+              </a-table-column>
+            </a-table>
+          </section>
 
-        <!-- 物料清单配置 -->
-        <section
-          v-if="isNotPurchaseType"
-          class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
-        >
-          <div class="flex justify-between items-center mb-4">
-            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-              物料清单配置
-            </h4>
-            <a-button
-              v-if="!isViewMode"
-              size="small"
-              type="primary"
-              ghost
-              @click="addBomItem"
-            >
-              <template #icon><plus-outlined /></template>
-              添加物料
-            </a-button>
-          </div>
-          <a-table
-            ref="tableRef"
-            :data-source="matForm.matBom"
-            :pagination="false"
-            size="small"
-            bordered
+          <!-- 工艺项配置 -->
+          <section
+            v-if="isNotPurchaseType"
+            class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
           >
-            <a-table-column
-              title="排序"
-              key="sortBy"
-              data-index="sortBy"
-              width="100px"
-            >
-              <template #default>
-                <HolderOutlined
-                  class="drag-handle"
-                  style="cursor: move; width: 30px"
-                />
-              </template>
-            </a-table-column>
-
-            <a-table-column title="物料名称" data-index="matCode">
-              <template #default="{ record, index }">
-                <a-form-item
-                  label="物料名称"
-                  :name="['matBom', index, 'matCode']"
-                  :rules="[{ required: true, message: '请选择物料名称' }]"
-                  :no-style="true"
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+                工艺项配置
+              </h4>
+              <a-button
+                v-if="!isViewMode"
+                size="small"
+                type="primary"
+                ghost
+                @click="addProcesses"
+              >
+                <template #icon><plus-outlined /></template>
+                添加工艺
+              </a-button>
+            </div>
+            <a-row :gutter="[16, 16]">
+              <a-col
+                v-for="(process, index) in routingJson"
+                :key="index"
+                :xs="24"
+                :sm="12"
+                :md="8"
+              >
+                <div
+                  class="p-3 bg-white rounded border border-gray-200 shadow-sm"
                 >
-                  <a-cascader
-                    v-model:value="record.matCodeTemp"
-                    placeholder="请选择"
-                    allow-clear
-                    size="small"
-                    :options="matFiltrationOption"
-                    :disabled="isViewMode"
-                    expand-trigger="hover"
-                    :show-search="{ filter }"
-                    :change-on-select="false"
-                    :display-render="({ labels }) => labels[labels.length - 1]"
-                    style="width: 250px"
-                    @change="handleCascaderChange($event, index)"
+                  <div class="flex justify-between items-end mb-2">
+                    <a-form-item label="工艺名称" class="mb-2" :no-style="true">
+                      <LeafCascader
+                        v-model="process.id"
+                        :options="routingOptions"
+                        placeholder="选择工艺"
+                        :disabled="isViewMode"
+                      ></LeafCascader>
+                    </a-form-item>
+                    <a-button
+                      type="text"
+                      danger
+                      size="small"
+                      @click="deleteProcesses(index)"
+                    >
+                      <delete-outlined />
+                    </a-button>
+                  </div>
+                </div>
+              </a-col>
+            </a-row>
+          </section>
+
+          <!-- 物料清单配置 -->
+          <section
+            v-if="isNotPurchaseType"
+            class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
+          >
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+                物料清单配置
+              </h4>
+              <a-button
+                v-if="!isViewMode"
+                size="small"
+                type="primary"
+                ghost
+                @click="addBomItem"
+              >
+                <template #icon><plus-outlined /></template>
+                添加物料
+              </a-button>
+            </div>
+            <a-table
+              ref="tableRef"
+              :data-source="matForm.matBom"
+              :pagination="false"
+              size="small"
+              bordered
+            >
+              <a-table-column
+                title="排序"
+                key="sortBy"
+                data-index="sortBy"
+                width="100px"
+              >
+                <template #default>
+                  <HolderOutlined
+                    class="drag-handle"
+                    style="cursor: move; width: 30px"
                   />
-                </a-form-item>
-              </template>
-            </a-table-column>
+                </template>
+              </a-table-column>
 
-            <a-table-column title="规格" data-index="special">
-              <template #default="{ record }">
-                <a-input
-                  v-model:value="record.special"
-                  size="small"
-                  class="w-full"
-                  disabled
-                  show-search
-                  style="width: 100px"
-                />
-              </template>
-            </a-table-column>
+              <a-table-column title="物料名称" data-index="matCode">
+                <template #default="{ record, index }">
+                  <a-form-item
+                    label="物料名称"
+                    :name="['matBom', index, 'matCode']"
+                    :rules="[{ required: true, message: '请选择物料名称' }]"
+                    :no-style="true"
+                  >
+                    <a-cascader
+                      v-model:value="record.matCodeTemp"
+                      placeholder="请选择"
+                      allow-clear
+                      size="small"
+                      :options="matFiltrationOption"
+                      :disabled="isViewMode"
+                      expand-trigger="hover"
+                      :show-search="{ filter }"
+                      :change-on-select="false"
+                      :display-render="
+                        ({ labels }) => labels[labels.length - 1]
+                      "
+                      style="width: 250px"
+                      @change="handleCascaderChange($event, index)"
+                    />
+                  </a-form-item>
+                </template>
+              </a-table-column>
 
-            <a-table-column title="物料单位" data-index="uom" width="100px">
-              <template #default="{ record }">
-                <a-select
-                  v-model:value="record.uom"
-                  placeholder="请选择"
-                  :options="matSalesUomOptionsList"
-                  show-search
-                  disabled
-                  size="small"
-                  :fieldNames="{ label: 'name', value: 'name' }"
-                />
-              </template>
-            </a-table-column>
+              <a-table-column title="规格" data-index="special">
+                <template #default="{ record }">
+                  <a-input
+                    v-model:value="record.special"
+                    size="small"
+                    class="w-full"
+                    disabled
+                    show-search
+                    style="width: 100px"
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column
-              title="适用销售单位"
-              data-index="saleUom"
-              width="120px"
-            >
-              <template #default="{ record }">
-                <a-select
-                  mode="tags"
-                  v-model:value="record.saleUom"
-                  placeholder="请选择"
-                  :options="matSalesUomOptionsList"
-                  show-search
-                  size="small"
-                  style="width: 100px"
-                  :fieldNames="{ label: 'name', value: 'name' }"
-                />
-              </template>
-            </a-table-column>
+              <a-table-column title="物料单位" data-index="uom" width="100px">
+                <template #default="{ record }">
+                  <a-select
+                    v-model:value="record.uom"
+                    placeholder="请选择"
+                    :options="matSalesUomOptionsList"
+                    show-search
+                    disabled
+                    size="small"
+                    :fieldNames="{ label: 'name', value: 'name' }"
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column title="用量" data-index="useDigit" width="80px">
-              <template #default="{ record }">
-                <a-input-number
-                  v-model:value="record.useDigit"
-                  :min="0"
-                  :max="100"
-                  :precision="0"
-                  :step="1"
-                  placeholder="数量"
-                  size="small"
-                />
-              </template>
-            </a-table-column>
-            <a-table-column title="固定用量" data-index="isFixed" width="100px">
-              <template #default="{ record }">
-                <a-switch v-model:checked="record.isFixed" size="small" />
-              </template>
-            </a-table-column>
-            <a-table-column
-              title="设置为主材料"
-              data-index="isMainMaterial"
-              width="120px"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isMainMaterial"
-                  size="small"
-                  @change="handleMainMaterialChange(record)"
-                />
-              </template>
-            </a-table-column>
-            <a-table-column title="备注" data-index="itemMemo" width="150px">
-              <template #default="{ record }">
-                <a-input
-                  v-model:value="record.itemMemo"
-                  placeholder="请输入备注"
-                  size="small"
-                />
-              </template>
-            </a-table-column>
+              <a-table-column
+                title="适用销售单位"
+                data-index="saleUom"
+                width="120px"
+              >
+                <template #default="{ record }">
+                  <a-select
+                    mode="tags"
+                    v-model:value="record.saleUom"
+                    placeholder="请选择"
+                    :options="matSalesUomOptionsList"
+                    show-search
+                    size="small"
+                    style="width: 100px"
+                    :fieldNames="{ label: 'name', value: 'name' }"
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column title="操作" data-index="action" width="80px">
-              <template #default="{ index }">
-                <a-button
-                  type="text"
-                  danger
-                  size="small"
-                  @click="matForm.matBom.splice(index, 1)"
-                >
-                  <delete-outlined />
-                </a-button>
-              </template>
-            </a-table-column>
-          </a-table>
-        </section>
+              <a-table-column title="用量" data-index="useDigit" width="80px">
+                <template #default="{ record }">
+                  <a-input-number
+                    v-model:value="record.useDigit"
+                    :min="0"
+                    :max="100"
+                    :precision="0"
+                    :step="1"
+                    placeholder="数量"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+              <a-table-column
+                title="固定用量"
+                data-index="isFixed"
+                width="100px"
+              >
+                <template #default="{ record }">
+                  <a-switch v-model:checked="record.isFixed" size="small" />
+                </template>
+              </a-table-column>
+              <a-table-column
+                title="设置为主材料"
+                data-index="isMainMaterial"
+                width="120px"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isMainMaterial"
+                    size="small"
+                    @change="handleMainMaterialChange(record)"
+                  />
+                </template>
+              </a-table-column>
+              <a-table-column title="备注" data-index="itemMemo" width="150px">
+                <template #default="{ record }">
+                  <a-input
+                    v-model:value="record.itemMemo"
+                    placeholder="请输入备注"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
 
-        <!-- 管理费用 -->
+              <a-table-column title="操作" data-index="action" width="80px">
+                <template #default="{ index }">
+                  <a-button
+                    type="text"
+                    danger
+                    size="small"
+                    @click="matForm.matBom.splice(index, 1)"
+                  >
+                    <delete-outlined />
+                  </a-button>
+                </template>
+              </a-table-column>
+            </a-table>
+          </section>
 
-        <!-- <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
+          <!-- 管理费用 -->
+
+          <!-- <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
           <div class="flex justify-between items-center mb-2">
             <h4
               class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -665,8 +673,8 @@
             </a-table-column>
           </a-table>
         </section> -->
-      </a-form>
-
+        </a-form>
+      </div>
       <template #footer>
         <div class="flex justify-end">
           <a-button @click="handleCancel" class="mr-2">取消</a-button>
@@ -1346,5 +1354,19 @@ function getParameterGroupTree() {
   getParameterGroupParameterTreeApi({}).then((res: any) => {
     matMatModeGroupTreeOption.value = res.list || [];
   });
+}
+
+function onMatNamePaste(e: ClipboardEvent) {
+  if (isViewMode.value) return;
+
+  const text = e.clipboardData?.getData("text") ?? "";
+  if (!text) return;
+
+  // 阻止默认粘贴，避免被 composition/其它监听影响
+  e.preventDefault();
+  e.stopPropagation();
+
+  // 直接写入 v-model（先用“追加”策略，稳定不出错）
+  matForm.value.matName = (matForm.value.matName ?? "") + text;
 }
 </script>

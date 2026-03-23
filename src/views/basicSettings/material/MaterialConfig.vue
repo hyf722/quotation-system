@@ -589,7 +589,7 @@ const customRow = (record: any) => {
   };
 };
 import CostBasisTable from "./components/CostBasisTableModel.vue";
-const isCostBasisTableVisible = ref();
+const isCostBasisTableVisible = ref(false);
 
 const currentRouting = ref<any>(null);
 const currentRecord = ref<any>(null);

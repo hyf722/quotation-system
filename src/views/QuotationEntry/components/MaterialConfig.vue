@@ -834,4 +834,12 @@ onMounted(async () => {
 .custom-select :deep(.ant-select-selector) {
   background-color: #efb404d0 !important;
 }
+
+.color-red {
+  color: red;
+}
+.color-purple {
+  color: #000;
+  background-color: #7a5199;
+}
 </style>
