@@ -6,7 +6,7 @@ import request from "@/utils/axios.ts";
  */
 export const uploadAiImageApi = (data: FormData) => {
   return request({
-    url: "/afterSales/upLoadFile.do?m=uploadAttachment&formid=110503",
+    url: "/afterSales/upLoadFile.do?formid=110503",
     method: "POST",
     data,
     headers: {
@@ -20,7 +20,7 @@ export const uploadAiImageApi = (data: FormData) => {
  */
 export const deleteAiImageApi = (unid: string, seq: number) => {
   return request({
-    url: `/afterSales/deleteFile.do?m=deleteAttachment&unid=${unid}&seq=${seq}`,
+    url: `/afterSales/deleteFile.do?unid=${unid}&seq=${seq}`,
     method: "GET",
   });
 };
@@ -31,7 +31,7 @@ export const deleteAiImageApi = (unid: string, seq: number) => {
  */
 export const generateAiImageApi = (data: any) => {
   return request({
-    url: "/api/v1/generate",
+    url: "/api/v1/image-gen/generate",
     method: "POST",
     data,
   });
