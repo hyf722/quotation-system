@@ -1,16 +1,13 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-03-09 15:48:52
+ * @LastEditTime: 2026-03-20 11:40:37
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
   <div class="basic-settings">
     <div class="content-box">
       <a-tabs v-model:activeKey="activeKey" :destroyInactiveTabPane="true">
-        <!-- <a-tab-pane key="product" tab="产品管理">
-          <ProductCreate />
-        </a-tab-pane> -->
         <a-tab-pane key="material" tab="物料管理">
           <MaterialConfig />
         </a-tab-pane>
@@ -42,9 +39,8 @@ import { ref } from "vue";
 // import SystemSettings from "./components/SystemSettings.vue";
 import MaterialConfig from "./material/MaterialConfig.vue";
 import ProcessCostConfig from "./ProcessCostConfig/RoutingPage.vue";
-// import ProductCreate from "./components/ProductCreate.vue";
 import OperationsConfig from "./OperationsConfig/index.vue";
-import MaterialParametersConfig from "./MaterialParametersConfig/index.vue";
+import MaterialParametersConfig from "./MaterialParametersConfig/index2.vue";
 import DropdownConfig from "./DropdownConfig/index.vue";
 import Overhead from "./Overhead/index.vue";
 import UnitConversion from "./UnitConversion/index.vue";

@@ -48,7 +48,6 @@
                   v-model="activeOperation.operationGroupId"
                   :options="operationGroupTreeData"
                   placeholder="请选择工序组"
-                  :showChildren="false"
                   :size="'default'"
                   :style="{ width: '100%' }"
                   :fieldNames="{
@@ -143,6 +142,15 @@
                 <a-input-number
                   v-model:value="activeOperation.operationMinAmount"
                   style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+
+            <a-col :span="6">
+              <a-form-item label="设置为主颜色" name="isMainColor">
+                <a-switch
+                  v-model:checked="activeOperation.isMainColor"
+                  size="small"
                 />
               </a-form-item>
             </a-col>
@@ -364,10 +372,10 @@ const openProxy = computed({
   set: (v) => emit("update:open", v),
 });
 
-const relatedParameterId = ref()
-const relatedParameterIdChange = ($event,option)=>{
-   props.activeOperation.relatedParameterId = option.fieldId
-}
+const relatedParameterId = ref();
+const relatedParameterIdChange = ($event, option) => {
+  props.activeOperation.relatedParameterId = option.fieldId;
+};
 
 //导出
 defineExpose({

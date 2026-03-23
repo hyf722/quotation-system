@@ -317,7 +317,7 @@ async function handleConfirm() {
 
   const hasError = previewData.value.some((i) => i.error);
 
-  if (hasError) {
+  if (hasError && formState.value.isRelatedParameter) {
     message.error("范围配置错误");
     return;
   }

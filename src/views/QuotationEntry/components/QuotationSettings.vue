@@ -107,9 +107,18 @@
         <a-row :gutter="16">
           <a-col :xs="12" :sm="6">
             <a-statistic
+              title="单价成本"
+              :value="product.totalCost / (product.useDigit || 1)"
+              :precision="4"
+              prefix="¥"
+              :value-style="{ color: '#cf1322' }"
+            />
+          </a-col>
+          <a-col :xs="12" :sm="6">
+            <a-statistic
               title="总成本"
               :value="product.totalCost"
-              :precision="2"
+              :precision="4"
               prefix="¥"
               :value-style="{ color: '#cf1322' }"
             />

@@ -181,20 +181,12 @@ export const useQuotationStore = defineStore("quotation", () => {
   // ---- 多产品管理 ----
   function setRoutingOptions(product, index, routingList) {
     if (!product) return;
-    let routingOptions =
-      routingList?.filter((r) => product?.routingId?.includes(r.value)) || [];
+    let routingOptions = routingList
     if (routingOptions.length === 0) {
-      routingOptions =
-        product.routingSelect?.map((r) => ({
-          label: r.routingName,
-          value: r.routingId,
-        })) || [];
+      routingOptions = product.routingSelect
     }
     products.value[index].productRouting = routingOptions;
-    products.value[index].routingId =
-      operationTypeProduct.value !== "edit"
-        ? routingOptions[0]?.value || null
-        : product.routingId?.[0] || null;
+    products.value[index].routingId = product.routingId 
   }
 
   function setProductRoutingOptions(index) {
@@ -275,9 +267,9 @@ export const useQuotationStore = defineStore("quotation", () => {
     if (!product?.bom) return;
     const bomTemp = await Promise.all(
       product.bom.map(async (item, bomIndex) => {
-        if (!item?.operationField || !Array.isArray(item.routingId))
+        if (!item?.operationField)
           return item;
-        const routingKey = item.routingId[0] || item.routingId;
+        const routingKey = item.routingId;
         //   if (!routingKey) return item;
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
@@ -327,62 +319,55 @@ export const useQuotationStore = defineStore("quotation", () => {
   }
 
   async function updateItemBomProcesses(item, indexRow, itemIndex) {
-        if (!item?.operationField || !Array.isArray(item.routingId))
-          return item;
-        const routingKey = item.routingId[0] || item.routingId;
-        //   if (!routingKey) return item;
-        const operationField = item.operationField[routingKey] || [];
-        const parameterField = item.parameterField || [];
-        operationField.forEach((p) => {
-          p.checked = Number(p.isKeyInput) === 1;
-        });
-        const processes = await Promise.all(
-          operationField.map(async (proc) => {
-            const row = await computedBomProcessesRowPrice(
-              proc,
-              parameterField,
-            );
-            if (row.operationType === 2) {
-              row.price =
-                row?.select?.find(
-                  (d) => d.operationDropDownId === row.operationDropDownId,
-                )?.price || 0;
-            }
-            return { ...row, };
-          }),
+    if (!item?.operationField)
+      return item;
+    const routingKey = item.routingId;
+    //   if (!routingKey) return item;
+    const operationField = item.operationField[routingKey] || [];
+    const parameterField = item.parameterField || [];
+    operationField.forEach((p) => {
+      p.checked = Number(p.isKeyInput) === 1;
+    });
+    const processes = await Promise.all(
+      operationField.map(async (proc) => {
+        const row = await computedBomProcessesRowPrice(
+          proc,
+          parameterField,
         );
-        const specialOptions =
-          item.specialList?.map((s) => ({ label: s, value: s })) || [];
+        if (row.operationType === 2) {
+          row.price =
+            row?.select?.find(
+              (d) => d.operationDropDownId === row.operationDropDownId,
+            )?.price || 0;
+        }
+        return { ...row, };
+      }),
+    );
+    const specialOptions =
+      item.specialList?.map((s) => ({ label: s, value: s })) || [];
 
 
-        const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
+    const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
 
-        if (selectedRow)
-          bomUpdateProcessesDefaultValue(selectedRow, indexRow, itemIndex);
-        const administrativeCost =
-          item.administrativeExpenses?.[routingKey]?.map((i) => ({
-            ...i,
-            defaultValue: i.defaultValue || i.amount || 0,
-            sumCost: 0
-          })) || [];
-        return {
-          ...item,
-          id: Math.random().toString(36).substring(2),
-          processes,
-          administrativeCost,
-          specialOptions,
-        };
+    if (selectedRow)
+      bomUpdateProcessesDefaultValue(selectedRow, indexRow, itemIndex);
+    const administrativeCost =
+      item.administrativeExpenses?.[routingKey]?.map((i) => ({
+        ...i,
+        defaultValue: i.defaultValue || i.amount || 0,
+        sumCost: 0
+      })) || [];
+    return {
+      ...item,
+      id: Math.random().toString(36).substring(2),
+      processes,
+      administrativeCost,
+      specialOptions,
+    };
 
   }
 
-  function bomUpdateRowUseDigit(val, indexRow) {
-    const product = products.value[indexRow];
-    if (!product?.bom) return;
-    for (let i = 0; i < product.bom.length; i++) {
-      const bomItem = product.bom[i];
-      bomItem.useDigit = val * bomItem.useDigitTemp || bomItem.useDigit;
-    }
-  }
+
 
   function setProcesses(operationField, index, routingId) {
     if (!operationField) return;
@@ -434,14 +419,14 @@ export const useQuotationStore = defineStore("quotation", () => {
       products.value[index].baseUom = "";
       products.value[index].salesUom = "";
       products.value[index].baseDigit = 1;
-      products.value[index].useDigit = 1;
+      // products.value[index].useDigit = 1;
       return;
     }
     products.value[index].product = row;
     products.value[index].baseUom = row.baseUom;
     products.value[index].salesUom = row.salesUom;
     products.value[index].baseDigit = row.baseDigit || 1;
-    products.value[index].useDigit = row.useDigit || 1;
+    // products.value[index].useDigit = row.useDigit || 1;
   }
 
   function setCustomProcesses(apiList, index) {
@@ -541,7 +526,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     bomUpdateProcessesDefaultValue,
     createProduct,
     resetAll,
-    bomUpdateRowUseDigit,
     setQuotationData,
     updateProduct,
     updateEdit,

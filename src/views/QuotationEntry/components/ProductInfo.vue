@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-18 16:27:07
+ * @LastEditTime: 2026-03-20 09:43:28
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -101,10 +101,10 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
-          <a-form-item label="产品别称" name="productName">
+          <a-form-item label="自定义名称" name="productName">
             <a-input
               v-model:value="product.productName"
-              placeholder="请输入产品别称"
+              placeholder="请输入自定义名称"
               type="primary"
             ></a-input>
           </a-form-item>
@@ -131,10 +131,7 @@
               v-model:value="product.routingId"
               placeholder="请输入绑定工艺"
               :options="product.productRouting"
-              :field-names="{
-                label: 'routingName',
-                value: 'routingId',
-              }"
+              :fieldNames="{ label: 'routingName', value: 'routingId' }"
             />
           </a-form-item>
         </a-col>
@@ -205,7 +202,7 @@ import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 const getMatFiltrationList = async () => {
   const res: any = await getMatFiltrationListApi({ actionType: 0 });
   productModelOptions.value = adaptToCascaderOptions(res.list);
-  const row: any = await listRoutingApi();
+  const row: any = await listRoutingApi({});
   routingList.value = row.list?.map((item: any) => ({
     value: item.routingId,
     label: item.routingName,
@@ -268,39 +265,48 @@ function setUpdate(data: any) {
   store.setProduct(data.product, props.productIndex, productModelOptions.value);
   store.setMaterials(data.bom, props.productIndex);
   store.setBomProcesses(props.productIndex);
+
+  store.setProcesses(
+    operationField.value,
+    props.productIndex,
+    product.routingId,
+  );
+  store.setSpecialOptions(props.productIndex);
+  store.setManagementCostList(props.productIndex, product.routingId);
+  store.setProductRoutingOptions(props.productIndex);
 }
 
-watch(
-  () => product.digit,
-  (newVal) => {
-    const record = product.specialList.find(
-      (item: any) => item.special === product.special,
-    );
-    store.productUpdateProcessesDefaultValue(record, props.productIndex);
-  },
-  { deep: true },
-);
+// watch(
+//   () => product.digit,
+//   (newVal) => {
+//     const record = product.specialList.find(
+//       (item: any) => item.special === product.special,
+//     );
+//     store.productUpdateProcessesDefaultValue(record, props.productIndex);
+//   },
+//   { deep: true },
+// );
 
-watch(
-  () => product.routingId,
-  (newVal) => {
-    store.setProcesses(operationField.value, props.productIndex, newVal);
-    store.setSpecialOptions(props.productIndex);
-    store.setManagementCostList(props.productIndex, newVal);
-    store.setProductRoutingOptions(props.productIndex);
-  },
-  { deep: true },
-);
+// watch(
+//   () => product.routingId,
+//   (newVal) => {
+//     store.setProcesses(operationField.value, props.productIndex, newVal);
+//     store.setSpecialOptions(props.productIndex);
+//     store.setManagementCostList(props.productIndex, newVal);
+//     store.setProductRoutingOptions(props.productIndex);
+//   },
+//   { deep: true },
+// );
 
-watch(
-  () => product.special,
-  (newVal) => {
-    const record = product.specialList.find(
-      (item: any) => item.special === newVal,
-    );
-    store.productUpdateProcessesDefaultValue(record, props.productIndex);
-  },
-);
+// watch(
+//   () => product.special,
+//   (newVal) => {
+//     const record = product.specialList.find(
+//       (item: any) => item.special === newVal,
+//     );
+//     store.productUpdateProcessesDefaultValue(record, props.productIndex);
+//   },
+// );
 
 import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";

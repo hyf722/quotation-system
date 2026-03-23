@@ -155,7 +155,7 @@
                 <div
                   v-for="item in record.parameterField"
                   :key="item.value"
-                  style="width: 240px"
+                  style="width: 300px"
                 >
                   <div
                     style="display: flex; align-items: center"
@@ -184,16 +184,19 @@
                       <template v-else-if="item.dataType === '下拉类型'">
                         <a-select
                           v-model:value="item.dropDownId"
-                          :options="item.dropDown"
+                          :options="
+                            item.dropDown.map((d) => ({
+                              ...d,
+                              label: `${d.dropDownName} (${d.price})`,
+                              value: d.dropDownId,
+                            }))
+                          "
                           :disabled="item.isReadOnly === 1 ? true : false"
-                          :fieldNames="{
-                            label: 'dropDownName',
-                            value: 'dropDownId',
-                          }"
                           @change="() => calculateCostSelect(record)"
-                          style="width: 120px"
+                          style="width: 200px"
                           :class="item.isHighlightShow ? 'custom-select' : ''"
-                        />
+                        >
+                        </a-select>
                       </template>
                     </a-input-group>
                   </div>
@@ -243,17 +246,26 @@
                       <a-select
                         v-if="op.operationType === 2"
                         v-model:value="op.operationDropDownId"
-                        :options="op.select"
+                        :options="
+                          op.select.map((d) => ({
+                            ...d,
+                            label: `${d.operationDropDownName} (${d.price.toFixed(4)})`,
+                            value: d.operationDropDownId,
+                          }))
+                        "
                         :disabled="op.isUserInterface !== 1 ? true : false"
-                        :fieldNames="{
-                          label: 'operationDropDownName',
-                          value: 'operationDropDownId',
-                        }"
                         size="small"
-                        style="width: 180px; margin-top: 8px"
+                        style="width: 200px; margin-top: 8px"
                         @change="() => selectCalculateCost(record)"
-                      />
-                      <!-- :class="op.isHighlightShow ? 'custom-select' : ''" -->
+                      >
+                      </a-select>
+                      <!-- <span>
+                        {{
+                          op.select?.find(
+                            (d) => d.operationDropDownId === op.operationDropDownId,
+                          )?.price
+                        }}
+                      </span> -->
                     </div>
                     <div class="mt-2 ml-2">
                       <div class="text-xs text-gray-400 mb-1">费用（元）</div>
@@ -442,14 +454,17 @@ watch(
     product.value.bom.forEach(async (item, bomIndex) => {
       const parameterField = item.parameterField || [];
 
-      parameterField.forEach((param) => {
+      parameterField.forEach(async (param) => {
         if (!param.relatedParameterId) return;
-        const { dropDownId } = useDropdownDropDownId(
+        const { dropDownId } = await useDropdownDropDownId(
           parameterField,
           param.relatedParameterId,
           param.dropDown,
         );
         param.dropDownId = dropDownId.value;
+        param.price =
+          param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
+            ?.price || 0;
       });
 
       if (!item.processes) {
@@ -466,12 +481,16 @@ watch(
               )?.price || 0;
           }
           if (row.relatedParameterId) {
-            const { dropDownId } = useDropdownSelectId(
+            const { dropDownId } = await useDropdownSelectId(
               item.parameterField,
               row.relatedParameterId,
               row.select,
             );
             row.operationDropDownId = dropDownId.value;
+            row.price =
+              row?.select.find(
+                (drop) => drop.operationDropDownId === row.operationDropDownId,
+              )?.price || 0;
           }
 
           if (row.operationMinAmount) {

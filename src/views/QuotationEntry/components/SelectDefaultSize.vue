@@ -125,7 +125,7 @@ watch(
 
 function loadData() {
   getCostBaseListApi({
-    routingId: props.record.routingId[0],
+    routingId: props.record.routingId,
     matCode: props.record.matCode,
   })
     .then((res: any) => {

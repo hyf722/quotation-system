@@ -24,10 +24,7 @@
                 name="matCode"
                 :rules="[{ required: true, message: '请输入物料编码' }]"
               >
-                <a-input
-                  v-model:value="matForm.matCode"
-                  :disabled="true"
-                />
+                <a-input v-model:value="matForm.matCode" :disabled="true" />
               </a-form-item>
             </a-col>
             <a-col :span="8">
@@ -125,6 +122,20 @@
             </a-col>
 
             <a-col :span="4">
+              <a-form-item label="最低销售价格" name="minSalesPrice">
+                <a-input-number
+                  v-model:value="matForm.minSalesPrice"
+                  :min="0"
+                  :precision="2"
+                  :step="0.1"
+                  style="width: 100%"
+                  placeholder="请输入最低销售价格"
+                  :disabled="isViewMode"
+                />
+              </a-form-item>
+            </a-col>
+
+            <a-col :span="4">
               <a-form-item label="供应商" name="vndName">
                 <a-input
                   v-model:value="matForm.vndName"
@@ -132,7 +143,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="12">
+            <a-col :span="6">
               <a-form-item label="适用产品" name="matCodeFilter">
                 <a-cascader
                   multiple
@@ -169,7 +180,7 @@
             <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
               参数项配置
 
-              <a-select
+              <!-- <a-select
                 v-model:value="matForm.parameterGroupId"
                 size="small"
                 placeholder="请选择"
@@ -178,7 +189,20 @@
                 :disabled="isViewMode"
                 style="width: 200px; margin-left: 16px"
                 allowClear
-              />
+              /> -->
+
+              <LeafCascader
+                v-model="matForm.parameterGroupId"
+                :options="matMatModeGroupTreeOption"
+                placeholder="请选择参数分组"
+                :size="'small'"
+                :style="{ width: '100%' }"
+                :fieldNames="{
+                  label: 'name',
+                  value: 'id',
+                  children: 'children',
+                }"
+              ></LeafCascader>
             </h4>
           </div>
           <a-table
@@ -393,7 +417,6 @@
             :pagination="false"
             size="small"
             bordered
-            row-key="id"
           >
             <a-table-column
               title="排序"
@@ -417,20 +440,6 @@
                   :rules="[{ required: true, message: '请选择物料名称' }]"
                   :no-style="true"
                 >
-                  <!-- <a-select
-                    v-model:value="record.matCode"
-                    size="small"
-                    style="width: 200px"
-                    show-search
-                    :default-active-first-option="false"
-                    :show-arrow="false"
-                    :filter-option="false"
-                    :not-found-content="null"
-                    :options="matCodeSelectOptions"
-                    :fieldNames="{ label: 'matName', value: 'matCode' }"
-                    @change="handleChange($event, index)"
-                  /> -->
-
                   <a-cascader
                     v-model:value="record.matCodeTemp"
                     placeholder="请选择"
@@ -441,6 +450,7 @@
                     expand-trigger="hover"
                     :show-search="{ filter }"
                     :change-on-select="false"
+                    :display-render="({ labels }) => labels[labels.length - 1]"
                     style="width: 250px"
                     @change="handleCascaderChange($event, index)"
                   />
@@ -507,27 +517,24 @@
                 />
               </template>
             </a-table-column>
-            <a-table-column title="固定用量" data-index="isFixed" width="150px">
+            <a-table-column title="固定用量" data-index="isFixed" width="100px">
               <template #default="{ record }">
                 <a-switch v-model:checked="record.isFixed" size="small" />
               </template>
             </a-table-column>
-
-            <!-- <a-table-column title="废品率" data-index="scrapRate" width="120px">
+            <a-table-column
+              title="设置为主材料"
+              data-index="isMainMaterial"
+              width="120px"
+            >
               <template #default="{ record }">
-                <a-input-number
-                  v-model:value="record.scrapRate"
-                  :min="0"
-                  :max="100"
-                  :precision="2"
-                  :step="0.1"
-                  placeholder="废品率"
-                  addon-after="%"
+                <a-switch
+                  v-model:checked="record.isMainMaterial"
                   size="small"
+                  @change="handleMainMaterialChange(record)"
                 />
               </template>
-            </a-table-column> -->
-
+            </a-table-column>
             <a-table-column title="备注" data-index="itemMemo" width="150px">
               <template #default="{ record }">
                 <a-input
@@ -658,8 +665,6 @@
             </a-table-column>
           </a-table>
         </section> -->
-
-
       </a-form>
 
       <template #footer>
@@ -728,6 +733,7 @@ import {
   getMatCodeSelectApi,
   getBaseSelectApi,
   getMatGroupInfoApi,
+  getParameterGroupParameterTreeApi,
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
@@ -760,8 +766,10 @@ interface MatBomItem {
   scrapRate: number;
   itemMemo: string;
   matName?: string;
-  isFixed?: boolean;
+  isFixed?: any;
   sortBy?: number;
+  isMainMaterial?: any;
+  id?: number;
 }
 
 interface RoutingItem {
@@ -790,6 +798,7 @@ interface MatForm {
   photoPath?: string;
   parameter: ParameterItem[]; // ✅ 添加 parameter 到 MatForm
   vndName?: string;
+  minSalesPrice?: number;
 }
 
 // ==================== Props & Emits ====================
@@ -833,6 +842,7 @@ const DEFAULT_MAT_FORM: MatForm = {
   purchasePrice: 0,
   parameter: [], // ✅ 添加默认 parameter
   vndName: "",
+  minSalesPrice: 0,
 };
 
 // ==================== Store & Refs ====================
@@ -945,6 +955,7 @@ async function initModal() {
     getMatCodeSelect(),
     getMatFiltrationOption(),
     getBaseSelect(),
+    getParameterGroupTree(),
   ]);
 
   typeMat.value = props.type || "add";
@@ -974,6 +985,8 @@ async function loadEditData() {
         const path = findCascaderPath(matFiltrationOption.value, row.matCode);
 
         row.matCodeTemp = path || [];
+        row.isFixed = row.isFixed === 1 ? true : false;
+        row.isMainMaterial = row.isMainMaterial === 1 ? true : false;
       }
       return row;
     }),
@@ -1032,6 +1045,7 @@ async function handleAddNewMat(isNext: boolean) {
       matName: item.matName,
       isFixed: item.isFixed === true ? 1 : 0,
       sortBy: item.sortBy,
+      isMainMaterial: item.isMainMaterial === true ? 1 : 0,
     }));
     const payload = {
       ...matForm.value,
@@ -1145,6 +1159,7 @@ function addBomItem() {
     itemMemo: "",
     isFixed: false,
     sortBy: matForm.value.matBom.length + 10 || 10,
+    id: Date.now(), // 临时 ID，实际保存后会被后端替换
   });
 }
 
@@ -1232,7 +1247,7 @@ function handleChange(val: string, index: number) {
 
 // ==================== API Calls ====================
 async function getMatMatModeOption() {
-  const res: any = await parameterGroupListApi();
+  const res: any = await parameterGroupListApi({});
   matMatModeOption.value = res.list?.map((item: any) => ({
     ...item,
     label: item.parameterGroupName,
@@ -1256,7 +1271,7 @@ function getMatCodeSelect() {
 }
 
 async function getBaseSelect() {
-  const res: any = await getBaseSelectApi();
+  const res: any = await getBaseSelectApi({});
   matTypeOption.value = res.list;
 }
 
@@ -1292,14 +1307,6 @@ function openDropdownMaintenance(record: ParameterItem) {
   dropdownRecord.value = record;
 }
 function handleConfirm(data) {
-  console.log("-------------------------33333");
-
-  // const targetParam = matForm.value.parameter.filter(
-  //   (p) => p.parameterId === parameterId.value,
-  // );
-  // if (targetParam) {
-  //   targetParam[0].dropDown = data;
-  // }
   dropdownVisible.value = false;
 }
 
@@ -1321,4 +1328,23 @@ const handleAdditionalCostsConfirm = (data) => {
   }
   dropdownAdditionalCostsVisible.value = false;
 };
+
+const handleMainMaterialChange = (record) => {
+  if (record.isMainMaterial) {
+    matForm.value.matBom.forEach((item) => {
+      if (item.id !== record.id || item.matCode !== record.matCode) {
+        item.isMainMaterial = false;
+      }
+    });
+  }
+  matForm.value.matBom = [...matForm.value.matBom];
+};
+
+const matMatModeGroupTreeOption = ref([]);
+
+function getParameterGroupTree() {
+  getParameterGroupParameterTreeApi({}).then((res: any) => {
+    matMatModeGroupTreeOption.value = res.list || [];
+  });
+}
 </script>
