@@ -6,9 +6,10 @@
         <a-space>
           <a-input-search
             v-model:value="searchText"
-            placeholder="搜索报价单号/客户"
-            style="width: 200px"
+            placeholder="搜索报价单号/客户名称"
+            style="width: 280px"
             @search="handleSearch"
+            allow-clear
           />
           <a-button @click="handleExport">
             <template #icon><DownloadOutlined /></template>
@@ -21,8 +22,8 @@
         :columns="columns"
         :data-source="records"
         :loading="loading"
-        :pagination="false"
-        :scroll="{ y: getPageHeight() - 300 }"
+        :pagination="pagination"
+        :scroll="{ y: getPageHeight() - 350 }"
         row-key="id"
         @change="handleTableChange"
       >
@@ -115,15 +116,23 @@ onMounted(() => {
 
 const getQuotationList = async () => {
   try {
-    const res = await getQuotationListApi();
+    loading.value = true;
+    const res = await getQuotationListApi({
+      pageNo: pagination.current,
+      pageSize: pagination.pageSize,
+      search: searchText.value || "",
+    });
     if (res.code === 0) {
       console.log(res.list);
-      records.value = res.list;
+      records.value = res.list?.data;
+      pagination.total = res.list?.totalCount || 0;
     } else {
       // message.error(res.msg); 拦截器内已添加报错
     }
   } catch (error) {
     message.error("获取报价单详情失败");
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -175,6 +184,7 @@ const pagination = reactive({
   current: 1,
   pageSize: 10,
   total: records?.value?.length || 10,
+  showSizeChanger: true,
 });
 
 const getStatusColor = (status) => {
@@ -188,7 +198,8 @@ const getStatusColor = (status) => {
 };
 
 const handleSearch = () => {
-  message.info(`搜索: ${searchText.value}`);
+  // message.info(`搜索: ${searchText.value}`);
+  getQuotationList();
 };
 
 const handleExport = () => {
@@ -198,6 +209,7 @@ const handleExport = () => {
 const handleTableChange = (pag) => {
   pagination.current = pag.current;
   pagination.pageSize = pag.pageSize;
+  getQuotationList();
 };
 
 const handleViewDetail = (record) => {
