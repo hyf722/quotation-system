@@ -58,13 +58,13 @@
       </a-form-item>
 
       <a-form-item
-        label="单位"
+        label="销售单位"
         name="uom"
-        :rules="[{ required: true, message: '请输入单位' }]"
+        :rules="[{ required: true, message: '请输入销售单位' }]"
       >
         <a-select
           v-model:value="form.uom"
-          placeholder="请选择"
+          placeholder="请选择销售单位"
           :options="matBaseUomOptionsList"
           show-search
           :fieldNames="{ label: 'name', value: 'name' }"

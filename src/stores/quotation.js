@@ -115,7 +115,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         const profitRate = product.product.value.profitRate || 0;
         const pointsRate = product.pointsRate.value;
         const quoteUnitPrice = (product.totalCost.value + product.totalCost.value * (profitRate * pointsRate)) / (product.useDigit || 1);
-        return quoteUnitPrice;
+        return Math.ceil(quoteUnitPrice);
       }),
 
       materialCost(record) {
