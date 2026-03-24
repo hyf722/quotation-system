@@ -342,7 +342,7 @@
       v-model:visible="aiImageDrawerVisible"
       :initialImages="currentAiImages"
       @reCollect="handleReCollectAiImages"
-      @generated="handleAiImageGenerated"
+      @sendToProduct="handleSendToProduct"
     />
   </div>
 </template>
@@ -733,7 +733,7 @@ function onPriceChange(record: any, op: any, val: number) {
 }
 
 import { getMatFiltrationListApi } from "@/api/quotation/index";
-import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
+import { adaptToCascaderOptions } from "@/utils/adaptToCascaderOptions";
 const productModelOptions = ref<any[]>([]);
 
 const getMatFiltrationList = async () => {
@@ -819,10 +819,21 @@ const handleReCollectAiImages = () => {
   message.success("已重新获取物料图片");
 };
 
-const handleAiImageGenerated = (res: any) => {
-  console.log("AI 图片生成返回:", res);
-  // 对于未来可能将生成的图片放到某个模块，预留了入口，这里处理简单的交互闭环
-  aiImageDrawerVisible.value = false;
+const handleSendToProduct = (base64: string) => {
+  if (!product.value.product) {
+    product.value.product = {};
+  }
+  if (!product.value.product.fileJson) {
+    product.value.product.fileJson = [];
+  }
+  product.value.product.fileJson.push({
+    downloadUrl: base64, // local base64 preview
+    fileName: `ai-generated-${Date.now()}.png`,
+    fileSize: '0',
+    fileType: 'png',
+    unid: `ai-${Date.now()}`,
+    seq: Date.now() % 100000
+  });
 };
 
 onMounted(async () => {
