@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-03-06 17:18:05
- * @LastEditTime: 2026-03-23 17:29:24
+ * @LastEditTime: 2026-03-24 14:10:26
  * @FilePath: \quotation-system\src\hooks\useDropdownDropDownId.ts
  */
 import { computed } from "vue";
@@ -15,7 +15,7 @@ export function useDropdownDropDownId(parameterField, relatedParameterId, dropDo
       item => item.value === relatedParameterId
     );
     if (!param) {
-      param = mainMaterial.parameterField.find(
+      param = mainMaterial?.parameterField.find(
       item => item.value === relatedParameterId
     );
     };
@@ -43,7 +43,7 @@ export function useDropdownSelectId(parameterField, relatedParameterId, dropDown
     );
 
     if (!param) {
-      param = mainMaterial.parameterField.find(
+      param = mainMaterial?.parameterField.find(
       item => item.value === relatedParameterId
     );
     };
