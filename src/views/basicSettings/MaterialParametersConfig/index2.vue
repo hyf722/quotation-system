@@ -108,18 +108,28 @@ function getParameterGroupTree() {
 
 function onTreeSelect(keys: any[]) {
   parameterGroupId.value = keys?.[0];
-  activeParameterGroupIdRow.value = findTreeNode(treeData.value, parameterGroupId.value);
+  activeParameterGroupIdRow.value = findTreeNode(
+    treeData.value,
+    parameterGroupId.value,
+  );
 }
 
 /** 右侧列表（参数组模板列表） */
 const parameterItem = ref<any[]>([]);
-const activeRouting = computed(() =>
-  parameterItem.value.find((x: any) => String(x.key) === String(parameterGroupId.value)) || null,
+const activeRouting = computed(
+  () =>
+    parameterItem.value.find(
+      (x: any) => String(x.key) === String(parameterGroupId.value),
+    ) || null,
 );
 
 const filterName = ref("");
 const filteredOperations = computed(() =>
-  filterListByKeyword(parameterItem.value, filterName.value, "parameterGroupName"),
+  filterListByKeyword(
+    parameterItem.value,
+    filterName.value,
+    "parameterGroupName",
+  ),
 );
 
 async function fetchParameters(rowId?: any) {
@@ -128,7 +138,9 @@ async function fetchParameters(rowId?: any) {
     parameterItem.value = (res?.list || []).map((r: any) => ({
       ...r,
       key: String(
-        (r.parameterGroupId ?? r.parameterGroupId === 0) ? r.parameterGroupId : nanoid(),
+        (r.parameterGroupId ?? r.parameterGroupId === 0)
+          ? r.parameterGroupId
+          : nanoid(),
       ),
       parameter: r.parameter || [],
     }));
@@ -170,7 +182,9 @@ async function openEditModal(record?: any) {
   // 如果有 parameterGroupId，拉详情（保证字段布尔值转换等）
   let model = target;
   if (target.parameterGroupId) {
-    const res: any = await getParameterGroupApi({ parameterGroupId: target.parameterGroupId });
+    const res: any = await getParameterGroupApi({
+      parameterGroupId: target.parameterGroupId,
+    });
     if (res?.list) {
       res.list.parameter = res.list.parameter?.map((item: any) => ({
         ...item,
@@ -183,7 +197,9 @@ async function openEditModal(record?: any) {
     }
   }
 
-  editingRouting.value = structuredClone ? structuredClone(model) : JSON.parse(JSON.stringify(model));
+  editingRouting.value = structuredClone
+    ? structuredClone(model)
+    : JSON.parse(JSON.stringify(model));
   editModalOpen.value = true;
 }
 
@@ -218,11 +234,13 @@ async function saveRouting() {
       isHighlightShow: param.isHighlightShow ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
       dropDown: param.dataType === "下拉类型" ? param.dropDown : [],
-      additionalCosts: param.dataType === "数字类型" ? param.additionalCosts : [],
+      additionalCosts:
+        param.dataType === "数字类型" ? param.additionalCosts : [],
       sortBy: param.sortBy || 10,
       additionalFormulaShow: param.additionalFormulaShow,
       additionalFormulaReality: param.additionalFormulaReality,
-      additionalLabel: param.additionalCosts?.length > 0 ? param.additionalLabel : "",
+      additionalLabel:
+        param.additionalCosts?.length > 0 ? param.additionalLabel : "",
       relatedParameterId: param.relatedParameterId || "",
     }));
     delete payload.key;
@@ -255,7 +273,9 @@ function deleteParameterGroup() {
     cancelText: "取消",
     okText: "确定",
     onOk() {
-      return deleteParameterGroupApi({ parameterGroupId: activeParameterGroupIdRow.value?.id })
+      return deleteParameterGroupApi({
+        parameterGroupId: activeParameterGroupIdRow.value?.id,
+      })
         .then((res: any) => {
           message.success(res.msg);
           getParameterGroupTree();
@@ -272,13 +292,15 @@ function onDeleteFromTable(record: any) {
   // TODO: 如果后端有“删除模板”的接口，在这里处理
   console.log("delete from table", record);
 
-    Modal.confirm({
+  Modal.confirm({
     title: "确认删除",
     content: "确定要删除此参数组吗？",
     cancelText: "取消",
     okText: "确定",
     onOk() {
-      return deleteParameterGroupApi({ parameterGroupId: record.parameterGroupId })
+      return deleteParameterGroupApi({
+        parameterGroupId: record.parameterGroupId,
+      })
         .then((res: any) => {
           message.success(res.msg);
           fetchParameters(activeParameterGroupIdRow.value?.rowId);
@@ -291,7 +313,10 @@ function onDeleteFromTable(record: any) {
 /** 参数分组 modal（树节点）新增/编辑 */
 const saveParameterGroupModalOpen = ref(false);
 const saveParameterGroupType = ref(0);
-const saveParameterGroupForm = ref<any>({ parameterGroupName: "", itemMemo: "" });
+const saveParameterGroupForm = ref<any>({
+  parameterGroupName: "",
+  itemMemo: "",
+});
 const saveParameterGroupModalOpenType = ref<"add" | "edit">("add");
 
 function addParameter(type: number) {
@@ -314,10 +339,11 @@ function editParameter() {
 async function saveParameterGroup() {
   let payload: any = {
     ...saveParameterGroupForm.value,
-    parentRowId: activeParameterGroupIdRow.value?.rowId || null,
   };
 
   if (saveParameterGroupModalOpenType.value === "add") {
+    payload.parentRowId = activeParameterGroupIdRow.value?.rowId || null;
+
     if (saveParameterGroupType.value == 0) payload.parentRowId = null;
   } else {
     payload = {

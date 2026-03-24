@@ -5,7 +5,7 @@
     :options="normalizedOptions"
     :fieldNames="fieldNames"
     expand-trigger="hover"
-    :changeOnSelect="true"
+    :changeOnSelect="false"
     :placeholder="placeholder"
     :style="style"
     :size="size"
