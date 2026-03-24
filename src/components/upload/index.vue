@@ -74,7 +74,7 @@ const getBase64 = (file: File) =>
   });
 
 /* ================= 内部状态管理 ================= */
-const fileState = ref<UploadFile[]>([]);
+const fileState = ref<any>([]);
 
 watch(
   () => props.fileList,
@@ -116,8 +116,8 @@ const innerFileList = computed<UploadFile[]>({
     emit(
       "update:modelValue",
       list
-        .filter((item) => !item.fileType)
-        .map((file) => ({
+        .filter((item:any) => !item.fileType)
+        .map((file:any) => ({
           data: file.thumbUrl || file.url,
           name: file.name,
           size: file.size || 0,
@@ -127,8 +127,8 @@ const innerFileList = computed<UploadFile[]>({
     emit(
       "update:fileList",
       list
-        .filter((item) => item.fileType === "attachment")
-        .map((item) => ({
+        .filter((item:any) => item.fileType === "attachment")
+        .map((item:any) => ({
           formid: item.uid,
           fileName: item.name,
           downloadUrl: item.url,
@@ -188,7 +188,7 @@ const handleDrop = async (e: DragEvent) => {
 
 /* ================= 粘贴上传 ================= */
 const handlePaste = async (e: ClipboardEvent) => {
-  const items = e.clipboardData?.items;
+  const items:any = e.clipboardData?.items;
   if (!items) return;
 
   const files: File[] = [];
@@ -207,9 +207,9 @@ onMounted(() => window.addEventListener("paste", handlePaste));
 onBeforeUnmount(() => window.removeEventListener("paste", handlePaste));
 
 /* ================= 删除 ================= */
-const handleRemove: UploadProps["onRemove"] = async (file) => {
+const handleRemove: UploadProps["onRemove"] = async (file:any) => {
   const removedIndex = fileState.value.findIndex(
-    (item) => item.__localUid === file.__localUid,
+    (item:any) => item.__localUid === file.__localUid,
   );
   if (removedIndex === -1) return true;
 
@@ -219,7 +219,7 @@ const handleRemove: UploadProps["onRemove"] = async (file) => {
   // 删除回显文件接口
   if (file.unid) {
     try {
-      const res = await deleteFileApi({
+      const res:any = await deleteFileApi({
         docCode: props.docCode,
         matCode: props.matCode,
         unId: file.unid,

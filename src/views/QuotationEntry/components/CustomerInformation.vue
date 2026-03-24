@@ -459,6 +459,7 @@ function getParameterJsonList(bom: any[] = []) {
           itemMemo: op.itemMemo ?? "",
           operationDropDownId: op.operationDropDownId ?? null,
           isMainColor: op.isMainColor,
+          files: op.fileJson ?? [],
         }))
       : [];
 
@@ -484,6 +485,7 @@ function getParameterJsonList(bom: any[] = []) {
       profitRate: bomItem.profitRate,
       price: bomItem.cost,
       routingId: bomItem.routingId || null,
+      isMainMaterial: bomItem.isMainMaterial,
       ...exportCvNumberMap(bomItem.parameterField),
       operationList,
       administrativeExpensesList,
@@ -520,6 +522,7 @@ function buildDetailsList(productList: any[]) {
       operationList: buildOperationList(item.customProcesses),
       administrativeExpensesList: buildAdministrativeExpensesList(item),
       parameterJsonList: getParameterJsonList(item.bom || []),
+      files: item.fileJson || [],
     };
   });
 }

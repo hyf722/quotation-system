@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-20 09:43:28
+ * @LastEditTime: 2026-03-23 17:51:15
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -16,7 +16,7 @@
   >
     <a-form layout="vertical" :model="product" ref="formRef">
       <a-row :gutter="16">
-        <a-col :span="6">
+        <a-col :span="4">
           <a-form-item
             label="产品型号"
             required
@@ -40,7 +40,7 @@
           </a-form-item>
         </a-col>
 
-        <a-col :span="4">
+        <a-col :span="3">
           <a-form-item
             label="销售单位数量"
             required
@@ -69,7 +69,7 @@
             </div>
           </a-form-item>
         </a-col>
-        <a-col :span="4">
+        <a-col :span="3">
           <a-form-item
             label="基本单位数量"
             required
@@ -139,6 +139,7 @@
         <a-col :span="3">
           <ImagePreviewPro
             v-model:list="product.product.fileJson"
+            :maxCount="1"
           ></ImagePreviewPro>
         </a-col>
       </a-row>

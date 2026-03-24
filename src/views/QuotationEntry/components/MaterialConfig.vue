@@ -413,7 +413,9 @@ watch(
   () => product.value.bom.map((item) => item.routingId),
   async (newRoutingIds, oldRoutingIds) => {
     if (!oldRoutingIds) return;
-
+    const mainMaterial = product.value.bom.find(
+      (item) => item.isMainMaterial === 1,
+    );
     product.value.bom.forEach(async (item, bomIndex) => {
       const newId = newRoutingIds?.[bomIndex];
       const oldId = oldRoutingIds?.[bomIndex];
@@ -451,6 +453,7 @@ watch(
               item.parameterField,
               row.relatedParameterId,
               row.select,
+              mainMaterial,
             );
             row.operationDropDownId = dropDownId.value;
             row.price =
@@ -488,7 +491,9 @@ watch(
     })),
   async (newVal, oldVal) => {
     if (!oldVal) return;
-
+    const mainMaterial = product.value.bom.find(
+      (item) => item.isMainMaterial === 1,
+    );
     product.value.bom.forEach(async (item) => {
       const parameterField = item.parameterField || [];
 
@@ -498,6 +503,7 @@ watch(
           parameterField,
           param.relatedParameterId,
           param.dropDown,
+          mainMaterial
         );
         param.dropDownId = dropDownId.value;
         param.price =
@@ -522,6 +528,7 @@ watch(
               item.parameterField,
               row.relatedParameterId,
               row.select,
+              mainMaterial,
             );
             row.operationDropDownId = dropDownId.value;
             row.price =

@@ -123,6 +123,16 @@
               :value-style="{ color: '#cf1322' }"
             />
           </a-col>
+
+          <a-col :xs="12" :sm="6">
+            <a-statistic
+              title="报价单价"
+              :value="product.quoteUnitPrice.toFixed(2)"
+              :precision="2"
+              prefix="¥"
+              :value-style="{ color: '#3f8600' }"
+            />
+          </a-col>
           <a-col :xs="12" :sm="6">
             <a-statistic
               title="报价金额"
