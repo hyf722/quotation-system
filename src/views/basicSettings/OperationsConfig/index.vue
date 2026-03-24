@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-26 17:34:35
- * @LastEditTime: 2026-03-11 14:02:57
+ * @LastEditTime: 2026-03-23 16:23:24
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\index.vue
 -->
 <template>
@@ -148,7 +148,7 @@ const filteredOperations = computed(() =>
 /**
  * 左侧树数据：扁平 -> tree
  */
-const treeData = ref();
+const treeData = ref([]);
 
 const filteredTreeData = computed(() =>
   filterListByKeyword(
@@ -193,8 +193,8 @@ const editModalTitle = computed(() =>
     : "工序配置",
 );
 
-function openEditModal(record?: any) {
-  getOperation(record);
+async function openEditModal(record?: any) {
+  await getOperation(record);
   if (!activeOperationId.value) {
     message.warning("请先选择要编辑的工序");
     return;
@@ -290,7 +290,7 @@ const saveOperationGroup = async () => {
   listOperationGroup();
 };
 
-const removeCondition = (list: ConditionRule[],  record: any,index: any) => {
+const removeCondition = (list: ConditionRule[], record: any, index: any) => {
   if (index !== -1) list.splice(index, 1);
   if (!record.formulaId) return;
   deleteOperationApi({
@@ -306,6 +306,7 @@ const operationEditRef = ref();
 
 const saveOperation = async () => {
   const payload: any = activeOperation.value;
+  payload.isMainColor = payload.isMainColor === true ? 1 : 0;
   payload.select = submitData.value.map((item: any) => ({
     endValue: item.endValue,
     isDefaultSelected: item.isDefaultSelected,
@@ -401,6 +402,7 @@ async function getOperation(localOperation: any) {
     activeOperation.value = {
       ...localOperation,
       ...res.list,
+      isMainColor: res.list.isMainColor === 1 ? true : false,
       key: String(res.list.operationId ?? localOperation.key),
     };
   }

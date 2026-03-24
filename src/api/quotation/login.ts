@@ -1,3 +1,9 @@
+/*
+ * @Description: 
+ * @Date: 2026-03-16 17:09:29
+ * @LastEditTime: 2026-03-24 10:49:19
+ * @FilePath: \quotation-system\src\api\quotation\login.ts
+ */
 import request from '@/utils/axios.ts';
 
 import { JSEncrypt } from 'jsencrypt';
@@ -63,4 +69,14 @@ export function loginOutApi() {
       method: "get",
     },
   );
+}
+
+
+
+export function getLogoApi(params: any) {
+  return request({
+    url: "/quotation/base/import/getLogo.do",
+    method: "get",
+    params,
+  });
 }

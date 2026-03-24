@@ -103,10 +103,19 @@ export const useQuotationStore = defineStore("quotation", () => {
       suggestedQuote: computed(() => {
         const profitRate = product.product.value.profitRate || 0;
         const pointsRate = product.pointsRate.value;
-        return (
-          product.totalCost.value +
+        const price = product.totalCost.value +
           product.totalCost.value * (profitRate * pointsRate)
-        );
+        // 向上取整到整数
+        return Math.ceil(price);
+      }),
+
+
+      //报价单价
+      quoteUnitPrice: computed(() => {
+        const profitRate = product.product.value.profitRate || 0;
+        const pointsRate = product.pointsRate.value;
+        const quoteUnitPrice = (product.totalCost.value + product.totalCost.value * (profitRate * pointsRate)) / (product.useDigit || 1);
+        return Math.ceil(quoteUnitPrice);
       }),
 
       materialCost(record) {
@@ -124,7 +133,6 @@ export const useQuotationStore = defineStore("quotation", () => {
           record.formulaReality,
           record.parameterField,
           record.purchasePrice,
-          product.digit.value,
           record,
         );
       },
@@ -186,7 +194,7 @@ export const useQuotationStore = defineStore("quotation", () => {
       routingOptions = product.routingSelect
     }
     products.value[index].productRouting = routingOptions;
-    products.value[index].routingId = product.routingId 
+    products.value[index].routingId = product.routingId
   }
 
   function setProductRoutingOptions(index) {

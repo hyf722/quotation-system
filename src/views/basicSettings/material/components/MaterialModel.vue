@@ -10,42 +10,43 @@
       @cancel="handleCancel"
       :destroy-on-close="true"
     >
-      <a-form layout="vertical" :model="matForm" ref="matFormRef">
-        <!-- 基本信息 -->
-        <section class="mb-8">
-          <h4
-            class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-          >
-            基本信息
-          </h4>
-          <a-row :gutter="24">
-            <a-col :span="6">
-              <a-form-item
-                label="物料组编号"
-                name="matGroup"
-                :rules="[{ required: true, message: '请输入物料组编号' }]"
-              >
-                <a-input
-                  v-model:value="matForm.matGroup"
-                  placeholder="请输入物料组编号"
-                  :disabled="typeMat === 'edit'"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="6">
-              <a-form-item
-                label="物料组名称"
-                name="matGroupName"
-                :rules="[{ required: true, message: '请输入名称' }]"
-              >
-                <a-input
-                  v-model:value="matForm.matGroupName"
-                  placeholder="请输入名称"
-                />
-              </a-form-item>
-            </a-col>
+      <div @paste.capture.stop>
+        <a-form layout="vertical" :model="matForm" ref="matFormRef">
+          <!-- 基本信息 -->
+          <section class="mb-8">
+            <h4
+              class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+            >
+              基本信息
+            </h4>
+            <a-row :gutter="24">
+              <a-col :span="6">
+                <a-form-item
+                  label="物料组编号"
+                  name="matGroup"
+                  :rules="[{ required: true, message: '请输入物料组编号' }]"
+                >
+                  <a-input
+                    v-model:value="matForm.matGroup"
+                    placeholder="请输入物料组编号"
+                    :disabled="typeMat === 'edit'"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="6">
+                <a-form-item
+                  label="物料组名称"
+                  name="matGroupName"
+                  :rules="[{ required: true, message: '请输入名称' }]"
+                >
+                  <a-input
+                    v-model:value="matForm.matGroupName"
+                    placeholder="请输入名称"
+                  />
+                </a-form-item>
+              </a-col>
 
-            <!-- <a-col :span="6">
+              <!-- <a-col :span="6">
             <a-form-item
               label="物料组类型"
               name="matGroupType"
@@ -60,23 +61,25 @@
               />
             </a-form-item>
           </a-col> -->
-            <a-col :span="6">
-              <a-form-item label="备注">
-                <a-input
-                  v-model:value="matForm.itemMemo"
-                  placeholder="请输入备注"
-                />
-              </a-form-item>
-            </a-col>
-          </a-row>
-        </section>
+              <a-col :span="6">
+                <a-form-item label="备注">
+                  <a-input
+                    v-model:value="matForm.itemMemo"
+                    placeholder="请输入备注"
+                  />
+                </a-form-item>
+              </a-col>
+            </a-row>
+          </section>
 
-        <!-- 参数项配置 -->
-        <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
-          <div class="flex justify-between items-center mb-4">
-            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-              参数项配置
-              <!-- <a-select
+          <!-- 参数项配置 -->
+          <section
+            class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
+          >
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+                参数项配置
+                <!-- <a-select
                 v-model:value="matForm.parameterGroupId"
                 placeholder="请选择参数模板"
                 :options="matMatModeOption"
@@ -87,148 +90,148 @@
                 style="margin-left: 8px; width: 220px"
               /> -->
 
-              <LeafCascader
-                v-model="matForm.parameterGroupId"
-                :options="matMatModeGroupTreeOption"
-                placeholder="请选择参数分组"
-                :size="'small'"
-                :style="{ width: '100%' }"
-                :fieldNames="{
-                  label: 'name',
-                  value: 'id',
-                  children: 'children',
-                }"
-              ></LeafCascader>
-            </h4>
-          </div>
-          <a-table
-            :data-source="parameter"
-            :pagination="false"
-            size="small"
-            bordered
-            row-key="parameterId"
-            v-if="parameter"
-          >
-            <a-table-column title="参数名称" data-index="parameterId">
-              <template #default="{ record }">
-                <a-select
-                  v-model:value="record.parameterId"
-                  size="small"
-                  style="width: 100%"
-                  :options="getFilteredOptions(record.parameterId)"
-                  show-search
-                  :disabled="true"
-                  placeholder="请选择参数"
-                  allow-clear
-                />
-              </template>
-            </a-table-column>
+                <LeafCascader
+                  v-model="matForm.parameterGroupId"
+                  :options="matMatModeGroupTreeOption"
+                  placeholder="请选择参数分组"
+                  :size="'small'"
+                  :style="{ width: '100%' }"
+                  :fieldNames="{
+                    label: 'name',
+                    value: 'id',
+                    children: 'children',
+                  }"
+                ></LeafCascader>
+              </h4>
+            </div>
+            <a-table
+              :data-source="parameter"
+              :pagination="false"
+              size="small"
+              bordered
+              row-key="parameterId"
+              v-if="parameter"
+            >
+              <a-table-column title="参数名称" data-index="parameterId">
+                <template #default="{ record }">
+                  <a-select
+                    v-model:value="record.parameterId"
+                    size="small"
+                    style="width: 100%"
+                    :options="getFilteredOptions(record.parameterId)"
+                    show-search
+                    :disabled="true"
+                    placeholder="请选择参数"
+                    allow-clear
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column title="输入类型" data-index="dataType">
-              <template #default="{ record }">
-                <a-select
-                  v-model:value="record.dataType"
-                  size="small"
-                  class="w-full"
-                  show-search
-                  :disabled="true"
-                >
-                  <a-select-option value="数字类型">数字类型</a-select-option>
-                  <a-select-option value="下拉类型">下拉类型</a-select-option>
-                </a-select>
-              </template>
-            </a-table-column>
-
-            <a-table-column title="默认值" data-index="defaultValue">
-              <template #default="{ record, index }">
-                <a-form-item
-                  :rules="[{ required: true, message: '请输入默认值' }]"
-                  :name="['parameter', index, 'defaultValue']"
-                  :no-style="true"
-                >
-                  <a-input-number
-                    v-if="record.dataType === '数字类型'"
-                    v-model:value="record.defaultValue"
-                    placeholder="默认值"
+              <a-table-column title="输入类型" data-index="dataType">
+                <template #default="{ record }">
+                  <a-select
+                    v-model:value="record.dataType"
                     size="small"
                     class="w-full"
-                    style="width: 100%"
-                  />
-                  <div v-else>
-                    <a @click="openDropdownMaintenance(record)">查看下拉项</a>
+                    show-search
+                    :disabled="true"
+                  >
+                    <a-select-option value="数字类型">数字类型</a-select-option>
+                    <a-select-option value="下拉类型">下拉类型</a-select-option>
+                  </a-select>
+                </template>
+              </a-table-column>
+
+              <a-table-column title="默认值" data-index="defaultValue">
+                <template #default="{ record, index }">
+                  <a-form-item
+                    :rules="[{ required: true, message: '请输入默认值' }]"
+                    :name="['parameter', index, 'defaultValue']"
+                    :no-style="true"
+                  >
+                    <a-input-number
+                      v-if="record.dataType === '数字类型'"
+                      v-model:value="record.defaultValue"
+                      placeholder="默认值"
+                      size="small"
+                      class="w-full"
+                      style="width: 100%"
+                    />
+                    <div v-else>
+                      <a @click="openDropdownMaintenance(record)">查看下拉项</a>
+                    </div>
+                  </a-form-item>
+                </template>
+              </a-table-column>
+
+              <a-table-column title="附加成本" data-index="additionalCosts">
+                <template #default="{ record }">
+                  <div
+                    v-if="record.dataType === '数字类型'"
+                    @click="openDropdownAdditionalCosts(record)"
+                  >
+                    <a v-if="record.additionalLabel">{{
+                      record.additionalLabel
+                    }}</a>
                   </div>
-                </a-form-item>
-              </template>
-            </a-table-column>
+                </template>
+              </a-table-column>
+              <a-table-column
+                title="是否高亮"
+                data-index="isHighlightShow"
+                width="100"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isHighlightShow"
+                    placeholder="是否高亮"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+              <a-table-column
+                title="是否只读"
+                data-index="isReadOnly"
+                width="100"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isReadOnly"
+                    size="small"
+                    :disabled="isView"
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column title="附加成本" data-index="additionalCosts">
-              <template #default="{ record }">
-                <div
-                  v-if="record.dataType === '数字类型'"
-                  @click="openDropdownAdditionalCosts(record)"
-                >
-                  <a v-if="record.additionalLabel">{{
-                    record.additionalLabel
-                  }}</a>
-                </div>
-              </template>
-            </a-table-column>
-            <a-table-column
-              title="是否高亮"
-              data-index="isHighlightShow"
-              width="100"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isHighlightShow"
-                  placeholder="是否高亮"
-                  size="small"
-                />
-              </template>
-            </a-table-column>
-            <a-table-column
-              title="是否只读"
-              data-index="isReadOnly"
-              width="100"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isReadOnly"
-                  size="small"
-                  :disabled="isView"
-                />
-              </template>
-            </a-table-column>
+              <a-table-column
+                title="报价页面显示"
+                data-index="isShowOnSalesQuotationPage"
+                width="120"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isShowOnSalesQuotationPage"
+                    size="small"
+                    :disabled="isView"
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column
-              title="报价页面显示"
-              data-index="isShowOnSalesQuotationPage"
-              width="120"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isShowOnSalesQuotationPage"
-                  size="small"
-                  :disabled="isView"
-                />
-              </template>
-            </a-table-column>
+              <a-table-column
+                title="成本页面显示"
+                data-index="isShowOnCostParameterPage"
+                width="120"
+              >
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isShowOnCostParameterPage"
+                    size="small"
+                    :disabled="isView"
+                  />
+                </template>
+              </a-table-column>
 
-            <a-table-column
-              title="成本页面显示"
-              data-index="isShowOnCostParameterPage"
-              width="120"
-            >
-              <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.isShowOnCostParameterPage"
-                  size="small"
-                  :disabled="isView"
-                />
-              </template>
-            </a-table-column>
-
-            <!-- <a-table-column
+              <!-- <a-table-column
             title="操作"
             data-index="action"
             width="80"
@@ -246,67 +249,69 @@
               </a-button>
             </template>
           </a-table-column> -->
-          </a-table>
-        </section>
+            </a-table>
+          </section>
 
-        <!-- 工艺项配置 -->
-        <section class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
-          <div class="flex justify-between items-center mb-4">
-            <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
-              工艺项配置
-            </h4>
-            <a-button
-              size="small"
-              type="primary"
-              ghost
-              v-if="!isView"
-              @click="addProcesses"
-            >
-              <template #icon><plus-outlined /></template>添加工艺
-            </a-button>
-          </div>
-
-          <a-row :gutter="[16, 16]">
-            <a-col
-              v-for="(process, index) in routingJson"
-              :key="process.key || index"
-              :xs="24"
-              :sm="12"
-              :md="8"
-            >
-              <div
-                class="p-3 bg-white rounded border border-gray-200 shadow-sm"
+          <!-- 工艺项配置 -->
+          <section
+            class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
+          >
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
+                工艺项配置
+              </h4>
+              <a-button
+                size="small"
+                type="primary"
+                ghost
+                v-if="!isView"
+                @click="addProcesses"
               >
-                <div class="flex justify-between items-end mb-2">
-                  <a-form-item label="工艺名称" class="mb-2" :no-style="true">
-                    <a-select
-                      v-model:value="process.id"
-                      placeholder="选择工艺"
+                <template #icon><plus-outlined /></template>添加工艺
+              </a-button>
+            </div>
+
+            <a-row :gutter="[16, 16]">
+              <a-col
+                v-for="(process, index) in routingJson"
+                :key="process.key || index"
+                :xs="24"
+                :sm="12"
+                :md="8"
+              >
+                <div
+                  class="p-3 bg-white rounded border border-gray-200 shadow-sm"
+                >
+                  <div class="flex justify-between items-end mb-2">
+                    <a-form-item label="工艺名称" class="mb-2" :no-style="true">
+                      <a-select
+                        v-model:value="process.id"
+                        placeholder="选择工艺"
+                        size="small"
+                        :options="getProcessOptions(process.id)"
+                        show-search
+                        :disabled="isView"
+                        style="min-width: 150px"
+                        allow-clear
+                      />
+                    </a-form-item>
+
+                    <a-button
+                      type="text"
+                      danger
                       size="small"
-                      :options="getProcessOptions(process.id)"
-                      show-search
-                      :disabled="isView"
-                      style="min-width: 150px"
-                      allow-clear
-                    />
-                  </a-form-item>
-
-                  <a-button
-                    type="text"
-                    danger
-                    size="small"
-                    @click="deleteProcesses(index)"
-                    v-if="!isView"
-                  >
-                    <delete-outlined />
-                  </a-button>
+                      @click="deleteProcesses(index)"
+                      v-if="!isView"
+                    >
+                      <delete-outlined />
+                    </a-button>
+                  </div>
                 </div>
-              </div>
-            </a-col>
-          </a-row>
-        </section>
-      </a-form>
-
+              </a-col>
+            </a-row>
+          </section>
+        </a-form>
+      </div>
       <template #footer>
         <div class="flex justify-end">
           <a-button @click="handleCancel" class="mr-2">取消</a-button>

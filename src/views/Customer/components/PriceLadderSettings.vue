@@ -157,7 +157,7 @@ const columns = [
   { title: "结束数量", dataIndex: "endDigit" },
   // { title: "唯一码", dataIndex: "rowId" },
   { title: "利润", dataIndex: "profitRate" },
-  { title: "单位", dataIndex: "uom" },
+  { title: "销售单位", dataIndex: "uom" },
   { title: "备注", dataIndex: "itemMemo" },
   { title: "操作", key: "action", width: 120 },
 ];

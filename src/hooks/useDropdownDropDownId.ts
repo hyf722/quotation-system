@@ -1,20 +1,24 @@
 /*
  * @Description: 
  * @Date: 2026-03-06 17:18:05
- * @LastEditTime: 2026-03-07 16:56:34
+ * @LastEditTime: 2026-03-24 14:10:26
  * @FilePath: \quotation-system\src\hooks\useDropdownDropDownId.ts
  */
 import { computed } from "vue";
 
-export function useDropdownDropDownId(parameterField, relatedParameterId, dropDown) {
+export function useDropdownDropDownId(parameterField, relatedParameterId, dropDown,mainMaterial) {
 
   
   const dropDownId = computed(() => { 
 
-    const param = parameterField.find(
+    let param = parameterField.find(
       item => item.value === relatedParameterId
     );
-
+    if (!param) {
+      param = mainMaterial?.parameterField.find(
+      item => item.value === relatedParameterId
+    );
+    };
     if (!param) return null;
 
     const val = Number(param[relatedParameterId]);
@@ -29,17 +33,21 @@ export function useDropdownDropDownId(parameterField, relatedParameterId, dropDo
   return { dropDownId };
 }
 
-export function useDropdownSelectId(parameterField, relatedParameterId, dropDown) {
+export function useDropdownSelectId(parameterField, relatedParameterId, dropDown, mainMaterial) {
 
   
   const dropDownId = computed(() => { 
 
-    const param = parameterField.find(
+    let param = parameterField.find(
       item => item.value === relatedParameterId
     );
 
-    if (!param) return null;
-
+    if (!param) {
+      param = mainMaterial?.parameterField.find(
+      item => item.value === relatedParameterId
+    );
+    };
+    if(!param) return null;
     const val = Number(param[relatedParameterId]);
 
     const match = dropDown.find(

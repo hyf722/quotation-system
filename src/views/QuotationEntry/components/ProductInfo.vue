@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-20 09:43:28
+ * @LastEditTime: 2026-03-24 10:41:32
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -16,7 +16,7 @@
   >
     <a-form layout="vertical" :model="product" ref="formRef">
       <a-row :gutter="16">
-        <a-col :span="6">
+        <a-col :span="4">
           <a-form-item
             label="产品型号"
             required
@@ -40,7 +40,7 @@
           </a-form-item>
         </a-col>
 
-        <a-col :span="4">
+        <a-col :span="3">
           <a-form-item
             label="销售单位数量"
             required
@@ -69,7 +69,7 @@
             </div>
           </a-form-item>
         </a-col>
-        <a-col :span="4">
+        <a-col :span="3">
           <a-form-item
             label="基本单位数量"
             required
@@ -139,6 +139,7 @@
         <a-col :span="3">
           <ImagePreviewPro
             v-model:list="product.product.fileJson"
+            :maxCount="1"
           ></ImagePreviewPro>
         </a-col>
       </a-row>
@@ -184,14 +185,32 @@ const readKey = computed(() => {
 });
 let isUpdatingFromApi = false;
 
+let timer: ReturnType<typeof setTimeout> | null = null;
+let reqSeq = 0;
+
 watch(
   readKey,
-  async (newVal, oldVal) => {
+  (newVal) => {
     if (isUpdatingFromApi) return;
+    if (!newVal?.matCode) return;
 
-    if (!newVal.matCode) return;
+    // 1) debounce：只触发最后一次
+    if (timer) clearTimeout(timer);
 
-    await getRead(newVal);
+    timer = setTimeout(async () => {
+      // 2) takeLatest：只让最后一次请求生效
+      const mySeq = ++reqSeq;
+
+      try {
+        const res = await getRead(newVal);
+        // 如果期间又触发了新请求，则丢弃本次结果
+        if (mySeq !== reqSeq) return;
+
+      } catch (e) {
+        if (mySeq !== reqSeq) return;
+        throw e;
+      }
+    }, 300); // 300ms 可按体验调成 200~600
   },
   { deep: true },
 );

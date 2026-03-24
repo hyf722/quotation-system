@@ -217,11 +217,13 @@ const isDarkMode = ref(false);
 const notificationDrawerVisible = ref(false);
 const aboutModalVisible = ref(false);
 const notificationsLoading = ref(false);
-const logoUrl = ref(logoPng); // 如果有logo图片，设置URL
+const logoUrl = computed(() => {
+  return userStore.userInfo.logo || logoPng;
+}); // 如果有logo图片，设置URL
 
 // 公司名称
 const companyName = computed(() => {
-  return userStore.userInfo.companyName || "兴磊金属拉手报价系统";
+  return userStore.userInfo.companyName;
 });
 
 // 通知数量
@@ -291,7 +293,7 @@ watch(
   () => route.name,
   (newName) => {
     selectedKeys.value = [newName];
-  }
+  },
 );
 
 // ===== 方法 =====
@@ -390,18 +392,20 @@ const handleLogout = () => {
     okText: "确定",
     cancelText: "取消",
     onOk() {
-      loginOutApi().then((res) => {
-        if (res.code === 0) {
-          console.log('登出成功')
-          userStore.logout();
-          message.success("已退出登录");
-          router.replace("/login");
-        } else {
-          console.error('登出失败')
-        }
-      }).catch((err) => {
-        message.error('登出失败')
-      })
+      loginOutApi()
+        .then((res) => {
+          if (res.code === 0) {
+            console.log("登出成功");
+            userStore.logout();
+            message.success("已退出登录");
+            router.replace("/login");
+          } else {
+            console.error("登出失败");
+          }
+        })
+        .catch((err) => {
+          message.error("登出失败");
+        });
     },
   });
 };

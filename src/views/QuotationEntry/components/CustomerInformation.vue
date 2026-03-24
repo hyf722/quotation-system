@@ -458,6 +458,7 @@ function getParameterJsonList(bom: any[] = []) {
           sortBy: op.sortBy ?? index,
           itemMemo: op.itemMemo ?? "",
           operationDropDownId: op.operationDropDownId ?? null,
+          isMainColor: op.isMainColor,
         }))
       : [];
 
@@ -483,9 +484,11 @@ function getParameterJsonList(bom: any[] = []) {
       profitRate: bomItem.profitRate,
       price: bomItem.cost,
       routingId: bomItem.routingId || null,
+      isMainMaterial: bomItem.isMainMaterial,
       ...exportCvNumberMap(bomItem.parameterField),
       operationList,
       administrativeExpensesList,
+      files: bomItem?.fileJson || [],
     };
   });
 }
@@ -494,14 +497,13 @@ function getParameterJsonList(bom: any[] = []) {
 function buildDetailsList(productList: any[]) {
   return productList.map((item) => {
     const cvMap = exportCvNumberMap(item.product?.parameterField);
-
     return {
       rowId: item.rowId,
       matCode: item.matCode,
       matName: item.productName,
       special: item.special,
       uom: item.salesUom,
-      digit: item.digit,
+      digit: item.useDigit,
       operationCost: 0,
       surfaceTreatmentCost: 0,
       administrativeExpensesCost: item.totalFixedCost || 0,
@@ -520,6 +522,7 @@ function buildDetailsList(productList: any[]) {
       operationList: buildOperationList(item.customProcesses),
       administrativeExpensesList: buildAdministrativeExpensesList(item),
       parameterJsonList: getParameterJsonList(item.bom || []),
+      files: item.product?.fileJson || [],
     };
   });
 }
@@ -644,3 +647,4 @@ defineExpose({
   handleReset,
 });
 </script>
+
