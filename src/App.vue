@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:48:03
- * @LastEditTime: 2026-01-17 10:29:02
+ * @LastEditTime: 2026-03-24 11:12:05
  * @FilePath: \quotation-system\src\App.vue
 -->
 <template>
@@ -20,12 +20,22 @@ import {
   getSelectApi,
   getMatBaseUomListApi,
   getRateTxtApi,
+  getLogoApi,
 } from "@/api/quotation/index";
 import { useSelectStore } from "@/stores/select.js";
+import { useUserStore } from "@/stores/user";
+const userStore = useUserStore();
 const selectStore = useSelectStore();
 const locale = computed(() => zhCN);
 
 const getSelect = () => {
+  getLogoApi()
+    .then((res) => {
+      userStore.setLogoAndCompanyName(res.list);
+    })
+    .catch((err) => {
+      console.error("Failed to fetch logo:", err);
+    });
   getSelectApi()
     .then((res) => {
       selectStore.setMatModelOptions(res.list || []);

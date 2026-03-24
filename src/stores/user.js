@@ -17,7 +17,8 @@ export const useUserStore = defineStore('user', () => {
       phone: '',
       role: '', // admin, quoter, viewer
       department: '',
-      companyName: '兴磊金属制品有限公司'
+      companyName: '巴士软件',
+      logo: '',
    })
 
    const isLoggedIn = ref(false)
@@ -195,6 +196,12 @@ export const useUserStore = defineStore('user', () => {
       }
    }
 
+
+   const setLogoAndCompanyName = (data) => {
+      userInfo.value.logo = data.downloadUrl;
+      userInfo.value.companyName = data.companyName;
+   }
+
    // 初始化时加载设置
    loadSettings()
 
@@ -220,6 +227,7 @@ export const useUserStore = defineStore('user', () => {
       loadSettings,
       hasPermission,
       changePassword,
-      uploadAvatar
+      uploadAvatar,
+      setLogoAndCompanyName
    }
 })
