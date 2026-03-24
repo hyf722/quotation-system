@@ -119,7 +119,7 @@
           >
             <template #bodyCell="{ column, record, index }">
               <template v-if="column.key === 'price'">
-                {{ Number(record.totalMoney / record.digit).toFixed(2) }}
+                {{ Math.ceil(Number(record.totalMoney / record.digit)) }}
               </template>
               <template v-if="column.key === 'fileJson'">
                 <div class="flex w-full items-center py-5 gap-5 print:pb-2">
