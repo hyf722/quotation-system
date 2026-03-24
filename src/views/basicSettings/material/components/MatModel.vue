@@ -160,6 +160,14 @@
                   />
                 </a-form-item>
               </a-col>
+              <a-col :span="4">
+                <a-form-item label="备注" name="itemMemo">
+                  <a-input
+                    v-model:value="matForm.itemMemo"
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
               <a-col :span="24">
                 <a-form-item label="物料图片" name="matCodeFilter">
                   <AttachmentUploader
@@ -807,6 +815,7 @@ interface MatForm {
   parameter: ParameterItem[]; // ✅ 添加 parameter 到 MatForm
   vndName?: string;
   minSalesPrice?: number;
+  itemMemo?: string;
 }
 
 // ==================== Props & Emits ====================
@@ -851,6 +860,7 @@ const DEFAULT_MAT_FORM: MatForm = {
   parameter: [], // ✅ 添加默认 parameter
   vndName: "",
   minSalesPrice: 0,
+  itemMemo: "",
 };
 
 // ==================== Store & Refs ====================
@@ -1010,6 +1020,7 @@ async function loadEditData() {
     routingJson: [],
     parameter: [], // ✅ 添加初始化
     vndName: data.vndName || "",
+    itemMemo: data.itemMemo || "",
   };
   salesUom.value = data.salesUom;
   routingJson.value =

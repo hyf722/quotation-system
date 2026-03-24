@@ -459,7 +459,6 @@ function getParameterJsonList(bom: any[] = []) {
           itemMemo: op.itemMemo ?? "",
           operationDropDownId: op.operationDropDownId ?? null,
           isMainColor: op.isMainColor,
-          files: op.fileJson ?? [],
         }))
       : [];
 
@@ -489,6 +488,7 @@ function getParameterJsonList(bom: any[] = []) {
       ...exportCvNumberMap(bomItem.parameterField),
       operationList,
       administrativeExpensesList,
+      files: bomItem?.fileJson || [],
     };
   });
 }
@@ -522,7 +522,7 @@ function buildDetailsList(productList: any[]) {
       operationList: buildOperationList(item.customProcesses),
       administrativeExpensesList: buildAdministrativeExpensesList(item),
       parameterJsonList: getParameterJsonList(item.bom || []),
-      files: item.fileJson || [],
+      files: item.product?.fileJson || [],
     };
   });
 }
@@ -647,3 +647,4 @@ defineExpose({
   handleReset,
 });
 </script>
+

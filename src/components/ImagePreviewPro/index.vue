@@ -80,9 +80,12 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { message } from "ant-design-vue";
 
 interface ImageItem {
-  downloadUrl: string;
+  data: string;
   thumbnailFileUrl?: string;
   unid?: string;
+  name?: string;
+  size?: number;
+  type?: string;
 }
 
 const props = defineProps<{
@@ -124,7 +127,7 @@ const getBase64 = (file: File) =>
   });
 
 function getThumb(item: ImageItem) {
-  return item.thumbnailFileUrl || item.downloadUrl;
+  return item.thumbnailFileUrl || item.data;
 }
 
 async function replaceWithFile(file: File) {
@@ -141,11 +144,11 @@ async function replaceWithFile(file: File) {
 
   // ✅ 替换模式：maxCount=1 时直接覆盖第 0 张
   if (maxCount.value === 1) {
-    innerList.value = [{ downloadUrl: base64, thumbnailFileUrl: base64 }];
+    innerList.value = [{ data: base64, name: file.name,size: file.size,type: file.type}];
   } else {
     const next = [...innerList.value];
     if (next.length >= maxCount.value) next.shift();
-    next.push({ downloadUrl: base64, thumbnailFileUrl: base64 });
+    next.push({ data: base64, name: file.name,size: file.size,type: file.type });
     innerList.value = next;
   }
 }
@@ -197,7 +200,7 @@ const visible = ref(false);
 const currentIndex = ref(0);
 
 const currentImage = computed(
-  () => innerList.value[currentIndex.value]?.downloadUrl,
+  () => innerList.value[currentIndex.value]?.data,
 );
 
 function open(index: number) {
@@ -264,7 +267,7 @@ function handleImageLoad() {
 function preloadImages() {
   innerList.value.forEach((item) => {
     const img = new Image();
-    img.src = item.downloadUrl;
+    img.src = item.data;
   });
 }
 </script>

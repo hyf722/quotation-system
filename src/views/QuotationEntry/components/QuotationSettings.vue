@@ -132,6 +132,9 @@
               prefix="¥"
               :value-style="{ color: '#3f8600' }"
             />
+            <span style="color:#898989">利润率：{{ product.pointsRate }} %</span>
+            <br>
+            <span style="color:#898989">折扣率：{{ product.product.profitRate }} %</span>
           </a-col>
           <a-col :xs="12" :sm="6">
             <a-statistic

@@ -103,10 +103,10 @@ export const useQuotationStore = defineStore("quotation", () => {
       suggestedQuote: computed(() => {
         const profitRate = product.product.value.profitRate || 0;
         const pointsRate = product.pointsRate.value;
-        return (
-          product.totalCost.value +
+        const price = product.totalCost.value +
           product.totalCost.value * (profitRate * pointsRate)
-        );
+        // 向上取整到整数
+        return Math.ceil(price);
       }),
 
 
