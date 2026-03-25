@@ -85,8 +85,8 @@
       </a-form-item>
       <a-form-item label="状态" name="inActive">
         <a-switch
-          :checked="form.inActive === 0"
-          @change="(val: any) => (form.inActive = val ? 0 : 1)"
+          :checked="form.inActive === 1"
+          @change="(val: any) => (form.inActive = val ? 1 : 0)"
         />
       </a-form-item>
       <a-form-item label="电话" name="tel">
@@ -137,6 +137,7 @@ const form = reactive<any>({
   email: "",
   propertyAddress: "",
   itemMemo: "",
+  inActive: 1,
 });
 const customerTypeOptions = ref<any>([]);
 function customerListType() {
@@ -169,7 +170,7 @@ const submit = async () => {
   const res: any = await saveCustomerApi(form);
   if (res.code === 0) {
     message.success(res.msg);
-    emit("success");
+    emit("success", res.list);
     close();
   }
 };

@@ -132,13 +132,15 @@
               prefix="¥"
               :value-style="{ color: '#3f8600' }"
             />
-            <span style="color: #898989"
-              >利润率：{{ product.pointsRate }} %</span
-            >
-            <br />
-            <span style="color: #898989" v-if="product.product.profitRate"
-              >折扣率：{{ product.product.profitRate }} %</span
-            >
+            <div v-if="isShowPrice">
+              <span style="color: #898989"
+                >利润率：{{ product.pointsRate }} %</span
+              >
+              <br />
+              <span style="color: #898989" v-if="product.product.profitRate"
+                >折扣率：{{ product.product.profitRate }} %</span
+              >
+            </div>
           </a-col>
           <a-col :xs="12" :sm="6">
             <a-statistic
@@ -185,7 +187,15 @@ const props = defineProps({
 });
 const store = useQuotationStore();
 const product = store.products[props.productIndex];
-const remarks = ref("");
+import { useCookie } from "@/hooks/useCookie.ts";
+
+const { getCookie, setCookie, removeCookie } = useCookie();
+const isShowPrice = computed(() => {
+  const isShowPriceCookie = getCookie(
+    "isShowCostOnQuotationPageOfQuotaionSystem",
+  );
+  return Number(isShowPriceCookie) === 1 ? true : false;
+});
 
 const expectedProfit = computed(() => {
   return product.quoteAmount - product.totalCost;

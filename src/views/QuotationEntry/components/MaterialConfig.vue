@@ -182,7 +182,9 @@
                           :options="
                             item.dropDown.map((d) => ({
                               ...d,
-                              label: `${d.dropDownName} (${d.price})`,
+                              label: isShowPrice
+                                ? `${d.dropDownName} (${d.price})`
+                                : d.dropDownName,
                               value: d.dropDownId,
                             }))
                           "
@@ -244,7 +246,9 @@
                         :options="
                           op.select.map((d) => ({
                             ...d,
-                            label: `${d.operationDropDownName} (${d.price.toFixed(4)})`,
+                            label: isShowPrice
+                              ? `${d.operationDropDownName} (${d.price.toFixed(4)})`
+                              : d.operationDropDownName,
                             value: d.operationDropDownId,
                           }))
                         "
@@ -262,7 +266,7 @@
                         }}
                       </span> -->
                     </div>
-                    <div class="mt-2 ml-2">
+                    <div class="mt-2 ml-2" v-if="isShowPrice">
                       <div class="text-xs text-gray-400 mb-1">费用（元）</div>
                       <a-input-number
                         :value="op.price"
@@ -364,6 +368,16 @@ const store = useQuotationStore();
 const product = computed(
   () => store.products[props.productIndex] || { bom: [] },
 );
+
+import { useCookie } from "@/hooks/useCookie.ts";
+
+const { getCookie, setCookie, removeCookie } = useCookie();
+const isShowPrice = computed(() => {
+  const isShowPriceCookie = getCookie(
+    "isShowCostOnQuotationPageOfQuotaionSystem",
+  );
+  return Number(isShowPriceCookie) === 1 ? true : false;
+});
 
 const expandedRowKeys = ref<string[]>([]);
 
@@ -503,7 +517,7 @@ watch(
           parameterField,
           param.relatedParameterId,
           param.dropDown,
-          mainMaterial
+          mainMaterial,
         );
         param.dropDownId = dropDownId.value;
         param.price =
@@ -571,9 +585,19 @@ const columns = [
   { title: "工艺", key: "routingId", width: 220 },
   // { title: "规格", key: "specification", width: 220 },
   { title: "数量", key: "useDigit", width: 120 },
-  { title: "材料价格", key: "materialCost", width: 120 },
+  {
+    title: "材料价格",
+    key: "materialCost",
+    width: 120,
+    hidden: !isShowPrice.value,
+  },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
-  { title: "成本(元)", dataIndex: "cost", width: 100 },
+  {
+    title: "成本(元)",
+    dataIndex: "cost",
+    width: 100,
+    hidden: !isShowPrice.value,
+  },
   {
     title: "操作",
     key: "actions",
@@ -581,7 +605,7 @@ const columns = [
     align: "center",
     fixed: "right",
   },
-];
+].filter((col) => !col.hidden);
 
 const materialChange = async ($event: any, record: any, index: number) => {
   const matCode = $event?.value;

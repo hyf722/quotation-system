@@ -1,83 +1,95 @@
 <template>
-  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
-    <div class="flex justify-between items-center mb-4">
-      <h4
-        class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
-      >
-        基本信息
-      </h4>
-    </div>
+  <div>
+    <a-card
+      :bordered="false"
+      class="shadow-sm"
+      :body-style="{ padding: '24px' }"
+    >
+      <div class="flex justify-between items-center mb-4">
+        <h4
+          class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+        >
+          基本信息
+        </h4>
+      </div>
 
-    <a-form layout="vertical" :model="store" ref="formRef">
-      <a-row :gutter="16">
-        <!-- 客户名称 -->
-        <a-col :span="24">
-          <a-form-item
-            label="客户名称"
-            name="cltNameValue"
-            :rules="[{ required: true, message: '请输入客户名称' }]"
-          >
-            <a-select
-              mode="tags"
-              v-model:value="store.cltNameValue"
-              placeholder="请输入或搜索客户"
-              show-search
-              :options="customerOptions"
-              :field-names="{ label: 'cltName', value: 'cltName' }"
-              :filter-option="false"
-              :max-tag-count="1"
-              :loading="loading"
-              :open="dropdownOpen"
-              @search="handleSearch"
-              @change="handleCltNameChange"
-              @dropdownVisibleChange="handleDropdownVisibleChange"
-            />
-          </a-form-item>
-        </a-col>
+      <a-form layout="vertical" :model="store" ref="formRef">
+        <a-row :gutter="16">
+          <!-- 客户名称 -->
+          <a-col :span="24">
+            <a-form-item
+              label="客户名称"
+              name="cltCode"
+              :rules="[{ required: true, message: '请输入客户名称' }]"
+            >
+              <a-select
+                v-model:value="store.cltCode"
+                placeholder="请输入或搜索客户"
+                show-search
+                :options="customerOptions"
+                :field-names="{ label: 'cltName', value: 'cltCode' }"
+                @search="handleSearch"
+                @change="handleCltNameChange"
+              >
+                <template #dropdownRender="{ menuNode: menu }">
+                  <v-nodes :vnodes="menu" />
+                  <a-divider style="margin: 4px 0" />
+                  <a-space style="padding: 4px 8px">
+                    <a-button type="primary" @click="addCustomer">
+                      <template #icon>
+                        <plus-outlined />
+                      </template>
+                      新增客户
+                    </a-button>
+                  </a-space>
+                </template>
+              </a-select>
+            </a-form-item>
+          </a-col>
 
-        <!-- 客户分类 -->
-        <a-col :span="24">
-          <a-form-item
-            label="客户分类"
-            name="customerCategory"
-            :rules="[{ required: true, message: '请选择客户分类' }]"
-          >
-            <a-select
-              v-model:value="store.customerCategory"
-              placeholder="请选择客户分类"
-              show-search
-              :options="customerTypeOptions"
-              :field-names="{ label: 'cltType', value: 'cltType' }"
-            />
-          </a-form-item>
-        </a-col>
+          <!-- 客户分类 -->
+          <a-col :span="24">
+            <a-form-item
+              label="客户分类"
+              name="customerCategory"
+              :rules="[{ required: true, message: '请选择客户分类' }]"
+            >
+              <a-select
+                v-model:value="store.customerCategory"
+                placeholder="请选择客户分类"
+                show-search
+                :options="customerTypeOptions"
+                :field-names="{ label: 'cltType', value: 'cltType' }"
+              />
+            </a-form-item>
+          </a-col>
 
-        <!-- 所属行业 -->
-        <a-col :span="24">
-          <a-form-item label="所属行业" name="industry">
-            <a-select
-              v-model:value="store.industry"
-              placeholder="请选择或输入所属行业"
-              show-search
-              :options="industryOptions"
-            />
-          </a-form-item>
-        </a-col>
+          <!-- 所属行业 -->
+          <a-col :span="24">
+            <a-form-item label="所属行业" name="industry">
+              <a-select
+                v-model:value="store.industry"
+                placeholder="请选择或输入所属行业"
+                show-search
+                :options="industryOptions"
+              />
+            </a-form-item>
+          </a-col>
 
-        <!-- 所属部门 -->
-        <a-col :span="24">
-          <a-form-item label="所属部门" name="ccCode">
-            <a-select
-              v-model:value="store.ccCode"
-              placeholder="请选择所属部门"
-              show-search
-              :options="departmentOptions"
-              :field-names="{ label: 'ccName', value: 'ccCode' }"
-              :filter-option="false"
-            />
-          </a-form-item>
-        </a-col>
-        <!-- <a-col :span="24">
+          <!-- 所属部门 -->
+          <a-col :span="24">
+            <a-form-item label="所属部门" name="ccCode">
+              <a-select
+                v-model:value="store.ccCode"
+                placeholder="请选择所属部门"
+                show-search
+                :options="departmentOptions"
+                :field-names="{ label: 'ccName', value: 'ccCode' }"
+                :filter-option="false"
+              />
+            </a-form-item>
+          </a-col>
+          <!-- <a-col :span="24">
           <a-form-item
             label="电话"
             name="phone"
@@ -101,70 +113,79 @@
             />
           </a-form-item>
         </a-col> -->
-        <!-- 有效期 -->
-        <a-col :span="24">
-          <a-form-item
-            label="有效期(天)"
-            name="validityPeriod"
-            :rules="[{ required: true, message: '请输入有效期' }]"
-          >
-            <a-input-number
-              v-model:value="store.validityPeriod"
-              :min="1"
-              :max="365"
-              style="width: 100%"
-            />
-          </a-form-item>
-        </a-col>
+          <!-- 有效期 -->
+          <a-col :span="24">
+            <a-form-item
+              label="有效期(天)"
+              name="validityPeriod"
+              :rules="[{ required: true, message: '请输入有效期' }]"
+            >
+              <a-input-number
+                v-model:value="store.validityPeriod"
+                :min="1"
+                :max="365"
+                style="width: 100%"
+              />
+            </a-form-item>
+          </a-col>
 
-        <!-- 客户定制要求 -->
-        <a-col :span="24">
-          <a-form-item label="客户定制要求">
-            <a-textarea
-              v-model:value="store.customerRequirements"
-              placeholder="请输入客户定制要求"
-              :auto-size="{ minRows: 4, maxRows: 5 }"
-            />
-          </a-form-item>
-        </a-col>
-      </a-row>
-    </a-form>
-    <div
-      class="text-right p-2 mt-4"
-      v-if="store.operationTypeProduct !== 'edit'"
-    >
-      <a-button
-        class="save-routing-btn"
-        type="primary"
-        @click="handleGenerateQuote('add')"
+          <!-- 客户定制要求 -->
+          <a-col :span="24">
+            <a-form-item label="客户定制要求">
+              <a-textarea
+                v-model:value="store.customerRequirements"
+                placeholder="请输入客户定制要求"
+                :auto-size="{ minRows: 4, maxRows: 5 }"
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
+      </a-form>
+      <div
+        class="text-right p-2 mt-4"
+        v-if="store.operationTypeProduct !== 'edit'"
       >
-        生成报价单
-      </a-button>
-    </div>
-    <div
-      class="text-right p-2 mt-4"
-      v-if="store.operationTypeProduct === 'edit'"
-    >
-      <a-button
-        style="margin-right: 8px"
-        @click="exitEditing"
-        type="primary"
-        danger
-        ghost
+        <a-button
+          class="save-routing-btn"
+          type="primary"
+          @click="handleGenerateQuote('add')"
+        >
+          生成报价单
+        </a-button>
+      </div>
+      <div
+        class="text-right p-2 mt-4"
+        v-if="store.operationTypeProduct === 'edit'"
       >
-        退出编辑
-      </a-button>
-      <a-button type="primary" @click="handleGenerateQuote('edit')">
-        保存报价单
-      </a-button>
-    </div>
-  </a-card>
+        <a-button
+          style="margin-right: 8px"
+          @click="exitEditing"
+          type="primary"
+          danger
+          ghost
+        >
+          退出编辑
+        </a-button>
+        <a-button type="primary" @click="handleGenerateQuote('edit')">
+          保存报价单
+        </a-button>
+      </div>
+    </a-card>
+
+    <CustomerModal
+      v-model:visible="modalVisible"
+      :record="currentRecord"
+      :type="'add'"
+      @success="success"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, watch, defineComponent } from "vue";
 import { useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
+import { PlusOutlined } from "@ant-design/icons-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import {
   customerListTypeApi,
@@ -172,6 +193,20 @@ import {
   departmentTreeApi,
   formSaveApi,
 } from "@/api/quotation";
+
+import CustomerModal from "@/views/Customer/components/CustomerModal.vue";
+
+const VNodes = defineComponent({
+  props: {
+    vnodes: {
+      type: Object,
+      required: true,
+    },
+  },
+  render() {
+    return this.vnodes;
+  },
+});
 
 interface CustomerOption {
   cltName: string;
@@ -272,7 +307,7 @@ function resetCustomerInfo() {
   if (isUpdating.value) return; // ✅ 防止递归
 
   isUpdating.value = true;
-  store.cltNameValue = [];
+  store.cltNameValue = '';
   store.cltName = "";
   store.cltCode = "";
   store.customerCategory = "";
@@ -286,7 +321,9 @@ function resetCustomerInfo() {
 }
 
 // 填充已存在客户信息
-function populateCustomerInfo(customer: CustomerOption) {
+async function populateCustomerInfo(customer: CustomerOption) {
+  await loadCustomers()
+  store.cltName = customer.cltName;
   store.ccCode = customer.ccCode;
   store.cltCode = customer.cltCode;
   store.industry = customer.industry;
@@ -302,63 +339,10 @@ function clearRelatedCustomerInfo() {
 }
 
 // 客户名称变更处理
-function handleCltNameChange(val: string[]) {
-  if (isUpdating.value) return; // ✅ 防止递归更新
-
-  isUpdating.value = true;
-
-  // 恢复原始选项列表
-  if (customerOptions.value.length === 0) {
-    customerOptions.value = [...originCustomerOptions.value];
-  }
-
-  // 清空处理
-  if (!val || val.length === 0) {
-    store.cltName = "";
-    store.cltCode = "";
-    store.customerCategory = "";
-    store.industry = "";
-    store.ccCode = "";
-    dropdownOpen.value = false;
-    isUpdating.value = false;
-    return;
-  }
-
-  // 永远只保留最后一个
-  const lastValue = val[val.length - 1];
-
-  // ✅ 只在值真正改变时更新
-  if (val.length > 1) {
-    store.cltNameValue = [lastValue];
-  }
-
-  store.cltName = lastValue;
-
-  // 查找是否是已有客户
-  const existingCustomer = customerOptions.value.find(
-    (item) => item.cltName === lastValue,
-  );
-
-  if (existingCustomer) {
-    // 已存在客户，填充信息
-    populateCustomerInfo(existingCustomer);
-  } else {
-    // 新客户，清空关联信息
-    clearRelatedCustomerInfo();
-  }
-
-  // 关闭下拉框
-  dropdownOpen.value = false;
-
-  setTimeout(() => {
-    isUpdating.value = false;
-  }, 0);
+function handleCltNameChange(val: string[], options) {
+  populateCustomerInfo(options);
 }
 
-// 下拉框显示状态变更
-function handleDropdownVisibleChange(visible: boolean) {
-  dropdownOpen.value = visible;
-}
 
 // 远程搜索客户
 async function handleSearch(searchText: string) {
@@ -635,6 +619,18 @@ async function loadDepartments() {
   }
 }
 
+const currentRecord = ref<CustomerOption | null>(null);
+const modalVisible = ref(false);
+const addCustomer = () => {
+  dropdownOpen.value = false;
+  currentRecord.value = null;
+  modalVisible.value = true;
+};
+
+const success = (data) => {
+  debugger
+  populateCustomerInfo(data);
+};
 onMounted(async () => {
   await Promise.all([loadCustomerTypes(), loadCustomers(), loadDepartments()]);
 
@@ -647,4 +643,3 @@ defineExpose({
   handleReset,
 });
 </script>
-

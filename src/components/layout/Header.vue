@@ -1,7 +1,7 @@
 <!--
  * @Description:
  * @Date: 2025-11-25 17:51:31
- * @LastEditTime: 2026-01-22 08:51:03
+ * @LastEditTime: 2026-03-25 10:13:11
  * @FilePath: \quotation-system\src\components\layout\Header.vue
 -->
 <!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\layout\Header.vue -->
@@ -167,7 +167,7 @@
         <div class="about-logo">
           <span class="logo-icon large">XL</span>
         </div>
-        <h2>兴磊金属拉手报价系统</h2>
+        <h2>{{companyName}}</h2>
         <a-descriptions :column="1" size="small">
           <a-descriptions-item label="系统版本">v1.0.0</a-descriptions-item>
           <a-descriptions-item label="发布日期">2025-01-26</a-descriptions-item>
@@ -254,6 +254,13 @@ const notifications = ref([
   },
 ]);
 
+import { useCookie } from "@/hooks/useCookie.ts";
+
+const { getCookie, setCookie, removeCookie } = useCookie();
+const isShowPrice = computed(() => {
+  const isShowPriceCookie = getCookie("quotationSystemRoles");
+  return Number(isShowPriceCookie) === 99 ? true : false;
+});
 // 菜单配置
 const menuItems = [
   {
@@ -285,8 +292,9 @@ const menuItems = [
     icon: () => h(SettingOutlined),
     label: "基础设置",
     title: "基础设置",
+    hidden: !isShowPrice.value,
   },
-];
+].filter((col) => !col.hidden);
 
 // ===== 监听路由变化 =====
 watch(

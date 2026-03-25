@@ -3,7 +3,7 @@
   <div class="login-container">
     <div class="login-box">
       <div class="login-header">
-        <h1>兴磊金属拉手报价系统</h1>
+        <h1>{{ companyName }}</h1>
         <p>Metal Handle Quotation System</p>
       </div>
 
@@ -39,7 +39,6 @@
           </a-input-password>
         </a-form-item>
 
-
         <a-form-item>
           <a-button
             type="primary"
@@ -57,71 +56,71 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { message } from 'ant-design-vue'
-import { UserOutlined, LockOutlined } from '@ant-design/icons-vue'
-import { useUserStore } from '@/stores/user'
-import {getCookie, setCookie} from "@/utils/cookies.ts";
-import {loginApi} from "@/api/quotation/index.ts";
+import { ref, reactive } from "vue";
+import { useRouter } from "vue-router";
+import { message } from "ant-design-vue";
+import { UserOutlined, LockOutlined } from "@ant-design/icons-vue";
+import { useUserStore } from "@/stores/user";
+import { getCookie, setCookie } from "@/utils/cookies.ts";
+import { loginApi } from "@/api/quotation/index.ts";
 
-const router = useRouter()
-const userStore = useUserStore()
+const router = useRouter();
+const userStore = useUserStore();
 
-const loading = ref(false)
+const loading = ref(false);
 
 const loginForm = reactive({
-  usercode: '',
-  password: ''
-})
+  usercode: "",
+  password: "",
+});
 
 const rules = {
-  usercode: [
-    { required: true, message: '请输入用户名', trigger: 'blur' }
-  ],
+  usercode: [{ required: true, message: "请输入用户名", trigger: "blur" }],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少6位', trigger: 'blur' }
-  ]
-}
+    { required: true, message: "请输入密码", trigger: "blur" },
+    { min: 6, message: "密码长度至少6位", trigger: "blur" },
+  ],
+};
 
 const handleLogin = async () => {
   loading.value = true;
-  let domain = decodeURIComponent(getCookie('domain') ?? "");
+  let domain = decodeURIComponent(getCookie("domain") ?? "");
   // 移除http://和https://
-  domain = domain.replace(/^https?:\/\//, '');
+  domain = domain.replace(/^https?:\/\//, "");
 
   try {
     const result = await loginApi({
       usercode: loginForm.usercode,
       password: loginForm.password,
-      dbid: getCookie('selectDatabase'),
-      dbstr: decodeURIComponent(getCookie('dbstr') ?? ""),
+      dbid: getCookie("selectDatabase"),
+      dbstr: decodeURIComponent(getCookie("dbstr") ?? ""),
       domain: domain,
-
     });
     console.log("login res", result);
 
     if (result.state === 0) {
       message.success(result.msg);
-      setCookie('userCode', result.info.userCode, 7);
-      setCookie('userName', result.info.userName, 7);
-      setCookie('jsHRCode', result.info.userCode, 7);
+      setCookie("userCode", result.info.userCode, 7);
+      setCookie("userName", result.info.userName, 7);
+      setCookie("jsHRCode", result.info.userCode, 7);
       userStore.updateUserInfo({
         username: result.info.userName,
         id: result.info.userCode,
-      })
-      router.replace('/')
+      });
+      router.replace("/");
     } else {
       message.error(result.msg);
     }
   } catch (error) {
-    console.error('登录失败',error)
-    message.error('登录失败，请稍后重试');
+    console.error("登录失败", error);
+    message.error("登录失败，请稍后重试");
   } finally {
     loading.value = false;
   }
-}
+};
+const companyName = computed(() => {
+  return userStore.userInfo.companyName;
+});
 </script>
 
 <style scoped>
