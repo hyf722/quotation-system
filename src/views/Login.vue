@@ -100,14 +100,18 @@ const handleLogin = async () => {
 
     if (result.state === 0) {
       message.success(result.msg);
-      setCookie("userCode", result.info.userCode, 7);
-      setCookie("userName", result.info.userName, 7);
-      setCookie("jsHRCode", result.info.userCode, 7);
+      setCookie('userCode', result.info.userCode, 7);
+      setCookie('userName', result.info.userName, 7);
+      setCookie('jsHRCode', result.info.userCode, 7);
+      setCookie('isShowCostOnQuotationPageOfQuotaionSystem', result.info.isShowCostOnQuotationPageOfQuotaionSystem, 7);
+      setCookie('quotationSystemRoles', result.info.quotationSystemRoles, 7);
       userStore.updateUserInfo({
         username: result.info.userName,
         id: result.info.userCode,
-      });
-      router.replace("/");
+        isShowCostOnQuotationPageOfQuotaionSystem: result.info.isShowCostOnQuotationPageOfQuotaionSystem,
+        quotationSystemRoles: result.info.quotationSystemRoles,
+      })
+      router.replace('/')
     } else {
       message.error(result.msg);
     }
