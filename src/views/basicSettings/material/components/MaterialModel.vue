@@ -46,21 +46,21 @@
                 </a-form-item>
               </a-col>
 
-              <!-- <a-col :span="6">
-            <a-form-item
-              label="物料组类型"
-              name="matGroupType"
-              :rules="[{ required: true, message: '请选择类型' }]"
-            >
-              <a-select
-                v-model:value="matForm.matGroupType"
-                placeholder="请选择"
-                allow-clear
-                show-search
-                :options="matTypeOption"
-              />
-            </a-form-item>
-          </a-col> -->
+              <a-col :span="6">
+                <a-form-item
+                  label="物料组类型"
+                  name="matGroupType"
+                  :rules="[{ required: true, message: '请选择类型' }]"
+                >
+                  <a-select
+                    v-model:value="matForm.matGroupType"
+                    placeholder="请选择"
+                    allow-clear
+                    show-search
+                    :options="matTypeOption"
+                  />
+                </a-form-item>
+              </a-col>
               <a-col :span="6">
                 <a-form-item label="备注">
                   <a-input
@@ -506,7 +506,7 @@ async function getMatMatModeOption() {
 
 async function getBaseSelect() {
   try {
-    const res: any = await getBaseSelectApi();
+    const res: any = await getBaseSelectApi({ft:'-1093'});
     if (Array.isArray(res?.list) && res.list.length > 0) {
       matTypeOption.value = res.list.map((i: any) => ({
         label: i.label || i.value,

@@ -94,10 +94,12 @@ export const useQuotationStore = defineStore("quotation", () => {
       }),
 
       totalCost: computed(
-        () =>
-          product.totalMaterialCost.value +
-          product.totalProcessCost.value +
-          product.totalFixedCost.value,
+        () => {
+          const cost = product.totalMaterialCost.value +
+            product.totalProcessCost.value +
+            product.totalFixedCost.value;
+          return Math.ceil(cost);
+        }
       ),
 
       suggestedQuote: computed(() => {
