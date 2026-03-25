@@ -17,7 +17,7 @@
         @click="triggerFileInput"
       >
         <div v-if="imageList.length < maxCount">
-          <PlusOutlined style="font-size: 24px; color: #1890ff;" />
+          <PlusOutlined style="font-size: 24px; color: #1890ff;"/>
           <div style="margin-top: 8px;">点击 / 拖拽 / 粘贴上传 (最多5张)</div>
         </div>
         <div v-else>
@@ -41,30 +41,31 @@
       </div>
 
       <!-- 图片列表展示区 (支持拖拽) -->
-      <a-image-preview-group>
-        <div class="image-list-container" ref="sortableContainer">
-          <div
-            v-for="(item, index) in imageList"
-            :key="item.id"
-            class="image-item shadow-sm"
-          >
-            <img :src="item.base64" class="img-preview" alt="preview" />
+
+      <div class="image-list-container" ref="sortableContainer">
+        <div
+          v-for="(item, index) in imageList"
+          :key="item.id"
+          class="image-item shadow-sm"
+        >
+          <a-image-preview-group :preview="{ visible: item.previewVisible, onVisibleChange: vis => item.previewVisible = vis }">
+            <img :src="item.base64" class="img-preview" alt="preview"/>
+            <a-image :src="item.base64" :wrapperStyle="{ display: 'none' }"/>
             <div class="overlay action-btn">
               <div class="overlay-actions flex gap-2">
-                <a-image :src="item.base64" :wrapperStyle="{ display: 'none' }" :preview="{ visible: item.previewVisible, onVisibleChange: vis => item.previewVisible = vis }" />
-                <EyeOutlined class="action-icon" @click.stop="item.previewVisible = true" />
-                <DeleteOutlined class="action-icon text-red-100" @click.stop="handleDeleteImage(index)" style="color: #ffccc7;" />
+                <EyeOutlined class="action-icon" @click.stop="item.previewVisible = true;console.warn(item)"/>
+                <DeleteOutlined class="action-icon text-red-100" @click.stop="handleDeleteImage(index)" style="color: #ffccc7;"/>
               </div>
             </div>
-          </div>
-          <div v-if="imageList.length === 0" class="empty-tip">
-            暂无图片，请上传或重新收集
-          </div>
+          </a-image-preview-group>
         </div>
-      </a-image-preview-group>
+        <div v-if="imageList.length === 0" class="empty-tip">
+          暂无图片，请上传或重新收集
+        </div>
+      </div>
 
 
-      <a-divider style="margin: 12px 0;" />
+      <a-divider style="margin: 12px 0;"/>
 
       <!-- 表单区域 -->
       <a-form layout="vertical">
@@ -113,7 +114,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item label="提示词描述 (Prompt)">
+            <a-form-item label="提示词描述 (Prompt)" required>
               <a-textarea
                 v-model:value="formState.prompt"
                 placeholder="请输入您期望的图像效果提示词..."
@@ -124,17 +125,19 @@
         </a-row>
       </a-form>
 
-      <a-divider v-if="generatedImages.length > 0" style="margin: 24px 0;" />
+      <a-divider v-if="generatedImages.length > 0" style="margin: 24px 0;"/>
 
       <!-- 生图结果展示区 -->
       <div v-if="generatedImages.length > 0" class="generated-results border border-blue-100 rounded p-4 bg-blue-50/30">
         <h4 class="font-bold mb-4 border-l-4 border-blue-500 pl-2">生成结果</h4>
         <div class="grid grid-cols-2 gap-4">
           <div v-for="(img, idx) in generatedImages" :key="idx" class="result-item bg-white p-2 rounded shadow-sm border border-gray-100">
-            <a-image :src="img.image_base64" class="w-full h-auto rounded block" />
+            <a-image :src="img.image_base64" class="w-full h-auto rounded block"/>
             <div class="mt-2 flex justify-between items-center px-1">
               <a-button type="link" size="small" @click="downloadImage(img.image_base64, idx)">
-                <template #icon><DownloadOutlined /></template>
+                <template #icon>
+                  <DownloadOutlined/>
+                </template>
               </a-button>
               <a-button type="primary" size="small" @click="sendToProduct(img.image_base64)">
                 采用配置
@@ -157,16 +160,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import { PlusOutlined, DeleteOutlined, EyeOutlined, DownloadOutlined } from '@ant-design/icons-vue';
+import {ref, watch, onMounted, onBeforeUnmount, nextTick} from 'vue';
+import {message, Modal} from 'ant-design-vue';
+import {PlusOutlined, DeleteOutlined, EyeOutlined, DownloadOutlined} from '@ant-design/icons-vue';
 import Sortable from 'sortablejs';
-import { generateAiImageApi } from '@/api/quotation/ai-image';
+import {generateAiImageApi} from '@/api/quotation/ai-image';
 
 const props = defineProps({
-  visible: { type: Boolean, default: false },
+  visible: {type: Boolean, default: false},
   // 从 getCostBaseApi 获取的图片列表
-  initialImages: { type: Array, default: () => [] }
+  initialImages: {type: Array, default: () => []}
 });
 
 const emit = defineEmits(['update:visible', 'reCollect', 'sendToProduct']);
@@ -178,7 +181,7 @@ const fileInput = ref<HTMLInputElement | null>(null);
 
 const aspectRatioOptions = [
   'Auto', '1:1', '16:9', '9:16', '21:9', '9:21', '3:2', '2:3', '4:3', '3:4', '5:4'
-].map(val => ({ value: val, label: val }));
+].map(val => ({value: val, label: val}));
 
 interface ImageItem {
   id: string; // 唯一标识符用于 key
@@ -217,7 +220,7 @@ const initSortable = () => {
       ghostClass: 'sortable-ghost',
       onEnd: (evt) => {
         // 更新数据顺序
-        const { oldIndex, newIndex } = evt;
+        const {oldIndex, newIndex} = evt;
         if (oldIndex !== undefined && newIndex !== undefined && oldIndex !== newIndex) {
           const arr = [...imageList.value];
           const [movedItem] = arr.splice(oldIndex, 1);
@@ -283,7 +286,7 @@ watch(
       }
     }
   },
-  { deep: true, immediate: true }
+  {deep: true, immediate: true}
 );
 
 watch(() => props.visible, (val) => {
@@ -433,7 +436,7 @@ const handleSubmit = () => {
     input_images_base64: imageList.value.map(item => item.base64),
   };
 
-  console.warn('生图参数',reqData);
+  console.warn('生图参数', reqData);
   return;
 
   generateAiImageApi(reqData).then((res: any) => {
@@ -518,7 +521,9 @@ const handleClose = () => {
 
 .overlay {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   //background: rgba(0,0,0,0.5);
   display: flex;
   align-items: center;
@@ -536,19 +541,19 @@ const handleClose = () => {
   color: white;
   font-size: 18px;
   cursor: pointer;
-  background: rgba(0,0,0,0.3);
+  background: rgba(0, 0, 0, 0.3);
   padding: 6px;
   border-radius: 50%;
   transition: transform 0.2s, background 0.2s;
 }
 
 .action-icon:hover {
-  transform: scale(1.1);
-  background: rgba(0,0,0,0.6);
+  transform: scale(1.05);
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .action-icon.text-red-100:hover {
-  background: rgba(255,77,79,0.8);
+  background: rgba(255, 77, 79, 0.8);
 }
 
 .empty-tip {
