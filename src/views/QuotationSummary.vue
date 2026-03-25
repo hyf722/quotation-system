@@ -22,15 +22,15 @@
           </a-button>
           <a-button type="primary" ghost @click="handleExportPdf">
             <template #icon>
-              <DownloadOutlined />
+              <VideoCameraOutlined />
             </template>
-            导出 PDF
+            截屏
           </a-button>
         </a-space>
       </template>
-      <template #title>
+      <!-- <template #title>
         <span class="text-lg font-semibold">报价单预览汇总</span>
-      </template>
+      </template> -->
 
       <div class="bg-white p-5 print:p-0" ref="printContent">
         <!-- 报价单头部 -->
@@ -230,7 +230,7 @@
 import { computed, onMounted, ref, nextTick, onActivated } from "vue";
 import { useRouter } from "vue-router";
 import { message } from "ant-design-vue";
-import { PrinterOutlined, DownloadOutlined } from "@ant-design/icons-vue";
+import { PrinterOutlined, VideoCameraOutlined } from "@ant-design/icons-vue";
 import { getQuotationSummaryApi } from "@/api/quotation/index";
 import { digitUppercase } from "@/utils/digitUppercase";
 import logoPng from "@/assets/logo.png";

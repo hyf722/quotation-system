@@ -8,6 +8,7 @@
     @paste="handlePaste"
   >
     <!-- 缩略图展示 -->
+
     <img
       v-if="innerList.length"
       class="row-img__thumb"
@@ -86,6 +87,7 @@ interface ImageItem {
   name?: string;
   size?: number;
   type?: string;
+  downloadUrl?: string; 
 }
 
 const props = defineProps<{
@@ -127,7 +129,7 @@ const getBase64 = (file: File) =>
   });
 
 function getThumb(item: ImageItem) {
-  return item.thumbnailFileUrl || item.data;
+  return item.downloadUrl || item.data;
 }
 
 async function replaceWithFile(file: File) {
@@ -144,11 +146,18 @@ async function replaceWithFile(file: File) {
 
   // ✅ 替换模式：maxCount=1 时直接覆盖第 0 张
   if (maxCount.value === 1) {
-    innerList.value = [{ data: base64, name: file.name,size: file.size,type: file.type}];
+    innerList.value = [
+      { data: base64, name: file.name, size: file.size, type: file.type },
+    ];
   } else {
     const next = [...innerList.value];
     if (next.length >= maxCount.value) next.shift();
-    next.push({ data: base64, name: file.name,size: file.size,type: file.type });
+    next.push({
+      data: base64,
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    });
     innerList.value = next;
   }
 }
@@ -199,9 +208,7 @@ function clear() {
 const visible = ref(false);
 const currentIndex = ref(0);
 
-const currentImage = computed(
-  () => innerList.value[currentIndex.value]?.data,
-);
+const currentImage = computed(() => innerList.value[currentIndex.value]?.downloadUrl);
 
 function open(index: number) {
   currentIndex.value = index;

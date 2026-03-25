@@ -56,18 +56,22 @@
               <a-select
                 v-if="op.operationType === 2"
                 v-model:value="op.operationDropDownId"
-                :options="op.select"
+                :options="
+                  op.select.map((d) => ({
+                    ...d,
+                    label: isShowPrice
+                      ? `${d.operationDropDownName} (${d.price.toFixed(4)})`
+                      : d.operationDropDownName,
+                    value: d.operationDropDownId,
+                  }))
+                "
                 :disabled="op.isUserInterface !== 1 ? true : false"
-                :fieldNames="{
-                  label: 'operationDropDownName',
-                  value: 'operationDropDownId',
-                }"
                 size="small"
                 style="width: 180px; margin-top: 8px"
                 @change="() => selectCalculateCost(op)"
               />
             </div>
-            <div class="mt-2 ml-2">
+            <div class="mt-2 ml-2" v-if="isShowPrice">
               <div class="text-xs text-gray-400 mb-1">费用（元）</div>
               <a-input-number
                 v-model:value="op.price"
@@ -129,8 +133,12 @@ import {
 const routingOptionsList = ref([]);
 const fetchRouting = async (refresh = false, id?: any) => {
   const res: any = await listRoutingApi({});
-  routingOptionsList.value = res.list
+  routingOptionsList.value = res.list;
 };
+
+const isShowPrice = computed(() => {
+  return false;
+});
 
 // 操作逻辑
 const handleAddRouting = () => {
