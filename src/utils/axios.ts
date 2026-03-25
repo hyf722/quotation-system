@@ -90,3 +90,9 @@ service.interceptors.response.use(
 );
 
 export default service;
+
+// 创建 AI Axios 实例
+export  const  aiAxios = axios.create({
+  baseURL: 'https://ai.onbus.cn',
+  timeout: 200000,
+});

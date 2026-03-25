@@ -82,7 +82,7 @@
             <a-form-item label="模型类型">
               <a-select
                 v-model:value="formState.model_type"
-                :options="[{value: 'gemini-3-pro-image-preview', label: 'gemini-3-pro-image-preview'}]"
+                :options="[{value: 'gemini-3-pro-image-preview', label: 'gemini-3-pro-image-preview'}, {value: 'gemini-3.1-flash-image-preview', label: 'gemini-3.1-flash-image-preview'}]"
               />
             </a-form-item>
           </a-col>
@@ -195,8 +195,8 @@ const generatedImages = ref<any[]>([]);
 const formState = ref({
   api_key: '',
   prompt: '',
-  api_base_url: 'https://api.qianhai.online',
-  model_type: 'gemini-3-pro-image-preview',
+  api_base_url: 'https://api.kuai.host/',
+  model_type: 'gemini-3.1-flash-image-preview',
   batch_size: 1,
   aspect_ratio: 'Auto',
   image_size: '2K',
@@ -423,10 +423,10 @@ const handleSubmit = () => {
     return;
   }
 
-  if (imageList.value.length === 0) {
-    message.warning('请至少保留或上传一张图片作为底图');
-    return;
-  }
+  // if (imageList.value.length === 0) {
+  //   message.warning('请至少保留或上传一张图片作为底图');
+  //   return;
+  // }
 
   submitLoading.value = true;
 
@@ -437,9 +437,11 @@ const handleSubmit = () => {
   };
 
   console.warn('生图参数', reqData);
-  return;
+  // return;
 
-  generateAiImageApi(reqData).then((res: any) => {
+  generateAiImageApi(reqData).then((result: any) => {
+    // console.log('生图res',result)
+    const res = result.data;
     if (res?.success && Array.isArray(res.images)) {
       message.success('AI 生图已完成！');
       generatedImages.value = res.images.map((img: any) => ({
