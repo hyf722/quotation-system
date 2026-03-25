@@ -128,9 +128,13 @@ const handleLogin = async () => {
       setCookie('userCode', result.info.userCode, 7);
       setCookie('userName', result.info.userName, 7);
       setCookie('jsHRCode', result.info.userCode, 7);
+      setCookie('isShowCostOnQuotationPageOfQuotaionSystem', result.info.isShowCostOnQuotationPageOfQuotaionSystem, 7);
+      setCookie('quotationSystemRoles', result.info.quotationSystemRoles, 7);
       userStore.updateUserInfo({
         username: result.info.userName,
         id: result.info.userCode,
+        isShowCostOnQuotationPageOfQuotaionSystem: result.info.isShowCostOnQuotationPageOfQuotaionSystem,
+        quotationSystemRoles: result.info.quotationSystemRoles,
       })
       handleCancel();
     } else {
