@@ -133,20 +133,20 @@ export function calcByParameterField(
   digit: number = 1,
   record: RecordData = {},
 ): number {
-  console.log("🔵 ===== 开始计算总成本 =====");
 
   let price = Number(purchasePrice) || 0;
   const useDigit = record.useDigit || digit || 1;
   const hasFormula = Boolean(formulaReality && formulaReality.trim());
 
   let baseCost = 0;
-
+// debugger
   const minSalesPrice = Number(record?.minSalesPrice) || 0;
   const applyMinSalesPrice = (val: number) =>
     minSalesPrice > 0 ? Math.max(val, minSalesPrice) : val;
   if (hasFormula) {
-    console.log("📝 使用公式计算基础成本");
     const result = calculateFormula(formulaReality, parameterField);
+    console.log("📝 公式表达",formulaReality,result);
+
     const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
 
     const formulaResult = result.success
@@ -155,30 +155,25 @@ export function calcByParameterField(
     const unitBase = applyMinSalesPrice(formulaResult);
     baseCost = unitBase * useDigit;
 
-    console.log("📊 公式结果(单件):", formulaResult, "兜底后(单件):", unitBase, "基础成本:", baseCost);
   } else {
-    console.log("📝 无公式，使用单价计算");
     const unitBase = applyMinSalesPrice(price);
     baseCost = unitBase * useDigit;
 
-    console.log("📊 单价(单件):", price, "兜底后(单件):", unitBase, "基础成本:", baseCost);
   }
 
   /* ================== 2️⃣ 工序费用 ================== */
   const processes = record.processes || [];
-  console.log(processes, "工序列表:");
 
   const processesCost = processes.reduce((sum, proc) => {
     if (proc.checked) {
       const procPrice = Number(proc.price) || 0;
-      console.log("  ✅ 工序:", proc.name || "未命名", "价格:", procPrice);
+
       return sum + procPrice;
     }
     return sum;
   }, 0);
 
   const totalProcessesCost = processesCost * useDigit;
-  console.log("🔧 工序总费用:", totalProcessesCost);
 
   /* ================== 3️⃣ 管理费用 ================== */
   const administrativeCost = record.administrativeCost || [];
@@ -187,37 +182,23 @@ export function calcByParameterField(
 
     if (admin.isCalculatedBasedOnTheCostRate) {
       let cost = defaultValue * baseCost;
-      console.log(
-        "  💼 管理费（比率）:",
-        admin.name || "未命名",
-        "比率:",
-        defaultValue,
-        "成本:",
-        cost,
-      );
       if(admin.administrativeMinAmount){
         cost =  Math.max(cost, admin.administrativeMinAmount)
       }
       admin.sumCost = sum + cost;
       return sum + cost;
     } else {
-      console.log(
-        "  💼 管理费（固定）:",
-        admin.name || "未命名",
-        "金额:",
-        defaultValue,
-      );
       admin.sumCost = sum + defaultValue;
       return sum + defaultValue;
     }
   }, 0);
 
-  console.log("💼 管理费总计:", totalAdministrativeCost);
+  // console.log("💼 管理费总计:", totalAdministrativeCost);
   const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
   /* ================== 4️⃣ 合计 ================== */
   const total = baseCost + totalProcessesCost + totalAdministrativeCost;
   console.log("💰 总成本:", total);
-  console.log("🔵 ===== 计算完成 =====");
+  // console.log("🔵 ===== 计算完成 =====");
 
   return Number(total.toFixed(4));
 }

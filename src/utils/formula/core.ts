@@ -120,7 +120,7 @@ export function replaceParameters(formula: string, valueMap: Record<string, numb
  */
 export function validateExpression(expression: string): boolean {
   // 允许：数字、运算符、括号、小数点、逗号、Math 对象和方法
-  const safePattern = /^[0-9+\-*/().\s,Math.a-z]+$/;
+  const safePattern = /^[0-9+\-*/().?:\s,Math.a-z]+$/;
   
   if (!safePattern.test(expression)) {
     console.error('❌ 非法表达式，包含不安全字符:', expression);
@@ -174,7 +174,7 @@ export function calculateFormula(
       : parameterField;
 
     if (debug) {
-      console.log('📊 参数值映射表:', valueMap);
+      console.log('📊 参数值映射表:', valueMap,parameterField);
     }
 
     // 2. 替换参数

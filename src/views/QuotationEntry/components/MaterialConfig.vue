@@ -280,17 +280,16 @@
               }"
               :size="'default'"
               placeholder="请输入材料"
-              :style="{ width: '200px' }"
               @change="materialChange($event, record, index)"
             />
-            <a-button
+            <!-- <a-button
               v-if="record.routingSelect.length > 0"
               type="primary"
               size="small"
               style="margin-left: 12px"
               @click="selectSpecial(record, index)"
               >选择默认尺寸</a-button
-            >
+            > -->
           </template>
           <template v-else-if="column.key === 'fileJson'"
             ><ImagePreviewPro v-model:list="record.fileJson"></ImagePreviewPro
@@ -337,6 +336,7 @@
                 :min="1"
                 :precision="0"
                 style="width: 80px"
+                :controls="false"
               />
               <span style="margin-left: 8px"> {{ record.baseUom }}</span>
             </div>
@@ -494,6 +494,7 @@
                         size="small"
                         :min="0"
                         :precision="2"
+                        :controls="false"
                         @change="(val) => onPriceChange(record, op, val)"
                         @click.stop
                         aria-label="工序费用"
@@ -729,12 +730,10 @@ watch(
       (item) => item.isMainMaterial === 1,
     );
     product.value.bom.forEach(async (item) => {
-      const parameterField = item.parameterField || [];
-
-      parameterField.forEach(async (param) => {
+      await item.parameterField.forEach(async (param) => {
         if (!param.relatedParameterId) return;
         const { dropDownId } = await useDropdownDropDownId(
-          parameterField,
+          item.parameterField,
           param.relatedParameterId,
           param.dropDown,
           mainMaterial,
@@ -743,12 +742,17 @@ watch(
         param.price =
           param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
             ?.price || 0;
+        param[param.value] = param.price;
       });
+
       if (!item.processes) return;
 
       const processes = await Promise.all(
         item.processes.map(async (proc) => {
-          const row = await computedBomProcessesRowPrice(proc, parameterField);
+          const row = await computedBomProcessesRowPrice(
+            proc,
+            item.parameterField,
+          );
 
           if (row.operationType === 2) {
             row.price =
@@ -796,7 +800,6 @@ function onExpand(expanded: boolean, record: any) {
   }
 }
 
-
 const emit = defineEmits(["show-batch-import"]);
 
 const columns = [
@@ -835,7 +838,7 @@ const materialChange = async ($event: any, record: any, index: number) => {
     matCodeBom: matCode,
     routingId: product.value.routingId,
     special: product.value.special,
-    useDigit: product.value.useDigit,
+    useDigit: record.useDigit,
     salesUom: product.value.salesUom,
     baseUOM: product.value.baseUOM,
   };

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-24 10:41:32
+ * @LastEditTime: 2026-03-27 10:17:23
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -16,7 +16,7 @@
   >
     <a-form layout="vertical" :model="product" ref="formRef">
       <a-row :gutter="16">
-        <a-col :span="4">
+        <a-col :span="6">
           <a-form-item
             label="产品型号"
             required
@@ -51,10 +51,11 @@
               <a-input-group compact>
                 <a-input-number
                   v-model:value="product.useDigit"
-                  style="width: 80px"
+                  style="width: 60px"
                   :precision="0"
                   :min="0"
-                  placeholder="销售数量数量"
+                  :controls="false"
+                  placeholder="数量"
                 />
                 <a-form-item-rest>
                   <a-select
@@ -62,7 +63,7 @@
                     placeholder="请选择"
                     :options="matBaseUomOptionsList"
                     show-search
-                    style="width: 80px"
+                    style="width: 60px"
                     :fieldNames="{ label: 'name', value: 'name' }"
                 /></a-form-item-rest>
               </a-input-group>
@@ -80,7 +81,7 @@
               <a-input-group compact>
                 <a-input-number
                   v-model:value="product.baseDigit"
-                  style="width: 80px"
+                  style="width: 60px"
                   :precision="0"
                   :min="0"
                   placeholder="基本单位数量"
@@ -93,7 +94,7 @@
                     :options="matBaseUomOptionsList"
                     show-search
                     disabled
-                    style="width: 80px"
+                    style="width: 60px"
                     :fieldNames="{ label: 'value', value: 'value' }"
                 /></a-form-item-rest>
               </a-input-group>
@@ -205,7 +206,6 @@ watch(
         const res = await getRead(newVal);
         // 如果期间又触发了新请求，则丢弃本次结果
         if (mySeq !== reqSeq) return;
-
       } catch (e) {
         if (mySeq !== reqSeq) return;
         throw e;

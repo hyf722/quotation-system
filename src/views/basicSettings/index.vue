@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-03-26 16:09:33
+ * @LastEditTime: 2026-03-27 09:03:09
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
@@ -49,7 +49,7 @@ import Overhead from "./Overhead/index.vue";
 import UnitConversion from "./UnitConversion/index.vue";
 
 // 默认选中标签页
-const activeKey = ref("material");
+const activeKey = ref("finishedProductManagement");
 </script>
 
 <style scoped>

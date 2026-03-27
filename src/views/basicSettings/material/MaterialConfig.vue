@@ -454,7 +454,8 @@ const activeMaterial = computed(() => {
 /* -------------------- 业务方法 -------------------- */
 // 获取数据列表
 const getMatGroupList = () => {
-  getMatGroupTreeApi().then((res: any) => {
+  const actionType = props.type === "finishedProductManagement" ? 0 : 1;
+  getMatGroupTreeApi({ actionType }).then((res: any) => {
     rawMaterialList.value = res.list || [];
   });
 };

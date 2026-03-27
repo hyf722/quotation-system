@@ -162,7 +162,7 @@
                     v-model:value="matForm.matCodeFilter"
                     placeholder="请选择"
                     allow-clear
-                    :options="matFiltrationOption"
+                    :options="matCodeSelectOptions"
                     :disabled="isViewMode"
                     expand-trigger="hover"
                     :show-search="{ filter }"
@@ -1248,25 +1248,6 @@ function handleCascaderChange(
   }
 }
 
-// BOM物料变更
-function handleChange(val: string, index: number) {
-  console.log(val, "---4944");
-
-  const selectedMat = matCodeSelectOptions.value.find(
-    (item: any) => item.matCode === val,
-  );
-
-  matForm.value.matBom[index] = selectedMat || {
-    matCode: val,
-    special: "",
-    uom: null,
-    useDigit: 1,
-    scrapRate: 0,
-    itemMemo: "",
-    isFixed: false,
-  };
-}
-
 // ==================== API Calls ====================
 async function getMatMatModeOption() {
   const res: any = await parameterGroupListApi({});
@@ -1279,8 +1260,9 @@ async function getMatMatModeOption() {
 
 async function getMatFiltrationOption() {
   const res: any = await getMatFiltrationListApi({ actionType: 1 });
+  const res2: any = await getMatFiltrationListApi({ actionType: 0 });
   matFiltrationOption.value = adaptToCascaderOptions(res.list);
-  matCodeSelectOptions.value = adaptToCascaderOptions(res.list);
+  matCodeSelectOptions.value = adaptToCascaderOptions(res2.list);
 }
 const matCodeSelect = ref<any[]>([]);
 

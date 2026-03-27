@@ -95,7 +95,7 @@
     <a-modal
       v-model:open="modalVisible"
       :title="modalTitle"
-      width="31%"
+      width="39%"
       @ok="onSubmit"
       destroy-on-close
       cancel-text="取消"
@@ -103,11 +103,15 @@
     >
       <a-form ref="formRef" :model="formModel" :labelAlign="'left'">
         <a-row :gutter="24">
-          <a-col :span="8">
+          <a-col :span="6">
             <a-form-item label="状态" name="inActived">
               <a-switch v-model:checked="formModel.inActived" /> </a-form-item
           ></a-col>
-          <a-col :span="16">
+          <a-col :span="6">
+            <a-form-item label="报价页面是否显示" name="inActived">
+              <a-switch v-model:checked="formModel.inActived" /> </a-form-item
+          ></a-col>
+          <a-col :span="12">
             <a-form-item name="isCalculatedBasedOnTheCostRate">
               <template #label>
                 <span
@@ -325,6 +329,7 @@ const columns = [
   { title: "管理费用名称", dataIndex: "administrativeExpensesName" },
   { title: "缺省值", key: "defaultValue" },
   { title: "状态", key: "inActived" },
+  { title: "报价页面是否显示", key: "报价页面是否显示" },
   {
     title: "管理费用是否按成本比例计算",
     key: "isCalculatedBasedOnTheCostRate",
