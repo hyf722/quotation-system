@@ -46,7 +46,7 @@
                 </a-form-item>
               </a-col>
 
-              <a-col :span="6">
+              <!-- <a-col :span="6">
                 <a-form-item
                   label="物料组类型"
                   name="matGroupType"
@@ -60,7 +60,7 @@
                     :options="matTypeOption"
                   />
                 </a-form-item>
-              </a-col>
+              </a-col> -->
               <a-col :span="6">
                 <a-form-item label="备注">
                   <a-input
@@ -378,6 +378,7 @@ const props = defineProps<{
   materialForm?: any;
   rowData?: any;
   type?: "add" | "edit" | "view" | "adds";
+  matGroupType: string;
 }>();
 
 const emit = defineEmits<{
@@ -401,7 +402,7 @@ const matFormRef = ref<any>(null);
 const matForm = ref<any>({
   matGroup: "",
   matGroupName: "",
-  // matGroupType: "",
+  matGroupType: props.matGroupType,
   routingJson: [],
   parameterGroupId: null,
   rowId: null,
@@ -409,7 +410,7 @@ const matForm = ref<any>({
   itemMemo: "",
 });
 
-const typeMat = ref<"add" | "edit" | "view">("add");
+const typeMat = ref<any>("add");
 
 const visible = computed(() => props.visible);
 const isView = computed(() => typeMat.value === "view");
@@ -461,7 +462,7 @@ watch(
       matForm.value = {
         matGroup: props.materialForm?.matGroup || "",
         matGroupName: "",
-        // matGroupType: "",
+        matGroupType: props.matGroupType,
         routingJson: [],
         parameterGroupId: null,
         rowId: null,
@@ -506,7 +507,7 @@ async function getMatMatModeOption() {
 
 async function getBaseSelect() {
   try {
-    const res: any = await getBaseSelectApi({ft:'-1093'});
+    const res: any = await getBaseSelectApi({ ft: "-1093" });
     if (Array.isArray(res?.list) && res.list.length > 0) {
       matTypeOption.value = res.list.map((i: any) => ({
         label: i.label || i.value,

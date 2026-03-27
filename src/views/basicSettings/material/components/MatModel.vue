@@ -19,16 +19,16 @@
               基本信息
             </h4>
             <a-row :gutter="24">
-              <a-col :span="4" v-if="typeMat === 'edit' || typeMat === 'view'">
+              <a-col :span="4">
                 <a-form-item
                   label="物料编码"
                   name="matCode"
                   :rules="[{ required: true, message: '请输入物料编码' }]"
                 >
-                  <a-input v-model:value="matForm.matCode" :disabled="true" />
+                  <a-input v-model:value="matForm.matCode" />
                 </a-form-item>
               </a-col>
-              <a-col :span="8">
+              <a-col :span="4">
                 <a-form-item
                   label="物料名称"
                   name="matName"
@@ -145,7 +145,16 @@
                   />
                 </a-form-item>
               </a-col>
-              <a-col :span="6">
+
+              <a-col :span="4">
+                <a-form-item label="备注" name="itemMemo">
+                  <a-input
+                    v-model:value="matForm.itemMemo"
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="8">
                 <a-form-item label="适用产品" name="matCodeFilter">
                   <a-cascader
                     multiple
@@ -157,14 +166,6 @@
                     :disabled="isViewMode"
                     expand-trigger="hover"
                     :show-search="{ filter }"
-                  />
-                </a-form-item>
-              </a-col>
-              <a-col :span="4">
-                <a-form-item label="备注" name="itemMemo">
-                  <a-input
-                    v-model:value="matForm.itemMemo"
-                    :disabled="isViewMode"
                   />
                 </a-form-item>
               </a-col>
@@ -183,7 +184,7 @@
 
           <!-- 参数项配置 -->
           <section
-            v-if="isNotPurchaseType"
+            v-if="isNotPurchaseType && props.matGroupType !== '成品'"
             class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
           >
             <div class="flex justify-between items-center mb-4">
@@ -824,6 +825,7 @@ interface Props {
   matGroupData: any;
   rowData: any;
   type?: "add" | "edit" | "view";
+  matGroupType: string;
 }
 const confirmLoading = ref(false);
 const props = defineProps<Props>();

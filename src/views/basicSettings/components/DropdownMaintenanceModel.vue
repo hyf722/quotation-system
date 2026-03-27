@@ -230,7 +230,8 @@ watch(
 
 const selectOptions = computed(() => {
   if (!props.relatedParameterSelectOptions) return [];
-  return combineParams(props.relatedParameterSelectOptions, props.parameter);
+  // return combineParams(props.relatedParameterSelectOptions, props.parameter);
+  return props.relatedParameterSelectOptions
 });
 
 function combineParams(arr1: any[], arr2: any[]) {
