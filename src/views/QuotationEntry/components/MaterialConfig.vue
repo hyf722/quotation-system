@@ -449,7 +449,6 @@
                     tabindex="0"
                     style="display: flex"
                   >
-                    <!-- @click.stop="handleCardClick(record, op)" -->
                     <div
                       style="
                         display: flex;
@@ -505,9 +504,6 @@
                 <div
                   style="display: flex; align-items: center; margin-top: 8px"
                 >
-                  <!-- <a-button type="dashed" @click="addProcess(record)"
-                ><plus-outlined />添加工序</a-button
-              > -->
                 </div>
               </div>
             </div>
@@ -944,20 +940,6 @@ import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
-function getMatParameterOptionsListName(id: any) {
-  const record = matParameterOptionsList.value.find(
-    (item: any) => item.value === id,
-  );
-  return record ? record.label : "";
-}
-
-const filter = (inputValue: string, path: any[]) => {
-  return path.some(
-    (option: any) =>
-      option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1,
-  );
-};
-
 interface Operation {
   value: string | number;
   label: string;
@@ -984,16 +966,6 @@ const priceTimers = new Map<
   ReturnType<typeof setTimeout> | null
 >();
 
-/* 点击卡片（切换选中），只在非只读时生效 */
-function handleCardClick(record: any, op: any) {
-  if (!op || op.isReadOnly === 1) return;
-  // 只有当用户界面允许交互时才切换（与以前 checkbox 的 disabled 行为一致）
-  if (op.isUserInterface === 1) {
-    op.checked = op.checked === 1 ? 0 : 1;
-    // 如果需要在切换后立即触发费用计算
-    calculateCost(record);
-  }
-}
 
 /* checkbox 改变（checked 为 boolean） */
 function onCheckChange(record: any, op: any, checked: boolean) {
@@ -1031,11 +1003,6 @@ const getMatFiltrationList = async () => {
   productModelOptions.value = adaptToCascaderOptions(res.list);
 };
 
-const addProcess = (record: any) => {
-  if (product.value?.addProcess) {
-    product.value.addProcess(record);
-  }
-};
 const expandIcon = ({
   expanded,
   record,

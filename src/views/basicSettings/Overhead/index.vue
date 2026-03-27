@@ -61,6 +61,13 @@
               <template v-if="column.key === 'inActived'">
                 <a-switch v-model:checked="record.inActived" disabled />
               </template>
+
+              <template v-if="column.key === 'isShowOnSalesQuotationPage'">
+                <a-switch
+                  v-model:checked="record.isShowOnSalesQuotationPage"
+                  disabled
+                />
+              </template>
               <template v-if="column.key === 'isCalculatedBasedOnTheCostRate'">
                 <a-switch
                   v-model:checked="record.isCalculatedBasedOnTheCostRate"
@@ -108,8 +115,13 @@
               <a-switch v-model:checked="formModel.inActived" /> </a-form-item
           ></a-col>
           <a-col :span="6">
-            <a-form-item label="报价页面是否显示" name="inActived">
-              <a-switch v-model:checked="formModel.inActived" /> </a-form-item
+            <a-form-item
+              label="报价页面是否显示"
+              name="isShowOnSalesQuotationPage"
+            >
+              <a-switch
+                v-model:checked="formModel.isShowOnSalesQuotationPage"
+              /> </a-form-item
           ></a-col>
           <a-col :span="12">
             <a-form-item name="isCalculatedBasedOnTheCostRate">
@@ -228,7 +240,9 @@ async function loadOptions() {
   const res: any = await administrativeExpensesListApi({});
   optionList.value = res.list.map((item: any) => ({
     ...item,
-    inActived: item.inActived === 0 ? true : false,
+    inActived: item.inActived === 1 ? true : false,
+    isShowOnSalesQuotationPage:
+      item.isShowOnSalesQuotationPage === 1 ? true : false,
     isCalculatedBasedOnTheCostRate: item.isCalculatedBasedOnTheCostRate === 1,
   }));
 }
@@ -249,6 +263,7 @@ const formModel = reactive<any>({
   itemMemo: "",
   inActived: true,
   isCalculatedBasedOnTheCostRate: false,
+  isShowOnSalesQuotationPage: false,
 });
 
 /** 重置表单 */
@@ -260,6 +275,7 @@ function resetForm() {
     itemMemo: "",
     inActived: true,
     isCalculatedBasedOnTheCostRate: false,
+    isShowOnSalesQuotationPage: false,
   });
 }
 
@@ -283,7 +299,8 @@ async function onSubmit() {
 
   const payload = {
     ...formModel,
-    inActived: formModel.inActived ? 0 : 1,
+    inActived: formModel.inActived ? 1 : 0,
+    isShowOnSalesQuotationPage: formModel.isShowOnSalesQuotationPage ? 1 : 0,
     isCalculatedBasedOnTheCostRate: formModel.isCalculatedBasedOnTheCostRate
       ? 1
       : 0,
@@ -329,7 +346,7 @@ const columns = [
   { title: "管理费用名称", dataIndex: "administrativeExpensesName" },
   { title: "缺省值", key: "defaultValue" },
   { title: "状态", key: "inActived" },
-  { title: "报价页面是否显示", key: "报价页面是否显示" },
+  { title: "报价页面是否显示", key: "isShowOnSalesQuotationPage" },
   {
     title: "管理费用是否按成本比例计算",
     key: "isCalculatedBasedOnTheCostRate",

@@ -628,7 +628,6 @@ const addCustomer = () => {
 };
 
 const success = (data) => {
-  debugger
   populateCustomerInfo(data);
 };
 onMounted(async () => {
