@@ -262,6 +262,7 @@ const INDUSTRY_OPTIONS: IndustryOption[] = [
   { label: "电商", value: "电商" },
 ];
 import { useRoute } from "vue-router";
+import { filter } from "xe-utils";
 
 const route = useRoute();
 const store = useQuotationStore();
@@ -307,7 +308,7 @@ function resetCustomerInfo() {
   if (isUpdating.value) return; // ✅ 防止递归
 
   isUpdating.value = true;
-  store.cltNameValue = '';
+  store.cltNameValue = "";
   store.cltName = "";
   store.cltCode = "";
   store.customerCategory = "";
@@ -322,7 +323,7 @@ function resetCustomerInfo() {
 
 // 填充已存在客户信息
 async function populateCustomerInfo(customer: CustomerOption) {
-  await loadCustomers()
+  await loadCustomers();
   store.cltName = customer.cltName;
   store.ccCode = customer.ccCode;
   store.cltCode = customer.cltCode;
@@ -342,7 +343,6 @@ function clearRelatedCustomerInfo() {
 function handleCltNameChange(val: string[], options) {
   populateCustomerInfo(options);
 }
-
 
 // 远程搜索客户
 async function handleSearch(searchText: string) {
@@ -472,7 +472,7 @@ function getParameterJsonList(bom: any[] = []) {
       ...exportCvNumberMap(bomItem.parameterField),
       operationList,
       administrativeExpensesList,
-      files: bomItem?.fileJson || [],
+      files: bomItem?.fileJson?.files?.filter((file) => file.data) || [],
     };
   });
 }
@@ -506,7 +506,8 @@ function buildDetailsList(productList: any[]) {
       operationList: buildOperationList(item.customProcesses),
       administrativeExpensesList: buildAdministrativeExpensesList(item),
       parameterJsonList: getParameterJsonList(item.bom || []),
-      files: item.product?.fileJson || [],
+      // 过滤没有data的文件，避免上传接口报错
+      files: item.product?.fileJson?.filter((file) => file.data) || [],
     };
   });
 }

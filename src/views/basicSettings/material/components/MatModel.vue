@@ -166,6 +166,7 @@
                     :disabled="isViewMode"
                     expand-trigger="hover"
                     :show-search="{ filter }"
+                    :change-on-select="false"
                   />
                 </a-form-item>
               </a-col>
@@ -986,7 +987,26 @@ async function initModal() {
     await loadAddData();
   }
 }
+const findPath = (tree, target) => {
+  for (const node of tree) {
+    // 找到
+    if (node.value === target) {
+      return [node.value];
+    }
 
+    // 递归 children
+    if (node.children) {
+      const childPath = findPath(node.children, target);
+      if (childPath) {
+        return [node.value, ...childPath];
+      }
+    }
+  }
+  return null;
+};
+const buildCascaderValue = (values, options) => {
+  return values.map((val) => findPath(options, val)).filter(Boolean); // 防止 null
+};
 // 加载编辑数据
 async function loadEditData() {
   const res: any = await getMatCodeApi({ docCode: props.rowData.docCode });
@@ -1011,7 +1031,8 @@ async function loadEditData() {
       }
       return row;
     }),
-    matCodeFilter: data.matCodeFilter || [],
+    matCodeFilter:
+      buildCascaderValue(data.matCodeFilter, matCodeSelectOptions.value) || [],
     matType: data.matType || "制造",
     purchasePrice: data.purchasePrice,
     refDocCode: data.refDocCode || "",
@@ -1050,12 +1071,52 @@ function handleCancel() {
   emit("update:visible", false);
 }
 
+
+const getAllLeafValues = (paths, options) => {
+  // 1. 构建 value -> node map
+  const valueMap = new Map();
+
+  const buildMap = (tree) => {
+    tree.forEach((node) => {
+      valueMap.set(node.value, node);
+      if (node.children) buildMap(node.children);
+    });
+  };
+
+  // 2. 获取某节点下所有叶子
+  const getLeafs = (node) => {
+    if (!node.children || node.children.length === 0) {
+      return [node.value];
+    }
+    return node.children.flatMap(getLeafs);
+  };
+
+  buildMap(options);
+
+  // 3. 处理 paths
+  const result = new Set();
+
+  paths.forEach((path) => {
+    const last = path[path.length - 1];
+    const node = valueMap.get(last);
+    if (!node) return;
+
+    const leafs = getLeafs(node);
+    leafs.forEach((v) => result.add(v));
+  });
+
+  return Array.from(result);
+};
 // 保存物料
 async function handleAddNewMat(isNext: boolean) {
   try {
     await matFormRef.value.validate();
     confirmLoading.value = true;
     matForm.value.matBom = submitData.value;
+    matForm.value.matCodeFilter = getAllLeafValues(
+      matForm.value.matCodeFilter,
+      matCodeSelectOptions.value,
+    );
     matForm.value.matBom = matForm.value.matBom.map((item, index) => ({
       matCode: item.matCode,
       special: item.special,

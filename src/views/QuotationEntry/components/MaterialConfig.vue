@@ -503,8 +503,7 @@
                 </div>
                 <div
                   style="display: flex; align-items: center; margin-top: 8px"
-                >
-                </div>
+                ></div>
               </div>
             </div>
 
@@ -734,6 +733,10 @@ watch(
           param.dropDown,
           mainMaterial,
         );
+        if (!dropDownId.value) {
+          param.price = 0;
+          param[param.value] = 0;
+        }
         param.dropDownId = dropDownId.value;
         param.price =
           param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
@@ -965,7 +968,6 @@ const priceTimers = new Map<
   string | number,
   ReturnType<typeof setTimeout> | null
 >();
-
 
 /* checkbox 改变（checked 为 boolean） */
 function onCheckChange(record: any, op: any, checked: boolean) {
