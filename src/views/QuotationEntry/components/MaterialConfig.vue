@@ -725,7 +725,7 @@ watch(
       (item) => item.isMainMaterial === 1,
     );
     product.value.bom.forEach(async (item) => {
-      await item.parameterField.forEach(async (param) => {
+      await item.parameterField?.forEach(async (param) => {
         if (!param.relatedParameterId) return;
         const { dropDownId } = await useDropdownDropDownId(
           item.parameterField,

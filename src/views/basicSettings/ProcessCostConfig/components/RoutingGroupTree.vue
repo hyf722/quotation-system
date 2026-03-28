@@ -32,6 +32,7 @@
       }"
     >
       <a-tree
+        v-if="treeData.length"
         :tree-data="treeData"
         :selectedKeys="activeRoutingId ? [activeRoutingId] : []"
         :defaultExpandAll="true"

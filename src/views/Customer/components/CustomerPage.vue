@@ -89,8 +89,8 @@
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'inActive'">
-                <a-tag :color="record.inActive === 1 ? 'red' : 'green'">
-                  {{ record.inActive === 1 ? "停用" : "启用" }}
+                <a-tag :color="record.inActive === 0 ? 'red' : 'green'">
+                  {{ record.inActive === 0 ? "停用" : "启用" }}
                 </a-tag>
               </template>
 

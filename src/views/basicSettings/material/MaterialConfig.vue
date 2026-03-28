@@ -30,6 +30,7 @@
           </div>
           <div :style="{ height: tableHeight + 'px', overflowY: 'auto' }">
             <a-tree
+              v-if="filteredTreeData.length"
               block-node
               :tree-data="filteredTreeData"
               :field-names="{
@@ -37,8 +38,8 @@
                 key: 'rowId',
                 children: 'children',
               }"
+              :defaultExpandAll="true"
               v-model:selectedKeys="selectedKeys"
-              v-model:expandedKeys="expandedKeys"
               @select="onTreeSelect"
             >
               <template #title="node">
@@ -277,6 +278,7 @@
       v-model:visible="moveMaterialVisible"
       :record="moveRowRecord"
       :selectedKeys="selectedKeys"
+      :matGroupType="matGroupType"
       @updatedList="updateMatGroupId"
     />
   </div>

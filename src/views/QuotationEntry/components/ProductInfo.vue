@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-27 10:17:23
+ * @LastEditTime: 2026-03-27 16:52:22
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -139,7 +139,7 @@
 
         <a-col :span="3">
           <ImagePreviewPro
-            v-model:list="product.product.fileJson"
+            v-model:list="fileJson"
             :maxCount="1"
           ></ImagePreviewPro>
         </a-col>
@@ -169,20 +169,31 @@ const props = defineProps({
   containerWidth: { type: Number, default: 0 },
 });
 const store = useQuotationStore();
-const product = store.products[props.productIndex];
+const product = store.products[props.productIndex] || {};
 const width = computed(() => {
   return window.innerWidth - 300;
 });
 
 const readKey = computed(() => {
   return {
-    matCode: product.matCode,
-    routingId: product.routingId,
-    special: product.special,
-    useDigit: product.useDigit,
-    salesUom: product.salesUom,
-    baseUom: product.baseUom,
+    matCode: product?.matCode,
+    routingId: product?.routingId,
+    special: product?.special,
+    useDigit: product?.useDigit,
+    salesUom: product?.salesUom,
+    baseUom: product?.baseUom,
   };
+});
+
+const fileJson = computed({
+  get() {
+    return product?.product?.fileJson || [];
+  },
+  set(val) {
+    if (product.product) {
+      product.product.fileJson = val;
+    }
+  },
 });
 let isUpdatingFromApi = false;
 

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-22 08:58:10
- * @LastEditTime: 2026-01-26 17:46:23
+ * @LastEditTime: 2026-03-28 09:29:21
  * @FilePath: \quotation-system\src\views\Customer\components\CustomerModal.vue
 -->
 <template>
@@ -83,14 +83,18 @@
           :filter-option="false"
         />
       </a-form-item>
+      <a-form-item
+        label="手机号码"
+        name="tel"
+        :rules="[{ required: true, message: '请输入联系手机号码' }]"
+      >
+        <a-input v-model:value="form.tel" />
+      </a-form-item>
       <a-form-item label="状态" name="inActive">
         <a-switch
           :checked="form.inActive === 1"
           @change="(val: any) => (form.inActive = val ? 1 : 0)"
         />
-      </a-form-item>
-      <a-form-item label="电话" name="tel">
-        <a-input v-model:value="form.tel" />
       </a-form-item>
 
       <a-form-item label="邮箱" name="email">

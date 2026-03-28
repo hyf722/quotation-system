@@ -27,7 +27,7 @@
             style="height: 100%; overflow-y: auto"
           >
             <a-tab-pane
-              v-for="tab in tabs"
+              v-for="(tab, index) in tabs"
               :key="tab.key"
               :tab="tab.title"
               style="height: 100%"
@@ -74,21 +74,22 @@ import { useElementWidth } from "@/hooks/useElementWidth";
 
 const { elRef: containerColRef, width: containerWidth } = useElementWidth();
 const store = useQuotationStore();
-const tabs = ref([{ key: "product-0", title: "产品 1", index: 0 }]);
+const tabs = ref([{ key: "0", title: "产品 1", index: 0 }]);
 const activeKey = ref(tabs.value[0].key);
 let uid = 1;
 
-function addTab() {
+function addTab(is = false) {
   store.addProduct();
   const newIndex = store.products.length - 1;
-  const key = `product-${uid++}`;
+  const key = `${uid++}`;
   tabs.value.push({
     key,
     title: `产品 ${tabs.value.length + 1}`,
     index: newIndex,
   });
-
-  activeKey.value = key;
+  if (!is) {
+    activeKey.value = key;
+  }
   console.log(store.products);
 }
 
@@ -131,18 +132,16 @@ const docCode = computed(() => route.query.doccode);
 watch(
   () => docCode.value,
   async (newDocCode) => {
-
     getQuotationDetails().then(() => {
       // 获取数据后同步 tabs 和 products
-      syncTabsWithProducts(); 
-    }
-  )
+      syncTabsWithProducts();
+    });
   },
   { immediate: true },
 );
 async function getQuotationDetails() {
   if (!docCode.value) {
-   return;
+    return;
   }
   const res = await getQuotationDetailsApi({ docCode: docCode.value });
   const data = {
@@ -154,46 +153,38 @@ async function getQuotationDetails() {
   };
   store.setQuotationData(data);
 }
-function syncTabsWithProducts() {
+const productInfoRef = ref([]);
+async function syncTabsWithProducts() {
   const productLen = store.updateProduct.length;
   const tabLen = tabs.value.length;
 
   // products 多 → 补 tab
   if (productLen > tabLen) {
     for (let i = tabLen; i < productLen; i++) {
-      const key = `product-${uid++}`;
-      tabs.value.push({
-        key,
-        title: `产品 ${i + 1}`,
-        index: i,
-      });
+      await addTab(true);
     }
   }
 
-  // products 少 → 删 tab
-  if (productLen < tabLen) {
-    tabs.value.splice(productLen);
-  }
+  tabs.value.map((tab, index) => {
+    const comp = productInfoRef.value[index];
+    if (comp?.setUpdate) {
+      debugger;
+      comp.setUpdate(store.updateProduct[index]);
+    }
+  });
+
+  console.log(store.products);
+
 }
-
-watch(
-  () => store.products.length,
-  () => {
-    // syncTabsWithProducts();
-  },
-  { immediate: true },
-);
-
-const productInfoRef = ref([]);
 
 watch(
   () => store.updateEdit,
   () => {
-    const index = getIndex.value;
-    const comp = productInfoRef.value[index];
-    if (comp?.setUpdate) {
-      comp.setUpdate(store.updateProduct[index]);
-    }
+    // const index = getIndex.value;
+    // const comp = productInfoRef.value[index];
+    // if (comp?.setUpdate) {
+    //   comp.setUpdate(store.updateProduct[index]);
+    // }
   },
 );
 onMounted(() => {});
