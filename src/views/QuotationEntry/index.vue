@@ -2,7 +2,6 @@
   <div>
     <div class="quotation-entry">
       <a-row :gutter="24">
-        <!-- 左侧录入区 -->
         <a-col :span="5" style="height: calc(100vh - 140px); overflow-y: auto">
           <CustomerInformation
             :productIndex="getIndex"
@@ -26,8 +25,9 @@
             @change="onChange"
             style="height: 100%; overflow-y: auto"
           >
+            <!-- ✅ 修复1：用 tab.key 作为 key，确保删除/新增后组件正确销毁/重建 -->
             <a-tab-pane
-              v-for="(tab, index) in tabs"
+              v-for="tab in tabs"
               :key="tab.key"
               :tab="tab.title"
               style="height: 100%"
@@ -36,7 +36,7 @@
                 :productIndex="tab.index"
                 :containerWidth="containerWidth"
                 style="height: 100px; position: fixed; top: 120px; z-index: 10"
-                ref="productInfoRef"
+                :ref="(el) => setProductInfoRef(tab.key, el)"
               />
               <div style="height: 100px"></div>
               <MaterialConfig
@@ -58,54 +58,83 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import { useQuotationStore } from "@/stores/quotation";
+import { getQuotationDetailsApi } from "@/api/quotation";
+import { useElementWidth } from "@/hooks/useElementWidth";
 import ProductInfo from "./components/ProductInfo.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessConfig from "./components/ProcessConfig.vue";
 import FixedCostAllocation from "./components/FixedCostAllocation.vue";
 import QuotationSettings from "./components/QuotationSettings.vue";
-import QuotationPreview from "./components/QuotationPreview.vue";
 import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
-import { formSaveApi, getQuotationDetailsApi } from "@/api/quotation";
-import { useElementWidth } from "@/hooks/useElementWidth";
 
 const { elRef: containerColRef, width: containerWidth } = useElementWidth();
 const store = useQuotationStore();
-const tabs = ref([{ key: "0", title: "产品 1", index: 0 }]);
-const activeKey = ref(tabs.value[0].key);
-let uid = 1;
+const route = useRoute();
 
-function addTab(is = false) {
+// ---- Tabs 管理 ----
+const tabs = ref([{ key: "tab-0", title: "产品 1", index: 0 }]);
+const activeKey = ref(tabs.value[0].key);
+
+// ✅ 修复2：用 Map 管理 ProductInfo ref，避免数组 index 错位
+const productInfoRefMap = ref(new Map());
+
+function setProductInfoRef(key, el) {
+  if (el) {
+    productInfoRefMap.value.set(key, el);
+  } else {
+    productInfoRefMap.value.delete(key);
+  }
+}
+
+// ✅ 修复3：uid 用时间戳 + 自增，避免热更新后 key 重复
+let uid = Date.now();
+
+const getIndex = computed(() => {
+  return tabs.value.findIndex((tab) => tab.key === activeKey.value);
+});
+
+function addTab(silent = false) {
   store.addProduct();
   const newIndex = store.products.length - 1;
-  const key = `${uid++}`;
+  const key = `tab-${uid++}`;
+
   tabs.value.push({
     key,
     title: `产品 ${tabs.value.length + 1}`,
     index: newIndex,
   });
-  if (!is) {
+
+  if (!silent) {
     activeKey.value = key;
   }
-  console.log(store.products);
 }
 
 function removeTab(targetKey) {
   const i = tabs.value.findIndex((t) => t.key === targetKey);
   if (i === -1) return;
+
   const removed = tabs.value.splice(i, 1)[0];
-  // 如果 store 支持 removeProduct，按 index 删除
-  if (store.removeProduct) {
-    store.removeProduct(removed.index);
-  }
-  // 切换 activeKey 到前一个 tab
+  store.removeProduct?.(removed.index);
+
+  // ✅ 修复4：清理被删除 tab 的 ref
+  productInfoRefMap.value.delete(targetKey);
+
+  // ✅ 修复5：重新计算所有 tab 的 index + title
+  tabs.value.forEach((tab, idx) => {
+    tab.index = idx;
+    tab.title = `产品 ${idx + 1}`;
+  });
+
   if (tabs.value.length) {
-    activeKey.value = tabs.value[Math.max(0, i - 1)].key;
+    // 选中被删除位置的前一个（或第一个）
+    const nextIdx = Math.min(i, tabs.value.length - 1);
+    activeKey.value = tabs.value[nextIdx].key;
   } else {
-    // 无 tab 时添加一个空的
     addTab();
   }
 }
@@ -115,79 +144,74 @@ function onEdit(targetKey, action) {
   if (action === "remove") removeTab(targetKey);
 }
 
-function onChange(key) {
-  activeKey.value = key;
-}
+// function onChange(key) {
+//   activeKey.value = key;
+// }
 
-const getIndex = computed(() => {
-  return tabs.value.findIndex((tab) => tab.key === activeKey.value);
-});
-
-//获取路由参数
-import { useRoute } from "vue-router";
-import { watch } from "vue";
-
-const route = useRoute();
+// ---- 报价单详情加载 ----
 const docCode = computed(() => route.query.doccode);
+
 watch(
-  () => docCode.value,
-  async (newDocCode) => {
-    getQuotationDetails().then(() => {
-      // 获取数据后同步 tabs 和 products
-      syncTabsWithProducts();
-    });
+  docCode,
+  async () => {
+    await getQuotationDetails();
+    await syncTabsWithProducts();
   },
   { immediate: true },
 );
+
 async function getQuotationDetails() {
-  if (!docCode.value) {
-    return;
-  }
+  if (!docCode.value) return;
+
   const res = await getQuotationDetailsApi({ docCode: docCode.value });
-  const data = {
+  store.setQuotationData({
     cltName: res.list.cltName,
     cltCode: res.list.cltCode,
     validityPeriod: res.list.effectiveDays,
     product: res.list.costJson,
     operationTypeProduct: "edit",
-  };
-  store.setQuotationData(data);
+  });
 }
-const productInfoRef = ref([]);
+
+// ✅ 把 updateProduct 数据存起来，等 tab 激活时再喂给子组件
+const pendingUpdates = ref([]);
+
 async function syncTabsWithProducts() {
   const productLen = store.updateProduct.length;
-  const tabLen = tabs.value.length;
+  if (!productLen) return;
 
-  // products 多 → 补 tab
-  if (productLen > tabLen) {
-    for (let i = tabLen; i < productLen; i++) {
-      await addTab(true);
-    }
+  for (let i = tabs.value.length; i < productLen; i++) {
+    addTab(true);
   }
 
-  tabs.value.map((tab, index) => {
-    const comp = productInfoRef.value[index];
-    if (comp?.setUpdate) {
-      debugger;
-      comp.setUpdate(store.updateProduct[index]);
-    }
-  });
+  // ✅ 先存起来，不直接调 setUpdate
+  pendingUpdates.value = [...store.updateProduct];
 
-  console.log(store.products);
+  await nextTick();
 
+  // ✅ 只对当前激活的 tab 立即 setUpdate
+  applyPendingUpdate();
 }
 
-watch(
-  () => store.updateEdit,
-  () => {
-    // const index = getIndex.value;
-    // const comp = productInfoRef.value[index];
-    // if (comp?.setUpdate) {
-    //   comp.setUpdate(store.updateProduct[index]);
-    // }
-  },
-);
-onMounted(() => {});
+function applyPendingUpdate() {
+  const activeTab = tabs.value.find((t) => t.key === activeKey.value);
+  if (!activeTab) return;
+
+  const data = pendingUpdates.value[activeTab.index];
+  if (!data) return;
+
+  const comp = productInfoRefMap.value.get(activeTab.key);
+  comp?.setUpdate?.(data);
+}
+
+// ✅ 切换 tab 时，也检查是否有待应用的数据
+function onChange(key) {
+  activeKey.value = key;
+
+  nextTick(() => {
+    applyPendingUpdate();
+  });
+}
 </script>
 
 <style scoped>
@@ -204,7 +228,6 @@ onMounted(() => {});
 
 .bgc {
   background-color: #fff;
-  /* padding: 5px; */
   border-radius: 8px;
 }
 
@@ -214,7 +237,7 @@ onMounted(() => {});
 
 .box {
   position: relative;
-  margin-bottom: 20px; /* 控制间距 */
+  margin-bottom: 20px;
 }
 
 :deep(.ant-form-item) {
@@ -223,15 +246,14 @@ onMounted(() => {});
 
 :deep(.ant-tabs-nav) {
   position: sticky;
-  top: 0; /* 固定在顶部 */
-  z-index: 1000; /* 确保标题层级高于内容 */
-  background-color: white; /* 保证标题背景色 */
-  border-bottom: 1px solid #e8e8e8; /* 给标题添加底边框 */
+  top: 0;
+  z-index: 1000;
+  background-color: white;
+  border-bottom: 1px solid #e8e8e8;
 }
 
-/* 可选：让内容区域可滚动 */
 :deep(.ant-tabs-content) {
   overflow-y: auto;
-  max-height: calc(100vh - 200px); /* 根据需要调整内容区域高度 */
+  max-height: calc(100vh - 200px);
 }
 </style>
