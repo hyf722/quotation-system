@@ -25,7 +25,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     const product = {
       id,
       productModel: ref(""),
-      productName: ref(""),
+      matName: ref(""),
       bom: ref([]),
       digit: ref(1),
       product: ref({ uomRate: 1 }),
@@ -174,7 +174,7 @@ export const useQuotationStore = defineStore("quotation", () => {
 
       reset() {
         product.productModel.value = "";
-        product.productName.value = "";
+        product.matName.value = "";
         product.bom.value = [];
         product.processes.value = [];
         product.customProcesses.value = [];
@@ -436,7 +436,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     products.value[index].baseUom = row.baseUom;
     products.value[index].salesUom = row.salesUom;
     products.value[index].baseDigit = row.baseDigit || 1;
-    // products.value[index].useDigit = row.useDigit || 1;
+    products.value[index].useDigit = row.useDigit || 1;
   }
 
   function setCustomProcesses(apiList, index) {
@@ -510,6 +510,20 @@ export const useQuotationStore = defineStore("quotation", () => {
     product.bom[itemIndex] = Object.assign(product.bom[itemIndex], row);
   }
 
+
+  function updateBomUseDigit(listData, index) {
+    const bom = listData.bom || [];
+    const product = products.value[index];
+    //根据bom,判断条件是matCode相同，更新product.bom的useDigit
+    if (!product?.bom) return;
+    product.bom.forEach((item, i) => {
+      const matched = bom.find((b) => b.matCode === item.matCode);
+      if (matched) {
+        product.bom[i].useDigit = matched.useDigit;
+      }
+    });
+  }
+
   return {
     products,
     addProduct,
@@ -541,5 +555,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     updateEdit,
     operationTypeProduct,
     updateBomItem,
+    updateBomUseDigit
   };
 });

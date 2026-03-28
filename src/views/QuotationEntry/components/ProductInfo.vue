@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-27 16:52:22
+ * @LastEditTime: 2026-03-28 10:58:24
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -102,9 +102,9 @@
           </a-form-item>
         </a-col>
         <a-col :span="3">
-          <a-form-item label="自定义名称" name="productName">
+          <a-form-item label="自定义名称" name="matName">
             <a-input
-              v-model:value="product.productName"
+              v-model:value="product.matName"
               placeholder="请输入自定义名称"
               type="primary"
             ></a-input>
@@ -179,7 +179,6 @@ const readKey = computed(() => {
     matCode: product?.matCode,
     routingId: product?.routingId,
     special: product?.special,
-    useDigit: product?.useDigit,
     salesUom: product?.salesUom,
     baseUom: product?.baseUom,
   };
@@ -200,6 +199,10 @@ let isUpdatingFromApi = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let reqSeq = 0;
 
+import { useRoute } from "vue-router";
+const route = useRoute();
+const docCode = computed(() => route.query.doccode);
+
 watch(
   readKey,
   (newVal) => {
@@ -214,6 +217,7 @@ watch(
       const mySeq = ++reqSeq;
 
       try {
+        if (docCode) return;
         const res = await getRead(newVal);
         // 如果期间又触发了新请求，则丢弃本次结果
         if (mySeq !== reqSeq) return;
@@ -224,6 +228,24 @@ watch(
     }, 300); // 300ms 可按体验调成 200~600
   },
   { deep: true },
+);
+
+watch(
+  () => product.useDigit,
+  async (newVal, oldVal) => {
+    if (!oldVal) return;
+    const data = {
+      matCode: product.matCode,
+      routingId: product.routingId,
+      special: product.special,
+      useDigit: product.useDigit,
+      salesUom: product.salesUom,
+      baseUom: product.baseUom,
+    };
+    const res: any = await getCostBaseApi(data);
+    listData.value = res.list;
+    store.updateBomUseDigit(listData.value, props.productIndex);
+  },
 );
 
 const routingList = ref<any[]>([]);
@@ -250,7 +272,7 @@ function clearProduct() {
 /* 选中型号 → 自动回填名称 */
 const onSelectChange = ({ value, label, path, labels }) => {
   if (!path) return;
-  product.productName = label;
+  product.matName = label;
   product.matCode = value;
   clearProduct();
   getRead(product);
@@ -306,37 +328,6 @@ function setUpdate(data: any) {
   store.setProductRoutingOptions(props.productIndex);
 }
 
-// watch(
-//   () => product.digit,
-//   (newVal) => {
-//     const record = product.specialList.find(
-//       (item: any) => item.special === product.special,
-//     );
-//     store.productUpdateProcessesDefaultValue(record, props.productIndex);
-//   },
-//   { deep: true },
-// );
-
-// watch(
-//   () => product.routingId,
-//   (newVal) => {
-//     store.setProcesses(operationField.value, props.productIndex, newVal);
-//     store.setSpecialOptions(props.productIndex);
-//     store.setManagementCostList(props.productIndex, newVal);
-//     store.setProductRoutingOptions(props.productIndex);
-//   },
-//   { deep: true },
-// );
-
-// watch(
-//   () => product.special,
-//   (newVal) => {
-//     const record = product.specialList.find(
-//       (item: any) => item.special === newVal,
-//     );
-//     store.productUpdateProcessesDefaultValue(record, props.productIndex);
-//   },
-// );
 
 import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";
