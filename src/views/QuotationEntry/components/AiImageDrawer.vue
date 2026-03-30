@@ -128,9 +128,9 @@
       <a-divider v-if="generatedImages.length > 0" style="margin: 24px 0;"/>
 
       <!-- 生图结果展示区 -->
-      <div v-if="generatedImages.length > 0" class="generated-results border border-blue-100 rounded p-4 bg-blue-50/30">
-        <h4 class="font-bold mb-4 border-l-4 border-blue-500 pl-2">生成结果</h4>
-        <div class="grid grid-cols-2 gap-4">
+      <div class="generated-results border border-blue-100 rounded p-4 bg-blue-50/30 min-h-[280px]">
+        <h4 class="font-bold mb-4 border-l-4 border-blue-500 pl-2">{{submitLoading?'图片生成时间较长，请耐心等待...':'生成结果'}}<span v-if="generatedData.total_time">总耗时：{{generatedData.total_time}}秒</span></h4>
+        <div class="grid grid-cols-2 gap-4" v-if="generatedImages.length > 0" >
           <div v-for="(img, idx) in generatedImages" :key="idx" class="result-item bg-white p-2 rounded shadow-sm border border-gray-100">
             <a-image :src="img.image_base64" class="w-full h-auto rounded block"/>
             <div class="mt-2 flex justify-between items-center px-1">
@@ -190,16 +190,17 @@ interface ImageItem {
 }
 
 const imageList = ref<ImageItem[]>([]);
-const generatedImages = ref<any[]>([]);
+const generatedImages = ref<any[]>([]); // 用于保存生成的图片数据
+const generatedData = ref<any>({}); // 用于保存生图时的完整接口数据
 
 const formState = ref({
-  api_key: '',
-  prompt: '',
+  api_key: 'sk-K70hW0BWC0sSjw7nuXbCWZUdVKjRbEPQClrinCEs6TCEH3A8',
+  prompt: '请根据图片生成吸睛的电商产品封面图',
   api_base_url: 'https://api.kuai.host/',
   model_type: 'gemini-3.1-flash-image-preview',
   batch_size: 1,
   aspect_ratio: 'Auto',
-  image_size: '2K',
+  image_size: '1K',
   seed: -1,
   top_p: 0.95,
   max_workers: 4,
@@ -442,6 +443,7 @@ const handleSubmit = () => {
   generateAiImageApi(reqData).then((result: any) => {
     // console.log('生图res',result)
     const res = result.data;
+    generatedData.value = res;
     if (res?.success && Array.isArray(res.images)) {
       message.success('AI 生图已完成！');
       generatedImages.value = res.images.map((img: any) => ({

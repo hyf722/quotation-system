@@ -93,6 +93,7 @@ export default service;
 
 // 创建 AI Axios 实例
 export  const  aiAxios = axios.create({
+  // baseURL: 'http://192.168.100.132:8000',
   baseURL: 'https://ai.onbus.cn',
   timeout: 200000,
 });
