@@ -338,7 +338,19 @@
 
             <a-table-column title="状态">
               <template #default="{ record }">
-                <a-switch v-model:checked="record.inActived" size="small" />
+                <a-switch
+                  v-model:checked="record.inActived"
+                  size="small"
+                />
+              </template>
+            </a-table-column>
+
+            <a-table-column title="报价页面是否显示">
+              <template #default="{ record }">
+                <a-switch
+                  v-model:checked="record.isShowOnSalesQuotationPage"
+                  size="small"
+                />
               </template>
             </a-table-column>
 

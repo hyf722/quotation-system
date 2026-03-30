@@ -396,8 +396,9 @@ async function loadOptions() {
   const res: any = await administrativeExpensesListApi({});
   optionList.value = res.list.map((item: any) => ({
     ...item,
-    inActived: item.inActived === 0 ? true : false,
+    inActived: item.inActived === 1 ? true : false,
     isCalculatedBasedOnTheCostRate: item.isCalculatedBasedOnTheCostRate === 1,
+    isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage === 1,
   }));
 }
 
@@ -411,6 +412,8 @@ function handleChange(record: any) {
     record.isCalculatedBasedOnTheCostRate =
       selectedOption.isCalculatedBasedOnTheCostRate;
     record.itemMemo = selectedOption.itemMemo;
+    record.isShowOnSalesQuotationPage =
+      selectedOption.isShowOnSalesQuotationPage;
   }
 }
 

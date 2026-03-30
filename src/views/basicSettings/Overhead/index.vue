@@ -129,7 +129,7 @@
                 <span
                   style="display: inline-block; width: 100%; text-align: right"
                 >
-                  管理费用是否按成本比例计算
+                  是否按成本比例计算
                   <a-popover placement="topRight">
                     <template #content>
                       <p style="width: 250px; font-size: 12px; color: #959595">
@@ -210,6 +210,7 @@ import {
   ControlOutlined,
   DeleteOutlined,
   EditOutlined,
+  SearchOutlined,
 } from "@ant-design/icons-vue";
 import {
   administrativeExpensesListApi,

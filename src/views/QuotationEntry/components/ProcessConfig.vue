@@ -34,7 +34,11 @@
             role="button"
             :aria-pressed="op.checked === 1"
             tabindex="0"
-            style="display: flex"
+            :style="{
+              display: 'flex',
+              borderColor: op.success ? '' : '#ff4d4fd1',
+              textAlign: 'left',
+            }"
           >
             <!-- @click.stop="handleCardClick(record, op)" -->
             <div
@@ -84,6 +88,13 @@
                 aria-label="工序费用"
               />
             </div>
+            <a-tooltip :title="op.error" ok-text="确定" showCancel>
+              <WarningOutlined
+                v-if="!op.success"
+                style="color: #ff4d4f; font-size: 18px; font-weight: 700"
+                class="mt-2 ml-2"
+              />
+            </a-tooltip>
           </div>
         </div>
       </div>
@@ -114,6 +125,7 @@ import {
   DeleteOutlined,
   TagOutlined,
   CloseOutlined,
+  WarningOutlined
 } from "@ant-design/icons-vue";
 
 const props = defineProps({
@@ -135,9 +147,13 @@ const fetchRouting = async (refresh = false, id?: any) => {
   const res: any = await listRoutingApi({});
   routingOptionsList.value = res.list;
 };
-
+import { useCookie } from "@/hooks/useCookie.ts";
+const { getCookie, setCookie, removeCookie } = useCookie();
 const isShowPrice = computed(() => {
-  return false;
+  const isShowPriceCookie = getCookie(
+    "isShowCostOnQuotationPageOfQuotaionSystem",
+  );
+  return Number(isShowPriceCookie) === 1 ? true : false;
 });
 
 // 操作逻辑

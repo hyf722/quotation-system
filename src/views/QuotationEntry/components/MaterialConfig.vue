@@ -345,9 +345,10 @@
             <span
               :style="{
                 color:
+                  record.minSalesPrice &&
                   record.minSalesPrice == product.bomMaterialCost(record)
                     ? '#f2c232'
-                    : undefined,
+                    : '',
                 fontWeight: 700,
                 marginRight: '4px',
               }"
@@ -360,7 +361,10 @@
               showCancel
             >
               <WarningOutlined
-                v-if="record.minSalesPrice == product.bomMaterialCost(record)"
+                v-if="
+                  record.minSalesPrice &&
+                  record.minSalesPrice == product.bomMaterialCost(record)
+                "
                 style="color: #f2c232; font-size: 18px; font-weight: 700"
                 class="mt-2 mr-2"
               />
@@ -399,10 +403,14 @@
                 <div
                   v-for="item in record.parameterField"
                   :key="item.value"
-                  style="width: 300px"
+                  style="width: 340px"
                 >
                   <div
-                    style="display: flex; align-items: center"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
                     v-if="item.isShowOnSalesQuotationPage"
                   >
                     <a-input-group compact>
@@ -417,7 +425,7 @@
                           v-model:value="item[item.value]"
                           :placeholder="item.label"
                           :disabled="item.isReadOnly === 1 ? true : false"
-                          style="width: 120px"
+                          style="width: 200px"
                           :class="
                             item.isHighlightShow ? 'inputIsHighlightShow' : ''
                           "
@@ -445,6 +453,21 @@
                         </a-select>
                       </template>
                     </a-input-group>
+                    <a-tooltip
+                      title="检查材料或者主材料是否存在关联的参数项，或者参数是否在范围内"
+                      ok-text="确定"
+                      showCancel
+                    >
+                      <WarningOutlined
+                        v-if="!item[item.value]"
+                        style="
+                          color: #f2c232;
+                          font-size: 18px;
+                          font-weight: 700;
+                        "
+                        class="mt-2 mr-2"
+                      />
+                    </a-tooltip>
                   </div>
                 </div>
               </div>
