@@ -424,6 +424,10 @@ const handleSubmit = () => {
     return;
   }
 
+  // 清空已生成的图片
+  generatedImages.value = [];
+  generatedData.value = {};
+
   // if (imageList.value.length === 0) {
   //   message.warning('请至少保留或上传一张图片作为底图');
   //   return;

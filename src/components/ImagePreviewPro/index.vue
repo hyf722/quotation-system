@@ -87,7 +87,7 @@ interface ImageItem {
   name?: string;
   size?: number;
   type?: string;
-  downloadUrl?: string; 
+  downloadUrl?: string;
 }
 
 const props = defineProps<{

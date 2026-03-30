@@ -1161,11 +1161,11 @@ const handleSendToProduct = (base64: string) => {
   }
   product.value.product.fileJson.push({
     downloadUrl: base64, // local base64 preview
-    fileName: `ai-generated-${Date.now()}.png`,
-    fileSize: '0',
-    fileType: 'png',
-    unid: `ai-${Date.now()}`,
-    seq: Date.now() % 100000
+    name: `ai-generated-${Date.now()}.png`,
+    size: '0',
+    type: 'image/png',
+    // unid: `ai-${Date.now()}`,
+    // seq: Date.now() % 100000
   });
 };
 
