@@ -11,7 +11,6 @@ import {
 } from "./core";
 import { getFormula } from "./cache";
 import { useAdditionalCosts } from "@/hooks/useAdditionalCosts.ts";
-
 /* ==================== 接口定义 ==================== */
 
 /**
@@ -107,7 +106,7 @@ export function formulaResultCost(
     return round4(applyMinSalesPrice(base));
   }
 
-  // 有公式：按你原逻辑，purchasePrice 不参与（乘数固定为 1）
+  // 有公式
   const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
   const { result } = calculateFormula(formulaReality, parameterField);
 
@@ -237,6 +236,7 @@ export async function computedBomProcessesRowPrice(
   parameterField: ParameterField[],
 ): Promise<RowData> {
   if (!row || !row.parameterGroupId || row.parameterGroupId === 0) {
+    row.success = true;
     return row;
   }
 
@@ -254,20 +254,26 @@ export async function computedBomProcessesRowPrice(
     // 无公式：使用数量作为倍数
     if (!formulaReality) {
       console.log("📝 无公式，使用数量:", useDigit);
-      applyPriceMultiplier(row, useDigit);
+      await applyPriceMultiplier(row, useDigit);
       console.log("💰 计算后价格:", row.price);
       console.log("🔵 ===== 计算完成 =====");
+      row.success = true;
       return row;
     }
 
     // 有公式：计算公式结果作为倍数
-    console.log("📝 使用公式:", formulaReality);
     const result = calculateFormula(formulaReality, parameterField);
-
+    
+    console.log("📝 使用公式:", formulaReality,result,'==========================------3');
+    if(!result.success){
+      row.success = false;
+      row.error = result.error || '公式计算失败';
+    }else{
+      row.success = true;
+    }
     const multiplier = result.success ? result.result : 1;
     console.log("📊 公式结果（倍数）:", multiplier);
-    
-    applyPriceMultiplier(row, multiplier);
+    await applyPriceMultiplier(row, multiplier);
     console.log("💰 计算后价格:", row.price);
     console.log("🔵 ===== 计算完成 =====");
   } catch (err) {

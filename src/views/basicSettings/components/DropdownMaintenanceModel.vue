@@ -39,7 +39,7 @@
               :options="selectOptions"
               :allowClear="true"
               :disabled="props.type === 'view'"
-              @change='relatedParameterIdChange'
+              @change="relatedParameterIdChange"
             />
           </a-form-item>
         </a-form>
@@ -218,11 +218,13 @@ watch(
       );
       if (!props.dropdownRecord || !props.dropdownRecord?.relatedParameterId)
         return;
-      formState.value.isRelatedParameter = props.dropdownRecord?.relatedParameterId
+      formState.value.isRelatedParameter = props.dropdownRecord
+        ?.relatedParameterId
         ? true
         : false;
       formState.value.relatedParameterId =
         props.dropdownRecord?.relatedParameterId || "";
+      relatedParameterId.value = formState.value.relatedParameterId;
     }
   },
 );
@@ -231,7 +233,7 @@ const selectOptions = computed(() => {
   if (!props.relatedParameterSelectOptions) return [];
   return props.relatedParameterSelectOptions.filter((option) => {
     // 过滤掉自己
-    if (option.fieldId === props.dropdownRecord?.relatedParameterId) return false;
+    if (option.value === props.dropdownRecord?.parameterId) return false;
     // 只保留数值类型的参数
     return option;
   });
@@ -347,11 +349,10 @@ function handleCancel() {
   previewData.value = [];
 }
 
-
-const relatedParameterId = ref()
-const relatedParameterIdChange = ($event,option)=>{
-   formState.value.relatedParameterId = option.fieldId
-}
+const relatedParameterId = ref();
+const relatedParameterIdChange = ($event, option) => {
+  formState.value.relatedParameterId = option.fieldId;
+};
 </script>
 
 <style scoped>

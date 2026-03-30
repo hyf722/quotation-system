@@ -105,7 +105,7 @@
       <a-divider orientation="left">成本利润分析</a-divider>
       <div class="analysis-section">
         <a-row :gutter="16">
-          <a-col :xs="12" :sm="6">
+          <a-col :xs="12" :sm="6" v-if="isShowPrice">
             <a-statistic
               title="单价成本"
               :value="product.totalCost / (product.useDigit || 1)"
@@ -114,7 +114,7 @@
               :value-style="{ color: '#cf1322' }"
             />
           </a-col>
-          <a-col :xs="12" :sm="6">
+          <a-col :xs="12" :sm="6" v-if="isShowPrice">
             <a-statistic
               title="总成本"
               :value="product.totalCost"

@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-28 10:58:24
+ * @LastEditTime: 2026-03-30 10:56:03
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -309,6 +309,7 @@ function setUpdate(data: any) {
   operationField.value = data.product?.operationField || [];
   operationData.value = data.product?.data || [];
   product.matCode = data.product?.matCode || null;
+  product.matName = data.product?.matName || null;
   store.setRoutingOptions(
     data.product,
     props.productIndex,
@@ -327,7 +328,6 @@ function setUpdate(data: any) {
   store.setManagementCostList(props.productIndex, product.routingId);
   store.setProductRoutingOptions(props.productIndex);
 }
-
 
 import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";

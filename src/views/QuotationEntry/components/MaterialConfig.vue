@@ -342,8 +342,30 @@
             </div>
           </template>
           <template v-else-if="column.key === 'materialCost'">
+            <span
+              :style="{
+                color:
+                  record.minSalesPrice == product.bomMaterialCost(record)
+                    ? '#f2c232'
+                    : undefined,
+                fontWeight: 700,
+                marginRight: '4px',
+              }"
+            >
+              {{ product.bomMaterialCost(record) }}</span
+            >
+            <a-tooltip
+              title="当前使用的是物料的最低价格"
+              ok-text="确定"
+              showCancel
+            >
+              <WarningOutlined
+                v-if="record.minSalesPrice == product.bomMaterialCost(record)"
+                style="color: #f2c232; font-size: 18px; font-weight: 700"
+                class="mt-2 mr-2"
+              />
+            </a-tooltip>
             <a-tooltip :title="record.formulaShow" ok-text="确定" showCancel>
-              {{ product.bomMaterialCost(record) }}
               <ExclamationCircleOutlined v-if="record.formulaShow" />
             </a-tooltip>
           </template>
@@ -437,7 +459,6 @@
                   :key="op.value ?? op.id"
                   style="margin-right: 8px; margin-top: 8px"
                 >
-                  <!-- v-if="!op.isReadOnly" -->
                   <div
                     class="operation-card p-2 rounded"
                     :class="[
@@ -447,7 +468,11 @@
                     role="button"
                     :aria-pressed="op.checked === 1"
                     tabindex="0"
-                    style="display: flex"
+                    :style="{
+                      display: 'flex',
+                      borderColor: op.success ? '' : '#ff4d4fd1',
+                      textAlign: 'left',
+                    }"
                   >
                     <div
                       style="
@@ -486,7 +511,7 @@
                       </a-select>
                     </div>
                     <div class="mt-2 ml-2" v-if="isShowPrice">
-                      <div class="text-xs text-gray-400 mb-1">费用（元）</div>
+                      <div class="text-xs text-gray-500 mb-1">费用（元）</div>
                       <a-input-number
                         :value="op.price"
                         class="w-full"
@@ -499,6 +524,18 @@
                         aria-label="工序费用"
                       />
                     </div>
+
+                    <a-tooltip :title="op.error" ok-text="确定" showCancel>
+                      <WarningOutlined
+                        v-if="!op.success"
+                        style="
+                          color: #ff4d4f;
+                          font-size: 18px;
+                          font-weight: 700;
+                        "
+                        class="mt-2 ml-2"
+                      />
+                    </a-tooltip>
                   </div>
                 </div>
                 <div
@@ -568,6 +605,7 @@ import {
   CaretDownOutlined,
   CaretRightOutlined,
   ExclamationCircleOutlined,
+  WarningOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
 import { getCostBaseBomApi } from "@/api/quotation/index";
