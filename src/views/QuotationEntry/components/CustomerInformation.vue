@@ -86,6 +86,7 @@
                 :options="departmentOptions"
                 :field-names="{ label: 'ccName', value: 'ccCode' }"
                 :filter-option="false"
+                disabled
               />
             </a-form-item>
           </a-col>

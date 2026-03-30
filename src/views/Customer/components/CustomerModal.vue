@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-22 08:58:10
- * @LastEditTime: 2026-03-28 09:29:21
+ * @LastEditTime: 2026-03-30 10:25:09
  * @FilePath: \quotation-system\src\views\Customer\components\CustomerModal.vue
 -->
 <template>
@@ -67,7 +67,7 @@
           ]"
         />
       </a-form-item>
-      <a-form-item
+      <!-- <a-form-item
         label="所属部门"
         name="ccCode"
         required
@@ -82,7 +82,7 @@
           :field-names="{ label: 'ccName', value: 'ccCode' }"
           :filter-option="false"
         />
-      </a-form-item>
+      </a-form-item> -->
       <a-form-item
         label="手机号码"
         name="tel"
