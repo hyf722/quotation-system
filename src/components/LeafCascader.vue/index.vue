@@ -80,7 +80,9 @@ const normalizedOptions = computed(() => normalizeTree(props.options));
 /** 内部 v-model，Cascader 使用路径；对外永远输出最后一级 id */
 const internalValue = computed({
   get() {
-    if (!props.modelValue) return [];
+    if (props.modelValue === null || props.modelValue === undefined) {
+      return [];
+    }
     return pathMap.value.get(props.modelValue) || [];
   },
   set(val) {
@@ -88,30 +90,28 @@ const internalValue = computed({
       emit("update:modelValue", null);
       return;
     }
-    emit("update:modelValue", val[val.length - 1]); // 输出父节点或叶子节点 id
+    emit("update:modelValue", val[val.length - 1]);
   },
 });
 
 const changeFn = (val = [], selectedOptions = []) => {
-  // 最终 id
-  const value = val?.length ? val[val.length - 1] : null;
-  const label = selectedOptions?.length
-    ? selectedOptions[selectedOptions.length - 1][props.fieldNames.label]
-    : null;
+  const value = val && val.length > 0 ? val[val.length - 1] : null;
 
-  // label 路径
-  const labels = selectedOptions.map(
-    (item) => item[props.fieldNames.label],
-  );
-  // id 路径
+  const label =
+    selectedOptions && selectedOptions.length > 0
+      ? selectedOptions[selectedOptions.length - 1][props.fieldNames.label]
+      : null;
+
+  const labels = selectedOptions.map((item) => item[props.fieldNames.label]);
+
   const values = val || [];
 
   emit("change", {
-    value,        // 最终 id
+    value,
     label,
-    path: values, // id路径
-    labels,       // 文本路径
-    nodes: selectedOptions, // 原始节点
+    path: values,
+    labels,
+    nodes: selectedOptions,
   });
 };
 </script>

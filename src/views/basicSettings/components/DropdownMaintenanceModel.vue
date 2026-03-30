@@ -184,7 +184,7 @@ const props = defineProps<{
   parameterId: number;
   relatedParameterSelectOptions?: any;
   parameter?: any;
-  dropdownRecord?: object;
+  dropdownRecord?: any;
 }>();
 
 const emit = defineEmits(["update:visible", "updateData"]);
@@ -216,22 +216,25 @@ watch(
           error: "",
         }),
       );
-      if (!props.dropdownRecord || !props.dropdownRecord.relatedParameterId)
+      if (!props.dropdownRecord || !props.dropdownRecord?.relatedParameterId)
         return;
-      formState.value.isRelatedParameter = props.dropdownRecord
-        .relatedParameterId
+      formState.value.isRelatedParameter = props.dropdownRecord?.relatedParameterId
         ? true
         : false;
       formState.value.relatedParameterId =
-        props.dropdownRecord.relatedParameterId || "";
+        props.dropdownRecord?.relatedParameterId || "";
     }
   },
 );
 
 const selectOptions = computed(() => {
   if (!props.relatedParameterSelectOptions) return [];
-  // return combineParams(props.relatedParameterSelectOptions, props.parameter);
-  return props.relatedParameterSelectOptions
+  return props.relatedParameterSelectOptions.filter((option) => {
+    // 过滤掉自己
+    if (option.fieldId === props.dropdownRecord?.relatedParameterId) return false;
+    // 只保留数值类型的参数
+    return option;
+  });
 });
 
 function combineParams(arr1: any[], arr2: any[]) {

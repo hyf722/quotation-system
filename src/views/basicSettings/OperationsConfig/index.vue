@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-26 17:34:35
- * @LastEditTime: 2026-03-23 16:23:24
+ * @LastEditTime: 2026-03-30 09:35:04
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\index.vue
 -->
 <template>
@@ -81,7 +81,7 @@ import {
   listOperationApi,
   getOperationApi,
   deleteOperationApi,
-  parameterGroupListApi,
+  getParameterGroupParameterTreeApi,
   saveOperationGroupApi,
   listOperationGroupApi,
   moveOperationGroupApi,
@@ -221,15 +221,12 @@ const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
 /* -------------------- 业务方法（原逻辑不改） -------------------- */
-const matMatModeOption = ref([{ label: "工序单价", value: 0 }]);
+const matMatModeOption = ref([{ name: "工序单价", id: 0, children: [] }]);
 
 async function getMatMatModeOption() {
   try {
-    const res: any = await parameterGroupListApi({});
-    const temp = (res?.list || []).map((item: any) => ({
-      label: item.parameterGroupName,
-      value: item.parameterGroupId,
-    }));
+    const res: any = await getParameterGroupParameterTreeApi({});
+    const temp = res?.list || [];
     matMatModeOption.value = [...matMatModeOption.value, ...temp];
   } catch (err) {
     console.error("获取参数模板列表失败", err);
@@ -316,7 +313,7 @@ const saveOperation = async () => {
     sortBy: item.sortBy,
     startValue: item.startValue,
   }));
-  payload.operationGroupId = activeOperationId.value;
+  payload.operationGroupId = payload.operationGroupId;
   delete payload?.key;
   try {
     const is = await operationEditRef.value.formRef.validate();
@@ -494,7 +491,7 @@ function listOperationGroup() {
 }
 
 onMounted(() => {
-  fetchOperations();
+  // fetchOperations();
   getOperationOptionsList();
   getMatMatModeOption();
   listOperationGroup();
