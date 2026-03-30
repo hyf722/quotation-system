@@ -1,5 +1,10 @@
 <template>
-  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }" v-if="product.managementCost.length>0">
+  <a-card
+    :bordered="false"
+    class="shadow-sm"
+    :body-style="{ padding: '24px' }"
+    v-if="product.managementCost.length > 0"
+  >
     <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -10,7 +15,10 @@
     <a-form layout="vertical">
       <a-row :gutter="16">
         <a-col :span="8" v-for="item in product.managementCost">
-          <a-form-item :label="item.administrativeExpensesName">
+          <a-form-item
+            :label="item.administrativeExpensesName"
+            v-if="item.isShowOnSalesQuotationPage"
+          >
             <a-input-group compact>
               <a-input-number
                 v-if="item.isCalculatedBasedOnTheCostRate"
@@ -151,6 +159,3 @@ const calculatedOtherCost = computed(() => {
   border-inline-end-width: 0 !important;
 }
 </style>
-
-
-

@@ -32,6 +32,7 @@
       ref="listRef"
     >
       <a-tree
+        v-if="treeData.length"
         :tree-data="treeData"
         :selectedKeys="activeKey ? [activeKey] : []"
         :defaultExpandAll="true"

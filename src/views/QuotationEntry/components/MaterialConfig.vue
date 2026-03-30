@@ -20,6 +20,242 @@
           </a-button>
         </div>
       </div>
+
+      <!-- <div
+        class="sheet"
+        v-for="(record, index) in product.bom"
+        :key="record.id"
+      >
+        <div class="sheet__head">
+          <div class="sheet__head-cell">
+            <div class="sheet__head-cell_value">
+              <LeafCascader
+                v-model="record.matCode"
+                :options="productModelOptions"
+                expand-trigger="hover"
+                :fieldNames="{
+                  label: 'label',
+                  value: 'value',
+                  children: 'children',
+                }"
+                :size="'default'"
+                placeholder="请输入材料"
+                @change="materialChange($event, record, index)"
+                style="width: 100%"
+              />
+            </div>
+          </div>
+          <div class="sheet__head-cell">
+            <div class="sheet__head-cell_title">工艺</div>
+            <div class="sheet__head-cell_value">
+              <a-select
+                v-if="record.routingSelect.length > 0"
+                v-model:value="record.routingId"
+                :options="record.routingSelect"
+                :field-names="{
+                  label: 'routingName',
+                  value: 'routingId',
+                }"
+                @change="() => calculateCostSelect(record)"
+                style="width: 100%"
+              />
+            </div>
+          </div>
+          <div class="sheet__head-cell">
+            <div class="sheet__head-cell_title">数量</div>
+            <div class="sheet__head-cell_value">
+              <a-input-number
+                v-model:value="record.useDigit"
+                placeholder="请输入数量"
+                :min="1"
+                :precision="0"
+                :controls="false"
+              />
+              <span style="margin-left: 8px"> {{ record.baseUom }}</span>
+            </div>
+          </div>
+          <div class="sheet__head-cell">
+            <div class="sheet__head-cell_title">材料成本</div>
+            <div class="sheet__head-cell_value">
+              <div
+                class="sheet__grid-cell_value"
+                style="
+                  background: #ffff00;
+                  color: #000;
+                  height: 40px;
+                  line-height: 40px;
+                  padding: 0 8px;
+                  text-align: center;
+                "
+              >
+                <a-tooltip
+                  :title="record.formulaShow"
+                  ok-text="确定"
+                  showCancel
+                >
+                  <span style="margin-right: 4px">{{
+                    product.bomMaterialCost(record)
+                  }}</span>
+                  <ExclamationCircleOutlined v-if="record.formulaShow" />
+                </a-tooltip>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet__grid">
+          <template v-for="item in record.parameterField" :key="item.key">
+            <div
+              class="sheet__grid-cell"
+              v-if="item.isShowOnSalesQuotationPage"
+            >
+              <div class="sheet__grid-cell_title">
+                {{ item.label }}
+              </div>
+              <div class="sheet__grid-cell_value">
+                <div v-if="item.dataType === '数字类型'">
+                  <a-input-number
+                    v-model:value="item[item.value]"
+                    :placeholder="item.label"
+                    :disabled="item.isReadOnly === 1 ? true : false"
+                    :class="item.isHighlightShow ? 'inputIsHighlightShow' : ''"
+                    :controls="false"
+                    @blur="() => calculateCost(record)"
+                    style="width: 100%"
+                  />
+                </div>
+
+                <div v-else-if="item.dataType === '下拉类型'">
+                  <a-select
+                    v-model:value="item.dropDownId"
+                    :options="
+                      item.dropDown.map((d) => ({
+                        ...d,
+                        label: isShowPrice
+                          ? `${d.dropDownName} (${d.price})`
+                          : d.dropDownName,
+                        value: d.dropDownId,
+                      }))
+                    "
+                    :disabled="item.isReadOnly === 1 ? true : false"
+                    @change="() => calculateCostSelect(record)"
+                    style="width: 100%"
+                    :class="item.isHighlightShow ? 'custom-select' : ''"
+                  >
+                  </a-select>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div v-if="record.processes?.length > 0">
+          <div>
+            <div class="cell cell--proc-th">工序</div>
+          </div>
+          <div class="cell--proc">
+            <div v-for="op in record.processes" :key="op.value ?? op.id">
+              <div class="cell cell--proc-td">
+                <div
+                  class="operation-card2 p-2 rounded"
+                  :class="[
+                    { disabled: op.isUserInterface !== 1 },
+                    op.isHighlightShow ? 'inputIsHighlightShow' : '',
+                  ]"
+                  role="button"
+                  :aria-pressed="op.checked === 1"
+                  tabindex="0"
+                  style="text-align: left"
+                >
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: left;
+                      align-items: center;
+                    "
+                  >
+                    <a-checkbox
+                      :checked="op.checked"
+                      @change="
+                        (checked) => onCheckChange(record, op, !op.checked)
+                      "
+                      @click.stop
+                      :aria-label="`选择工序 ${op.label}`"
+                    >
+                      {{ op.label }}
+                    </a-checkbox>
+                    <a-select
+                      v-if="op.operationType === 2"
+                      v-model:value="op.operationDropDownId"
+                      :options="
+                        op.select.map((d) => ({
+                          ...d,
+                          label: isShowPrice
+                            ? `${d.operationDropDownName} (${d.price.toFixed(4)})`
+                            : d.operationDropDownName,
+                          value: d.operationDropDownId,
+                        }))
+                      "
+                      :disabled="op.isUserInterface !== 1 ? true : false"
+                      size="small"
+                      @change="() => selectCalculateCost(record)"
+                      style="min-width: 200px"
+                    >
+                    </a-select>
+                    <div v-if="isShowPrice" style="display: flex;justify-self: center;align-items: center;">
+                      <div
+                        class="text-xs text-gray-400"
+                        style="margin-left: 4px"
+                      >
+                        费用（元）
+                      </div>
+                      <a-input-number
+                        :value="op.price"
+                        class="w-full"
+                        size="small"
+                        :min="0"
+                        :precision="2"
+                        :controls="false"
+                        @change="(val) => onPriceChange(record, op, val)"
+                        @click.stop
+                        aria-label="工序费用"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-if="record.administrativeCost?.length > 0">
+          <div>
+            <div class="cell cell--proc-th">管理费用</div>
+          </div>
+          <div class="cell--proc">
+            <div v-for="item in record.administrativeCost" :key="item.value">
+              <div class="cell cell--proc-td">
+                <samp style="margin-right: 6px">{{
+                  item.administrativeExpensesName
+                }}</samp>
+                <a-input
+                  v-if="!item.isCalculatedBasedOnTheCostRate"
+                  v-model:value="item.defaultValue"
+                  :placeholder="item.administrativeExpensesName"
+                  style="width: 100px"
+                  size="small"
+                />
+                <a-input
+                  v-else
+                  :value="item.defaultValue * 100"
+                  @change="(val) => (item.defaultValue = (val ?? 0) / 100)"
+                  addon-after="%"
+                  style="width: 100px"
+                  size="small"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> -->
       <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
       <a-table
         :columns="columns"
@@ -49,17 +285,16 @@
               }"
               :size="'default'"
               placeholder="请输入材料"
-              :style="{ width: '55%' }"
               @change="materialChange($event, record, index)"
             />
-            <a-button
+            <!-- <a-button
               v-if="record.routingSelect.length > 0"
               type="primary"
               size="small"
               style="margin-left: 12px"
               @click="selectSpecial(record, index)"
               >选择默认尺寸</a-button
-            >
+            > -->
           </template>
           <template v-else-if="column.key === 'fileJson'"
             ><ImagePreviewPro v-model:list="record.fileJson"></ImagePreviewPro
@@ -106,28 +341,46 @@
                 :min="1"
                 :precision="0"
                 style="width: 80px"
+                :controls="false"
               />
               <span style="margin-left: 8px"> {{ record.baseUom }}</span>
             </div>
           </template>
           <template v-else-if="column.key === 'materialCost'">
+            <span
+              :style="{
+                color:
+                  record.minSalesPrice &&
+                  record.minSalesPrice == product.bomMaterialCost(record)
+                    ? '#f2c232'
+                    : '',
+                fontWeight: 700,
+                marginRight: '4px',
+              }"
+            >
+              {{ product.bomMaterialCost(record) }}</span
+            >
+            <a-tooltip
+              title="当前使用的是物料的最低价格"
+              ok-text="确定"
+              showCancel
+            >
+              <WarningOutlined
+                v-if="
+                  record.minSalesPrice &&
+                  record.minSalesPrice == product.bomMaterialCost(record)
+                "
+                style="color: #f2c232; font-size: 18px; font-weight: 700"
+                class="mt-2 mr-2"
+              />
+            </a-tooltip>
             <a-tooltip :title="record.formulaShow" ok-text="确定" showCancel>
-              {{ product.bomMaterialCost(record) }}
               <ExclamationCircleOutlined v-if="record.formulaShow" />
             </a-tooltip>
           </template>
 
           <template v-else-if="column.key === 'actions'">
             <a-space>
-              <!-- <a-button
-              type="link"
-              size="small"
-              @click="handleCopyMaterial(record.id)"
-            >
-              <template #icon>
-                <CopyOutlined />
-              </template>
-            </a-button> -->
               <a-button
                 type="link"
                 danger
@@ -155,10 +408,14 @@
                 <div
                   v-for="item in record.parameterField"
                   :key="item.value"
-                  style="width: 300px"
+                  style="width: 340px"
                 >
                   <div
-                    style="display: flex; align-items: center"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
                     v-if="item.isShowOnSalesQuotationPage"
                   >
                     <a-input-group compact>
@@ -173,7 +430,7 @@
                           v-model:value="item[item.value]"
                           :placeholder="item.label"
                           :disabled="item.isReadOnly === 1 ? true : false"
-                          style="width: 120px"
+                          style="width: 200px"
                           :class="
                             item.isHighlightShow ? 'inputIsHighlightShow' : ''
                           "
@@ -201,6 +458,21 @@
                         </a-select>
                       </template>
                     </a-input-group>
+                    <a-tooltip
+                      title="检查材料或者主材料是否存在关联的参数项，或者参数是否在范围内"
+                      ok-text="确定"
+                      showCancel
+                    >
+                      <WarningOutlined
+                        v-if="!item[item.value]"
+                        style="
+                          color: #f2c232;
+                          font-size: 18px;
+                          font-weight: 700;
+                        "
+                        class="mt-2 mr-2"
+                      />
+                    </a-tooltip>
                   </div>
                 </div>
               </div>
@@ -215,7 +487,6 @@
                   :key="op.value ?? op.id"
                   style="margin-right: 8px; margin-top: 8px"
                 >
-                  <!-- v-if="!op.isReadOnly" -->
                   <div
                     class="operation-card p-2 rounded"
                     :class="[
@@ -225,9 +496,12 @@
                     role="button"
                     :aria-pressed="op.checked === 1"
                     tabindex="0"
-                    style="display: flex"
+                    :style="{
+                      display: 'flex',
+                      borderColor: op.success ? '' : '#ff4d4fd1',
+                      textAlign: 'left',
+                    }"
                   >
-                    <!-- @click.stop="handleCardClick(record, op)" -->
                     <div
                       style="
                         display: flex;
@@ -263,36 +537,38 @@
                         @change="() => selectCalculateCost(record)"
                       >
                       </a-select>
-                      <!-- <span>
-                        {{
-                          op.select?.find(
-                            (d) => d.operationDropDownId === op.operationDropDownId,
-                          )?.price
-                        }}
-                      </span> -->
                     </div>
                     <div class="mt-2 ml-2" v-if="isShowPrice">
-                      <div class="text-xs text-gray-400 mb-1">费用（元）</div>
+                      <div class="text-xs text-gray-500 mb-1">费用（元）</div>
                       <a-input-number
                         :value="op.price"
                         class="w-full"
                         size="small"
                         :min="0"
                         :precision="2"
+                        :controls="false"
                         @change="(val) => onPriceChange(record, op, val)"
                         @click.stop
                         aria-label="工序费用"
                       />
                     </div>
+
+                    <a-tooltip :title="op.error" ok-text="确定" showCancel>
+                      <WarningOutlined
+                        v-if="!op.success"
+                        style="
+                          color: #ff4d4f;
+                          font-size: 18px;
+                          font-weight: 700;
+                        "
+                        class="mt-2 ml-2"
+                      />
+                    </a-tooltip>
                   </div>
                 </div>
                 <div
                   style="display: flex; align-items: center; margin-top: 8px"
-                >
-                  <!-- <a-button type="dashed" @click="addProcess(record)"
-                ><plus-outlined />添加工序</a-button
-              > -->
-                </div>
+                ></div>
               </div>
             </div>
 
@@ -365,6 +641,7 @@ import {
   CaretRightOutlined,
   ExclamationCircleOutlined,
   PictureOutlined,
+  WarningOutlined,
 } from "@ant-design/icons-vue";
 import { calculateMaterialCost } from "@/utils/calculations";
 import { getCostBaseBomApi } from "@/api/quotation/index";
@@ -522,26 +799,33 @@ watch(
       (item) => item.isMainMaterial === 1,
     );
     product.value.bom.forEach(async (item) => {
-      const parameterField = item.parameterField || [];
-
-      parameterField.forEach(async (param) => {
+      await item.parameterField?.forEach(async (param) => {
         if (!param.relatedParameterId) return;
         const { dropDownId } = await useDropdownDropDownId(
-          parameterField,
+          item.parameterField,
           param.relatedParameterId,
           param.dropDown,
           mainMaterial,
         );
+        if (!dropDownId.value) {
+          param.price = 0;
+          param[param.value] = 0;
+        }
         param.dropDownId = dropDownId.value;
         param.price =
           param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
             ?.price || 0;
+        param[param.value] = param.price;
       });
+
       if (!item.processes) return;
 
       const processes = await Promise.all(
         item.processes.map(async (proc) => {
-          const row = await computedBomProcessesRowPrice(proc, parameterField);
+          const row = await computedBomProcessesRowPrice(
+            proc,
+            item.parameterField,
+          );
 
           if (row.operationType === 2) {
             row.price =
@@ -627,7 +911,7 @@ const materialChange = async ($event: any, record: any, index: number) => {
     matCodeBom: matCode,
     routingId: product.value.routingId,
     special: product.value.special,
-    useDigit: product.value.useDigit,
+    useDigit: record.useDigit,
     salesUom: product.value.salesUom,
     baseUOM: product.value.baseUOM,
   };
@@ -733,20 +1017,6 @@ import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
-function getMatParameterOptionsListName(id: any) {
-  const record = matParameterOptionsList.value.find(
-    (item: any) => item.value === id,
-  );
-  return record ? record.label : "";
-}
-
-const filter = (inputValue: string, path: any[]) => {
-  return path.some(
-    (option: any) =>
-      option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1,
-  );
-};
-
 interface Operation {
   value: string | number;
   label: string;
@@ -772,17 +1042,6 @@ const priceTimers = new Map<
   string | number,
   ReturnType<typeof setTimeout> | null
 >();
-
-/* 点击卡片（切换选中），只在非只读时生效 */
-function handleCardClick(record: any, op: any) {
-  if (!op || op.isReadOnly === 1) return;
-  // 只有当用户界面允许交互时才切换（与以前 checkbox 的 disabled 行为一致）
-  if (op.isUserInterface === 1) {
-    op.checked = op.checked === 1 ? 0 : 1;
-    // 如果需要在切换后立即触发费用计算
-    calculateCost(record);
-  }
-}
 
 /* checkbox 改变（checked 为 boolean） */
 function onCheckChange(record: any, op: any, checked: boolean) {
@@ -820,11 +1079,6 @@ const getMatFiltrationList = async () => {
   productModelOptions.value = adaptToCascaderOptions(res.list);
 };
 
-const addProcess = (record: any) => {
-  if (product.value?.addProcess) {
-    product.value.addProcess(record);
-  }
-};
 const expandIcon = ({
   expanded,
   record,
@@ -955,6 +1209,19 @@ onMounted(async () => {
   cursor: not-allowed;
   pointer-events: none;
 }
+
+.operation-card2 {
+  cursor: pointer;
+  transition:
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.operation-card2.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 /* 保证 checkbox 和输入在卡片内不触发卡片 click */
 .operation-card .ant-checkbox,
 .operation-card .ant-input-number {
@@ -977,7 +1244,7 @@ onMounted(async () => {
 :deep(.ant-input) {
   color: #000 !important;
 }
-.inputIsHighlightShow {
+.inputIsHighlightShow :deep(.ant-input) {
   background-color: #efb404d0;
 }
 
@@ -985,11 +1252,154 @@ onMounted(async () => {
   background-color: #efb404d0 !important;
 }
 
-.color-red {
-  color: red;
+.sheet {
+  border: 1px solid #fafafa;
+  /* border-radius: 6px; */
+  overflow: hidden;
+  background: #fff;
 }
-.color-purple {
-  color: #000;
-  background-color: #7a5199;
+
+/* 顶部紫色表头 */
+.sheet__head {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  background: #9333ea;
+}
+.sheet__head-cell {
+  height: 40px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000;
+  border-right: 0px solid #000;
+  border-left: 0px solid #000;
+  flex: 1;
+}
+.sheet__head-cell_title {
+  padding: 8px 8px;
+  text-align: center;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid #000;
+  flex: 1;
+}
+
+.sheet__head-cell_value {
+  padding: 8px 8px;
+  flex: 1;
+}
+.sheet__head-cell_value :deep(.ant-input-number) {
+  background-color: #9333ea;
+  border-color: #9333ea;
+  font-weight: 700;
+}
+
+.sheet__head-cell_value :deep(.ant-input) {
+  background-color: #9333ea;
+  border-color: #9333ea;
+  font-weight: 700;
+}
+.sheet__head-cell_value :deep(.ant-select-selector) {
+  background-color: #9333ea;
+  border-color: #9333ea;
+  font-weight: 700;
+}
+.sheet__head-cell:last-child {
+  border-right: none;
+}
+
+/* 参数区：4列 */
+.sheet__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  background: #6b2c91;
+}
+.sheet__grid-cell {
+  height: 33px;
+  text-align: center;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000;
+  border-right: 1px solid #000;
+  border-left: 0px solid #000;
+}
+.sheet__grid-cell_title {
+  height: 33px;
+  line-height: 33px;
+  text-align: center;
+  font-weight: 700;
+  color: #fff;
+  border-right: 1px solid #000;
+  flex: 1;
+}
+.sheet__grid-cell_value {
+  background-color: #fafafa;
+  flex: 1;
+}
+.sheet__grid-cell_value :deep(.ant-input-number) {
+  background-color: #fafafa;
+  border-color: #fafafa;
+}
+.sheet__grid-cell:last-child {
+  border-right: none;
+}
+/* 通用单元格 */
+.cell {
+  height: 33px;
+  line-height: 33px;
+  border-top: 1px solid #000;
+  border-right: 1px solid #000;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  font-size: 14px;
+}
+.sheet__grid--kv .cell:nth-child(4n) {
+  border-right: none;
+}
+.sheet__grid--proc .cell:nth-child(3n) {
+  border-right: none;
+}
+
+.cell--label {
+  justify-content: center;
+  font-weight: 900;
+  color: #fff;
+  background: #6b2c91; /* 深紫 label */
+}
+.cell--value {
+  justify-content: center;
+  font-weight: 700;
+}
+.cell--value-hi {
+  background: #fde7d6; /* 图里淡橙高亮 */
+  font-weight: 700;
+}
+
+.cell--proc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #6b2c91;
+  justify-content: left;
+}
+/* 工序表头/内容 */
+.cell--proc-th {
+  justify-content: center;
+  font-weight: 700;
+  background: #fde7d6;
+}
+.cell--proc-td {
+  justify-content: left;
+  background: #fde7d6;
+  font-weight: 700;
+  padding-left: 20px;
+}
+.cell--center {
+  justify-content: center;
 }
 </style>

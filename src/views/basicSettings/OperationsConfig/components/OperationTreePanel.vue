@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-03-10 14:10:01
- * @LastEditTime: 2026-03-10 14:46:34
+ * @LastEditTime: 2026-03-28 08:46:53
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\components\OperationTreePanel.vue
 -->
 <template>
@@ -33,6 +33,7 @@
       ref="listRef"
     >
       <a-tree
+        v-if="treeData.length"
         :tree-data="treeData"
         :selectedKeys="activeKey ? [activeKey] : []"
         :defaultExpandAll="true"
@@ -99,7 +100,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "update:searchKeyword", v: string): void;
-  (e: "add",type: number): void;
+  (e: "add", type: number): void;
   (e: "select", keys: any[]): void;
   (e: "delete"): void;
   (e: "edit"): void;

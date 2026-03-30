@@ -17,6 +17,7 @@
     >
       <div :style="{ height: tableHeight + 'px', overflowY: 'auto' }">
         <a-tree
+          v-if="filteredTreeData.length"
           block-node
           :tree-data="filteredTreeData"
           :field-names="{
@@ -24,8 +25,8 @@
             key: 'rowId',
             children: 'children',
           }"
+          :defaultExpandAll="true"
           v-model:selectedKeys="selectedKeys"
-          v-model:expandedKeys="expandedKeys"
           @select="onTreeSelect"
         >
           <template #title="node">
@@ -88,6 +89,7 @@ const props = defineProps({
   visible: { type: Boolean, default: false },
   record: { type: Object, default: () => ({}) },
   selectedKeys: { type: Array, default: () => [] },
+  matGroupType: { type: String, default: "" },
 });
 
 /* -------------------- 树结构处理 -------------------- */
@@ -157,7 +159,9 @@ const activeMaterial = computed(() => {
 /* -------------------- 业务方法 -------------------- */
 // 获取数据列表
 const getMatGroupList = () => {
-  getMatGroupTreeApi({}).then((res: any) => {
+  getMatGroupTreeApi({
+    actionType: props.matGroupType === "成品" ? 0 : 1,
+  }).then((res: any) => {
     rawMaterialList.value = res.list || [];
   });
 };
@@ -194,7 +198,6 @@ const handleCancel = () => {
 };
 
 const handleOk = () => {
-
   const data = {
     matGroup: activeMaterial.value?.matGroup,
     matCode: props.record?.matCode,
@@ -202,7 +205,7 @@ const handleOk = () => {
 
   updateMatCodeGroupApi(data).then(() => {
     message.success("物料移动成功");
-    emit("updatedList",props.selectedKeys);
+    emit("updatedList", props.selectedKeys);
     emit("update:visible", false);
   });
 };

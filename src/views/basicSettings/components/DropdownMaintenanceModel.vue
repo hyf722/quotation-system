@@ -39,7 +39,7 @@
               :options="selectOptions"
               :allowClear="true"
               :disabled="props.type === 'view'"
-              @change='relatedParameterIdChange'
+              @change="relatedParameterIdChange"
             />
           </a-form-item>
         </a-form>
@@ -184,7 +184,7 @@ const props = defineProps<{
   parameterId: number;
   relatedParameterSelectOptions?: any;
   parameter?: any;
-  dropdownRecord?: object;
+  dropdownRecord?: any;
 }>();
 
 const emit = defineEmits(["update:visible", "updateData"]);
@@ -216,21 +216,27 @@ watch(
           error: "",
         }),
       );
-      if (!props.dropdownRecord || !props.dropdownRecord.relatedParameterId)
+      if (!props.dropdownRecord || !props.dropdownRecord?.relatedParameterId)
         return;
       formState.value.isRelatedParameter = props.dropdownRecord
-        .relatedParameterId
+        ?.relatedParameterId
         ? true
         : false;
       formState.value.relatedParameterId =
-        props.dropdownRecord.relatedParameterId || "";
+        props.dropdownRecord?.relatedParameterId || "";
+      relatedParameterId.value = formState.value.relatedParameterId;
     }
   },
 );
 
 const selectOptions = computed(() => {
   if (!props.relatedParameterSelectOptions) return [];
-  return combineParams(props.relatedParameterSelectOptions, props.parameter);
+  return props.relatedParameterSelectOptions.filter((option) => {
+    // 过滤掉自己
+    if (option.value === props.dropdownRecord?.parameterId) return false;
+    // 只保留数值类型的参数
+    return option;
+  });
 });
 
 function combineParams(arr1: any[], arr2: any[]) {
@@ -343,11 +349,10 @@ function handleCancel() {
   previewData.value = [];
 }
 
-
-const relatedParameterId = ref()
-const relatedParameterIdChange = ($event,option)=>{
-   formState.value.relatedParameterId = option.fieldId
-}
+const relatedParameterId = ref();
+const relatedParameterIdChange = ($event, option) => {
+  formState.value.relatedParameterId = option.fieldId;
+};
 </script>
 
 <style scoped>

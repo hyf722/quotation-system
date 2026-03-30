@@ -41,7 +41,7 @@
             style="
               padding: 0 11px;
               line-height: 40px;
-              font-family: 'Courier New', monospace;
+              font-family: &quot;Courier New&quot;, monospace;
               font-size: 15px;
               font-weight: 500;
             "
@@ -72,10 +72,15 @@
         </a-input>
       </div>
 
-      <div v-if="showResult && calculationResult !== null" class="formula-result">
+      <div
+        v-if="showResult && calculationResult !== null"
+        class="formula-result"
+      >
         <a-alert type="success" show-icon>
           <template #message>
-            <span class="font-semibold">计算结果: {{ calculationResult.toFixed(10) }}</span>
+            <span class="font-semibold"
+              >计算结果: {{ calculationResult.toFixed(10) }}</span
+            >
           </template>
         </a-alert>
       </div>
@@ -94,7 +99,9 @@
         <div>实际公式: {{ realFormula || "空" }}</div>
         <div>显示公式: {{ displayFormula || "空" }}</div>
         <div>Token 历史: {{ tokenHistory.length }} 个</div>
-        <div v-if="calculationResult !== null">当前结果: {{ calculationResult }}</div>
+        <div v-if="calculationResult !== null">
+          当前结果: {{ calculationResult }}
+        </div>
       </div>
 
       <a-alert v-if="showHelp" class="formula-help" type="info" show-icon>
@@ -114,7 +121,12 @@
 
     <section class="formula-editor" v-else>
       <div class="formula-input">
-        <a-input :value="displayFormula" :placeholder="placeholder" readonly size="large" />
+        <a-input
+          :value="displayFormula"
+          :placeholder="placeholder"
+          readonly
+          size="large"
+        />
       </div>
     </section>
   </div>
@@ -264,7 +276,9 @@ function displayToReal(display: string): string {
     .replace(/\bround\s*\(/gi, "ROUND(")
     .replace(/\babs\s*\(/gi, "ABS(");
 
-  const sortedParamsByLabel = [...parameters.value].sort((a, b) => b.label.length - a.label.length);
+  const sortedParamsByLabel = [...parameters.value].sort(
+    (a, b) => b.label.length - a.label.length,
+  );
   for (const p of sortedParamsByLabel) {
     const realKey = p.fieldId || p.value;
     const re = makeTokenRegex(p.label);
@@ -374,10 +388,12 @@ function detectBracketRanges(display: string): HighlightRange[] {
     if (isL) stack.push(i);
     if (isR) {
       const last = stack.pop();
-      if (last === undefined) ranges.push({ start: i, end: i + 1, reason: "多余的右括号" });
+      if (last === undefined)
+        ranges.push({ start: i, end: i + 1, reason: "多余的右括号" });
     }
   }
-  for (const idx of stack) ranges.push({ start: idx, end: idx + 1, reason: "缺少右括号" });
+  for (const idx of stack)
+    ranges.push({ start: idx, end: idx + 1, reason: "缺少右括号" });
   return ranges;
 }
 
@@ -389,7 +405,11 @@ function detectUnsupportedFuncRanges(display: string): HighlightRange[] {
   while ((m = funcRe.exec(display))) {
     const name = m[1];
     if (!allowFuncs.includes(name.toUpperCase())) {
-      ranges.push({ start: m.index, end: m.index + name.length, reason: "不支持的函数" });
+      ranges.push({
+        start: m.index,
+        end: m.index + name.length,
+        reason: "不支持的函数",
+      });
     }
   }
   return ranges;
@@ -401,7 +421,11 @@ function detectBadOperatorRanges(display: string): HighlightRange[] {
   for (const op of badOps) {
     let idx = display.indexOf(op);
     while (idx !== -1) {
-      ranges.push({ start: idx, end: idx + op.length, reason: "运算符使用不当" });
+      ranges.push({
+        start: idx,
+        end: idx + op.length,
+        reason: "运算符使用不当",
+      });
       idx = display.indexOf(op, idx + 1);
     }
   }
@@ -417,14 +441,21 @@ function detectErrorRanges(display: string): HighlightRange[] {
   ]);
 }
 
-function findTokenRangesInDisplay(display: string, token: string): HighlightRange[] {
+function findTokenRangesInDisplay(
+  display: string,
+  token: string,
+): HighlightRange[] {
   if (!display || !token) return [];
   const ranges: HighlightRange[] = [];
 
   if (/[\u4e00-\u9fa5]/.test(token)) {
     let idx = display.indexOf(token);
     while (idx !== -1) {
-      ranges.push({ start: idx, end: idx + token.length, reason: "未定义参数或函数" });
+      ranges.push({
+        start: idx,
+        end: idx + token.length,
+        reason: "未定义参数或函数",
+      });
       idx = display.indexOf(token, idx + 1);
     }
     return ranges;
@@ -482,17 +513,23 @@ function preCheckUndefinedTokens(real: string, display: string): string | null {
 function toZhEvalError(err: any) {
   const msg = String(err?.message || err || "");
 
-  if (/Unexpected token/i.test(msg)) return "公式包含非法字符或运算符位置不正确";
-  if (/Unexpected end of input/i.test(msg)) return "公式不完整，可能缺少右括号或数字";
-  if (/Invalid or unexpected token/i.test(msg)) return "公式包含不可识别字符（请检查中文符号/空格）";
+  if (/Unexpected token/i.test(msg))
+    return "公式包含非法字符或运算符位置不正确";
+  if (/Unexpected end of input/i.test(msg))
+    return "公式不完整，可能缺少右括号或数字";
+  if (/Invalid or unexpected token/i.test(msg))
+    return "公式包含不可识别字符（请检查中文符号/空格）";
 
   if (/is not defined/i.test(msg)) {
     const m = msg.match(/(.+?) is not defined/i);
     const name = m?.[1]?.trim();
-    return name ? `参数或函数“${name}”未定义（请从参数列表选择或检查拼写）` : "存在未定义的参数或函数";
+    return name
+      ? `参数或函数“${name}”未定义（请从参数列表选择或检查拼写）`
+      : "存在未定义的参数或函数";
   }
 
-  if (/is not a function/i.test(msg)) return "函数调用格式错误（请检查是否漏了括号或函数名不支持）";
+  if (/is not a function/i.test(msg))
+    return "函数调用格式错误（请检查是否漏了括号或函数名不支持）";
   if (/Infinity/i.test(msg)) return "计算结果无穷大（可能出现除以 0）";
 
   return "公式格式错误，请检查运算符、括号和参数是否正确";
@@ -502,10 +539,11 @@ function preValidateFormula(formula: string): { ok: boolean; error?: string } {
   const f = (formula || "").trim();
   if (!f) return { ok: false, error: "公式不能为空" };
 
-  if (/[^0-9a-zA-Z_\u4e00-\u9fa5\.\s\+\-\*\/\(\),]/.test(f)) {
+  if (/[^0-9a-zA-Z_\u4e00-\u9fa5\.\s\+\-\*\/\(\)\?\:\\,]/.test(f)) {
     return {
       ok: false,
-      error: "公式包含非法字符（仅支持数字、运算符、括号、逗号、参数名与函数名）",
+      error:
+        "公式包含非法字符（仅支持数字、运算符、括号、逗号、参数名与函数名）",
     };
   }
 
@@ -515,13 +553,19 @@ function preValidateFormula(formula: string): { ok: boolean; error?: string } {
     if (ch === ")") brackets--;
     if (brackets < 0) return { ok: false, error: "括号不匹配：右括号数量过多" };
   }
-  if (brackets !== 0) return { ok: false, error: "括号不匹配：请检查是否缺少右括号" };
+  if (brackets !== 0)
+    return { ok: false, error: "括号不匹配：请检查是否缺少右括号" };
 
-  const callNames = [...f.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)].map((x) => x[1]);
+  const callNames = [...f.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)].map(
+    (x) => x[1],
+  );
   const allowFuncs = new Set(["CEIL", "FLOOR", "ROUND", "ABS"]);
   for (const name of callNames) {
     if (!allowFuncs.has(name.toUpperCase())) {
-      return { ok: false, error: `不支持的函数：${name}（仅支持 CEIL/FLOOR/ROUND/ABS）` };
+      return {
+        ok: false,
+        error: `不支持的函数：${name}（仅支持 CEIL/FLOOR/ROUND/ABS）`,
+      };
     }
   }
 
@@ -552,9 +596,16 @@ function onDisplayBlur() {
   if (!displayFormula.value && !realFormula.value) return;
 
   const last = tokenHistory.value[tokenHistory.value.length - 1];
-  if (last?.display === displayFormula.value && last?.real === realFormula.value) return;
+  if (
+    last?.display === displayFormula.value &&
+    last?.real === realFormula.value
+  )
+    return;
 
-  tokenHistory.value.push({ display: displayFormula.value, real: realFormula.value });
+  tokenHistory.value.push({
+    display: displayFormula.value,
+    real: realFormula.value,
+  });
 }
 
 function onCompositionEnd() {
@@ -598,7 +649,11 @@ function clearFormula() {
   updateFormula();
 }
 
-function calculateWithBindValues(formula: string): { success: boolean; error?: string; result?: number } {
+function calculateWithBindValues(formula: string): {
+  success: boolean;
+  error?: string;
+  result?: number;
+} {
   try {
     let calcFormula = formula;
 
@@ -606,7 +661,10 @@ function calculateWithBindValues(formula: string): { success: boolean; error?: s
       const fieldId = param.fieldId || param.value;
       const bindValue = param.bindValue ?? 0;
       const re = makeTokenRegex(fieldId);
-      calcFormula = calcFormula.replace(re, (_m, g1) => `${g1}${String(bindValue)}`);
+      calcFormula = calcFormula.replace(
+        re,
+        (_m, g1) => `${g1}${String(bindValue)}`,
+      );
     });
 
     calcFormula = calcFormula
@@ -619,7 +677,10 @@ function calculateWithBindValues(formula: string): { success: boolean; error?: s
     const result = eval(calcFormula);
 
     if (typeof result !== "number" || isNaN(result) || !isFinite(result)) {
-      return { success: false, error: "计算结果无效（请检查是否除以 0 或公式不正确）" };
+      return {
+        success: false,
+        error: "计算结果无效（请检查是否除以 0 或公式不正确）",
+      };
     }
 
     const { totalAdditionalCosts } = useAdditionalCosts(parameters.value);
@@ -656,7 +717,9 @@ function validateFormula() {
     if (undefRanges.length === 0) {
       const p = parameters.value.find((x) => (x.fieldId || x.value) === undef);
       if (p) {
-        const candidates = [p.label, p.fieldId, p.value].filter(Boolean) as string[];
+        const candidates = [p.label, p.fieldId, p.value].filter(
+          Boolean,
+        ) as string[];
         for (const c of candidates) {
           undefRanges = findTokenRangesInDisplay(displayFormula.value, c);
           if (undefRanges.length) break;
@@ -665,7 +728,13 @@ function validateFormula() {
     }
 
     if (undefRanges.length === 0 && displayFormula.value) {
-      undefRanges = [{ start: 0, end: displayFormula.value.length, reason: "未定义参数或函数" }];
+      undefRanges = [
+        {
+          start: 0,
+          end: displayFormula.value.length,
+          reason: "未定义参数或函数",
+        },
+      ];
     }
 
     errorRanges.value = mergeRanges([...baseRanges, ...undefRanges]);
@@ -716,7 +785,10 @@ function initFromProps(display: string, real: string) {
 
   tokenHistory.value = [];
   if (displayFormula.value || realFormula.value) {
-    tokenHistory.value.push({ display: displayFormula.value, real: realFormula.value });
+    tokenHistory.value.push({
+      display: displayFormula.value,
+      real: realFormula.value,
+    });
   }
 
   errorRanges.value = detectErrorRanges(displayFormula.value);

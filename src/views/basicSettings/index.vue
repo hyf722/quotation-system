@@ -1,15 +1,18 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-03-20 11:40:37
+ * @LastEditTime: 2026-03-27 09:03:09
  * @FilePath: \quotation-system\src\views\basicSettings\index.vue
 -->
 <template>
   <div class="basic-settings">
     <div class="content-box">
       <a-tabs v-model:activeKey="activeKey" :destroyInactiveTabPane="true">
-        <a-tab-pane key="material" tab="物料管理">
-          <MaterialConfig />
+        <a-tab-pane key="finishedProductManagement" tab="成品管理">
+          <MaterialConfig :type="'finishedProductManagement'" />
+        </a-tab-pane>
+        <a-tab-pane key="materialManagement" tab="材料管理">
+          <MaterialConfig :type="'materialManagement'" />
         </a-tab-pane>
         <a-tab-pane key="process" tab="工艺配置">
           <ProcessCostConfig />
@@ -46,7 +49,7 @@ import Overhead from "./Overhead/index.vue";
 import UnitConversion from "./UnitConversion/index.vue";
 
 // 默认选中标签页
-const activeKey = ref("material");
+const activeKey = ref("finishedProductManagement");
 </script>
 
 <style scoped>

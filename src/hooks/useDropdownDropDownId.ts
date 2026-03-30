@@ -29,7 +29,6 @@ export function useDropdownDropDownId(parameterField, relatedParameterId, dropDo
 
     return match?.dropDownId ?? null;
   });
-
   return { dropDownId };
 }
 

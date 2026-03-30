@@ -84,12 +84,16 @@
                     />
                   </a-tooltip>
                 </template>
-
-                <a-select
-                  v-model:value="activeOperation.parameterGroupId"
+                <LeafCascader
+                  v-model="activeOperation.parameterGroupId"
                   style="width: 100%"
                   :options="matMatModeOption"
-                  show-search
+                  :fieldNames="{
+                    label: 'name',
+                    value: 'id',
+                    children: 'children',
+                  }"
+                  :size="'middle'"
                 />
               </a-form-item>
             </a-col>
@@ -334,7 +338,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref,watch } from "vue";
+import { computed, ref, watch } from "vue";
 import {
   PlusOutlined,
   DeleteOutlined,
@@ -378,13 +382,12 @@ const relatedParameterIdChange = ($event, option) => {
   relatedParameterId.value = option.value;
 };
 
-
 watch(
   () => openProxy.value,
   (newVal) => {
     if (newVal) {
-      console.log( props.activeOperation,'-----------');
-      
+      console.log(props.activeOperation, "-----------");
+
       relatedParameterId.value = props.matParameterOptionsList.find(
         (item) => item.fieldId === props.activeOperation?.relatedParameterId,
       )?.value;

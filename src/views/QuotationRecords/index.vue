@@ -63,13 +63,13 @@
               >
                 查看
               </a-button>
-              <!-- <a-button
+              <a-button
                 type="link"
                 size="small"
                 @click="handleEditQuote(record)"
               >
                 编辑
-              </a-button> -->
+              </a-button>
               <!--              <a-button-->
               <!--                type="link"-->
               <!--                danger-->

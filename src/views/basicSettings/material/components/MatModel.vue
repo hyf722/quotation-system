@@ -19,16 +19,16 @@
               基本信息
             </h4>
             <a-row :gutter="24">
-              <a-col :span="4" v-if="typeMat === 'edit' || typeMat === 'view'">
+              <a-col :span="4">
                 <a-form-item
                   label="物料编码"
                   name="matCode"
                   :rules="[{ required: true, message: '请输入物料编码' }]"
                 >
-                  <a-input v-model:value="matForm.matCode" :disabled="true" />
+                  <a-input v-model:value="matForm.matCode" />
                 </a-form-item>
               </a-col>
-              <a-col :span="8">
+              <a-col :span="4">
                 <a-form-item
                   label="物料名称"
                   name="matName"
@@ -145,7 +145,16 @@
                   />
                 </a-form-item>
               </a-col>
-              <a-col :span="6">
+
+              <a-col :span="4">
+                <a-form-item label="备注" name="itemMemo">
+                  <a-input
+                    v-model:value="matForm.itemMemo"
+                    :disabled="isViewMode"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="8">
                 <a-form-item label="适用产品" name="matCodeFilter">
                   <a-cascader
                     multiple
@@ -153,18 +162,11 @@
                     v-model:value="matForm.matCodeFilter"
                     placeholder="请选择"
                     allow-clear
-                    :options="matFiltrationOption"
+                    :options="matCodeSelectOptions"
                     :disabled="isViewMode"
                     expand-trigger="hover"
                     :show-search="{ filter }"
-                  />
-                </a-form-item>
-              </a-col>
-              <a-col :span="4">
-                <a-form-item label="备注" name="itemMemo">
-                  <a-input
-                    v-model:value="matForm.itemMemo"
-                    :disabled="isViewMode"
+                    :change-on-select="false"
                   />
                 </a-form-item>
               </a-col>
@@ -183,7 +185,7 @@
 
           <!-- 参数项配置 -->
           <section
-            v-if="isNotPurchaseType"
+            v-if="isNotPurchaseType && props.matGroupType !== '成品'"
             class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
           >
             <div class="flex justify-between items-center mb-4">
@@ -824,6 +826,7 @@ interface Props {
   matGroupData: any;
   rowData: any;
   type?: "add" | "edit" | "view";
+  matGroupType: string;
 }
 const confirmLoading = ref(false);
 const props = defineProps<Props>();
@@ -984,7 +987,26 @@ async function initModal() {
     await loadAddData();
   }
 }
+const findPath = (tree, target) => {
+  for (const node of tree) {
+    // 找到
+    if (node.value === target) {
+      return [node.value];
+    }
 
+    // 递归 children
+    if (node.children) {
+      const childPath = findPath(node.children, target);
+      if (childPath) {
+        return [node.value, ...childPath];
+      }
+    }
+  }
+  return null;
+};
+const buildCascaderValue = (values, options) => {
+  return values.map((val) => findPath(options, val)).filter(Boolean); // 防止 null
+};
 // 加载编辑数据
 async function loadEditData() {
   const res: any = await getMatCodeApi({ docCode: props.rowData.docCode });
@@ -1009,7 +1031,8 @@ async function loadEditData() {
       }
       return row;
     }),
-    matCodeFilter: data.matCodeFilter || [],
+    matCodeFilter:
+      buildCascaderValue(data.matCodeFilter, matCodeSelectOptions.value) || [],
     matType: data.matType || "制造",
     purchasePrice: data.purchasePrice,
     refDocCode: data.refDocCode || "",
@@ -1048,12 +1071,52 @@ function handleCancel() {
   emit("update:visible", false);
 }
 
+
+const getAllLeafValues = (paths, options) => {
+  // 1. 构建 value -> node map
+  const valueMap = new Map();
+
+  const buildMap = (tree) => {
+    tree.forEach((node) => {
+      valueMap.set(node.value, node);
+      if (node.children) buildMap(node.children);
+    });
+  };
+
+  // 2. 获取某节点下所有叶子
+  const getLeafs = (node) => {
+    if (!node.children || node.children.length === 0) {
+      return [node.value];
+    }
+    return node.children.flatMap(getLeafs);
+  };
+
+  buildMap(options);
+
+  // 3. 处理 paths
+  const result = new Set();
+
+  paths.forEach((path) => {
+    const last = path[path.length - 1];
+    const node = valueMap.get(last);
+    if (!node) return;
+
+    const leafs = getLeafs(node);
+    leafs.forEach((v) => result.add(v));
+  });
+
+  return Array.from(result);
+};
 // 保存物料
 async function handleAddNewMat(isNext: boolean) {
   try {
     await matFormRef.value.validate();
     confirmLoading.value = true;
     matForm.value.matBom = submitData.value;
+    matForm.value.matCodeFilter = getAllLeafValues(
+      matForm.value.matCodeFilter,
+      matCodeSelectOptions.value,
+    );
     matForm.value.matBom = matForm.value.matBom.map((item, index) => ({
       matCode: item.matCode,
       special: item.special,
@@ -1246,25 +1309,6 @@ function handleCascaderChange(
   }
 }
 
-// BOM物料变更
-function handleChange(val: string, index: number) {
-  console.log(val, "---4944");
-
-  const selectedMat = matCodeSelectOptions.value.find(
-    (item: any) => item.matCode === val,
-  );
-
-  matForm.value.matBom[index] = selectedMat || {
-    matCode: val,
-    special: "",
-    uom: null,
-    useDigit: 1,
-    scrapRate: 0,
-    itemMemo: "",
-    isFixed: false,
-  };
-}
-
 // ==================== API Calls ====================
 async function getMatMatModeOption() {
   const res: any = await parameterGroupListApi({});
@@ -1277,8 +1321,9 @@ async function getMatMatModeOption() {
 
 async function getMatFiltrationOption() {
   const res: any = await getMatFiltrationListApi({ actionType: 1 });
+  const res2: any = await getMatFiltrationListApi({ actionType: 0 });
   matFiltrationOption.value = adaptToCascaderOptions(res.list);
-  matCodeSelectOptions.value = adaptToCascaderOptions(res.list);
+  matCodeSelectOptions.value = adaptToCascaderOptions(res2.list);
 }
 const matCodeSelect = ref<any[]>([]);
 

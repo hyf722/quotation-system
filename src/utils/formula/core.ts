@@ -120,7 +120,7 @@ export function replaceParameters(formula: string, valueMap: Record<string, numb
  */
 export function validateExpression(expression: string): boolean {
   // 允许：数字、运算符、括号、小数点、逗号、Math 对象和方法
-  const safePattern = /^[0-9+\-*/().\s,Math.a-z]+$/;
+  const safePattern = /^[0-9+\-*/().?:\s,Math.a-z]+$/;
   
   if (!safePattern.test(expression)) {
     console.error('❌ 非法表达式，包含不安全字符:', expression);
@@ -157,6 +157,64 @@ export function validateExpression(expression: string): boolean {
  * @param options 选项
  * @returns 计算结果
  */
+
+const errorMessageMap: Record<string, string> = {
+  // 语法类
+  'Unexpected token': '表达式语法错误',
+  'Unexpected identifier': '表达式包含非法标识符',
+  'Invalid or unexpected token': '表达式包含非法字符',
+
+  // 执行类
+  'is not defined': '存在未定义的变量',
+  'Cannot read properties of undefined': '读取了未定义的值',
+
+  // 数学类
+  'Division by zero': '除数不能为 0',
+
+  // fallback
+  default: '公式计算失败',
+};
+
+import { computed } from 'vue'
+import { useSelectStore } from "@/stores/select";
+const selectStore = useSelectStore();
+function getChineseErrorMessage(error: any): string {
+  const msg = error?.message || '';
+
+  for (const key in errorMessageMap) {
+    if (msg.includes(key)) {
+      return errorMessageMap[key];
+    }
+  }
+
+  return errorMessageMap.default;
+}
+const fieldList  = computed(() => selectStore.getMatModelOptions);
+function buildFieldLabelMap(parameterField: ParameterField[]) {
+  const map: Record<string, string> = {};
+  parameterField.forEach(item => {
+    map[item.fieldId] = item.label;
+  });
+  return map;
+}
+
+function formatErrorMessage(error: any) {
+  const msg = error?.message || '';
+
+  const match = msg.match(/^(\w+)\s+is not defined$/);
+
+  if (match) {
+    const fieldId = match[1];
+
+    const field = fieldList.value.find(item => item.fieldId === fieldId);
+
+    const label = field?.label || fieldId;
+
+    return `计算公式中存在「${label}」,但是参数项无法获取到「${label}」,计算可能有错误`;
+  }
+
+  return getChineseErrorMessage(error);
+}
 export function calculateFormula(
   formula: string,
   parameterField: ParameterField[] | Record<string, number>,
@@ -174,9 +232,8 @@ export function calculateFormula(
       : parameterField;
 
     if (debug) {
-      console.log('📊 参数值映射表:', valueMap);
+      console.log('📊 参数值映射表:', valueMap,parameterField);
     }
-
     // 2. 替换参数
     let expression = replaceParameters(formula, valueMap);
 
@@ -197,6 +254,7 @@ export function calculateFormula(
       if (throwError) throw new Error(error);
       return { success: false, result: 0, error };
     }
+  
 
     // 5. 执行计算
     // eslint-disable-next-line no-new-func
@@ -222,15 +280,20 @@ export function calculateFormula(
         valueMap,
       },
     };
-  } catch (error: any) {
-    console.error('❌ 公式计算失败:', error);
-    if (throwError) throw error;
-    return {
-      success: false,
-      result: 0,
-      error: error.message || '公式计算失败',
-    };
+} catch (error: any) {
+  console.error('❌ 公式计算失败:', error);
+  const chineseMessage = formatErrorMessage(error);
+
+  if (throwError) {
+    throw new Error(chineseMessage);
   }
+
+  return {
+    success: false,
+    result: 0,
+    error: chineseMessage,
+  };
+}
 }
 
 /**

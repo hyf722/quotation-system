@@ -14,7 +14,7 @@
           <div style="display: flex">
             <a-input-search
               v-model:value="searchTreeText"
-              placeholder="搜索物料名称"
+              :placeholder="`搜索${matGroupType}名称`"
               style="margin-bottom: 12px"
               size="small"
               allow-clear
@@ -25,11 +25,12 @@
               style="margin-left: 2px"
               @click="addMatGroupFather"
             >
-              <template #icon><plus-outlined /></template>物料组
+              <template #icon><plus-outlined /></template>{{ matGroupType }}组
             </a-button>
           </div>
           <div :style="{ height: tableHeight + 'px', overflowY: 'auto' }">
             <a-tree
+              v-if="filteredTreeData.length"
               block-node
               :tree-data="filteredTreeData"
               :field-names="{
@@ -37,8 +38,8 @@
                 key: 'rowId',
                 children: 'children',
               }"
+              :defaultExpandAll="true"
               v-model:selectedKeys="selectedKeys"
-              v-model:expandedKeys="expandedKeys"
               @select="onTreeSelect"
             >
               <template #title="node">
@@ -115,7 +116,7 @@
                 size="small"
                 @click="addMat"
               >
-                <plus-outlined /> 添加物料
+                <plus-outlined /> 添加{{ matGroupType }}
               </a-button>
 
               <a-upload
@@ -125,7 +126,9 @@
                 :show-upload-list="false"
                 accept=".xlsx,.xls"
               >
-                <a-button size="small" :loading="loading"> <PlusOutlined /> 导入</a-button>
+                <a-button size="small" :loading="loading">
+                  <PlusOutlined /> 导入</a-button
+                >
               </a-upload>
 
               <a-button size="small" @click="handleDownloadTemplate">
@@ -155,16 +158,17 @@
                   :scroll="{ y: tableHeight - 70 }"
                   :customRow="customRow"
                 >
-                  <a-table-column title="物料编号" data-index="matCode">
-                    <template #default="{ text }">
-                      <span v-html="renderText(text)"></span>
-                    </template>
-                  </a-table-column>
                   <a-table-column title="物料组名称" data-index="matGroupName">
                     <template #default="{ text }">
                       <span v-html="renderText(text)"></span>
                     </template>
                   </a-table-column>
+                  <a-table-column title="物料编号" data-index="matCode">
+                    <template #default="{ text }">
+                      <span v-html="renderText(text)"></span>
+                    </template>
+                  </a-table-column>
+
                   <a-table-column title="物料名称" data-index="matName">
                     <template #default="{ text }">
                       <span v-html="renderText(text)"></span>
@@ -246,6 +250,7 @@
       :matGroupData="activeMaterial"
       :rowData="rowData"
       :type="typeMat"
+      :matGroupType="matGroupType"
       @updatedList="getMatCodeList"
     />
 
@@ -259,6 +264,7 @@
       v-model:visible="isAddModalVisible"
       :type="typeMatGroup"
       :materialForm="activeMaterial"
+      :matGroupType="matGroupType"
       @updatedList="getMatGroupList"
     />
 
@@ -272,6 +278,7 @@
       v-model:visible="moveMaterialVisible"
       :record="moveRowRecord"
       :selectedKeys="selectedKeys"
+      :matGroupType="matGroupType"
       @updatedList="updateMatGroupId"
     />
   </div>
@@ -309,6 +316,13 @@ import { useSelectStore } from "@/stores/select";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 
+const props = defineProps({
+  type: {
+    type: String,
+    default: "materialManagement",
+  },
+});
+
 /* -------------------- 基础状态 -------------------- */
 const innerHeight = ref(window.innerHeight);
 const updateHeight = () => (innerHeight.value = window.innerHeight);
@@ -320,13 +334,18 @@ const searchTreeText = ref("");
 const selectedKeys = ref<string[]>([]);
 const expandedKeys = ref<string[]>([]);
 const isAddModalVisible = ref(false);
+
+const matGroupType = computed(() => {
+  return props.type === "finishedProductManagement" ? "成品" : "材料";
+});
+
 const newMaterialForm = reactive({
   matGroup: "",
   matGroupName: "",
   itemMemo: "",
   rowId: "",
   parentRowId: "",
-  matGroupType: "产品",
+  matGroupType: matGroupType.value,
   routingJson: [],
 });
 
@@ -437,7 +456,8 @@ const activeMaterial = computed(() => {
 /* -------------------- 业务方法 -------------------- */
 // 获取数据列表
 const getMatGroupList = () => {
-  getMatGroupTreeApi().then((res: any) => {
+  const actionType = props.type === "finishedProductManagement" ? 0 : 1;
+  getMatGroupTreeApi({ actionType }).then((res: any) => {
     rawMaterialList.value = res.list || [];
   });
 };
@@ -487,7 +507,7 @@ const editMatGroup = () => {
   newMaterialForm.matGroup = node.matGroup;
   newMaterialForm.rowId = node.rowId;
   newMaterialForm.parentRowId = node.parentRowId;
-  newMaterialForm.matGroupType = node.matGroupType || "产品";
+  newMaterialForm.matGroupType = matGroupType.value;
   newMaterialForm.routingJson = node.routing || [];
   isAddModalVisible.value = true;
 };
@@ -624,7 +644,7 @@ const handleImport = async (file) => {
   try {
     const res = await executeExcelSettingApi({
       formId: importFormId.value,
-      matGroup: activeMaterial.value?.matGroup || '',
+      matGroup: activeMaterial.value?.matGroup || "",
       file: file,
     });
     console.log("导入excel", res);

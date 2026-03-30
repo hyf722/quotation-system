@@ -59,8 +59,12 @@
                 <PlusOutlined /> 新增客户
               </a-button>
 
-              <a-upload :before-upload="handleImport" :show-upload-list="false" accept=".xlsx,.xls">
-                <a-button size="small"><PlusOutlined/> 导入</a-button>
+              <a-upload
+                :before-upload="handleImport"
+                :show-upload-list="false"
+                accept=".xlsx,.xls"
+              >
+                <a-button size="small"><PlusOutlined /> 导入</a-button>
               </a-upload>
 
               <a-button size="small" @click="handleDownloadTemplate">
@@ -85,8 +89,8 @@
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'inActive'">
-                <a-tag :color="record.inActive === 1 ? 'red' : 'green'">
-                  {{ record.inActive === 1 ? "停用" : "启用" }}
+                <a-tag :color="record.inActive === 0 ? 'red' : 'green'">
+                  {{ record.inActive === 0 ? "停用" : "启用" }}
                 </a-tag>
               </template>
 
@@ -147,9 +151,10 @@ import ExcelImportSettingModal from "@/components/ExcelImportSetting/index.vue";
 import {
   getCustomerListApi,
   executeExcelSettingApi,
-  deleteCustomerApi, downloadExcelSettingApi,
+  deleteCustomerApi,
+  downloadExcelSettingApi,
 } from "@/api/quotation/index";
-import  { downloadFile } from "@/utils/export";
+import { downloadFile } from "@/utils/export";
 
 const windowHeight = ref(window.innerHeight);
 
@@ -230,7 +235,7 @@ const columns = [
   { title: "客户名称", dataIndex: "cltName" },
   { title: "客户分类", dataIndex: "cltType" },
   { title: "行业", dataIndex: "industry" },
-  { title: "部门", dataIndex: "department" },
+  { title: "部门", dataIndex: "ccName" },
   { title: "电话", dataIndex: "tel" },
   { title: "邮箱", dataIndex: "email" },
   { title: "传真", dataIndex: "fax" },
@@ -242,7 +247,7 @@ const columns = [
 ];
 
 const loadCustomerList = async () => {
-  const ref = await getCustomerListApi({
+  const ref: any = await getCustomerListApi({
     page: pagination.current,
     limit: pagination.pageSize,
     search: keyword.value || "",
@@ -290,7 +295,7 @@ const handleImport = async (file) => {
   // 导入excel表格
   let msg = "";
   try {
-    const res = await executeExcelSettingApi({
+    const res: any = await executeExcelSettingApi({
       formId: importFormId.value,
       file: file,
     });
@@ -318,7 +323,7 @@ const handleDownloadTemplate = async () => {
     });
     console.log("下载excel", res);
     if (res instanceof Blob || res.size || res.type) {
-      downloadFile(res, "客户导入模板.xls","application/vnd.ms-excel");
+      downloadFile(res, "客户导入模板.xls", "application/vnd.ms-excel");
       message.success("下载成功");
     } else {
       const msg = res.msg || "下载失败";

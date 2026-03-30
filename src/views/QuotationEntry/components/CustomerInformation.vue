@@ -86,6 +86,7 @@
                 :options="departmentOptions"
                 :field-names="{ label: 'ccName', value: 'ccCode' }"
                 :filter-option="false"
+                disabled
               />
             </a-form-item>
           </a-col>
@@ -262,6 +263,7 @@ const INDUSTRY_OPTIONS: IndustryOption[] = [
   { label: "电商", value: "电商" },
 ];
 import { useRoute } from "vue-router";
+import { filter } from "xe-utils";
 
 const route = useRoute();
 const store = useQuotationStore();
@@ -307,7 +309,7 @@ function resetCustomerInfo() {
   if (isUpdating.value) return; // ✅ 防止递归
 
   isUpdating.value = true;
-  store.cltNameValue = '';
+  store.cltNameValue = "";
   store.cltName = "";
   store.cltCode = "";
   store.customerCategory = "";
@@ -322,7 +324,7 @@ function resetCustomerInfo() {
 
 // 填充已存在客户信息
 async function populateCustomerInfo(customer: CustomerOption) {
-  await loadCustomers()
+  await loadCustomers();
   store.cltName = customer.cltName;
   store.ccCode = customer.ccCode;
   store.cltCode = customer.cltCode;
@@ -342,7 +344,6 @@ function clearRelatedCustomerInfo() {
 function handleCltNameChange(val: string[], options) {
   populateCustomerInfo(options);
 }
-
 
 // 远程搜索客户
 async function handleSearch(searchText: string) {
@@ -375,15 +376,15 @@ async function handleSearch(searchText: string) {
 // 构建工艺列表
 function buildOperationList(customProcesses: any[] = []): OperationItem[] {
   if (!Array.isArray(customProcesses)) return [];
-
   return customProcesses.map((operation, index) => ({
-    rowId: null,
+    rowId: operation.rowId || null,
     detailRowId: null,
     operationId: operation.value,
     operationName: operation.label,
     amount: operation.cost || 0,
     operationDropDownId: operation.operationDropDownId ?? null,
     sortBy: index,
+    isKeyInput: operation.checked ? 1 : 0,
     itemMemo: "",
   }));
 }
@@ -392,15 +393,14 @@ function buildOperationList(customProcesses: any[] = []): OperationItem[] {
 function buildAdministrativeExpensesList(
   item: any,
 ): AdministrativeExpenseItem[] {
-  const expenses = item.product?.administrativeExpenses?.[item.routingId];
+  const expenses = item?.managementCost;
   if (!Array.isArray(expenses)) return [];
-
   return expenses.map((ad: any, index: number) => ({
     docCode: ad.docCode || "",
     detailRowId: ad.detailRowId ?? null,
     administrativeExpensesId: ad.administrativeExpensesId,
     administrativeExpensesName: ad.administrativeExpensesName,
-    amount: ad.defaultValue ?? 0,
+    amount: ad[ad.key] ?? 0,
     sortBy: ad.sortBy ?? index,
     itemMemo: ad.itemMemo ?? "",
   }));
@@ -443,9 +443,9 @@ function getParameterJsonList(bom: any[] = []) {
           itemMemo: op.itemMemo ?? "",
           operationDropDownId: op.operationDropDownId ?? null,
           isMainColor: op.isMainColor,
+          isKeyInput: op.checked ? 1 : 0,
         }))
       : [];
-
     const administrativeExpensesList = Array.isArray(bomItem.administrativeCost)
       ? bomItem.administrativeCost.map((ad: any, index: number) => ({
           docCode: ad.docCode || "",
@@ -472,7 +472,8 @@ function getParameterJsonList(bom: any[] = []) {
       ...exportCvNumberMap(bomItem.parameterField),
       operationList,
       administrativeExpensesList,
-      files: bomItem?.fileJson || [],
+      files: bomItem?.fileJson?.files?.filter((file) => file.data) || [],
+      detailRowId: bomItem.detailRowId ?? null,
     };
   });
 }
@@ -482,9 +483,9 @@ function buildDetailsList(productList: any[]) {
   return productList.map((item) => {
     const cvMap = exportCvNumberMap(item.product?.parameterField);
     return {
-      rowId: item.rowId,
+      rowId: item.product?.rowId ?? null,
       matCode: item.matCode,
-      matName: item.productName,
+      matName: item.matName,
       special: item.special,
       uom: item.salesUom,
       digit: item.useDigit,
@@ -506,7 +507,8 @@ function buildDetailsList(productList: any[]) {
       operationList: buildOperationList(item.customProcesses),
       administrativeExpensesList: buildAdministrativeExpensesList(item),
       parameterJsonList: getParameterJsonList(item.bom || []),
-      files: item.product?.fileJson || [],
+      // 过滤没有data的文件，避免上传接口报错
+      files: item.product?.fileJson?.filter((file) => file.data) || [],
     };
   });
 }
@@ -541,6 +543,7 @@ async function handleGenerateQuote(type) {
     if (res.code === 0) {
       message.success(res.msg || "生成报价单成功");
       handlePreviewQuote(res.list.docCode);
+      store.operationTypeProduct = "add";
     } else {
       message.error(res.msg || "生成报价单失败");
     }
@@ -628,7 +631,6 @@ const addCustomer = () => {
 };
 
 const success = (data) => {
-  debugger
   populateCustomerInfo(data);
 };
 onMounted(async () => {
