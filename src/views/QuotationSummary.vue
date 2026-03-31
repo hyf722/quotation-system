@@ -3,12 +3,12 @@
     class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 print:block flex justify-center"
   >
     <div v-if="loading" class="flex w-full items-center justify-center">
-      <a-spin size="large" tip="加载数据中..." />
+      <a-spin size="large" tip="加载数据中..."/>
     </div>
     <a-card
       v-else
       :bordered="false"
-      class="mx-auto max-w-[1600px] print:max-w-full print:w-full print:shadow-none print:[&_.ant-card-extra]:hidden"
+      class="mx-auto max-w-[1600px] min-w-[1100px] print:max-w-full print:w-full print:shadow-none print:[&_.ant-card-extra]:hidden"
       :bodyStyle="{ padding: '0px 0' }"
     >
       <template #extra>
@@ -16,13 +16,13 @@
           <!--          <a-button @click="router.back()">返回修改</a-button>-->
           <a-button type="primary" @click="handlePrint">
             <template #icon>
-              <PrinterOutlined />
+              <PrinterOutlined/>
             </template>
             打印报价单
           </a-button>
           <a-button type="primary" ghost @click="handleExportPdf">
             <template #icon>
-              <VideoCameraOutlined />
+              <VideoCameraOutlined/>
             </template>
             截屏
           </a-button>
@@ -50,14 +50,14 @@
                 <div class="flex text-sm">
                   <span class="w-20 shrink-0 text-gray-500">报价单号:</span>
                   <span class="font-medium text-gray-800">{{
-                    totalData.docCode
-                  }}</span>
+                      totalData.docCode
+                    }}</span>
                 </div>
                 <div class="flex text-sm">
                   <span class="w-20 shrink-0 text-gray-500">报价日期:</span>
                   <span class="font-medium text-gray-800">{{
-                    totalData.docDate || "-"
-                  }}</span>
+                      totalData.docDate || "-"
+                    }}</span>
                 </div>
               </div>
             </div>
@@ -77,32 +77,32 @@
             <div class="flex w-[45%] text-sm">
               <span class="w-30 shrink-0 text-gray-500">客户单位:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.cltName || "-"
-              }}</span>
+                  totalData.cltName || "-"
+                }}</span>
             </div>
 
             <div class="flex w-[50%] text-sm">
               <span class="w-30 shrink-0 text-gray-500">单位地址:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.propertyAddress || "-"
-              }}</span>
+                  totalData.propertyAddress || "-"
+                }}</span>
             </div>
             <div class="flex w-[45%] text-sm">
               <span class="w-30 shrink-0 text-gray-500">联系人（电话）:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.tel || "-"
-              }}</span>
+                  totalData.tel || "-"
+                }}</span>
             </div>
             <div class="flex w-[50%] text-sm">
               <span class="w-30 shrink-0 text-gray-500">邮箱:</span>
               <span class="font-medium text-gray-800">{{
-                totalData.email || "-"
-              }}</span>
+                  totalData.email || "-"
+                }}</span>
             </div>
           </div>
         </div>
 
-        <a-divider class="print:hidden!" />
+        <a-divider class="print:hidden!"/>
 
         <!-- 产品列表 -->
         <div class="products-section" v-if="totalData.detailsList">
@@ -159,10 +159,10 @@
           v-if="!totalData.detailsList || totalData?.detailsList?.length === 0"
           class="flex w-full items-center justify-center"
         >
-          <a-empty description="暂无报价单产品数据" />
+          <a-empty description="暂无报价单产品数据"/>
         </div>
 
-        <a-divider class="print:hidden!" />
+        <a-divider class="print:hidden!"/>
 
         <!-- 最终总汇总 -->
         <div class="mt-10 print:mt-4">
@@ -173,18 +173,18 @@
             <a-descriptions :column="4" bordered size="middle">
               <a-descriptions-item label="合计人民币（大写）" :span="2">
                 <span class="text-xl font-bold text-red-500"
-                  >RMB{{ digitUppercase(totalData.sumTotalMoney2 || 0) }}</span
+                >RMB{{ digitUppercase(totalData.sumTotalMoney2 || 0) }}</span
                 >
               </a-descriptions-item>
               <a-descriptions-item label="合计（小写）" :span="2">
                 <span class="text-xl font-bold text-red-500"
-                  >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
+                >¥{{ Number(totalData.sumTotalMoney2 || 0).toFixed(2) }}</span
                 >
               </a-descriptions-item>
             </a-descriptions>
           </div>
 
-          <div class="mt-10 print:mt-4">
+          <div class="mt-10 print:mt-4  max-w-[1100px]">
             <h3
               class="mb-4 border-l-4 border-blue-400 pl-2.5 text-lg font-bold"
             >
@@ -193,31 +193,36 @@
             <div
               class="flex flex-wrap justify-between gap-x-2 gap-y-4 px-10 text-left print:px-2"
             >
-              <div class="flex w-[45%] text-sm">
-                <span class="font-medium text-gray-800"
-                  >（1）本报价单有效期30天，供货期按实际下单为准</span
-                >
+              <div class="flex text-sm">
+                <div class="font-medium  text-gray-800 whitespace-pre-line">
+                {{ totalData.customerRequirements || '' }}
+                </div>
               </div>
-              <div class="flex w-[45%] text-sm">
-                <span class="font-medium text-gray-800"
-                  >（2）交货地址：{{ totalData.propertyAddress || "-" }}</span
-                >
-              </div>
-              <div class="flex w-[45%] text-sm">
-                <span class="font-medium text-gray-800"
-                  >（3）交货方式：物流代发送货上门，贵公司承担运输费用</span
-                >
-              </div>
-              <div class="flex w-[45%] text-sm">
-                <span class="font-medium text-gray-800"
-                  >（4）付款方式：现金</span
-                >
-              </div>
-              <div class="flex w-full text-sm">
-                <span class="font-medium text-gray-800"
-                  >（5）其他说明：{{ totalData.otherMemo || "-" }}</span
-                >
-              </div>
+<!--              <div class="flex w-[45%] text-sm">-->
+<!--                <span class="font-medium text-gray-800"-->
+<!--                  >（1）本报价单有效期30天，供货期按实际下单为准</span-->
+<!--                >-->
+<!--              </div>-->
+<!--              <div class="flex w-[45%] text-sm">-->
+<!--                <span class="font-medium text-gray-800"-->
+<!--                  >（2）交货地址：{{ totalData.propertyAddress || "-" }}</span-->
+<!--                >-->
+<!--              </div>-->
+<!--              <div class="flex w-[45%] text-sm">-->
+<!--                <span class="font-medium text-gray-800"-->
+<!--                  >（3）交货方式：物流代发送货上门，贵公司承担运输费用</span-->
+<!--                >-->
+<!--              </div>-->
+<!--              <div class="flex w-[45%] text-sm">-->
+<!--                <span class="font-medium text-gray-800"-->
+<!--                  >（4）付款方式：现金</span-->
+<!--                >-->
+<!--              </div>-->
+<!--              <div class="flex w-full text-sm">-->
+<!--                <span class="font-medium text-gray-800"-->
+<!--                  >（5）其他说明：{{ totalData.otherMemo || "-" }}</span-->
+<!--                >-->
+<!--              </div>-->
             </div>
           </div>
         </div>
@@ -227,15 +232,15 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, nextTick, onActivated } from "vue";
-import { useRouter } from "vue-router";
-import { message } from "ant-design-vue";
-import { PrinterOutlined, VideoCameraOutlined } from "@ant-design/icons-vue";
-import { getQuotationSummaryApi } from "@/api/quotation/index";
-import { digitUppercase } from "@/utils/digitUppercase";
+import {computed, onMounted, ref, nextTick, onActivated} from "vue";
+import {useRouter} from "vue-router";
+import {message} from "ant-design-vue";
+import {PrinterOutlined, VideoCameraOutlined} from "@ant-design/icons-vue";
+import {getQuotationSummaryApi} from "@/api/quotation/index";
+import {digitUppercase} from "@/utils/digitUppercase";
 import logoPng from "@/assets/logo.png";
-import { exportToPdf } from "@/utils/exportPdf.ts";
-import { useUserStore } from "@/stores/user";
+import {exportToPdf} from "@/utils/exportPdf.ts";
+import {useUserStore} from "@/stores/user";
 
 const userStore = useUserStore();
 
@@ -253,25 +258,25 @@ const tableScroll = ref(null);
 const printContent = ref(null);
 
 const materialColumns = [
-  { title: "项目", dataIndex: "name", key: "name" },
-  { title: "成本", dataIndex: "cost", key: "cost", align: "right", width: 100 },
+  {title: "项目", dataIndex: "name", key: "name"},
+  {title: "成本", dataIndex: "cost", key: "cost", align: "right", width: 100},
 ];
 
 const processColumns = [
-  { title: "商品编码", dataIndex: "matCode", key: "matCode" },
-  { title: "品名", dataIndex: "matName", key: "matName" },
-  { title: "图片", dataIndex: "fileJson", key: "fileJson" },
-  { title: "规格", dataIndex: "special", key: "special" },
-  { title: "厚度", dataIndex: "cv9", key: "cv9" },
-  { title: "颜色", dataIndex: "color", key: "color" },
-  { title: "材质", dataIndex: "material", key: "material" },
+  {title: "商品编码", dataIndex: "matCode", key: "matCode"},
+  {title: "品名", dataIndex: "matName", key: "matName"},
+  {title: "图片", dataIndex: "fileJson", key: "fileJson"},
+  {title: "规格", dataIndex: "special", key: "special"},
+  {title: "厚度", dataIndex: "cv9", key: "cv9"},
+  {title: "颜色", dataIndex: "color", key: "color"},
+  {title: "材质", dataIndex: "cv7", key: "cv7"},
   // { title: "颜色", dataIndex: "matName", key: "matName" },
-  { title: "单位", dataIndex: "uom", key: "uom" },
-  { title: "单价", dataIndex: "price", key: "price" },
-  { title: "数量", dataIndex: "digit", key: "digit" },
-  { title: "金额", dataIndex: "totalMoney", key: "totalMoney" },
+  {title: "单位", dataIndex: "uom", key: "uom"},
+  {title: "单价", dataIndex: "price", key: "price"},
+  {title: "数量", dataIndex: "digit", key: "digit"},
+  {title: "金额", dataIndex: "totalMoney", key: "totalMoney"},
   // {title: "图片", dataIndex: "photoPath", key: "photoPath"},
-  { title: "备注", dataIndex: "itemMemo", key: "itemMemo" },
+  {title: "备注", dataIndex: "itemMemo", key: "itemMemo"},
 ];
 
 onActivated(() => {
@@ -291,7 +296,7 @@ const loading = ref(false);
 const getQuotationSummary = async () => {
   loading.value = true;
   try {
-    const res = await getQuotationSummaryApi({ docCode: docCode.value });
+    const res = await getQuotationSummaryApi({docCode: docCode.value});
     if (res.code === 0) {
       console.log(res.list);
       totalData.value = res.list;
@@ -310,7 +315,7 @@ const getMaterialData = (product) => {
   // 如果没有详细材料列表，显示BOM总成本
   if (Number(product.bomCost) > 0) {
     return [
-      { name: "配件成本(BOM)", cost: Number(product.bomCost).toFixed(2) },
+      {name: "配件成本(BOM)", cost: Number(product.bomCost).toFixed(2)},
     ];
   }
   return [];
