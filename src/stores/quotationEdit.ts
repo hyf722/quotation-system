@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 
 interface QuotationEditInfo {
   docCode: string | null;
-  type: 'add' | 'edit' | 'view';
+  type: 'add' | 'edit' | 'view' | 'copy';
 }
 
 const STORAGE_KEY = 'quotation_edit_info';
@@ -59,13 +59,21 @@ export const useQuotationEditStore = defineStore('quotationEdit', {
     isEditMode: (state) => state.type === 'edit',
     isViewMode: (state) => state.type === 'view',
     isAddMode: (state) => state.type === 'add',
+    isCopyMode: (state) => state.type === 'copy',
   },
 
   actions: {
+
+    getDocCode() {
+      return this.docCode;
+    },
+    getType() {
+      return this.type;
+    },
     /**
      * 设置编辑信息（自动保存到 localStorage）
      */
-    setEditInfo(docCode: string | null, type: 'add' | 'edit' | 'view', rowData?: any) {
+    setEditInfo(docCode: string | null, type: 'add' | 'edit' | 'view' | 'copy', rowData?: any) {
       this.docCode = docCode;
       this.type = type;
 
@@ -92,6 +100,14 @@ export const useQuotationEditStore = defineStore('quotationEdit', {
       
       // ✅ 自动保存
       saveToStorage(this.$state);
+    },
+
+    updateType(type: 'add' | 'edit' | 'view' | 'copy') {
+      this.type = type;
+      this.timestamp = Date.now();
+      console.log('🔄 更新 type:', type);
+      saveToStorage(this.$state);
+
     },
 
     /**

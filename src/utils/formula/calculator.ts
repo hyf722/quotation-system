@@ -144,7 +144,7 @@ export function calcByParameterField(
     minSalesPrice > 0 ? Math.max(val, minSalesPrice) : val;
   if (hasFormula) {
     const result = calculateFormula(formulaReality, parameterField);
-    console.log("📝 公式表达",formulaReality,result);
+    // console.log("📝 公式表达",formulaReality,result);
 
     const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
 
@@ -196,7 +196,7 @@ export function calcByParameterField(
   const { totalAdditionalCosts } = useAdditionalCosts(parameterField);
   /* ================== 4️⃣ 合计 ================== */
   const total = baseCost + totalProcessesCost + totalAdministrativeCost;
-  console.log("💰 总成本:", total);
+  // console.log("💰 总成本:", total);
   // console.log("🔵 ===== 计算完成 =====");
 
   return Number(total.toFixed(4));
@@ -243,9 +243,9 @@ export async function computedBomProcessesRowPrice(
   const groupId = row.parameterGroupId;
   const useDigit = Number(row.useDigit ?? 1);
 
-  console.log(`🔵 ===== 计算行价格 =====`);
-  console.log("参数组 ID:", groupId);
-  console.log("数量:", useDigit);
+  // console.log(`🔵 ===== 计算行价格 =====`);
+  // console.log("参数组 ID:", groupId);
+  // console.log("数量:", useDigit);
 
   try {
     // 获取公式
@@ -253,18 +253,17 @@ export async function computedBomProcessesRowPrice(
 
     // 无公式：使用数量作为倍数
     if (!formulaReality) {
-      console.log("📝 无公式，使用数量:", useDigit);
+      // console.log("📝 无公式，使用数量:", useDigit);
+      // console.log("💰 计算后价格:", row.price);
+      // console.log("🔵 ===== 计算完成 =====");
       await applyPriceMultiplier(row, useDigit);
-      console.log("💰 计算后价格:", row.price);
-      console.log("🔵 ===== 计算完成 =====");
       row.success = true;
       return row;
     }
 
     // 有公式：计算公式结果作为倍数
     const result = calculateFormula(formulaReality, parameterField);
-    
-    console.log("📝 使用公式:", formulaReality,result,'==========================------3');
+
     if(!result.success){
       row.success = false;
       row.error = result.error || '公式计算失败';
@@ -272,10 +271,7 @@ export async function computedBomProcessesRowPrice(
       row.success = true;
     }
     const multiplier = result.success ? result.result : 1;
-    console.log("📊 公式结果（倍数）:", multiplier);
     await applyPriceMultiplier(row, multiplier);
-    console.log("💰 计算后价格:", row.price);
-    console.log("🔵 ===== 计算完成 =====");
   } catch (err) {
     console.error("❌ 行价格计算异常:", err);
   }

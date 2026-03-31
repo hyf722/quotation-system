@@ -1,7 +1,7 @@
 <!--
  * @Description:
  * @Date: 2025-11-25 17:51:31
- * @LastEditTime: 2026-03-25 10:13:11
+ * @LastEditTime: 2026-03-31 10:09:59
  * @FilePath: \quotation-system\src\components\layout\Header.vue
 -->
 <!-- filepath: d:\Project\新建文件夹\quotation-system\src\components\layout\Header.vue -->
@@ -167,7 +167,7 @@
         <div class="about-logo">
           <span class="logo-icon large">XL</span>
         </div>
-        <h2>{{companyName}}</h2>
+        <h2>{{ companyName }}</h2>
         <a-descriptions :column="1" size="small">
           <a-descriptions-item label="系统版本">v1.0.0</a-descriptions-item>
           <a-descriptions-item label="发布日期">2025-01-26</a-descriptions-item>
@@ -218,7 +218,7 @@ const notificationDrawerVisible = ref(false);
 const aboutModalVisible = ref(false);
 const notificationsLoading = ref(false);
 const logoUrl = computed(() => {
-  return userStore.userInfo.logo || logoPng;
+  return userStore.userInfo.logo || "";
 }); // 如果有logo图片，设置URL
 
 // 公司名称

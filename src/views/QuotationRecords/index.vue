@@ -80,6 +80,14 @@
               >
                 编辑
               </a-button>
+
+              <a-button
+                type="link"
+                size="small"
+                @click="handleCopyQuote(record)"
+              >
+                复制
+              </a-button>
               <!--              <a-button-->
               <!--                type="link"-->
               <!--                danger-->
@@ -183,7 +191,7 @@ const columns = [
   {
     title: "操作",
     key: "actions",
-    width: 150,
+    width: 180,
     align: "center",
     fixed: "right",
   },
@@ -229,9 +237,7 @@ const handleViewDetail = (record) => {
   handlePreviewQuote(record?.docCode || "");
 };
 
-const handleCopyQuote = (record) => {
-  message.success(`已复制报价单: ${record.quoteNo}`);
-};
+
 
 const handleDeleteRecord = (record) => {
   message.success(`已删除: ${record.quoteNo}`);
@@ -242,11 +248,13 @@ import {useQuotationEditStore} from "@/stores/quotationEdit";
 const editStore = useQuotationEditStore();
 // const router = useRouter();
 const handleEditQuote = (record) => {
+  editStore.setEditInfo(record.docCode, "edit", record);
+  router.push({ name: "QuotationEntry" });
+};
 
-  editStore.setEditInfo(record.docCode, 'edit', record);
-  router.push({name: "QuotationEntry", query: {doccode: record.docCode}});
-
-
+const handleCopyQuote = (record) => {
+  editStore.setEditInfo(record.docCode, "copy", record);
+  router.push({ name: "QuotationEntry" });
 };
 </script>
 

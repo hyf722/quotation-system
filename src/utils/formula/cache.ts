@@ -75,7 +75,6 @@ export async function getFormula(groupId: number): Promise<string> {
   if (cached) {
     const now = Date.now();
     if (now - cached.timestamp < CACHE_EXPIRE_TIME) {
-      console.log('📦 使用缓存公式，groupId:', groupId);
       return cached.formula;
     } else {
       // 缓存过期，删除
@@ -85,14 +84,14 @@ export async function getFormula(groupId: number): Promise<string> {
 
   // 2. 检查是否有正在进行的请求
   if (pendingRequests.has(groupId)) {
-    console.log('⏳ 等待已有请求，groupId:', groupId);
+    // console.log('⏳ 等待已有请求，groupId:', groupId);
     return await pendingRequests.get(groupId)!;
   }
 
   // 3. 发起新请求
   const fetchPromise = (async () => {
     try {
-      console.log('🌐 请求公式，groupId:', groupId);
+      // console.log('🌐 请求公式，groupId:', groupId);
       const res: any = await getParameterGroupApi({
         parameterGroupId: groupId,
       });
@@ -105,7 +104,7 @@ export async function getFormula(groupId: number): Promise<string> {
           formula,
           timestamp: Date.now(),
         });
-        console.log('✅ 公式已缓存，groupId:', groupId, '公式:', formula);
+        // console.log('✅ 公式已缓存，groupId:', groupId, '公式:', formula);
       } else {
         console.log('ℹ️ 未找到公式，groupId:', groupId);
       }
@@ -131,7 +130,7 @@ export function clearFormulaCache(): void {
   const size = formulaCache.size;
   formulaCache.clear();
   pendingRequests.clear();
-  console.log(`🗑️ 已清空 ${size} 个公式缓存`);
+  // console.log(`🗑️ 已清空 ${size} 个公式缓存`);
 }
 
 /**

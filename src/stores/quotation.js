@@ -17,7 +17,7 @@ export const useQuotationStore = defineStore("quotation", () => {
   const cltNameValue = ref([]);
   const updateEdit = ref(Math.random());
   const updateProduct = ref({});
-  const operationTypeProduct = ref("add");
+
   const products = ref([createProduct(1)]);
 
   // 工厂函数：创建一个独立产品
@@ -325,7 +325,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         };
       }),
     );
-    product.bom = bomTemp;
+    product.bom = bomTemp || [];
   }
 
   async function updateItemBomProcesses(item, indexRow, itemIndex) {
@@ -499,7 +499,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     cltNameValue.value = [data.cltName] || null;
     updateProduct.value = data.product?.map((item) => ({ ...item })) || [];
     updateEdit.value = Math.random();
-    operationTypeProduct.value = data?.operationTypeProduct || "edit";
+
   }
 
   async function updateBomItem(index, itemIndex, itemId, newData) {
@@ -553,7 +553,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     setQuotationData,
     updateProduct,
     updateEdit,
-    operationTypeProduct,
     updateBomItem,
     updateBomUseDigit
   };

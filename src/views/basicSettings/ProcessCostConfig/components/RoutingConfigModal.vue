@@ -335,7 +335,7 @@
                 <span v-else>{{ record.defaultValue }}</span>
               </template>
             </a-table-column>
-
+{{  }}
             <a-table-column title="状态">
               <template #default="{ record }">
                 <a-switch
