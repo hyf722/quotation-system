@@ -296,9 +296,10 @@ async function getRouting(newVal) {
         administrativeExpensesJson:
           res.list.administrativeExpensesJson?.map((item: any) => ({
             ...item,
-            inActived: item.inActived === 0 ? true : false,
+            inActived: item.inActived === 1 ? true : false,
             isCalculatedBasedOnTheCostRate:
               item.isCalculatedBasedOnTheCostRate === 1,
+            isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage === 1,
             rowKey: nanoid(),
           })) || [],
       };
@@ -363,7 +364,8 @@ const saveRouting = async () => {
     administrativeExpensesJson:
       currentRouting.value.administrativeExpensesJson?.map((item: any) => ({
         administrativeExpensesId: item.administrativeExpensesId,
-        inActived: item.inActived ? 0 : 1,
+        inActived: item.inActived ? 1 : 0,
+        isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
         sortBy: item.sortBy,
       })) || [],
     routingGroupId:

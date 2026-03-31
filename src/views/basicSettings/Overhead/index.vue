@@ -297,12 +297,11 @@ function openEditModal(record: any) {
 /** 提交 */
 async function onSubmit() {
   await formRef.value.validate();
-
   const payload = {
     ...formModel,
     inActived: formModel.inActived ? 1 : 0,
     isShowOnSalesQuotationPage: formModel.isShowOnSalesQuotationPage ? 1 : 0,
-    isCalculatedBasedOnTheCostRate: formModel.isCalculatedBasedOnTheCostRate
+    isCalculatedBasedOnTheCostRate: formModel.isCalculatedBasedOnTheCostRate 
       ? 1
       : 0,
   };
