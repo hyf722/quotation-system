@@ -113,6 +113,7 @@ import {
   SaveOutlined,
   EditOutlined,
   DeleteOutlined,
+  SearchOutlined
 } from "@ant-design/icons-vue";
 import { getRateTxtApi, deleteParameterGroupApi } from "@/api/quotation/index";
 

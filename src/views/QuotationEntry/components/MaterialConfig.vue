@@ -940,6 +940,9 @@ const materialChange = async ($event: any, record: any, index: number) => {
     salesUom: product.value.salesUom,
     baseUOM: product.value.baseUOM,
   };
+  if(!matCode){
+    return;
+  }
   const res: any = await getCostBaseBomApi(data);
   store.updateBomItem(props.productIndex, index, record.matCode, res.list);
 };

@@ -242,6 +242,7 @@ watch(
       salesUom: product.salesUom,
       baseUom: product.baseUom,
     };
+    if (!product.matCode) return;
     const res: any = await getCostBaseApi(data);
     listData.value = res.list;
     store.updateBomUseDigit(listData.value, props.productIndex);
@@ -292,6 +293,7 @@ const getRead = async (product: any) => {
       salesUom: product.salesUom,
       baseUom: product.baseUom,
     };
+    if (!product.matCode) return;
     const res: any = await getCostBaseApi(data);
     listData.value = res.list;
 

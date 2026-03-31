@@ -37,19 +37,19 @@ export function useDropdownSelectId(parameterField, relatedParameterId, dropDown
   
   const dropDownId = computed(() => { 
 
-    let param = parameterField.find(
+    let param = parameterField?.find(
       item => item.value === relatedParameterId
     );
 
     if (!param) {
-      param = mainMaterial?.parameterField.find(
+      param = mainMaterial?.parameterField?.find(
       item => item.value === relatedParameterId
     );
     };
     if(!param) return null;
     const val = Number(param[relatedParameterId]);
 
-    const match = dropDown.find(
+    const match = dropDown?.find(
       item => val >= item.startValue && val <= item.endValue
     );
 
