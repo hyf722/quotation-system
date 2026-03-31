@@ -12,24 +12,34 @@ export function getQuotationSummaryApi(data: any) {
   return request({
     url: "/quotation/form/index/get.do",
     method: "get",
-    params:data,
+    params: data,
   });
 }
+
 /** 报价清单列表 */
 export function getQuotationListApi(data: any) {
   return request({
     url: "/quotation/form/index/list.do",
     method: "get",
-    params:data,
+    params: data,
   });
 }
 
-/** 报价清单列表 */
+/** 报价单BOM信息 */
+export function getQuotationBomInfoApi(data: any) {
+  return request({
+    url: "/quotation/form/index/bomInfo.do",
+    method: "get",
+    params: data,
+  });
+}
+
+/** 报价单明细 */
 export function getQuotationDetailsApi(data: any) {
   return request({
     url: "/quotation/form/index/getDetails.do",
     method: "get",
-    params:data,
+    params: data,
   });
 }
 

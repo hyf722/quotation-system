@@ -12,7 +12,9 @@
             allow-clear
           />
           <a-button @click="handleExport">
-            <template #icon><DownloadOutlined /></template>
+            <template #icon>
+              <DownloadOutlined/>
+            </template>
             导出
           </a-button>
         </a-space>
@@ -28,6 +30,14 @@
         @change="handleTableChange"
       >
         <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'docCode'">
+            <a-popover trigger="hover" placement="right" :destroyTooltipOnHide="true">
+              <template #content>
+                <QuotationBomInfo :docCode="record.docCode" />
+              </template>
+              <span style="color: #1890ff; cursor: pointer; text-decoration: underline;">{{ record.docCode }}</span>
+            </a-popover>
+          </template>
           <template v-if="column.key === 'status'">
             <a-tag :color="getStatusColor(record.status)">
               {{ record.status }}
@@ -91,10 +101,11 @@ import { ref, reactive, onMounted, computed } from "vue";
 import { message } from "ant-design-vue";
 import { DownloadOutlined } from "@ant-design/icons-vue";
 import { getQuotationListApi } from "@/api/quotation/index";
+import QuotationBomInfo from "./components/QuotationBomInfo.vue";
 const loading = ref(false);
 const searchText = ref("");
 
-import { useRouter } from "vue-router";
+import {useRouter} from "vue-router";
 
 const router = useRouter();
 
@@ -107,7 +118,7 @@ const getPageHeight = () => {
   );
 };
 const handlePreviewQuote = (doccode) => {
-  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
+  router.push({name: "QuotationSummary", query: {doccode: doccode}});
 };
 
 onMounted(() => {
@@ -150,24 +161,24 @@ const columns = [
     key: "sellerName",
     align: "center",
   },
-  { title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 120 },
-  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "center" },
-  { title: "产品名称", dataIndex: "matName", key: "matName", align: "center" },
-  { title: "报价数量", dataIndex: "digit", key: "digit", align: "center" },
+  {title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 120},
+  {title: "客户名称", dataIndex: "cltName", key: "cltName", align: "center"},
+  {title: "产品名称", dataIndex: "matName", key: "matName", align: "center"},
+  {title: "报价数量", dataIndex: "digit", key: "digit", align: "center"},
   // {
   //   title: "报价金额",
   //   dataIndex: "quoteAmount",
   //   key: "quoteAmount",
   //   align: "right",
   // },
-  { title: "报价日期", dataIndex: "docDate", key: "docDate", align: "center" },
+  {title: "报价日期", dataIndex: "docDate", key: "docDate", align: "center"},
   {
     title: "报价有效天数",
     dataIndex: "effectiveDays",
     key: "effectiveDays",
     align: "center",
   },
-  { title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "center" },
+  {title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "center"},
   // { title: "状态", dataIndex: "status", key: "status", width: 100 },
   {
     title: "操作",
@@ -226,13 +237,14 @@ const handleDeleteRecord = (record) => {
   message.success(`已删除: ${record.quoteNo}`);
 };
 
-import { useQuotationEditStore } from "@/stores/quotationEdit";
+import {useQuotationEditStore} from "@/stores/quotationEdit";
+
 const editStore = useQuotationEditStore();
 // const router = useRouter();
 const handleEditQuote = (record) => {
 
   editStore.setEditInfo(record.docCode, 'edit', record);
-  router.push({ name: "QuotationEntry", query: { doccode: record.docCode } });
+  router.push({name: "QuotationEntry", query: {doccode: record.docCode}});
 
 
 };
