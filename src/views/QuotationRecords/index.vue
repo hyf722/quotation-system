@@ -31,11 +31,11 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'docCode'">
-            <a-popover trigger="hover" placement="right" :destroyTooltipOnHide="true">
+            <a-popover trigger="hover" placement="bottomLeft" @openChange="(open) => { if(open) record.timestamp = Date.now() }">
               <template #content>
-                <QuotationBomInfo :docCode="record.docCode" />
+                <QuotationBomInfo :docCode="record.docCode" :productInfo="record" :timestamp="record.timestamp" />
               </template>
-              <span style="color: #1890ff; cursor: pointer; text-decoration: underline;">{{ record.docCode }}</span>
+              <span style="color: #1890ff; cursor: default;">{{ record.docCode }}</span>
             </a-popover>
           </template>
           <template v-if="column.key === 'status'">
@@ -214,7 +214,7 @@ const handleSearch = () => {
 };
 
 const handleExport = () => {
-  message.success("导出成功");
+  message.success("导出功能开发中");
 };
 
 const handleTableChange = (pag) => {
