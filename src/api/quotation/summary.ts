@@ -1,7 +1,7 @@
 /*
  * @Description:
  * @Date: 2026-01-09 16:24:39
- * @LastEditTime: 2026-02-11 09:43:48
+ * @LastEditTime: 2026-03-31 17:55:10
  * @FilePath: \quotation-system\src\api\quotation\summary.ts
  */
 import request from "@/utils/axios.ts";
@@ -31,6 +31,7 @@ export function getQuotationBomInfoApi(data: any) {
     url: "/quotation/form/index/bomInfo.do",
     method: "get",
     params: data,
+    showLoading: false,
   });
 }
 

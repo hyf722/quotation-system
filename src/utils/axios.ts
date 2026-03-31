@@ -1,7 +1,7 @@
 /*
- * @Description: Axios 实例配置 - 全屏Loading管理（简化版）
+ * @Description: Axios 实例配置 - 全屏Loading管理（支持自定义）
  * @Date: 2025-07-23 09:16:36
- * @LastEditTime: 2026-03-31 11:44:39
+ * @LastEditTime: 2026-03-31 17:53:58
  * @FilePath: \quotation-system\src\utils\axios.ts
  */
 import axios from "axios";
@@ -136,6 +136,13 @@ class LoadingManager {
     }
     this.requestCount = 0;
   }
+
+  /**
+   * 获取请求计数
+   */
+  getCount(): number {
+    return this.requestCount;
+  }
 }
 
 // 创建 Loading 管理器实例
@@ -150,113 +157,112 @@ const debouncedError = debounce(
   { leading: true, trailing: false }
 );
 
-// ========== 创建 Axios 实例 ==========
-const service = axios.create({
+/**
+ * 配置项接口
+ */
+interface AxiosConfig {
+  showLoading?: boolean; // 是否显示 loading，默认 true
+}
+
+/**
+ * 创建带有自定义 loading 配置的 axios 实例
+ */
+function createAxiosInstance(baseConfig: any = {}, defaultShowLoading: boolean = true) {
+  const instance = axios.create(baseConfig);
+
+  // ========== 请求拦截器 ==========
+  instance.interceptors.request.use(
+    (config: any) => {
+      // 添加 token
+      const token = localStorage.getItem("token");
+      if (token) {
+        config.headers["Authorization"] = `Bearer ${token}`;
+      }
+
+      // 获取是否显示 loading（默认为 true）
+      const showLoading = config.showLoading !== false;
+
+      // 显示 loading
+      if (showLoading) {
+        loadingManager.show();
+      }
+
+      return config;
+    },
+    (error) => {
+      loadingManager.hide();
+      return Promise.reject(error);
+    }
+  );
+
+  // ========== 响应拦截器 ==========
+  instance.interceptors.response.use(
+    (response) => {
+      loadingManager.hide();
+
+      const { status, data } = response;
+      if (status === 200) {
+        if (typeof data.code !== "undefined") {
+          if (data.code === 401) {
+            debouncedError(data.msg || "登录已过期，请重新登录");
+            showLoginModal({
+              afterClose: () => {},
+            });
+          }
+          if (data.code !== 0 && data.code !== 401) {
+            message.error(data.msg || "请求错误");
+            return Promise.reject(new Error(data.msg || "请求错误"));
+          }
+          return data;
+        }
+        if (typeof data.state !== "undefined") {
+          if (data.state !== 0) {
+            message.error(data.msg || "请求错误");
+            return Promise.reject(new Error(data.msg || "请求错误"));
+          }
+        }
+        return data;
+      }
+
+      if (status === 304) {
+        return { data: null, message: "Not Modified" };
+      }
+
+      return Promise.reject(new Error(`HTTP error: ${status}`));
+    },
+    (error) => {
+      loadingManager.hide();
+
+      if (error.response) {
+        const { status, data } = error.response;
+        if (status === 401) {
+          debouncedError("登录已过期，请重新登录");
+        } else {
+          message.error(data?.msg || "服务器错误");
+        }
+      } else if (error.message === "canceled") {
+        console.log("请求已取消");
+      } else {
+        message.error("网络错误，请检查连接");
+      }
+      return Promise.reject(error);
+    }
+  );
+
+  return instance;
+}
+
+// ========== 创建主 Axios 实例（默认有 Loading） ==========
+const service = createAxiosInstance({
   baseURL: (import.meta as any).env.VITE_API_BASE,
   timeout: 100000,
 });
 
-// ========== 请求拦截器 ==========
-service.interceptors.request.use(
-  (config) => {
-    // 添加 token
-    const token = localStorage.getItem("token");
-    if (token) {
-      config.headers["Authorization"] = `Bearer ${token}`;
-    }
-
-    // 显示 loading
-    loadingManager.show();
-    return config;
-  },
-  (error) => {
-    loadingManager.hide();
-    return Promise.reject(error);
-  }
-);
-
-// ========== 响应拦截器 ==========
-service.interceptors.response.use(
-  (response) => {
-    loadingManager.hide();
-
-    const { status, data } = response;
-    if (status === 200) {
-      if (typeof data.code !== "undefined") {
-        if (data.code === 401) {
-          debouncedError(data.msg || "登录已过期，请重新登录");
-          showLoginModal({
-            afterClose: () => {},
-          });
-        }
-        if (data.code !== 0 && data.code !== 401) {
-          message.error(data.msg || "请求错误");
-          return Promise.reject(new Error(data.msg || "请求错误"));
-        }
-        return data;
-      }
-      if (typeof data.state !== "undefined") {
-        if (data.state !== 0) {
-          message.error(data.msg || "请求错误");
-          return Promise.reject(new Error(data.msg || "请求错误"));
-        }
-      }
-      return data;
-    }
-
-    if (status === 304) {
-      return { data: null, message: "Not Modified" };
-    }
-
-    return Promise.reject(new Error(`HTTP error: ${status}`));
-  },
-  (error) => {
-    loadingManager.hide();
-
-    if (error.response) {
-      const { status, data } = error.response;
-      if (status === 401) {
-        debouncedError("登录已过期，请重新登录");
-      } else {
-        message.error(data?.msg || "服务器错误");
-      }
-    } else if (error.message === "canceled") {
-      console.log("请求已取消");
-    } else {
-      message.error("网络错误，请检查连接");
-    }
-    return Promise.reject(error);
-  }
-);
-
-// ========== AI Axios 实例 ==========
-export const aiAxios = axios.create({
+// ========== 创建 AI Axios 实例（默认有 Loading） ==========
+export const aiAxios = createAxiosInstance({
   baseURL: "https://ai.onbus.cn",
   timeout: 200000,
 });
-
-aiAxios.interceptors.request.use(
-  (config) => {
-    loadingManager.show();
-    return config;
-  },
-  (error) => {
-    loadingManager.hide();
-    return Promise.reject(error);
-  }
-);
-
-aiAxios.interceptors.response.use(
-  (response) => {
-    loadingManager.hide();
-    return response.data;
-  },
-  (error) => {
-    loadingManager.hide();
-    message.error(error.message || "AI 服务请求失败");
-    return Promise.reject(error);
-  }
-);
 
 export default service;
 export { loadingManager };
