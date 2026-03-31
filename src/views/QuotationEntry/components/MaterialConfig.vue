@@ -12,7 +12,13 @@
           物料信息
         </h4>
         <div class="relative z-20">
-          <a-button type="primary" size="small" ghost @click="openAiImageDrawer" style="margin-right: 8px;">
+          <a-button
+            type="primary"
+            size="small"
+            ghost
+            @click="openAiImageDrawer"
+            style="margin-right: 8px"
+          >
             <template #icon><PictureOutlined /></template>AI 生图
           </a-button>
           <a-button size="small" @click="handleAddMaterial">
@@ -668,8 +674,27 @@ const isShowPrice = computed(() => {
   );
   return Number(isShowPriceCookie) === 1 ? true : false;
 });
+import { getMatFiltrationListApi } from "@/api/quotation/index";
+import { adaptToCascaderOptions } from "@/utils/adaptToCascaderOptions";
 
+const productModelOptions = ref<any[]>([]);
+const getMatFiltrationList = async (matCode: any) => {
+  const res: any = await getMatFiltrationListApi({
+    actionType: 1,
+    matCode,
+  });
+  productModelOptions.value = adaptToCascaderOptions(res.list);
+};
 const expandedRowKeys = ref<string[]>([]);
+watch(
+  () => product.value?.matCode,
+  async (val) => {
+    if (val) {
+      await getMatFiltrationList(val);
+    }
+  },
+  { immediate: true, deep: true },
+);
 
 watch(
   () => product.value?.bom,
@@ -1070,15 +1095,6 @@ function onPriceChange(record: any, op: any, val: number) {
   priceTimers.set(id, timer);
 }
 
-import { getMatFiltrationListApi } from "@/api/quotation/index";
-import { adaptToCascaderOptions } from "@/utils/adaptToCascaderOptions";
-const productModelOptions = ref<any[]>([]);
-
-const getMatFiltrationList = async () => {
-  const res: any = await getMatFiltrationListApi({ actionType: 1 });
-  productModelOptions.value = adaptToCascaderOptions(res.list);
-};
-
 const expandIcon = ({
   expanded,
   record,
@@ -1117,7 +1133,10 @@ const currentAiImages = ref<any[]>([]);
 const collectAiImages = () => {
   let images: any[] = [];
   const currProduct: any = product.value;
-  if (currProduct?.product?.fileJson && Array.isArray(currProduct.product.fileJson)) {
+  if (
+    currProduct?.product?.fileJson &&
+    Array.isArray(currProduct.product.fileJson)
+  ) {
     images = [...images, ...currProduct.product.fileJson];
   }
   if (currProduct?.bom && Array.isArray(currProduct.bom)) {
@@ -1162,15 +1181,15 @@ const handleSendToProduct = (base64: string) => {
   product.value.product.fileJson.push({
     downloadUrl: base64, // local base64 preview
     name: `ai-generated-${Date.now()}.png`,
-    size: '0',
-    type: 'image/png',
+    size: "0",
+    type: "image/png",
     // unid: `ai-${Date.now()}`,
     // seq: Date.now() % 100000
   });
 };
 
 onMounted(async () => {
-  await getMatFiltrationList();
+  await getMatFiltrationList({});
 });
 </script>
 

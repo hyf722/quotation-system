@@ -453,6 +453,7 @@
                     :no-style="true"
                   >
                     <a-cascader
+                      v-if="matFiltrationOption.length"
                       v-model:value="record.matCodeTemp"
                       placeholder="请选择"
                       allow-clear
@@ -940,6 +941,7 @@ watch(
     matFormRef.value?.resetFields(); // ✅ 重置表单验证状态
     salesUom.value = null;
     await initModal();
+
     if (matForm.value.parameterGroupId) {
       await loadParameterGroup(matForm.value.parameterGroupId);
     } else {
@@ -970,20 +972,29 @@ watch(
 
 // 初始化弹窗
 async function initModal() {
+  typeMat.value = props.type || "add";
+
   await Promise.all([
     getMatMatModeOption(),
     loadRoutingOptions(),
     getMatCodeSelect(),
-    getMatFiltrationOption(),
+    getMatCodeSelectOptions(),
     getBaseSelect(),
     getParameterGroupTree(),
   ]);
 
-  typeMat.value = props.type || "add";
-
   if ((props.type === "edit" || props.type === "view") && props.rowData) {
-    await loadEditData();
+    const { list } = await getMatCodeApi({
+      docCode: props.rowData.docCode,
+    });
+    if (props.matGroupType === "成品") {
+      await getMatFiltrationOption(list.matCode);
+    } else {
+      await getMatFiltrationOption({});
+    }
+    await loadEditData(list);
   } else {
+    getMatFiltrationOption(matForm.value.matCode);
     await loadAddData();
   }
 }
@@ -1008,10 +1019,7 @@ const buildCascaderValue = (values, options) => {
   return values.map((val) => findPath(options, val)).filter(Boolean); // 防止 null
 };
 // 加载编辑数据
-async function loadEditData() {
-  const res: any = await getMatCodeApi({ docCode: props.rowData.docCode });
-  const data = res.list;
-
+async function loadEditData(data) {
   matForm.value = {
     docCode: data.docCode,
     matName: data.matName,
@@ -1070,7 +1078,6 @@ async function loadAddData() {
 function handleCancel() {
   emit("update:visible", false);
 }
-
 
 const getAllLeafValues = (paths, options) => {
   // 1. 构建 value -> node map
@@ -1319,12 +1326,18 @@ async function getMatMatModeOption() {
   }));
 }
 
-async function getMatFiltrationOption() {
-  const res: any = await getMatFiltrationListApi({ actionType: 1 });
-  const res2: any = await getMatFiltrationListApi({ actionType: 0 });
-  matFiltrationOption.value = adaptToCascaderOptions(res.list);
-  matCodeSelectOptions.value = adaptToCascaderOptions(res2.list);
+async function getMatFiltrationOption(matCode) {
+  const material: any = await getMatFiltrationListApi({
+    actionType: 1,
+    matCode,
+  });
+  matFiltrationOption.value = adaptToCascaderOptions(material.list);
 }
+
+const getMatCodeSelectOptions = async () => {
+  const product: any = await getMatFiltrationListApi({ actionType: 0 });
+  matCodeSelectOptions.value = adaptToCascaderOptions(product.list);
+};
 const matCodeSelect = ref<any[]>([]);
 
 function getMatCodeSelect() {
