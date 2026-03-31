@@ -144,32 +144,32 @@ function onEdit(targetKey, action) {
   if (action === "remove") removeTab(targetKey);
 }
 
-// function onChange(key) {
-//   activeKey.value = key;
-// }
-
 // ---- 报价单详情加载 ----
-const docCode = computed(() => route.query.doccode);
+import { useQuotationEditStore } from "@/stores/quotationEdit";
+const editStore = useQuotationEditStore();
+const docCode = computed(() => editStore.getDocCode());
+const operationType = computed(() => editStore.getType());
+
 
 watch(
   docCode,
-  async () => {
-    await getQuotationDetails();
+  async (val) => {
+    await getQuotationDetails(val);
     await syncTabsWithProducts();
   },
   { immediate: true },
 );
 
-async function getQuotationDetails() {
-  if (!docCode.value) return;
+async function getQuotationDetails(val) {
+  
+  if (!val || operationType.value === "add") return;
 
-  const res = await getQuotationDetailsApi({ docCode: docCode.value });
+  const res = await getQuotationDetailsApi({ docCode: val });
   store.setQuotationData({
     cltName: res.list.cltName,
     cltCode: res.list.cltCode,
     validityPeriod: res.list.effectiveDays,
     product: res.list.costJson,
-    operationTypeProduct: "edit",
   });
 }
 

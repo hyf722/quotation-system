@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-30 10:56:03
+ * @LastEditTime: 2026-03-31 15:12:11
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -163,7 +163,7 @@ import LeafCascader from "@/components/LeafCascader.vue/index.vue";
 const selectStore = useSelectStore();
 
 const matBaseUomOptionsList = computed(() => selectStore.getRateTxtOptions);
-const userRateTxtOptions = computed(() => selectStore.getRateTxtOptions);
+
 const props = defineProps({
   productIndex: { type: Number, required: true },
   containerWidth: { type: Number, default: 0 },
@@ -199,9 +199,10 @@ let isUpdatingFromApi = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let reqSeq = 0;
 
-import { useRoute } from "vue-router";
-const route = useRoute();
-const docCode = computed(() => route.query.doccode);
+import { useQuotationEditStore } from "@/stores/quotationEdit";
+const editStore = useQuotationEditStore();
+const docCode = computed(() => editStore.getDocCode());
+const operationType = computed(() => editStore.getType());
 
 watch(
   readKey,
@@ -217,7 +218,7 @@ watch(
       const mySeq = ++reqSeq;
 
       try {
-        if (docCode) return;
+        if (!docCode.value || operationType.value === "add") return;
         const res = await getRead(newVal);
         // 如果期间又触发了新请求，则丢弃本次结果
         if (mySeq !== reqSeq) return;

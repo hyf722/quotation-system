@@ -267,7 +267,7 @@
         :columns="columns"
         :data-source="product.bom"
         :pagination="false"
-        row-key="id"
+        row-key="matCode"
         size="small"
         :expandedRowKeys="expandedRowKeys"
         :expandIcon="expandIcon"
@@ -701,7 +701,7 @@ watch(
   (list) => {
     if (Array.isArray(list)) {
       expandedRowKeys.value = list.map((item) =>
-        String(item.key ?? item.id ?? ""),
+        String(item.key ?? item.matCode ?? ""),
       );
       // Also update costs
       list.forEach((record: any) => {

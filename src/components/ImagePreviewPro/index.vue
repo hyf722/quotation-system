@@ -1,14 +1,14 @@
 <template>
   <div
+    ref="containerRef"
     class="row-img"
-    tabindex="0"
     @click="triggerPick"
     @dragover.prevent
     @drop.prevent="handleDrop"
-    @paste="handlePaste"
+    @mouseenter="handleMouseEnter"
+    @mouseleave="handleMouseLeave"
   >
     <!-- 缩略图展示 -->
-
     <img
       v-if="innerList.length"
       class="row-img__thumb"
@@ -26,16 +26,6 @@
       <a-button size="small" type="primary" ghost @click.stop="triggerPick">
         替换
       </a-button>
-      <!-- <a-button
-        v-if="innerList.length"
-        size="small"
-        danger
-        type="primary"
-        ghost
-        @click.stop="clear"
-      >
-        删除
-      </a-button> -->
     </div>
 
     <!-- 隐藏 file input -->
@@ -47,7 +37,7 @@
       @change="handlePick"
     />
 
-    <!-- 预览弹窗（保留代码1 viewer） -->
+    <!-- 预览弹窗 -->
     <a-modal
       :open="visible"
       width="90vw"
@@ -94,7 +84,7 @@ const props = defineProps<{
   list: ImageItem[];
   watermark?: string;
   maxSizeMB?: number;
-  maxCount?: number; // 默认 1：替换模式
+  maxCount?: number;
 }>();
 
 const emit = defineEmits<{
@@ -110,13 +100,16 @@ const innerList = computed<ImageItem[]>({
   set: (v) => emit("update:list", v || []),
 });
 
+const containerRef = ref<HTMLElement | null>(null);
+const isHovered = ref(false);
+let containerRect: DOMRect | null = null;
+
 watch(
   () => props.list,
   () => {
-    // 可选：如果你需要预加载
     preloadImages();
   },
-  { immediate: true },
+  { immediate: true }
 );
 
 /* ========== 文件读取（base64） ========== */
@@ -144,7 +137,6 @@ async function replaceWithFile(file: File) {
 
   const base64 = await getBase64(file);
 
-  // ✅ 替换模式：maxCount=1 时直接覆盖第 0 张
   if (maxCount.value === 1) {
     innerList.value = [
       { data: base64, name: file.name, size: file.size, type: file.type },
@@ -160,6 +152,7 @@ async function replaceWithFile(file: File) {
     });
     innerList.value = next;
   }
+  // message.success("图片已上传");
 }
 
 /* ========== 点击选择文件 ========== */
@@ -173,7 +166,6 @@ async function handlePick(e: Event) {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   if (file) await replaceWithFile(file);
-  // 允许重复选择同一张图片
   input.value = "";
 }
 
@@ -183,43 +175,80 @@ async function handleDrop(e: DragEvent) {
   if (file) await replaceWithFile(file);
 }
 
-/* ========== 粘贴替换（只作用于该行组件，避免全局影响） ========== */
-async function handlePaste(e: ClipboardEvent) {
-  const items = e.clipboardData?.items;
-  if (!items) return;
+/* ========== Hover 状态管理 ========== */
+function handleMouseEnter() {
+  isHovered.value = true;
+  if (containerRef.value) {
+    containerRect = containerRef.value.getBoundingClientRect();
+  }
+  console.log("[Image] Hover: true");
+}
 
-  for (const item of items) {
+function handleMouseLeave() {
+  isHovered.value = false;
+  containerRect = null;
+  console.log("[Image] Hover: false");
+}
+
+/* ========== 全局粘贴处理 ========== */
+async function handleGlobalPaste(e: ClipboardEvent) {
+  // 只有在 hover 时才处理
+  if (!isHovered.value || !containerRect) {
+    return;
+  }
+
+  console.log("[Image] 粘贴事件触发");
+
+  const items = e.clipboardData?.items;
+  if (!items || items.length === 0) {
+    console.log("[Image] 粘贴数据为空");
+    return;
+  }
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    console.log("[Image] 检查项目类型:", item.type);
+
     if (item.type.startsWith("image")) {
       const file = item.getAsFile();
       if (file) {
+        console.log("[Image] 找到图片:", file.name);
         await replaceWithFile(file);
         e.preventDefault();
+        e.stopPropagation();
         return;
       }
     }
   }
+
+  console.log("[Image] 未找到图片数据");
 }
 
 function clear() {
   innerList.value = [];
 }
 
-/* ========== 预览（保留代码1） ========== */
+/* ========== 预览 ========== */
 const visible = ref(false);
 const currentIndex = ref(0);
 
-const currentImage = computed(() => innerList.value[currentIndex.value]?.downloadUrl);
+const currentImage = computed(
+  () =>
+    innerList.value[currentIndex.value]?.data ||
+    innerList.value[currentIndex.value]?.downloadUrl
+);
 
 function open(index: number) {
   currentIndex.value = index;
   visible.value = true;
   resetScale();
 }
+
 function close() {
   visible.value = false;
 }
 
-/* 缩放 */
+/* ========== 缩放 ========== */
 const scale = ref(1);
 const imageStyle = computed(() => ({
   transform: `translate(-50%, -50%) scale(${scale.value})`,
@@ -228,21 +257,32 @@ const imageStyle = computed(() => ({
 function resetScale() {
   scale.value = 1;
 }
+
 function handleWheel(e: WheelEvent) {
   e.preventDefault();
   const delta = e.deltaY > 0 ? -0.1 : 0.1;
   scale.value = Math.min(Math.max(scale.value + delta, 0.2), 5);
 }
 
-/* 键盘切换 */
+/* ========== 键盘切换 ========== */
 function handleKey(e: KeyboardEvent) {
   if (!visible.value) return;
   if (e.key === "ArrowRight") next();
   if (e.key === "ArrowLeft") prev();
   if (e.key === "Escape") close();
 }
-onMounted(() => window.addEventListener("keydown", handleKey));
-onBeforeUnmount(() => window.removeEventListener("keydown", handleKey));
+
+onMounted(() => {
+  console.log("[Image] 组件已挂载");
+  window.addEventListener("keydown", handleKey);
+  document.addEventListener("paste", handleGlobalPaste as any);
+});
+
+onBeforeUnmount(() => {
+  console.log("[Image] 组件已卸载");
+  window.removeEventListener("keydown", handleKey);
+  document.removeEventListener("paste", handleGlobalPaste as any);
+});
 
 function prev() {
   if (currentIndex.value > 0) {
@@ -250,6 +290,7 @@ function prev() {
     resetScale();
   }
 }
+
 function next() {
   if (currentIndex.value < innerList.value.length - 1) {
     currentIndex.value++;
@@ -258,6 +299,7 @@ function next() {
 }
 
 const imgRef = ref<HTMLImageElement>();
+
 function handleImageLoad() {
   const img = imgRef.value;
   if (!img) return;
@@ -274,7 +316,7 @@ function handleImageLoad() {
 function preloadImages() {
   innerList.value.forEach((item) => {
     const img = new Image();
-    img.src = item.data;
+    img.src = item.data || item.downloadUrl;
   });
 }
 </script>
@@ -289,11 +331,12 @@ function preloadImages() {
   background: #fafafa;
   overflow: hidden;
   cursor: pointer;
-  outline: none;
+  transition: all 0.3s ease;
 }
-.row-img:focus {
+
+.row-img:hover {
   border-color: #1677ff;
-  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.15);
+  background: #f0f5ff;
 }
 
 .row-img__thumb {
@@ -310,13 +353,20 @@ function preloadImages() {
   place-content: center;
   gap: 4px;
   color: #6b7280;
+  transition: color 0.3s ease;
 }
+
+.row-img:hover .row-img__empty {
+  color: #1677ff;
+}
+
 .row-img__plus {
   font-size: 22px;
   font-weight: 700;
   line-height: 1;
   text-align: center;
 }
+
 .row-img__tip {
   font-size: 12px;
   text-align: center;
@@ -331,6 +381,7 @@ function preloadImages() {
   opacity: 0;
   transition: opacity 0.15s ease;
 }
+
 .row-img:hover .row-img__actions {
   opacity: 1;
 }
@@ -339,7 +390,7 @@ function preloadImages() {
   display: none;
 }
 
-/* viewer：沿用你代码1风格 */
+/* viewer */
 .viewer {
   position: relative;
   width: 85vw;
@@ -347,6 +398,7 @@ function preloadImages() {
   overflow: hidden;
   margin: 20px;
 }
+
 .viewer-img {
   position: absolute;
   top: 50%;
@@ -354,20 +406,32 @@ function preloadImages() {
   transform-origin: center center;
   transition: transform 0.15s ease;
 }
+
 .nav {
   position: absolute;
   top: 50%;
+  transform: translateY(-50%);
   font-size: 60px;
   color: white;
   cursor: pointer;
   user-select: none;
+  transition: all 0.3s ease;
 }
+
+.nav:hover {
+  font-size: 70px;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
 .nav.left {
   left: 30px;
 }
+
 .nav.right {
   right: 30px;
 }
+
 .watermark {
   position: absolute;
   bottom: 40px;

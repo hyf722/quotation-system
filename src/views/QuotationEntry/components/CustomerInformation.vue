@@ -142,10 +142,17 @@
           </a-col>
         </a-row>
       </a-form>
-      <div
-        class="text-right p-2 mt-4"
-        v-if="store.operationTypeProduct !== 'edit'"
-      >
+      <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
+        <a-button
+          v-if="operationType === 'copy'"
+          style="margin-right: 8px"
+          @click="exitCopying"
+          type="primary"
+          danger
+          ghost
+        >
+          退出复制
+        </a-button>
         <a-button
           class="save-routing-btn"
           type="primary"
@@ -154,10 +161,7 @@
           生成报价单
         </a-button>
       </div>
-      <div
-        class="text-right p-2 mt-4"
-        v-if="store.operationTypeProduct === 'edit'"
-      >
+      <div class="text-right p-2 mt-4" v-if="operationType === 'edit'">
         <a-button
           style="margin-right: 8px"
           @click="exitEditing"
@@ -183,7 +187,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, defineComponent } from "vue";
+import { ref, onMounted, watch, defineComponent, computed } from "vue";
 import { useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { PlusOutlined } from "@ant-design/icons-vue";
@@ -280,6 +284,10 @@ const industryOptions = ref<IndustryOption[]>(INDUSTRY_OPTIONS);
 const loading = ref(false);
 const dropdownOpen = ref(false);
 const isUpdating = ref(false);
+
+import { useQuotationEditStore } from "@/stores/quotationEdit";
+const editStore = useQuotationEditStore();
+const operationType = computed(() => editStore.getType());
 
 watch(
   () => store.customerCategory,
@@ -543,7 +551,7 @@ async function handleGenerateQuote(type) {
     if (res.code === 0) {
       message.success(res.msg || "生成报价单成功");
       handlePreviewQuote(res.list.docCode);
-      store.operationTypeProduct = "add";
+      editStore.updateType("add");
     } else {
       message.error(res.msg || "生成报价单失败");
     }
@@ -566,10 +574,14 @@ function exitEditing() {
     title: "确定要退出编辑吗？",
     content: "未保存的更改将会丢失",
     onOk() {
-      store.operationTypeProduct = "add";
+      editStore.updateType("add");
       router.push({ name: "QuotationEntry" });
     },
   });
+}
+
+function exitCopying() {
+  editStore.setEditInfo(null, "add");
 }
 
 // 重置表单

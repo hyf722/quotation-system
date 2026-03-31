@@ -23,7 +23,6 @@
                 <a-form-item
                   label="物料编码"
                   name="matCode"
-                  :rules="[{ required: true, message: '请输入物料编码' }]"
                 >
                   <a-input v-model:value="matForm.matCode" />
                 </a-form-item>
