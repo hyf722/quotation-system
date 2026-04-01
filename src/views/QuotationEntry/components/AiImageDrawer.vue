@@ -129,7 +129,7 @@
 
       <!-- 生图结果展示区 -->
       <div class="generated-results border border-blue-100 rounded p-4 bg-blue-50/30 min-h-[280px]">
-        <h4 class="font-bold mb-4 border-l-4 border-blue-500 pl-2">{{submitLoading?'图片生成时间较长，请耐心等待...':'生成结果'}}<span v-if="generatedData.total_time">总耗时：{{generatedData.total_time}}秒</span></h4>
+        <h4 class="font-bold mb-4 border-l-4 border-blue-500 pl-2">{{submitLoading?'图片生成时间较长，请耐心等待...':'生成结果'}}<span v-if="generatedData?.total_time">总耗时：{{generatedData?.total_time}}秒</span></h4>
         <div class="grid grid-cols-2 gap-4" v-if="generatedImages.length > 0" >
           <div v-for="(img, idx) in generatedImages" :key="idx" class="result-item bg-white p-2 rounded shadow-sm border border-gray-100">
             <a-image :src="img.image_base64" class="w-full h-auto rounded block"/>
@@ -410,7 +410,7 @@ const sendToProduct = (base64: string) => {
 };
 
 // 提交生图
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (imageList.value.length > maxCount) {
     Modal.warning({
       title: '上传限制',
@@ -442,12 +442,13 @@ const handleSubmit = () => {
   };
 
   console.warn('生图参数', reqData);
-  // return;
 
-  generateAiImageApi(reqData).then((result: any) => {
-    // console.log('生图res',result)
-    const res = result.data;
+  try {
+    const res = await generateAiImageApi(reqData);
+    // console.log('生图res', res);
+    // 因为在 axios.ts 中响应拦截器直接返回了 response.data，所以这里的 res 就是真正的 data
     generatedData.value = res;
+
     if (res?.success && Array.isArray(res.images)) {
       message.success('AI 生图已完成！');
       generatedImages.value = res.images.map((img: any) => ({
@@ -460,12 +461,12 @@ const handleSubmit = () => {
     } else {
       message.error(res?.summary || '生成失败，服务端返回异常');
     }
-  }).catch((err) => {
+  } catch(err){
     message.error('生图请求失败，请稍后重试');
     console.error(err);
-  }).finally(() => {
+  } finally {
     submitLoading.value = false;
-  });
+  }
 };
 
 const handleClose = () => {
