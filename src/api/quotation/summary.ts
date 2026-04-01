@@ -13,6 +13,7 @@ export function getQuotationSummaryApi(data: any) {
     url: "/quotation/form/index/get.do",
     method: "get",
     params: data,
+    showLoading: false,
   });
 }
 
