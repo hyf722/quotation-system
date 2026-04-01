@@ -88,14 +88,6 @@
               >
                 复制
               </a-button>
-              <!--              <a-button-->
-              <!--                type="link"-->
-              <!--                danger-->
-              <!--                size="small"-->
-              <!--                @click="handleDeleteRecord(record)"-->
-              <!--              >-->
-              <!--                删除-->
-              <!--              </a-button>-->
             </a-space>
           </template>
         </template>

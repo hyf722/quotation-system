@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-03-31 15:12:11
+ * @LastEditTime: 2026-04-01 11:41:14
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -37,6 +37,61 @@
               :size="'default'"
               @change="onSelectChange"
             />
+            <a-popover placement="right" trigger="click">
+              <template #content>
+                <a-table :columns="columns" :data-source="records" row-key="id">
+                  <template #bodyCell="{ column, record }">
+                    <template v-if="column.key === 'matName'">
+                      <template
+                        v-for="(name, index) in record.matName"
+                        :key="name"
+                      >
+                        <span style="font-weight: 500">
+                          {{ name
+                          }}{{
+                            index === record.matName.length - 1 ? "" : "；"
+                          }}
+                        </span>
+                      </template>
+                    </template>
+                    <template v-else-if="column.key === 'digit'">
+                      <template
+                        v-for="(name, index) in record.digit"
+                        :key="name"
+                      >
+                        <span style="font-weight: 500">
+                          {{ name
+                          }}{{ index === record.digit.length - 1 ? "" : "；" }}
+                        </span>
+                      </template>
+                    </template>
+
+                    <template v-else-if="column.key === 'actions'">
+                      <a-space>
+                        <a-button
+                          type="link"
+                          size="small"
+                          @click="handleCopyQuote(record)"
+                        >
+                          复制
+                        </a-button>
+                      </a-space>
+                    </template>
+                  </template>
+                </a-table>
+              </template>
+              <a-button
+                type="link"
+                class="ml-2"
+                shape="circle"
+                size="small"
+                v-if="records.length > 0"
+              >
+                <template #icon>
+                  <NodeIndexOutlined />
+                </template>
+              </a-button>
+            </a-popover>
           </a-form-item>
         </a-col>
 
@@ -151,11 +206,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
-import { BankOutlined } from "@ant-design/icons-vue";
+import { BankOutlined, NodeIndexOutlined } from "@ant-design/icons-vue";
 import {
   getMatFiltrationListApi,
   getCostBaseApi,
   listRoutingApi,
+  getQuotationListApi,
 } from "@/api/quotation/index";
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 import { useSelectStore } from "@/stores/select";
@@ -278,6 +334,7 @@ const onSelectChange = ({ value, label, path, labels }) => {
   product.matCode = value;
   clearProduct();
   getRead(product);
+  handleSelectMatCode();
 };
 
 const operationField = ref<any[]>([]);
@@ -347,6 +404,45 @@ function verificationRequiredFields() {
     });
 }
 
+const columns = [
+  {
+    title: "报价单号",
+    dataIndex: "docCode",
+    key: "docCode",
+    width: 140,
+    align: "center",
+  },
+  { title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 120 },
+  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "center" },
+  { title: "产品名称", dataIndex: "matName", key: "matName", align: "center" },
+  { title: "报价数量", dataIndex: "digit", key: "digit", align: "center" },
+
+  { title: "报价日期", dataIndex: "docDate", key: "docDate", align: "center" },
+
+  { title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "center" },
+  {
+    title: "操作",
+    key: "actions",
+    width: 180,
+    align: "center",
+    fixed: "right",
+  },
+];
+
+const records = ref([]);
+const handleSelectMatCode = async () => {
+  const res: any = await getQuotationListApi({
+    matCode: product.matCode || "",
+  });
+  if (res.code === 0) {
+    console.log(res.list);
+    records.value = res.list?.data;
+  }
+};
+
+const handleCopyQuote = (record) => {
+  editStore.setEditInfo(record.docCode, "copy", record);
+};
 onMounted(async () => {
   await getMatFiltrationList();
   // 从临时数据中恢复已选产品信息
