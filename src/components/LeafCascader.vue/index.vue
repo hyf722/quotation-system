@@ -5,7 +5,7 @@
     :options="normalizedOptions"
     :fieldNames="fieldNames"
     expand-trigger="hover"
-    :changeOnSelect="false"
+    :changeOnSelect="changeOnSelect"
     :placeholder="placeholder"
     :style="style"
     :size="size"
@@ -34,6 +34,7 @@ const props = defineProps({
   size: { type: String, default: "small" },
   style: { type: Object, default: () => ({ width: "250px" }) },
   showChildren: { type: Boolean, default: true }, // ✅ 父组件控制子节点显示
+  changeOnSelect: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:modelValue", "change"]);

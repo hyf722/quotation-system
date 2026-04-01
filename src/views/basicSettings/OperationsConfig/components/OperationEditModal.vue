@@ -55,6 +55,7 @@
                     value: 'operationGroupId',
                     children: 'children',
                   }"
+                  :changeOnSelect="true"
                 ></LeafCascader>
               </a-form-item>
             </a-col>

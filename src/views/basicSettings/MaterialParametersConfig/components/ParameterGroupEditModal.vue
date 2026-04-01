@@ -56,6 +56,7 @@
                       value: 'rowId',
                       children: 'children',
                     }"
+                    :changeOnSelect="true"
                   ></LeafCascader>
                 </a-form-item>
               </a-col>

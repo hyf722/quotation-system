@@ -17,3 +17,4 @@ export * from "./customer";
 export * from "./excel-import";
 export * from "./login";
 export * from "./ai-image";
+export * from "./template";

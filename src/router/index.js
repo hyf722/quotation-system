@@ -1,7 +1,7 @@
 /*
  * @Description:
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-01-22 10:10:15
+ * @LastEditTime: 2026-04-01 17:25:04
  * @FilePath: \quotation-system\src\router\index.js
  */
 import { createRouter, createWebHistory } from "vue-router";
@@ -32,6 +32,14 @@ const routes = [
         name: "TemplateManagement",
         component: () => import("@/views/TemplateManagement/index.vue"),
         meta: { title: "模板管理", keepAlive: true },
+        children: [
+          {
+            path: "design",
+            name: "TemplateDesign",
+            component: () => import("@/views/TemplateManagement/components/CostBasisTableModel.vue"),
+            meta: { title: "模板设计", keepAlive: false },
+          },
+        ],
       },
       {
         path: "quotation-records",

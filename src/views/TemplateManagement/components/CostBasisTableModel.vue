@@ -1,81 +1,87 @@
 <template>
-  <a-modal width="89%" :open="props.visible" @cancel="handleCancel">
-    <a-card>
-      <!-- 顶部操作栏 -->
-      <a-row :gutter="[8, 0]" style="margin-bottom: 10px">
-        <a-col :span="4">
-          <a-select v-model="mode" style="width: 100%" @change="changeMode">
-            <a-select-option
-              v-for="(opt, idx) in modeList"
-              :key="idx"
-              :value="idx"
+  <!-- <a-modal
+    width="100%"
+    wrap-class-name="full-modal"
+    :open="props.visible"
+    @cancel="handleCancel"
+  > -->
+  <a-card>
+    <!-- 顶部操作栏 -->
+    <a-row :gutter="[8, 0]" style="margin-bottom: 10px">
+      <a-col :span="4">
+        <a-select v-model="mode" style="width: 100%" @change="changeMode">
+          <a-select-option
+            v-for="(opt, idx) in modeList"
+            :key="idx"
+            :value="idx"
+          >
+            {{ opt.name }}
+          </a-select-option>
+        </a-select>
+      </a-col>
+
+      <a-col :span="20">
+        <a-space>
+          <!-- 纸张 -->
+          <a-button-group>
+            <a-button
+              v-for="(p, idx) in paperTypes"
+              :key="p.name"
+              :type="curPaperType === p.name ? 'primary' : 'default'"
+              @click="setPaper(p)"
             >
-              {{ opt.name }}
-            </a-select-option>
-          </a-select>
-        </a-col>
+              {{ p.name }}
+            </a-button>
+          </a-button-group>
 
-        <a-col :span="20">
-          <a-space>
-            <!-- 纸张 -->
-            <a-button-group>
-              <a-button
-                v-for="(p, idx) in paperTypes"
-                :key="p.name"
-                :type="curPaperType === p.name ? 'primary' : 'default'"
-                @click="setPaper(p)"
-              >
-                {{ p.name }}
-              </a-button>
-            </a-button-group>
+          <!-- 缩放 -->
+          <a-button @click="changeScale(false)">-</a-button>
+          <a-input-number
+            :value="Math.round(scaleValue * 100)"
+            disabled
+            style="width: 80px"
+            :formatter="(v) => `${v}%`"
+          />
+          <a-button @click="changeScale(true)">+</a-button>
 
-            <!-- 缩放 -->
-            <a-button @click="changeScale(false)">-</a-button>
-            <a-input-number
-              :value="Math.round(scaleValue * 100)"
-              disabled
-              style="width: 80px"
-              :formatter="(v) => `${v}%`"
-            />
-            <a-button @click="changeScale(true)">+</a-button>
+          <!-- 操作 -->
+          <a-button type="primary" @click="rotatePaper">旋转</a-button>
+          <a-button type="primary" @click="preView">预览</a-button>
+          <a-button type="primary" @click="save">保存</a-button>
+          <a-popconfirm title="确认清空？" @confirm="clearPaper">
+            <a-button danger>清空</a-button>
+          </a-popconfirm>
+        </a-space>
+      </a-col>
+    </a-row>
 
-            <!-- 操作 -->
-            <a-button type="primary" @click="preView">预览</a-button>
-            <a-button type="primary" @click="save">保存</a-button>
-            <a-popconfirm title="确认清空？" @confirm="clearPaper">
-              <a-button danger>清空</a-button>
-            </a-popconfirm>
-          </a-space>
-        </a-col>
-      </a-row>
+    <!-- 主体 -->
+    <a-row :gutter="[8, 0]">
+      <!-- 左侧元素 -->
+      <a-col :span="4">
+        <a-card style="height: 100%">
+          <div class="hiprintEpContainer"></div>
+        </a-card>
+      </a-col>
 
-      <!-- 主体 -->
-      <a-row :gutter="[8, 0]">
-        <!-- 左侧元素 -->
-        <a-col :span="4">
-          <a-card style="height: 100%">
-            <div class="hiprintEpContainer"></div>
-          </a-card>
-        </a-col>
+      <!-- 中间画布 -->
+      <a-col :span="14">
+        <a-card>
+          <div id="hiprint-printTemplate" class="hiprint-printTemplate"></div>
+        </a-card>
+      </a-col>
 
-        <!-- 中间画布 -->
-        <a-col :span="14">
-          <a-card>
-            <div id="hiprint-printTemplate" class="hiprint-printTemplate"></div>
-          </a-card>
-        </a-col>
+      <!-- 右侧属性 -->
+      <a-col :span="6">
+        <a-card>
+          <div id="PrintElementOptionSetting"></div>
+        </a-card>
+      </a-col>
+    </a-row>
 
-        <!-- 右侧属性 -->
-        <a-col :span="6">
-          <a-card>
-            <div id="PrintElementOptionSetting"></div>
-          </a-card>
-        </a-col>
-      </a-row>
-
-      <PrintPreview ref="previewRef" />
-    </a-card>
-  </a-modal>
+    <PrintPreview ref="previewRef" />
+  </a-card>
+  <!-- </a-modal> -->
 </template>
 
 <script setup lang="ts">
@@ -135,12 +141,12 @@ function changeMode() {
     const currentJson = hiprintTemplate.getJson();
     if (Object.keys(currentJson).length) {
       templateHistory[mode.value] = currentJson; // 缓存当前模板
-      Modal.confirm({
-        title: "切换模式将保存当前模板到历史，是否继续？",
-        onOk() {
-          _initMode();
-        },
-      });
+      // Modal.confirm({
+      //   title: "切换模式将保存当前模板到历史，是否继续？",
+      //   onOk() {
+      //     _initMode();
+      //   },
+      // });
       return;
     }
   }
@@ -201,6 +207,11 @@ function changeScale(increase: boolean) {
   }, 30);
 }
 
+function rotatePaper() {
+  if (!hiprintTemplate) return;
+  hiprintTemplate.rotatePaper();
+}
+
 function preView() {
   if (!previewRef.value || !hiprintTemplate) return;
   previewRef.value.show(hiprintTemplate, printData, curPaper.width);
@@ -223,5 +234,20 @@ function clearPaper() {
 .hiprint-printTemplate {
   min-height: 600px;
   overflow: auto;
+}
+
+.full-modal :deep(.ant-modal) {
+  max-width: 100%;
+  top: 0;
+  padding-bottom: 0;
+  margin: 0;
+}
+.ant-modal-content {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh);
+}
+.ant-modal-body {
+  flex: 1;
 }
 </style>

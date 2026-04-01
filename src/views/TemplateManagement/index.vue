@@ -44,7 +44,7 @@
         </template>
       </a-table>
     </a-card>
-    <CostBasisTableModel v-model:visible="visible" @cancel="cancel" />
+    <!-- <CostBasisTableModel v-model:visible="visible" @cancel="cancel" /> -->
   </div>
 </template>
 
@@ -89,9 +89,11 @@ import CostBasisTableModel from "./components/CostBasisTableModel.vue";
 
 const visible = ref(false);
 
+import { useRouter } from "vue-router";
+
+const router = useRouter();
 const handleCreateTemplate = () => {
-  visible.value = true;
-  message.info("新建模板功能开发中");
+  router.push({ name: "TemplateDesign" });
 };
 
 function cancel() {
