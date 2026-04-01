@@ -8,5 +8,6 @@ export const generateAiImageApi = (data: any) => {
     url: "/api/v1/image-gen/generate",
     method: "POST",
     data,
+    showLoading: false,
   });
 };
