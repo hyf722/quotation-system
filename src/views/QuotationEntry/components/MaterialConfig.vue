@@ -11,7 +11,7 @@
         >
           物料信息
         </h4>
-        <div class="relative z-20">
+        <div class="relative">
           <a-button
             type="primary"
             size="small"
