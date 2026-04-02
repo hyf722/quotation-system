@@ -1,38 +1,40 @@
 <template>
-  <div class="w-[780px] max-h-[500px] flex flex-col mb-4">
-    <div class="flex justify-between items-center">
-      <div class="text-[#333] text-[16px] font-bold ">
-        <template v-for="item in productInfo.matName"><span>{{ item }}</span> <span v-if="totalData?.detailsList?.at(0)?.matCode">【{{ totalData?.detailsList?.at(0)?.matCode }}】</span></template>
-        BOM清单
-      </div>
-      <!--      <div class="flex items-center">-->
-      <!--        <a-button type="primary" @click="exportExcel">导出</a-button>-->
-      <!--      </div>-->
-    </div>
-    <div class="flex flex-wrap justify-between gap-x-2 gap-y-1 px-2 py-2 text-left">
-      <!--      <div class="flex w-[49%] text-sm">-->
-      <!--        <span class="font-medium text-gray-800">商品编码：{{totalData?.detailsList[0]?.matCode || "-"}}</span>-->
-      <!--      </div>-->
-      <div class="flex w-[49%] text-sm">
-        <span class="font-medium text-gray-800">规格：{{ totalData?.detailsList?.at(0)?.special || "-" }}</span>
-      </div>
-      <div class="flex w-[49%] text-sm">
-        <span class="font-medium text-gray-800">厚度：{{ totalData?.detailsList?.at(0)?.cv9 || "-" }}</span>
-      </div>
-      <div class="flex w-[49%] text-sm">
-        <span class="font-medium text-gray-800">颜色：{{ totalData?.detailsList?.at(0)?.color || "-" }}</span>
-      </div>
-      <div class="flex w-[49%] text-sm">
-        <span class="font-medium text-gray-800">材质：{{ totalData?.detailsList?.at(0)?.cv7 || "-" }}</span>
-      </div>
-      <div class="flex w-[49%]  text-sm">
-        <span class="font-medium text-gray-800">单位：{{ totalData?.detailsList?.at(0)?.uom || "-" }}</span>
-      </div>
-      <div class="flex w-[49%]  text-sm">
-        <span class="font-medium text-gray-800">数量：{{ totalData?.detailsList?.at(0)?.digit || "-" }}</span>
-      </div>
-      <div class="flex w-full text-sm">
-        <span class="font-medium text-gray-800">备注：{{ totalData?.detailsList?.at(0)?.itemMemo || "-" }}</span>
+  <div class="w-[780px] max-h-[520px] flex flex-col mb-4">
+    <div class="overflow-y-auto max-h-[200px] py-2">
+      <div v-for="(item,index) in productInfo.matName">
+        <div class="flex justify-between items-center">
+          <div class="text-[#333] text-[16px] font-bold">
+            <span>{{ item }}</span>
+            <span v-if="totalData?.detailsList?.at(index)?.matCode">【{{ totalData?.detailsList?.at(index)?.matCode }}】</span>
+          </div>
+          <!--      <div class="flex items-center">-->
+          <!--        <a-button type="primary" @click="exportExcel">导出</a-button>-->
+          <!--      </div>-->
+        </div>
+        <div class="flex flex-wrap justify-between gap-x-2 gap-y-1 px-2 py-2 text-left">
+          <div class="flex w-[49%] text-sm">
+            <span class="font-medium text-gray-800">规格：{{ totalData?.detailsList?.at(index)?.special || "-" }}</span>
+          </div>
+          <div class="flex w-[49%] text-sm">
+            <span class="font-medium text-gray-800">厚度：{{ totalData?.detailsList?.at(index)?.cv9 || "-" }}</span>
+          </div>
+          <div class="flex w-[49%] text-sm">
+            <span class="font-medium text-gray-800">颜色：{{ totalData?.detailsList?.at(index)?.color || "-" }}</span>
+          </div>
+          <div class="flex w-[49%] text-sm">
+            <span class="font-medium text-gray-800">材质：{{ totalData?.detailsList?.at(index)?.cv7 || "-" }}</span>
+          </div>
+          <div class="flex w-[49%]  text-sm">
+            <span class="font-medium text-gray-800">单位：{{ totalData?.detailsList?.at(index)?.uom || "-" }}</span>
+          </div>
+          <div class="flex w-[49%]  text-sm">
+            <span class="font-medium text-gray-800">数量：{{ totalData?.detailsList?.at(index)?.digit || "-" }}</span>
+          </div>
+          <div class="flex w-full text-sm">
+            <span class="font-medium text-gray-800">备注：{{ totalData?.detailsList?.at(index)?.itemMemo || "-" }}</span>
+          </div>
+        </div>
+
       </div>
     </div>
 
