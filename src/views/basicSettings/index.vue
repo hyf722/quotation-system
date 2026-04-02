@@ -59,7 +59,6 @@ const activeKey = ref("finishedProductManagement");
 
 .content-box {
   background: #fff;
-  padding: 12px;
   border-radius: 8px;
   min-height: 500px;
 }

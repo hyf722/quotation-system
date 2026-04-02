@@ -1,7 +1,7 @@
 <!--
  * @Description:过来
  * @Date: 2025-11-25 17:48:54
- * @LastEditTime: 2026-03-25 10:15:25
+ * @LastEditTime: 2026-04-02 15:46:54
  * @FilePath: \quotation-system\src\views\Customer\index.vue
 -->
 <template>
@@ -55,7 +55,6 @@ const isShowPrice = computed(() => {
 
 .content-box {
   background: #fff;
-  padding: 12px;
   border-radius: 8px;
   /* min-height: 500px; */
 }

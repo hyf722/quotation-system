@@ -1,7 +1,7 @@
 <!--
  * @Description: 左右布局结构
  * @Date: 2025-12-27 18:08:09
- * @LastEditTime: 2026-04-02 15:20:39
+ * @LastEditTime: 2026-04-02 15:41:31
  * @FilePath: \quotation-system\src\components\layout\MainLayout.vue
 -->
 <template>
@@ -10,8 +10,12 @@
     <aside class="sidebar" :class="{ collapsed: isCollapsed }">
       <!-- Logo区域 -->
       <div class="logo-section">
-        <div class="logo">
+        <div
+          class="logo"
+          style="flex-direction: row; gap: 12px; justify-content: flex-start"
+        >
           <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="logo-image" />
+          <h1 v-if="!isCollapsed" class="logo-title">{{ companyName }}</h1>
         </div>
       </div>
 
@@ -25,13 +29,15 @@
           class="nav-menu"
         />
       </nav>
-
-      <div class="logo-section">
-        <a-divider />
-        <div class="logo">
-          <h1 v-if="!isCollapsed" class="logo-title">{{ companyName }}</h1>
+      <footer class="footer">
+        <div class="footer-content">
+          <div class="copyright footer-links">
+            <a href="http://www.onbus.cn/" target="_blank">
+              OnBus ©巴士软件 2006 - 2026
+            </a>
+          </div>
         </div>
-      </div>
+      </footer>
     </aside>
 
     <!-- 右侧内容区 -->
@@ -177,17 +183,6 @@
           />
         </router-view>
       </main>
-
-      <!-- 底部 -->
-      <footer class="footer">
-        <div class="footer-content">
-          <div class="copyright footer-links">
-            <a href="http://www.onbus.cn/" target="_blank">
-              Power By OnBus ©巴士软件 2006 - 2026
-            </a>
-          </div>
-        </div>
-      </footer>
     </div>
 
     <!-- 通知抽屉 -->
@@ -547,6 +542,8 @@ watch(
   padding: 16px 12px;
   border-bottom: 1px solid #f0f0f0;
   flex-shrink: 0;
+  height: 64px;
+  line-height: 32px;
 }
 
 .logo {
@@ -557,8 +554,8 @@ watch(
 }
 
 .logo-image {
-  height: 36px;
-  width: auto;
+  height: auto;
+  width: 50px;
 }
 
 .logo-icon {
@@ -800,7 +797,7 @@ watch(
   flex: 1;
   padding: 12px 12px;
   overflow: auto;
-  height: calc(100vh - 64px - 48px - 48px);
+  height: calc(100vh - 64px - 68px);
   background: #f5f5f5;
 }
 
