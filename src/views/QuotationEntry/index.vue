@@ -15,7 +15,6 @@
           添加产品
         </a-button>
       </div>
-
       <a-table
         :columns="columns"
         :data-source="tableData"
@@ -26,41 +25,8 @@
         class="products-table"
       >
         <template #bodyCell="{ column, record, index }">
+          <!-- {{ record }} -->
           <!-- 产品编号 -->
-          <template v-if="column.key === 'productNo'">
-            <span>产品 {{ index + 1 }}</span>
-          </template>
-
-          <!-- 产品名称 -->
-          <template v-if="column.key === 'productName'">
-            <a-input
-              v-model:value="record.productName"
-              placeholder="请输入产品名称"
-              size="small"
-              @change="onProductChange(record)"
-            />
-          </template>
-
-          <!-- 规格 -->
-          <template v-if="column.key === 'spec'">
-            <a-input
-              v-model:value="record.spec"
-              placeholder="请输入规格"
-              size="small"
-              @change="onProductChange(record)"
-            />
-          </template>
-
-          <!-- 数量 -->
-          <template v-if="column.key === 'qty'">
-            <a-input-number
-              v-model:value="record.qty"
-              placeholder="请输入数量"
-              size="small"
-              :min="1"
-              @change="onProductChange(record)"
-            />
-          </template>
 
           <!-- 操作 -->
           <template v-if="column.key === 'action'">
@@ -91,7 +57,7 @@
       v-model:open="drawerVisible"
       title="产品详情编辑"
       placement="right"
-      :width="800"
+      :width="'80%'"
       :destroyOnClose="true"
       @close="onDrawerClose"
     >
@@ -111,44 +77,27 @@
         class="drawer-content"
         ref="containerColRef"
       >
-        <a-tabs
-          v-model:activeKey="detailTabKey"
-          type="card"
-          class="detail-tabs"
-        >
-          <!-- 基本信息 -->
-          <a-tab-pane key="basic" tab="基本信息">
-            <ProductInfo
-              :productIndex="selectedProductIndex"
-              :containerWidth="containerWidth"
-              :ref="(el) => (productInfoRef = el)"
-            />
-            <div style="height: 100px"></div>
-          </a-tab-pane>
+        <ProductInfo
+          :productIndex="selectedProductIndex"
+          :containerWidth="containerWidth"
+          :ref="(el) => (productInfoRef = el)"
+        />
 
-          <!-- 材料配置 -->
-          <a-tab-pane key="material" tab="材料配置">
-            <MaterialConfig class="mb-2" :productIndex="selectedProductIndex" />
-          </a-tab-pane>
+        <!-- 材料配置 -->
 
-          <!-- 工艺配置 -->
-          <a-tab-pane key="process" tab="工艺配置">
-            <ProcessConfig class="mb-2" :productIndex="selectedProductIndex" />
-          </a-tab-pane>
+        <MaterialConfig class="mb-2" :productIndex="selectedProductIndex" />
 
-          <!-- 固定成本分配 -->
-          <a-tab-pane key="fixedCost" tab="固定成本分配">
-            <FixedCostAllocation :productIndex="selectedProductIndex" />
-          </a-tab-pane>
+        <!-- 工艺配置 -->
 
-          <!-- 报价设置 -->
-          <a-tab-pane key="quotation" tab="报价设置">
-            <QuotationSettings
-              class="mb-2"
-              :productIndex="selectedProductIndex"
-            />
-          </a-tab-pane>
-        </a-tabs>
+        <ProcessConfig class="mb-2" :productIndex="selectedProductIndex" />
+
+        <!-- 固定成本分配 -->
+
+        <FixedCostAllocation :productIndex="selectedProductIndex" />
+
+        <!-- 报价设置 -->
+
+        <QuotationSettings class="mb-2" :productIndex="selectedProductIndex" />
       </div>
     </a-drawer>
 
@@ -188,26 +137,39 @@ const productInfoRef = ref(null);
 // ---- 表格列配置 ----
 const columns = [
   {
-    title: "产品编号",
-    key: "productNo",
+    title: "产品型号",
+    dataIndex: "matCode",
     width: 100,
-    align: "center",
   },
   {
     title: "产品名称",
-    key: "productName",
+    dataIndex: "matName",
     width: 200,
   },
   {
     title: "规格",
-    key: "spec",
+    dataIndex: "spec",
+    width: 150,
+  },
+  {
+    title: "厚度",
+    dataIndex: "thickness",
+    width: 150,
+  },
+  {
+    title: "材质",
+    dataIndex: "material",
     width: 150,
   },
   {
     title: "数量",
-    key: "qty",
+    dataIndex: "useDigit",
     width: 100,
-    align: "center",
+  },
+  {
+    title: "金额",
+    dataIndex: "suggestedQuote",
+    width: 100,
   },
   {
     title: "操作",
@@ -219,19 +181,17 @@ const columns = [
 
 // ---- 表格数据 ----
 const tableData = computed(() => {
+  console.log(tableData,'---3934747474');
   return store.products.map((product, index) => ({
     key: index,
-    productNo: index + 1,
-    productName: product.productName || "",
-    spec: product.spec || "",
-    qty: product.qty || 1,
+    ...product,
   }));
 });
 
 // ---- 产品操作 ----
 function addProduct() {
   store.addProduct();
-  message.success("已添加新产品");
+  // message.success("已添加新产品");
 }
 
 function editProduct(record, index) {
@@ -426,3 +386,6 @@ async function syncProductsWithData() {
   }
 }
 </style>
+
+
+

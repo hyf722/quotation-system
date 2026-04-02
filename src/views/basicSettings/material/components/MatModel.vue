@@ -181,24 +181,12 @@
 
           <!-- 参数项配置 -->
           <section
-            v-if="isNotPurchaseType && props.matGroupType !== '成品'"
+            v-if="isNotPurchaseType"
             class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-100"
           >
             <div class="flex justify-between items-center mb-4">
               <h4 class="font-bold border-l-4 border-blue-500 pl-2 mb-0">
                 参数项配置
-
-                <!-- <a-select
-                v-model:value="matForm.parameterGroupId"
-                size="small"
-                placeholder="请选择"
-                :options="matMatModeOption"
-                show-search
-                :disabled="isViewMode"
-                style="width: 200px; margin-left: 16px"
-                allowClear
-              /> -->
-
                 <LeafCascader
                   v-model="matForm.parameterGroupId"
                   :options="matMatModeGroupTreeOption"

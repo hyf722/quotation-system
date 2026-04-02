@@ -1,19 +1,18 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-04-01 11:41:14
+ * @LastEditTime: 2026-04-02 17:11:44
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
-  <div
-    :bordered="false"
-    :style="{
-      width: `${containerWidth}px`,
-      padding: '24px',
-      background: '#fff',
-      borderBottom: '1px solid #f0f0f0',
-    }"
-  >
+  <a-card :body-style="{ padding: '12px' }">
+    <div class="flex justify-between items-center mb-2">
+      <h4
+        class="flex items-center font-bold mb-2 border-l-4 border-blue-500 pl-2"
+      >
+        基本信息
+      </h4>
+    </div>
     <a-form layout="vertical" :model="product" ref="formRef">
       <a-row :gutter="16">
         <a-col :span="6">
@@ -36,6 +35,7 @@
               }"
               :size="'default'"
               @change="onSelectChange"
+              :style="{ width: '100%' }"
             />
             <a-popover placement="right" trigger="click">
               <template #content>
@@ -193,14 +193,16 @@
         </a-col>
 
         <a-col :span="3">
-          <ImagePreviewPro
-            v-model:list="fileJson"
-            :maxCount="1"
-          ></ImagePreviewPro>
+          <a-form-item label="物料图片" name="routingId">
+            <ImagePreviewPro
+              v-model:list="fileJson"
+              :maxCount="1"
+            ></ImagePreviewPro>
+          </a-form-item>
         </a-col>
       </a-row>
     </a-form>
-  </div>
+  </a-card>
 </template>
 
 <script setup lang="ts">
