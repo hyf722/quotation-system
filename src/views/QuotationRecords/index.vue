@@ -168,7 +168,7 @@ const columns = [
     key: "sellerName",
     align: "left",
   },
-  {title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 120},
+  {title: "客户编号", dataIndex: "cltCode", key: "cltCode", width: 120},
   {title: "客户名称", dataIndex: "cltName", key: "cltName", align: "left"},
   {title: "产品名称", dataIndex: "matName", key: "matName", align: "left"},
   {title: "产品型号", dataIndex: "matCode", key: "matCode", align: "left"},
