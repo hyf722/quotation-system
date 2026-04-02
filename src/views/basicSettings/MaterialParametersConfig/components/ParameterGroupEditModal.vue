@@ -187,7 +187,12 @@
                   size="small"
                 />
               </template>
-
+              <template v-else-if="column.key === 'isShowOnPrintPage'">
+                <a-switch
+                  v-model:checked="record.isShowOnPrintPage"
+                  size="small"
+                />
+              </template>
               <template v-else-if="column.key === 'isShowOnSalesQuotationPage'">
                 <a-switch
                   v-model:checked="record.isShowOnSalesQuotationPage"
@@ -274,6 +279,9 @@ import FormulaEditor from "@/views/basicSettings/components/FormulaEditor.vue";
 import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
 import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+
+import { getParameterValue } from "@/utils/parameterConversion";
+
 type ParameterItem = any;
 type RoutingTemplate = any;
 
@@ -322,6 +330,7 @@ const paramColumns = [
   { title: "附加成本", key: "additionalCosts", width: "10%", align: "center" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
   { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
+  { title: "打印显示", key: "isShowOnPrintPage", width: "10%", align: "center" },
   {
     title: "报价页面显示",
     key: "isShowOnSalesQuotationPage",
@@ -429,6 +438,7 @@ function addParam() {
     defaultValue: 1,
     isShowOnSalesQuotationPage: true,
     isShowOnCostParameterPage: true,
+    isShowOnPrintPage: true,
     isHighlightShow: false,
     fieldId: getFieldOptions(0).find((f: any) => !f.disabled)?.value,
     sortBy,
@@ -525,13 +535,6 @@ function handleDataTypeChange(value: string, record: any) {
     record.additionalLabel = "";
     record.relatedParameterId = "";
   }
-}
-
-function getParameterValue(id: number) {
-  const row = (props.matParameterOptionsList || []).filter(
-    (p: any) => p.fieldId === id,
-  );
-  return row[0]?.label || "";
 }
 
 defineExpose({ formRef });

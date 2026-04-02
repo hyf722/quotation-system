@@ -20,10 +20,7 @@
             </h4>
             <a-row :gutter="24">
               <a-col :span="4">
-                <a-form-item
-                  label="物料编码"
-                  name="matCode"
-                >
+                <a-form-item label="物料编码" name="matCode">
                   <a-input v-model:value="matForm.matCode" />
                 </a-form-item>
               </a-col>
@@ -273,6 +270,14 @@
                   </a-form-item>
                 </template>
               </a-table-column>
+              <a-table-column
+                title="受哪个参数影响"
+                data-index="relatedParameterId"
+              >
+                <template #default="{ record }">
+                  {{ getParameterValue(record.relatedParameterId) }}
+                </template>
+              </a-table-column>
               <a-table-column title="附加成本" data-index="additionalCosts">
                 <template #default="{ record }">
                   <div
@@ -303,6 +308,16 @@
                   <a-switch
                     v-model:checked="record.isReadOnly"
                     placeholder="是否只读"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
+
+              <a-table-column title="打印显示" data-index="isShowOnPrintPage">
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isShowOnPrintPage"
+                    placeholder="打印显示"
                     size="small"
                   />
                 </template>
@@ -540,7 +555,7 @@
                   <a-switch v-model:checked="record.isFixed" size="small" />
                 </template>
               </a-table-column>
-              <a-table-column
+              <!-- <a-table-column
                 title="设置为主材料"
                 data-index="isMainMaterial"
                 width="120px"
@@ -552,7 +567,7 @@
                     @change="handleMainMaterialChange(record)"
                   />
                 </template>
-              </a-table-column>
+              </a-table-column> -->
               <a-table-column title="备注" data-index="itemMemo" width="150px">
                 <template #default="{ record }">
                   <a-input
@@ -761,6 +776,8 @@ import { fixSort } from "@/utils/fixSort";
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
 import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import { getParameterValue } from "@/utils/parameterConversion";
+
 // ==================== Types ====================
 interface ParameterItem {
   parameterId: number;
@@ -769,6 +786,7 @@ interface ParameterItem {
   isReadOnly: boolean;
   isShowOnSalesQuotationPage: boolean;
   isShowOnCostParameterPage: boolean;
+  isShowOnPrintPage: boolean;
   isHighlightShow: boolean;
   fieldId?: number;
   dropDown?: any[];
@@ -1034,7 +1052,7 @@ async function loadEditData(data) {
 
         row.matCodeTemp = path || [];
         row.isFixed = row.isFixed === 1 ? true : false;
-        row.isMainMaterial = row.isMainMaterial === 1 ? true : false;
+        // row.isMainMaterial = row.isMainMaterial === 1 ? true : false;
       }
       return row;
     }),
@@ -1134,7 +1152,7 @@ async function handleAddNewMat(isNext: boolean) {
       matName: item.matName,
       isFixed: item.isFixed === true ? 1 : 0,
       sortBy: item.sortBy,
-      isMainMaterial: item.isMainMaterial === true ? 1 : 0,
+      // isMainMaterial: item.isMainMaterial === true ? 1 : 0,
     }));
     const payload = {
       ...matForm.value,
@@ -1170,6 +1188,7 @@ function formatParameterForSave(item: ParameterItem) {
     dataType: item.dataType,
     defaultValue: item.defaultValue,
     isReadOnly: item.isReadOnly ? 1 : 0,
+    isShowOnPrintPage: item.isShowOnPrintPage ? 1 : 0,
     isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
     isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
     isHighlightShow: item.isHighlightShow ? 1 : 0,
@@ -1192,6 +1211,7 @@ async function loadParameterGroup(parameterGroupId: number) {
       isShowOnCostParameterPage: Boolean(item.isShowOnCostParameterPage),
       fieldId: item.fieldId,
       isHighlightShow: Boolean(item.isHighlightShow),
+      isShowOnPrintPage: Boolean(item.isShowOnPrintPage),
     })) || [];
 }
 
@@ -1406,16 +1426,16 @@ const handleAdditionalCostsConfirm = (data) => {
   dropdownAdditionalCostsVisible.value = false;
 };
 
-const handleMainMaterialChange = (record) => {
-  if (record.isMainMaterial) {
-    matForm.value.matBom.forEach((item) => {
-      if (item.id !== record.id || item.matCode !== record.matCode) {
-        item.isMainMaterial = false;
-      }
-    });
-  }
-  matForm.value.matBom = [...matForm.value.matBom];
-};
+// const handleMainMaterialChange = (record) => {
+//   if (record.isMainMaterial) {
+//     matForm.value.matBom.forEach((item) => {
+//       if (item.id !== record.id || item.matCode !== record.matCode) {
+//         item.isMainMaterial = false;
+//       }
+//     });
+//   }
+//   matForm.value.matBom = [...matForm.value.matBom];
+// };
 
 const matMatModeGroupTreeOption = ref([]);
 

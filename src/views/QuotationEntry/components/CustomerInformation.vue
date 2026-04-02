@@ -450,7 +450,7 @@ function getParameterJsonList(bom: any[] = []) {
           sortBy: op.sortBy ?? index,
           itemMemo: op.itemMemo ?? "",
           operationDropDownId: op.operationDropDownId ?? null,
-          isMainColor: op.isMainColor,
+          isShowOnPrintPage: op.isShowOnPrintPage,
           isKeyInput: op.checked ? 1 : 0,
         }))
       : [];

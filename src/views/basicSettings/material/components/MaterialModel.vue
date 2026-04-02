@@ -163,7 +163,14 @@
                   </a-form-item>
                 </template>
               </a-table-column>
-
+              <a-table-column
+                title="受哪个参数影响"
+                data-index="relatedParameterId"
+              >
+                <template #default="{ record }">
+                  {{ getParameterValue(record.relatedParameterId) }}
+                </template>
+              </a-table-column>
               <a-table-column title="附加成本" data-index="additionalCosts">
                 <template #default="{ record }">
                   <div
@@ -202,7 +209,15 @@
                   />
                 </template>
               </a-table-column>
-
+              <a-table-column title="打印显示" data-index="isShowOnPrintPage">
+                <template #default="{ record }">
+                  <a-switch
+                    v-model:checked="record.isShowOnPrintPage"
+                    placeholder="打印显示"
+                    size="small"
+                  />
+                </template>
+              </a-table-column>
               <a-table-column
                 title="报价页面显示"
                 data-index="isShowOnSalesQuotationPage"
@@ -372,6 +387,8 @@ const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);
 
+import { getParameterValue } from "@/utils/parameterConversion";
+
 /* ------------- props & emits ------------- */
 const props = defineProps<{
   visible: boolean;
@@ -448,6 +465,7 @@ watch(
             isShowOnCostParameterPage:
               item.isShowOnCostParameterPage === 1 ? true : false,
             defaultValue: item.defaultValue,
+            isShowOnPrintPage: item.isShowOnPrintPage === 1 ? true : false,
           }));
           routingJson.value = (list.routingJson || []).map((id: any) => ({
             id,
@@ -543,6 +561,7 @@ watch(
         isShowOnCostParameterPage: item.isShowOnCostParameterPage
           ? true
           : false,
+        isShowOnPrintPage: item.isShowOnPrintPage ? true : false,
         defaultValue: Number(item.defaultValue),
       }));
       console.log(parameter.value, "-----------------333");
@@ -583,6 +602,7 @@ function addParameterItem() {
     dataType: "数字类型",
     defaultValue: 0,
     isReadOnly: false,
+    isShowOnPrintPage: false,
     isShowOnSalesQuotationPage: false,
     isShowOnCostParameterPage: false,
     parameterGroupId: null,
@@ -671,6 +691,7 @@ async function handleAddNewMat(isNext: boolean) {
       isReadOnly: item.isReadOnly ? 1 : 0,
       isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage ? 1 : 0,
       isShowOnCostParameterPage: item.isShowOnCostParameterPage ? 1 : 0,
+      isShowOnPrintPage: item.isShowOnPrintPage ? 1 : 0,
       parameterGroupId: item.parameterGroupId,
     })),
   };
@@ -723,7 +744,7 @@ const handleConfirm = (data) => {
 
 const dropdownAdditionalCostsVisible = ref(false);
 const additionalCostsPreviewData = ref([]);
-const additionalCostsRecord = ref();
+const additionalCostsRecord = ref({});
 function openDropdownAdditionalCosts(record: any) {
   dropdownAdditionalCostsVisible.value = true;
   parameterId.value = record.parameterId;

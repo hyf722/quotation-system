@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-26 17:34:35
- * @LastEditTime: 2026-03-30 09:35:04
+ * @LastEditTime: 2026-04-02 09:02:16
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\index.vue
 -->
 <template>
@@ -303,7 +303,7 @@ const operationEditRef = ref();
 
 const saveOperation = async () => {
   const payload: any = activeOperation.value;
-  payload.isMainColor = payload.isMainColor === true ? 1 : 0;
+  payload.isShowOnPrintPage = payload.isShowOnPrintPage === true ? 1 : 0;
   payload.select = submitData.value.map((item: any) => ({
     endValue: item.endValue,
     isDefaultSelected: item.isDefaultSelected,
@@ -399,7 +399,7 @@ async function getOperation(localOperation: any) {
     activeOperation.value = {
       ...localOperation,
       ...res.list,
-      isMainColor: res.list.isMainColor === 1 ? true : false,
+      isShowOnPrintPage: res.list.isShowOnPrintPage === 1 ? true : false,
       key: String(res.list.operationId ?? localOperation.key),
     };
   }

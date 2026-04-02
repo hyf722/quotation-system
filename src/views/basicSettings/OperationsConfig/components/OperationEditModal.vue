@@ -152,9 +152,9 @@
             </a-col>
 
             <a-col :span="6">
-              <a-form-item label="设置为主颜色" name="isMainColor">
+              <a-form-item label="打印显示" name="isShowOnPrintPage">
                 <a-switch
-                  v-model:checked="activeOperation.isMainColor"
+                  v-model:checked="activeOperation.isShowOnPrintPage"
                   size="small"
                 />
               </a-form-item>

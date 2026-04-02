@@ -742,9 +742,7 @@ watch(
   () => product.value.bom.map((item) => item.routingId),
   async (newRoutingIds, oldRoutingIds) => {
     if (!oldRoutingIds) return;
-    const mainMaterial = product.value.bom.find(
-      (item) => item.isMainMaterial === 1,
-    );
+    const mainMaterial = product.value.bom.map((item) => item.parameterField);
     product.value.bom.forEach(async (item, bomIndex) => {
       const newId = newRoutingIds?.[bomIndex];
       const oldId = oldRoutingIds?.[bomIndex];
@@ -820,9 +818,7 @@ watch(
     })),
   async (newVal, oldVal) => {
     if (!oldVal) return;
-    const mainMaterial = product.value.bom.find(
-      (item) => item.isMainMaterial === 1,
-    );
+    const mainMaterial = product.value.bom.map((item) => item.parameterField);
     product.value.bom.forEach(async (item) => {
       await item.parameterField?.forEach(async (param) => {
         if (!param.relatedParameterId) return;
@@ -836,11 +832,18 @@ watch(
           param.price = 0;
           param[param.value] = 0;
         }
+        if (param.changeSelect) {
+          setTimeout(() => {
+            param.changeSelect = false;
+          }, 1000);
+          return
+        }
         param.dropDownId = dropDownId.value;
         param.price =
           param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
             ?.price || 0;
         param[param.value] = param.price;
+        param.changeSelect = false;
       });
 
       if (!item.processes) return;
@@ -940,7 +943,7 @@ const materialChange = async ($event: any, record: any, index: number) => {
     salesUom: product.value.salesUom,
     baseUOM: product.value.baseUOM,
   };
-  if(!matCode){
+  if (!matCode) {
     return;
   }
   const res: any = await getCostBaseBomApi(data);
@@ -1008,6 +1011,7 @@ const calculateCostSelect = (record: any) => {
       item[item.value] =
         item.dropDown.find((drop: any) => drop.dropDownId === item.dropDownId)
           ?.price || 0;
+      item.changeSelect = true;
     }
   });
   record.cost = calculateMaterialCost(record);

@@ -43,7 +43,7 @@ import { ref } from "vue";
 import MaterialConfig from "./material/MaterialConfig.vue";
 import ProcessCostConfig from "./ProcessCostConfig/RoutingPage.vue";
 import OperationsConfig from "./OperationsConfig/index.vue";
-import MaterialParametersConfig from "./MaterialParametersConfig/index2.vue";
+import MaterialParametersConfig from "./MaterialParametersConfig/index.vue";
 import DropdownConfig from "./DropdownConfig/index.vue";
 import Overhead from "./Overhead/index.vue";
 import UnitConversion from "./UnitConversion/index.vue";
