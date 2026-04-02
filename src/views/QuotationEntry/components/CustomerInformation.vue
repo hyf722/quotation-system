@@ -1,13 +1,11 @@
 <template>
   <div>
     <a-card
-      :bordered="false"
-      class="shadow-sm"
-      :body-style="{ padding: '24px' }"
+      :body-style="{ padding: '12px' }"
     >
-      <div class="flex justify-between items-center mb-4">
+      <div class="flex justify-between items-center mb-2">
         <h4
-          class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
+          class="flex items-center font-bold mb-2 border-l-4 border-blue-500 pl-2"
         >
           基本信息
         </h4>
@@ -16,7 +14,7 @@
       <a-form layout="vertical" :model="store" ref="formRef">
         <a-row :gutter="16">
           <!-- 客户名称 -->
-          <a-col :span="24">
+          <a-col :span="3">
             <a-form-item
               label="客户名称"
               name="cltCode"
@@ -48,7 +46,7 @@
           </a-col>
 
           <!-- 客户分类 -->
-          <a-col :span="24">
+          <a-col :span="3">
             <a-form-item
               label="客户分类"
               name="customerCategory"
@@ -65,7 +63,7 @@
           </a-col>
 
           <!-- 所属行业 -->
-          <a-col :span="24">
+          <a-col :span="3">
             <a-form-item label="所属行业" name="industry">
               <a-select
                 v-model:value="store.industry"
@@ -77,7 +75,7 @@
           </a-col>
 
           <!-- 所属部门 -->
-          <a-col :span="24">
+          <a-col :span="3">
             <a-form-item label="所属部门" name="ccCode">
               <a-select
                 v-model:value="store.ccCode"
@@ -90,7 +88,7 @@
               />
             </a-form-item>
           </a-col>
-          <!-- <a-col :span="24">
+          <!-- <a-col :span="3">
           <a-form-item
             label="电话"
             name="phone"
@@ -102,7 +100,7 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="24">
+        <a-col :span="3">
           <a-form-item
             label="地址"
             name="address"
@@ -115,7 +113,7 @@
           </a-form-item>
         </a-col> -->
           <!-- 有效期 -->
-          <a-col :span="24">
+          <a-col :span="3">
             <a-form-item
               label="有效期(天)"
               name="validityPeriod"
@@ -131,50 +129,51 @@
           </a-col>
 
           <!-- 客户定制要求 -->
-          <a-col :span="24">
+          <a-col :span="3">
             <a-form-item label="客户定制要求">
-              <a-textarea
+              <a-input
                 v-model:value="store.customerRequirements"
                 placeholder="请输入客户定制要求"
-                :auto-size="{ minRows: 4, maxRows: 5 }"
               />
             </a-form-item>
           </a-col>
         </a-row>
       </a-form>
-      <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
-        <a-button
-          v-if="operationType === 'copy'"
-          style="margin-right: 8px"
-          @click="exitCopying"
-          type="primary"
-          danger
-          ghost
-        >
-          退出复制
-        </a-button>
-        <a-button
-          class="save-routing-btn"
-          type="primary"
-          @click="handleGenerateQuote('add')"
-        >
-          生成报价单
-        </a-button>
-      </div>
-      <div class="text-right p-2 mt-4" v-if="operationType === 'edit'">
-        <a-button
-          style="margin-right: 8px"
-          @click="exitEditing"
-          type="primary"
-          danger
-          ghost
-        >
-          退出编辑
-        </a-button>
-        <a-button type="primary" @click="handleGenerateQuote('edit')">
-          保存报价单
-        </a-button>
-      </div>
+      <!-- <div>
+        <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
+          <a-button
+            v-if="operationType === 'copy'"
+            style="margin-right: 8px"
+            @click="exitCopying"
+            type="primary"
+            danger
+            ghost
+          >
+            退出复制
+          </a-button>
+          <a-button
+            class="save-routing-btn"
+            type="primary"
+            @click="handleGenerateQuote('add')"
+          >
+            生成报价单
+          </a-button>
+        </div>
+        <div class="text-right p-2 mt-4" v-if="operationType === 'edit'">
+          <a-button
+            style="margin-right: 8px"
+            @click="exitEditing"
+            type="primary"
+            danger
+            ghost
+          >
+            退出编辑
+          </a-button>
+          <a-button type="primary" @click="handleGenerateQuote('edit')">
+            保存报价单
+          </a-button>
+        </div>
+      </div> -->
     </a-card>
 
     <CustomerModal
