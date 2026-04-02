@@ -192,6 +192,7 @@ async function openEditModal(record?: any) {
         isShowOnCostParameterPage: item.isShowOnCostParameterPage === 1,
         isShowOnSalesQuotationPage: item.isShowOnSalesQuotationPage === 1,
         isHighlightShow: item.isHighlightShow === 1,
+        isShowOnPrintPage: item.isShowOnPrintPage === 1,
       }));
       model = { ...target, ...res.list };
     }
@@ -232,6 +233,7 @@ async function saveRouting() {
       options: param.options,
       isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
       isHighlightShow: param.isHighlightShow ? 1 : 0,
+      isShowOnPrintPage: param.isShowOnPrintPage ? 1 : 0,
       isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
       dropDown: param.dataType === "下拉类型" ? param.dropDown : [],
       additionalCosts:
