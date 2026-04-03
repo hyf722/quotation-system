@@ -1,13 +1,33 @@
 <template>
-  <div :style="styles.layout">
-    <div :style="styles.menu">
+  <div
+    class="w-full min-w-[970px] h-[calc(100vh-200px)] flex"
+    :style="{
+      borderRadius: token.borderRadius + 'px',
+      background: token.colorBgContainer,
+      fontFamily: `AlibabaPuHuiTi, ${token.fontFamily}, sans-serif`,
+    }"
+  >
+    <div
+      class="w-[280px] h-full flex flex-col"
+      :style="{ background: token.colorBgLayout + '80' }"
+    >
       <!-- 🌟 Logo -->
-      <div :style="styles.logo">
-        <span :style="styles['logo-span']">巴士软件企业背调专家</span>
+      <div class="flex h-[72px] items-center justify-start px-6 box-border">
+        <span
+          class="inline-block mx-2 font-bold text-[16px]"
+          :style="{ color: token.colorText }"
+        >
+          巴士软件企业背调专家
+        </span>
       </div>
 
       <!-- 🌟 添加会话 -->
-      <Button type="link" :style="styles.addBtn" :disabled="isChatBusy" @click="onAddConversation">
+      <Button
+        type="link"
+        class="bg-[#1677ff0f] border border-[#1677ff34] w-[calc(100%-24px)] mx-3 mb-6 flex items-center justify-center"
+        :disabled="isChatBusy"
+        @click="onAddConversation"
+      >
         <PlusOutlined />
         新建对话
       </Button>
@@ -15,20 +35,24 @@
       <!-- 🌟 会话管理 -->
       <Conversations
         :items="conversationsItems"
-        :style="conversationsStyle"
+        class="px-3 flex-1 overflow-y-auto"
+        :class="{ 'pointer-events-none opacity-50': isChatBusy }"
         :active-key="activeKey"
         @active-change="onConversationClick"
       />
     </div>
 
-    <div :style="styles.chat">
+    <div
+      class="h-full w-full max-w-[700px] mx-auto box-border flex flex-col gap-4"
+      :style="{ padding: token.paddingLG + 'px' }"
+    >
       <!-- 不使用 #message slot，保持 content 为字符串以启用 Bubble 内置打字机效果 -->
-      <Bubble.List :items="items" :roles="roles" :style="styles.messages">
+      <Bubble.List :items="items" :roles="roles" class="flex-1">
         <!--                <template #message="{ item }"> {{ item }} </template>-->
       </Bubble.List>
       <Sender
         :value="inputValue"
-        :style="styles.sender"
+        :style="{ boxShadow: token.boxShadow }"
         :loading="agentRequestLoading || isAiTyping"
         @submit="onSubmit"
         @change="setInputValue"
@@ -108,80 +132,6 @@
   );
 
   const { token } = theme.useToken();
-
-  const styles = computed(() => {
-    return {
-      layout: {
-        width: '100%',
-        'min-width': '970px',
-        height: 'calc( 100vh - 200px )',
-        'border-radius': `${token.value.borderRadius}px`,
-        display: 'flex',
-        background: `${token.value.colorBgContainer}`,
-        'font-family': `AlibabaPuHuiTi, ${token.value.fontFamily}, sans-serif`,
-      },
-      menu: {
-        background: `${token.value.colorBgLayout}80`,
-        width: '280px',
-        height: '100%',
-        display: 'flex',
-        'flex-direction': 'column',
-      },
-      conversations: {
-        padding: '0 12px',
-        flex: 1,
-        'overflow-y': 'auto',
-      },
-      chat: {
-        height: '100%',
-        width: '100%',
-        'max-width': '700px',
-        margin: '0 auto',
-        'box-sizing': 'border-box',
-        display: 'flex',
-        'flex-direction': 'column',
-        padding: `${token.value.paddingLG}px`,
-        gap: '16px',
-      },
-      messages: {
-        flex: 1,
-      },
-      placeholder: {
-        'padding-top': '32px',
-        'text-align': 'left',
-        flex: 1,
-      },
-      sender: {
-        'box-shadow': token.value.boxShadow,
-      },
-      logo: {
-        display: 'flex',
-        height: '72px',
-        'align-items': 'center',
-        'justify-content': 'start',
-        padding: '0 24px',
-        'box-sizing': 'border-box',
-      },
-      'logo-img': {
-        width: '24px',
-        height: '24px',
-        display: 'inline-block',
-      },
-      'logo-span': {
-        display: 'inline-block',
-        margin: '0 8px',
-        'font-weight': 'bold',
-        color: token.value.colorText,
-        'font-size': '16px',
-      },
-      addBtn: {
-        background: '#1677ff0f',
-        border: '1px solid #1677ff34',
-        width: 'calc(100% - 24px)',
-        margin: '0 12px 24px 12px',
-      },
-    } as const;
-  });
 
   defineOptions({ name: 'PlaygroundIndependentSetup' });
 
@@ -309,12 +259,6 @@
   // 是否正在聊天中（流式输出或请求发送中），用于禁止切换对话
   const isChatBusy = computed(() => agentRequestLoading.value || isAiTyping.value);
 
-  // 会话列表样式：在忙碌时禁用交互并降低透明度
-  const conversationsStyle = computed(() => ({
-    ...styles.value.conversations,
-    ...(isChatBusy.value ? { pointerEvents: 'none' as const, opacity: '0.5' } : {}),
-  }));
-
   watch(
     activeKey,
     (newKey, oldKey) => {
@@ -421,7 +365,7 @@
 
   // ==================== Nodes ====================
   const placeholderNode = computed(() =>
-    h(Space, { direction: 'vertical', size: 16, style: styles.value.placeholder }, () => [
+    h(Space, { direction: 'vertical', size: 16, class: 'pt-8 text-left flex-1' }, () => [
       h(Welcome, {
         variant: 'borderless',
         icon: h('img', { src: headerImg }),
@@ -450,15 +394,7 @@
     return h(
       'div',
       {
-        style: {
-          color: '#ff4d4f',
-          padding: '8px 12px',
-          borderRadius: '8px',
-          backgroundColor: '#fff2f0',
-          border: '1px solid #ffccc7',
-          fontSize: '14px',
-          lineHeight: '1.6',
-        },
+        class: 'text-[#ff4d4f] py-2 px-3 rounded-[8px] bg-[#fff2f0] border border-[#ffccc7] text-[14px] leading-[1.6]',
       },
       `⚠️ ${content}`,
     );
