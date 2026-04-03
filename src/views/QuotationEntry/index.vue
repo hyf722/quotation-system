@@ -23,12 +23,10 @@
         :bordered="true"
         size="small"
         class="products-table"
+        :scroll="{ y: 450 }"
       >
+        <!-- 原有 bodyCell -->
         <template #bodyCell="{ column, record, index }">
-          <!-- {{ record }} -->
-          <!-- 产品编号 -->
-
-          <!-- 操作 -->
           <template v-if="column.key === 'action'">
             <a-space :size="8">
               <a-button
@@ -48,6 +46,33 @@
               </a-button>
             </a-space>
           </template>
+        </template>
+
+        <!-- ✅ 合计行 -->
+        <template #summary>
+          <a-table-summary-row>
+            <a-table-summary-cell index="0" :col-span="5">
+              <strong>合计</strong>
+            </a-table-summary-cell>
+
+            <!-- 数量合计 -->
+            <a-table-summary-cell index="5">
+              <span
+                style="color: springgreen; font-weight: 700; font-size: 14px"
+                >{{ totalQuantity }}</span
+              >
+            </a-table-summary-cell>
+
+            <!-- 金额合计 -->
+            <a-table-summary-cell index="6">
+              <span style="color: green; font-weight: 700; font-size: 14px">{{
+                totalAmount
+              }}</span>
+            </a-table-summary-cell>
+
+            <!-- 操作列占位 -->
+            <a-table-summary-cell index="7" />
+          </a-table-summary-row>
         </template>
       </a-table>
     </a-card>
@@ -82,11 +107,6 @@
           :containerWidth="containerWidth"
           :ref="(el) => (productInfoRef = el)"
         />
-
-        <!-- 材料配置 -->
-
-        <MaterialConfig class="mb-2" :productIndex="selectedProductIndex" />
-
         <!-- 工艺配置 -->
 
         <ProcessConfig class="mb-2" :productIndex="selectedProductIndex" />
@@ -94,6 +114,11 @@
         <!-- 固定成本分配 -->
 
         <FixedCostAllocation :productIndex="selectedProductIndex" />
+
+        
+        <!-- 材料配置 -->
+
+        <MaterialConfig class="mb-2" :productIndex="selectedProductIndex" />
 
         <!-- 报价设置 -->
 
@@ -181,7 +206,6 @@ const columns = [
 
 // ---- 表格数据 ----
 const tableData = computed(() => {
-  console.log(tableData,'---3934747474');
   return store.products.map((product, index) => ({
     key: index,
     ...product,
@@ -189,9 +213,10 @@ const tableData = computed(() => {
 });
 
 // ---- 产品操作 ----
-function addProduct() {
-  store.addProduct();
-  // message.success("已添加新产品");
+async function addProduct() {
+  await store.addProduct();
+  selectedProductIndex.value = store.products.length - 1;
+  drawerVisible.value = true;
 }
 
 function editProduct(record, index) {
@@ -294,6 +319,20 @@ async function syncProductsWithData() {
     }
   });
 }
+
+// 数量合计
+const totalQuantity = computed(() => {
+  return tableData.value.reduce((sum, item) => {
+    return sum + Number(item.useDigit || 0);
+  }, 0);
+});
+
+// 金额合计
+const totalAmount = computed(() => {
+  return tableData.value.reduce((sum, item) => {
+    return sum + Number(item.suggestedQuote || 0);
+  }, 0);
+});
 </script>
 
 <style scoped>
@@ -386,6 +425,3 @@ async function syncProductsWithData() {
   }
 }
 </style>
-
-
-

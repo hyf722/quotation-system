@@ -1,10 +1,5 @@
 <template>
-  <a-card
-    :bordered="false"
-    class="shadow-sm"
-    :body-style="{ padding: '24px' }"
-    v-if="product.managementCost.length > 0"
-  >
+  <div v-if="product.managementCost.length > 0">
     <div class="flex justify-between items-center mb-4">
       <h4
         class="flex items-center font-bold mb-4 border-l-4 border-blue-500 pl-2"
@@ -63,7 +58,7 @@
         </a-row>
       </div> -->
     </a-form>
-  </a-card>
+  </div>
 </template>
 
 <script setup>

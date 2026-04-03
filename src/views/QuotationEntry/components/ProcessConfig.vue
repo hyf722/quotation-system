@@ -1,8 +1,5 @@
 <template>
-  <a-card
-    :bordered="false"
-    class="shadow-sm"
-    :body-style="{ padding: '24px' }"
+  <div
     v-if="product.customProcesses?.length > 0"
   >
     <div class="flex justify-between items-center mb-4">
@@ -104,7 +101,7 @@
       description="暂无工艺信息，请点击右上角添加"
     />
 
-    <!-- 总额统计 -->
+    <!-- 总额统计
     <div
       class="mt-6 flex justify-end items-center bg-blue-50 p-4 rounded-lg border border-blue-100"
     >
@@ -112,8 +109,8 @@
       <span class="text-xl font-bold text-red-500"
         >¥{{ product.totalProcessCost.toFixed(2) }}</span
       >
-    </div>
-  </a-card>
+    </div> -->
+  </div>
 </template>
 
 <script setup lang="ts">

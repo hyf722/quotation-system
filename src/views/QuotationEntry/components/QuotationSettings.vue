@@ -1,105 +1,7 @@
 <template>
-  <a-card :bordered="false" class="shadow-sm" :body-style="{ padding: '24px' }">
-    <!-- <div class="flex justify-between items-center mb-4">
-      <h4 class="text-base font-medium text-neutral-800 flex items-center">
-        <SafetyCertificateOutlined class="text-primary mr-2" />报价设置
-      </h4>
-    </div> -->
+  <div>
     <a-form layout="vertical">
-      <a-row :gutter="16">
-        <!-- <a-col :xs="24" :sm="12" :md="6">
-          <a-form-item label="利润率(%)">
-            <a-input-number
-              v-model:value="product.profitRate"
-              :min="0"
-              :max="100"
-              :step="0.1"
-              style="width: 100%"
-              @change="updateSuggestedQuote"
-            >
-              <template #addonAfter>%</template>
-            </a-input-number>
-          </a-form-item>
-        </a-col>
-
-        <a-col :xs="24" :sm="12" :md="6">
-          <a-form-item label="建议报价(元)">
-            <a-input
-              :value="product.suggestedQuote.toFixed(6)"
-              readonly
-              style="color: #52c41a; font-weight: 500"
-            >
-              <template #prefix>¥</template>
-            </a-input>
-          </a-form-item>
-        </a-col>
-
-        <a-col :xs="24" :sm="12" :md="6">
-          <a-form-item label="最终报价(元)">
-            <a-input-number
-              v-model:value="product.quoteAmount"
-              :min="0"
-              :step="0.01"
-              :precision="3"
-              style="width: 100%"
-            >
-              <template #prefix>¥</template>
-              <template #addonAfter>
-                <a-button
-                  type="link"
-                  size="small"
-                  @click="useSuggestedQuote"
-                  style="padding: 0"
-                >
-                  使用建议
-                </a-button>
-              </template>
-            </a-input-number>
-          </a-form-item>
-        </a-col>
-
-        <a-col :xs="24" :sm="12" :md="6">
-          <a-form-item label="实际利润率">
-            <a-input
-              :value="actualProfitRate"
-              readonly
-              :style="{ color: actualProfitColor, fontWeight: 500 }"
-            >
-              <template #suffix>%</template>
-            </a-input>
-          </a-form-item>
-        </a-col> -->
-
-        <!-- <a-col :xs="24" :sm="12" :md="8">
-          <a-form-item label="报价人员">
-            <a-input
-              v-model:value="product.quoterName"
-              placeholder="请输入报价人姓名"
-              allow-clear
-            />
-          </a-form-item>
-        </a-col>
-
-        <a-col :xs="24" :sm="12" :md="8">
-          <a-form-item label="审批人员">
-            <a-input
-              v-model:value="product.approverName"
-              placeholder="请输入审批人姓名"
-              allow-clear
-            />
-          </a-form-item>
-        </a-col>
-
-        <a-col :xs="24" :sm="12" :md="8">
-          <a-form-item label="备注说明">
-            <a-input
-              v-model:value="remarks"
-              placeholder="其他备注信息"
-              allow-clear
-            />
-          </a-form-item>
-        </a-col> -->
-      </a-row>
+      <a-row :gutter="16"> </a-row>
 
       <!-- 成本利润分析 -->
       <a-divider orientation="left">成本利润分析</a-divider>
@@ -174,7 +76,7 @@
         </a-row>
       </div>
     </a-form>
-  </a-card>
+  </div>
 </template>
 
 <script setup>

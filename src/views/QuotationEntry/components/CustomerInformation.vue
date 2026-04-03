@@ -1,8 +1,6 @@
 <template>
   <div>
-    <a-card
-      :body-style="{ padding: '12px' }"
-    >
+    <a-card :body-style="{ padding: '12px' }">
       <div class="flex justify-between items-center mb-2">
         <h4
           class="flex items-center font-bold mb-2 border-l-4 border-blue-500 pl-2"
@@ -294,8 +292,8 @@ watch(
     if (!val) return;
 
     const row = customerTypeOptions.value.find((item) => item.cltType === val);
-    if (row) {
-      product.pointsRate = row.pointsRate;
+    if (row && product) {
+      product.pointsRate = row?.pointsRate || 0;
     }
   },
 );
@@ -633,7 +631,7 @@ async function loadDepartments() {
   }
 }
 
-const currentRecord = ref<CustomerOption | null>(null);
+const currentRecord = ref<any | null>(null);
 const modalVisible = ref(false);
 const addCustomer = () => {
   dropdownOpen.value = false;

@@ -1,11 +1,11 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-04-02 17:11:44
+ * @LastEditTime: 2026-04-03 14:12:58
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
-  <a-card :body-style="{ padding: '12px' }">
+  <div>
     <div class="flex justify-between items-center mb-2">
       <h4
         class="flex items-center font-bold mb-2 border-l-4 border-blue-500 pl-2"
@@ -37,61 +37,6 @@
               @change="onSelectChange"
               :style="{ width: '100%' }"
             />
-            <a-popover placement="right" trigger="click">
-              <template #content>
-                <a-table :columns="columns" :data-source="records" row-key="id">
-                  <template #bodyCell="{ column, record }">
-                    <template v-if="column.key === 'matName'">
-                      <template
-                        v-for="(name, index) in record.matName"
-                        :key="name"
-                      >
-                        <span style="font-weight: 500">
-                          {{ name
-                          }}{{
-                            index === record.matName.length - 1 ? "" : "；"
-                          }}
-                        </span>
-                      </template>
-                    </template>
-                    <template v-else-if="column.key === 'digit'">
-                      <template
-                        v-for="(name, index) in record.digit"
-                        :key="name"
-                      >
-                        <span style="font-weight: 500">
-                          {{ name
-                          }}{{ index === record.digit.length - 1 ? "" : "；" }}
-                        </span>
-                      </template>
-                    </template>
-
-                    <template v-else-if="column.key === 'actions'">
-                      <a-space>
-                        <a-button
-                          type="link"
-                          size="small"
-                          @click="handleCopyQuote(record)"
-                        >
-                          复制
-                        </a-button>
-                      </a-space>
-                    </template>
-                  </template>
-                </a-table>
-              </template>
-              <a-button
-                type="link"
-                class="ml-2"
-                shape="circle"
-                size="small"
-                v-if="records.length > 0"
-              >
-                <template #icon>
-                  <NodeIndexOutlined />
-                </template>
-              </a-button>
-            </a-popover>
           </a-form-item>
         </a-col>
 
@@ -167,12 +112,6 @@
         </a-col>
         <a-col :span="3">
           <a-form-item label="规格" name="special">
-            <!-- <a-select
-              show-search
-              v-model:value="product.special"
-              placeholder="请输入规格"
-              :options="product.specialList"
-            /> -->
             <a-input
               v-model:value="product.special"
               placeholder="请输入规格"
@@ -202,13 +141,83 @@
         </a-col>
       </a-row>
     </a-form>
-  </a-card>
+
+    <div class="mb-4" v-if="product.product?.parameterField?.length > 0">
+      <div class="flex justify-between items-center mb-2">
+        <h4
+          class="flex items-center font-bold mb-2 border-l-4 border-blue-500 pl-2"
+        >
+          参数项
+        </h4>
+      </div>
+      <a-row :gutter="16">
+        <a-col
+          :span="8"
+          v-for="item in product.product.parameterField"
+          style="margin-bottom: 8px"
+        >
+          <div
+            style="display: flex; align-items: center; justify-content: center"
+            v-if="item.isShowOnSalesQuotationPage"
+          >
+            <a-input-group compact>
+              <!-- 输入框部分 -->
+              <a-input
+                v-model:value="item.label"
+                style="width: 100px"
+                disabled
+              />
+              <template v-if="item.dataType === '数字类型'">
+                <a-input
+                  v-model:value="item[item.value]"
+                  :placeholder="item.label"
+                  :disabled="item.isReadOnly === 1 ? true : false"
+                  style="width: 200px"
+                  :class="item.isHighlightShow ? 'inputIsHighlightShow' : ''"
+                />
+              </template>
+
+              <template v-else-if="item.dataType === '下拉类型'">
+                <a-select
+                  v-model:value="item.dropDownId"
+                  :options="
+                    item.dropDown.map((d) => ({
+                      ...d,
+                      label: isShowPrice
+                        ? `${d.dropDownName} (${d.price})`
+                        : d.dropDownName,
+                      value: d.dropDownId,
+                    }))
+                  "
+                  :disabled="item.isReadOnly === 1 ? true : false"
+                  style="width: 200px"
+                  :class="item.isHighlightShow ? 'custom-select' : ''"
+                >
+                </a-select>
+              </template>
+            </a-input-group>
+            <a-tooltip
+              title="检查材料或者主材料是否存在关联的参数项，或者参数是否在范围内"
+              ok-text="确定"
+              showCancel
+            >
+              <WarningOutlined
+                v-if="!item[item.value]"
+                style="color: #f2c232; font-size: 18px; font-weight: 700"
+                class="mt-2 mr-2"
+              />
+            </a-tooltip>
+          </div>
+        </a-col>
+      </a-row>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
-import { BankOutlined, NodeIndexOutlined } from "@ant-design/icons-vue";
+import { BankOutlined, WarningOutlined } from "@ant-design/icons-vue";
 import {
   getMatFiltrationListApi,
   getCostBaseApi,
@@ -364,7 +373,6 @@ const getRead = async (product: any) => {
     });
   }
 };
-import { findPathInTree } from "@/utils/treePathFinder";
 
 function setUpdate(data: any) {
   if (!data.product) return;
@@ -395,7 +403,7 @@ import { userTempData } from "@/stores/tempData";
 import { message } from "ant-design-vue";
 const tempDataStore = userTempData();
 
-const formRef = ref(null);
+const formRef = ref();
 function verificationRequiredFields() {
   return formRef.value
     .validate()
@@ -442,7 +450,17 @@ const handleSelectMatCode = async () => {
   }
 };
 
-const handleCopyQuote = (record) => {
+import { useCookie } from "@/hooks/useCookie.ts";
+
+const { getCookie, setCookie, removeCookie } = useCookie();
+const isShowPrice = computed(() => {
+  const isShowPriceCookie = getCookie(
+    "isShowCostOnQuotationPageOfQuotaionSystem",
+  );
+  return Number(isShowPriceCookie) === 1 ? true : false;
+});
+
+const handleCopyQuote = (record: any) => {
   editStore.setEditInfo(record.docCode, "copy", record);
 };
 onMounted(async () => {
