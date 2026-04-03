@@ -294,6 +294,13 @@ const menuItems = [
     title: "基础设置",
     hidden: !isShowPrice.value,
   },
+  {
+    key: "AiAssistant",
+    icon: () => h(SettingOutlined),
+    label: "AI助手",
+    title: "AI助手",
+    // hidden: !isShowPrice.value,
+  },
 ].filter((col) => !col.hidden);
 
 // ===== 监听路由变化 =====

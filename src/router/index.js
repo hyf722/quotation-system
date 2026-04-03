@@ -19,7 +19,7 @@ const routes = [
     path: "/",
     component: MainLayout,
     redirect: "/quotation-entry",
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: false },
     children: [
       {
         path: "quotation-entry",
@@ -64,6 +64,12 @@ const routes = [
         name: "QuotationSummary",
         component: () => import("@/views/QuotationSummary.vue"),
         meta: { title: "报价汇总", keepAlive: true },
+      },
+      {
+        path: "ai-assistant",
+        name: "AiAssistant",
+        component: () => import("@/views/AiAssistant/index.vue"),
+        meta: { title: "AI助手", keepAlive: true },
       },
     ],
   },
