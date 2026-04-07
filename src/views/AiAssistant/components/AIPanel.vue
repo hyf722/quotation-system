@@ -1,6 +1,6 @@
 <template>
   <div
-    class="w-full min-w-[970px] h-[calc(100vh-200px)] flex"
+    class="w-full min-w-[1000px] h-[calc(100vh-120px)] flex"
     :style="{
       borderRadius: token.borderRadius + 'px',
       background: token.colorBgContainer,
@@ -17,7 +17,7 @@
           class="inline-block mx-2 font-bold text-[16px]"
           :style="{ color: token.colorText }"
         >
-          巴士软件企业背调专家
+          巴士软件AI助手
         </span>
       </div>
 
@@ -43,7 +43,7 @@
     </div>
 
     <div
-      class="h-full w-full max-w-[700px] mx-auto box-border flex flex-col gap-4"
+      class="h-full w-full max-w-[900px] mx-auto box-border flex flex-col gap-4  px-[20px]"
       :style="{ padding: token.paddingLG + 'px' }"
     >
       <!-- 不使用 #message slot，保持 content 为字符串以启用 Bubble 内置打字机效果 -->
@@ -194,15 +194,17 @@
     const { onUpdate, onSuccess, onError, onStream } = callbacks;
     const { message, session_id } = info;
     let fullMessage = '';
+    // console.log('message info', info);
 
     try {
       const controller = aiHttp.postStream(
         {
-          url: '/api/v1/qcc/bizcard',
+          // url: '/api/v1/qcc/bizcard',
+          url: '/api/v1/smart-nav/stream',
           data: {
             message: message,
             session_id: session_id,
-            stream: true,
+            images: [],
           },
         },
         {
@@ -310,8 +312,8 @@
 
     agentRequestLoading.value = true;
     try {
-      await onRequest({
-        stream: true,
+      onRequest({
+        images: [],
         message: nextContent,
         session_id: sessionId,
       });
@@ -369,9 +371,9 @@
       h(Welcome, {
         variant: 'borderless',
         icon: h('img', { src: headerImg }),
-        title: '你好，我是巴士软件AI企业背调助手',
+        title: '您好，我是巴士软件AI助手',
         description:
-          '基于企业大数据，为您提供全方位的企业背景调查与分析报告，请输入您想查询的企业名称或相关问题~',
+          '有什么可以帮助您的吗？我可以与您聊天，并能生成图像和视频~',
       }),
     ]),
   );
