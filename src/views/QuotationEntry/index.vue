@@ -27,6 +27,9 @@
       >
         <!-- 原有 bodyCell -->
         <template #bodyCell="{ column, record, index }">
+          <template v-if="column.key === 'material'">
+           <span>#304</span>
+          </template>
           <template v-if="column.key === 'action'">
             <a-space :size="8">
               <a-button
@@ -173,17 +176,18 @@ const columns = [
   },
   {
     title: "规格",
-    dataIndex: "spec",
+    dataIndex: "salesUom",
     width: 150,
   },
   {
     title: "厚度",
-    dataIndex: "thickness",
+    dataIndex: "baseDigit",
     width: 150,
   },
   {
     title: "材质",
     dataIndex: "material",
+    key: "material",
     width: 150,
   },
   {
