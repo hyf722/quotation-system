@@ -1,7 +1,11 @@
 <template>
-  <div class="clearfix">
+  <div class="clearfix" ref="uploadContainer">
     <!-- 拖拽区域 -->
-    <div class="upload-drag-area" @dragover.prevent @drop.prevent="handleDrop">
+    <div 
+      class="upload-drag-area" 
+      @dragover.prevent 
+      @drop.prevent="handleDrop"
+    >
       <a-upload
         list-type="picture-card"
         :file-list="innerFileList"
@@ -15,6 +19,9 @@
         </div>
       </a-upload>
     </div>
+
+    <!-- 隐藏的粘贴接收器 -->
+    <div ref="pasteReceiver" style="position: absolute; left: -9999px; width: 1px; height: 1px; outline: none" contenteditable="true"></div>
 
     <!-- 预览 -->
     <a-modal
@@ -65,16 +72,18 @@ const MAX_SIZE = props.maxSizeMB * 1024 * 1024;
 const genLocalUid = () => `${Date.now()}-${Math.random()}`;
 
 // base64 转换
-const getBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
+const getBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
+    reader.onerror = () => reject(new Error("读取文件失败"));
   });
 
 /* ================= 内部状态管理 ================= */
 const fileState = ref<any>([]);
+const uploadContainer = ref<HTMLElement>();
+const pasteReceiver = ref<HTMLElement>();
 
 watch(
   () => props.fileList,
@@ -107,7 +116,6 @@ watch(
   },
 );
 
-
 /* ================= innerFileList ================= */
 const innerFileList = computed<UploadFile[]>({
   get: () => fileState.value,
@@ -116,8 +124,8 @@ const innerFileList = computed<UploadFile[]>({
     emit(
       "update:modelValue",
       list
-        .filter((item:any) => !item.fileType)
-        .map((file:any) => ({
+        .filter((item: any) => !item.fileType)
+        .map((file: any) => ({
           data: file.thumbUrl || file.url,
           name: file.name,
           size: file.size || 0,
@@ -127,8 +135,8 @@ const innerFileList = computed<UploadFile[]>({
     emit(
       "update:fileList",
       list
-        .filter((item:any) => item.fileType === "attachment")
-        .map((item:any) => ({
+        .filter((item: any) => item.fileType === "attachment")
+        .map((item: any) => ({
           formid: item.uid,
           fileName: item.name,
           downloadUrl: item.url,
@@ -143,12 +151,14 @@ const innerFileList = computed<UploadFile[]>({
 
 /* ================= 文件处理 ================= */
 const processFile = async (file: File): Promise<boolean> => {
+  console.log("处理文件:", file.name, file.type, file.size);
+  
   if (fileState.value.length >= props.maxCount) {
     message.warning(`最多上传 ${props.maxCount} 个文件`);
     return false;
   }
   if (!file.type.startsWith("image/")) {
-    message.error("仅支持图片上传");
+    message.error(`仅支持图片上传，当前文件类型: ${file.type}`);
     return false;
   }
   if (file.size > MAX_SIZE) {
@@ -156,21 +166,27 @@ const processFile = async (file: File): Promise<boolean> => {
     return false;
   }
 
-  const base64 = await getBase64(file);
+  try {
+    const base64 = await getBase64(file);
 
-  fileState.value.push({
-    uid: genLocalUid(),
-    __localUid: genLocalUid(),
-    name: file.name,
-    status: "done",
-    url: base64,
-    thumbUrl: base64,
-    size: file.size,
-    type: file.type,
-  });
+    fileState.value.push({
+      uid: genLocalUid(),
+      __localUid: genLocalUid(),
+      name: file.name,
+      status: "done",
+      url: base64,
+      thumbUrl: base64,
+      size: file.size,
+      type: file.type,
+    });
 
-  innerFileList.value = fileState.value;
-  return true;
+    innerFileList.value = [...fileState.value];
+    // message.success(`已上传: ${file.name}`);
+    return true;
+  } catch (err) {
+    message.error(`文件处理失败: ${err}`);
+    return false;
+  }
 };
 
 /* ================= 点击上传 ================= */
@@ -181,45 +197,149 @@ const beforeUpload: UploadProps["beforeUpload"] = async (file) => {
 
 /* ================= 拖拽上传 ================= */
 const handleDrop = async (e: DragEvent) => {
+  e.preventDefault();
+  e.stopPropagation();
+
   const files = e.dataTransfer?.files;
-  if (!files) return;
-  await Promise.allSettled(Array.from(files).map((file) => processFile(file)));
+  if (!files || files.length === 0) return;
+
+  console.log("拖拽上传文件数:", files.length);
+  
+  for (let i = 0; i < files.length; i++) {
+    await processFile(files[i]);
+  }
 };
 
-/* ================= 粘贴上传 ================= */
-const handlePaste = async (e: ClipboardEvent) => {
-  const items:any = e.clipboardData?.items;
-  if (!items) return;
+/* ================= 粘贴上传 - 方案1: document 全局监听 ================= */
+const handlePasteGlobal = async (e: ClipboardEvent) => {
+  console.log("=== 粘贴事件触发 (全局) ===");
+  console.log("事件目标:", e.target);
+  console.log("剪贴板数据:", e.clipboardData);
+  
+  const items = e.clipboardData?.items;
+  if (!items) {
+    console.log("没有剪贴板项目");
+    return;
+  }
+
+  console.log("剪贴板项目数:", items.length);
 
   const files: File[] = [];
-  for (const item of items) {
-    if (item.type.startsWith("image")) {
+
+  // 遍历所有剪贴板项目
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    console.log(`项目 ${i}:`, `kind=${item.kind}`, `type=${item.type}`);
+
+    // 只处理图片
+    if (item.type.startsWith("image/")) {
       const file = item.getAsFile();
-      if (file) files.push(file);
+      if (file) {
+        console.log("获取到图片文件:", file.name, file.type, file.size);
+        files.push(file);
+      }
     }
   }
 
-  await Promise.allSettled(files.map((file) => processFile(file)));
+  if (files.length === 0) {
+    console.log("剪贴板中没有图片");
+    return;
+  }
+
+  console.log("开始处理粘贴的文件数:", files.length);
+  
+  // 阻止默认行为
   e.preventDefault();
+  e.stopPropagation();
+
+  let successCount = 0;
+  for (const file of files) {
+    const success = await processFile(file);
+    if (success) successCount++;
+  }
+
+  // if (successCount > 0) {
+  //   message.success(`成功上传 ${successCount} 张图片`);
+  // }
 };
 
-onMounted(() => window.addEventListener("paste", handlePaste));
-onBeforeUnmount(() => window.removeEventListener("paste", handlePaste));
+/* ================= 粘贴上传 - 方案2: contenteditable 元素监听 ================= */
+const handlePasteContentEditable = async (e: ClipboardEvent) => {
+  console.log("=== 粘贴事件触发 (contenteditable) ===");
+  
+  const items = e.clipboardData?.items;
+  if (!items || items.length === 0) return;
+
+  const files: File[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (file) {
+        files.push(file);
+      }
+    }
+  }
+
+  if (files.length === 0) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  let successCount = 0;
+  for (const file of files) {
+    const success = await processFile(file);
+    if (success) successCount++;
+  }
+
+  // if (successCount > 0) {
+  //   message.success(`成功上传 ${successCount} 张图片`);
+  // }
+};
+
+/* ================= 生命周期 ================= */
+onMounted(() => {
+  console.log("=== 组件挂载 ===");
+  console.log("开始监听粘贴事件...");
+  
+  // 方案1: 在 document 上监听 (捕获阶段)
+  document.addEventListener("paste", handlePasteGlobal, true);
+  
+  // 方案2: 在 contenteditable 元素上监听
+  if (pasteReceiver.value) {
+    pasteReceiver.value.addEventListener("paste", handlePasteContentEditable);
+    console.log("contenteditable 元素挂载完成");
+  }
+  
+  // 测试：打印所有粘贴事件
+  document.addEventListener("paste", () => {
+    console.log("✓ 捕获到粘贴事件");
+  }, true);
+});
+
+onBeforeUnmount(() => {
+  console.log("=== 组件卸载 ===");
+  document.removeEventListener("paste", handlePasteGlobal, true);
+  if (pasteReceiver.value) {
+    pasteReceiver.value.removeEventListener("paste", handlePasteContentEditable);
+  }
+});
 
 /* ================= 删除 ================= */
-const handleRemove: UploadProps["onRemove"] = async (file:any) => {
+const handleRemove: UploadProps["onRemove"] = async (file: any) => {
   const removedIndex = fileState.value.findIndex(
-    (item:any) => item.__localUid === file.__localUid,
+    (item: any) => item.__localUid === file.__localUid,
   );
   if (removedIndex === -1) return true;
 
   const removedFile = fileState.value.splice(removedIndex, 1)[0];
-  innerFileList.value = fileState.value;
+  innerFileList.value = [...fileState.value];
 
   // 删除回显文件接口
   if (file.unid) {
     try {
-      const res:any = await deleteFileApi({
+      const res: any = await deleteFileApi({
         docCode: props.docCode,
         matCode: props.matCode,
         unId: file.unid,
@@ -228,12 +348,12 @@ const handleRemove: UploadProps["onRemove"] = async (file:any) => {
       if (res?.code !== 0) {
         message.error(`文件 "${file.name}" 删除失败`);
         fileState.value.splice(removedIndex, 0, removedFile);
-        innerFileList.value = fileState.value;
+        innerFileList.value = [...fileState.value];
       }
     } catch (err) {
       message.error(`文件 "${file.name}" 删除失败: ${err}`);
       fileState.value.splice(removedIndex, 0, removedFile);
-      innerFileList.value = fileState.value;
+      innerFileList.value = [...fileState.value];
     }
   }
 
@@ -272,13 +392,17 @@ defineExpose({
   content: "";
   clear: both;
 }
+
 .upload-drag-area {
   border: 1px dashed #d9d9d9;
   padding: 8px;
   border-radius: 6px;
   transition: all 0.2s;
+  background-color: #fafafa;
 }
+
 .upload-drag-area:hover {
   border-color: #1677ff;
+  background-color: #f0f7ff;
 }
 </style>

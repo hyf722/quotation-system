@@ -302,27 +302,6 @@
               >选择默认尺寸</a-button
             > -->
           </template>
-          <template v-else-if="column.key === 'fileJson'"
-            ><ImagePreviewPro v-model:list="record.fileJson"></ImagePreviewPro
-          ></template>
-          <template v-else-if="column.key === 'specification'">
-            <a-select
-              v-if="record.specialOptions?.length > 0"
-              v-model:value="record.special"
-              :options="record.specialOptions"
-              @change="
-                () => {
-                  const row = record.specialData?.[record.special];
-                  store.bomUpdateProcessesDefaultValue(
-                    row,
-                    props.productIndex,
-                    index,
-                  );
-                }
-              "
-              style="width: 100%"
-            />
-          </template>
 
           <template v-else-if="column.key === 'routingId'">
             <a-select
@@ -340,6 +319,7 @@
           <template v-else-if="column.key === 'useDigit'">
             <div
               style="display: flex; justify-content: start; align-items: center"
+              class="inputIsHighlightShow"
             >
               <a-input-number
                 v-model:value="record.useDigit"
@@ -385,6 +365,27 @@
             </a-tooltip>
           </template>
 
+          <template v-else-if="column.key === 'specification'">
+            <a-select
+              v-if="record.specialOptions?.length > 0"
+              v-model:value="record.special"
+              :options="record.specialOptions"
+              @change="
+                () => {
+                  const row = record.specialData?.[record.special];
+                  store.bomUpdateProcessesDefaultValue(
+                    row,
+                    props.productIndex,
+                    index,
+                  );
+                }
+              "
+              style="width: 100%"
+            />
+          </template>
+          <template v-else-if="column.key === 'fileJson'"
+            ><ImagePreviewPro v-model:list="record.fileJson"></ImagePreviewPro
+          ></template>
           <template v-else-if="column.key === 'actions'">
             <a-space>
               <a-button
@@ -432,23 +433,26 @@
                         disabled
                       />
                       <template v-if="item.dataType === '数字类型'">
-                        <a-input
-                          v-model:value="item[item.value]"
-                          :placeholder="item.label"
-                          :disabled="item.isReadOnly === 1 ? true : false"
-                          style="width: 200px"
+                        <div
                           :class="
                             item.isHighlightShow ? 'inputIsHighlightShow' : ''
                           "
-                          @blur="() => calculateCost(record)"
-                        />
+                        >
+                          <a-input
+                            v-model:value="item[item.value]"
+                            :placeholder="item.label"
+                            :disabled="item.isReadOnly === 1 ? true : false"
+                            style="width: 200px"
+                            @blur="() => calculateCost(record)"
+                          />
+                        </div>
                       </template>
 
                       <template v-else-if="item.dataType === '下拉类型'">
                         <a-select
                           v-model:value="item.dropDownId"
                           :options="
-                            item.dropDown.map((d) => ({
+                            item.dropDown.map((d:any) => ({
                               ...d,
                               label: isShowPrice
                                 ? `${d.dropDownName} (${d.price})`
@@ -456,12 +460,25 @@
                               value: d.dropDownId,
                             }))
                           "
-                          :disabled="item.isReadOnly === 1 ? true : false"
+                          :disabled="item.isReadOnly === 1"
                           @change="() => calculateCostSelect(record)"
                           style="width: 200px"
                           :class="item.isHighlightShow ? 'custom-select' : ''"
-                        >
-                        </a-select>
+                          show-search
+                          placeholder="请选择或搜索"
+                          :filter-option="
+                            (input:any, option:any) => {
+                              const text = input.toLowerCase();
+                              return (
+                                option.label.toLowerCase().includes(text) ||
+                                option.dropDownName
+                                  ?.toLowerCase()
+                                  .includes(text)
+                              );
+                            }
+                          "
+                          allow-clear
+                        />
                       </template>
                     </a-input-group>
                     <a-tooltip
@@ -518,7 +535,7 @@
                       <a-checkbox
                         :checked="op.checked"
                         @change="
-                          (checked) => onCheckChange(record, op, !op.checked)
+                          (checked:any) => onCheckChange(record, op, !op.checked)
                         "
                         @click.stop
                         :aria-label="`选择工序 ${op.label}`"
@@ -529,7 +546,7 @@
                         v-if="op.operationType === 2"
                         v-model:value="op.operationDropDownId"
                         :options="
-                          op.select.map((d) => ({
+                          op.select.map((d:any) => ({
                             ...d,
                             label: isShowPrice
                               ? `${d.operationDropDownName} (${d.price.toFixed(4)})`
@@ -541,6 +558,18 @@
                         size="small"
                         style="width: 200px; margin-top: 8px"
                         @change="() => selectCalculateCost(record)"
+                        show-search
+                        :filter-option="
+                          (input:any, option:any) => {
+                            const text = input.toLowerCase();
+                            return (
+                              option.label.toLowerCase().includes(text) ||
+                              option.operationDropDownName
+                                ?.toLowerCase()
+                                .includes(text)
+                            );
+                          }
+                        "
                       >
                       </a-select>
                     </div>
@@ -553,7 +582,7 @@
                         :min="0"
                         :precision="2"
                         :controls="false"
-                        @change="(val) => onPriceChange(record, op, val)"
+                        @change="(val:any) => onPriceChange(record, op, val)"
                         @click.stop
                         aria-label="工序费用"
                       />
@@ -604,7 +633,7 @@
                     <a-input
                       v-else
                       :value="item.defaultValue * 100"
-                      @change="(val) => (item.defaultValue = (val ?? 0) / 100)"
+                      @change="(val:any) => (item.defaultValue = (val ?? 0) / 100)"
                       addon-after="%"
                       style="width: 100px"
                     />
@@ -739,11 +768,13 @@ import {
 } from "@/hooks/useDropdownDropDownId.ts";
 
 watch(
-  () => product.value.bom.map((item) => item.routingId),
+  () => product.value.bom.map((item: any) => item.routingId),
   async (newRoutingIds, oldRoutingIds) => {
     if (!oldRoutingIds) return;
-    const mainMaterial = product.value.bom.map((item) => item.parameterField);
-    product.value.bom.forEach(async (item, bomIndex) => {
+    const mainMaterial = product.value.bom.map(
+      (item: any) => item.parameterField,
+    );
+    product.value.bom.forEach(async (item: any, bomIndex: any) => {
       const newId = newRoutingIds?.[bomIndex];
       const oldId = oldRoutingIds?.[bomIndex];
 
@@ -765,13 +796,17 @@ watch(
       if (!item.processes?.length) return;
 
       const processes = await Promise.all(
-        item.processes.map(async (proc) => {
-          const row = await computedBomProcessesRowPrice(proc, parameterField);
+        item.processes.map(async (proc: any) => {
+          const row: any = await computedBomProcessesRowPrice(
+            proc,
+            parameterField,
+          );
 
           if (row.operationType === 2) {
             row.price =
               row?.select.find(
-                (drop) => drop.operationDropDownId === row.operationDropDownId,
+                (drop: any) =>
+                  drop.operationDropDownId === row.operationDropDownId,
               )?.price || 0;
           }
 
@@ -785,7 +820,8 @@ watch(
             row.operationDropDownId = dropDownId.value;
             row.price =
               row?.select.find(
-                (drop) => drop.operationDropDownId === row.operationDropDownId,
+                (drop: any) =>
+                  drop.operationDropDownId === row.operationDropDownId,
               )?.price || 0;
           }
 
@@ -805,12 +841,12 @@ watch(
 
 watch(
   () =>
-    product.value.bom.map((item) => ({
+    product.value.bom.map((item: any) => ({
       useDigit: item.useDigit,
       special: item.special,
       parameterField: item.parameterField,
       formulaReality: item.formulaReality,
-      parameter: item.parameterField?.map((p) => [
+      parameter: item.parameterField?.map((p: any) => [
         p.value,
         p[p.value],
         p.dropDownId,
@@ -818,9 +854,11 @@ watch(
     })),
   async (newVal, oldVal) => {
     if (!oldVal) return;
-    const mainMaterial = product.value.bom.map((item) => item.parameterField);
-    product.value.bom.forEach(async (item) => {
-      await item.parameterField?.forEach(async (param) => {
+    const mainMaterial = product.value.bom.map(
+      (item: any) => item.parameterField,
+    );
+    product.value.bom.forEach(async (item: any) => {
+      await item.parameterField?.forEach(async (param: any) => {
         if (!param.relatedParameterId) return;
         const { dropDownId } = await useDropdownDropDownId(
           item.parameterField,
@@ -836,12 +874,13 @@ watch(
           setTimeout(() => {
             param.changeSelect = false;
           }, 1000);
-          return
+          return;
         }
         param.dropDownId = dropDownId.value;
         param.price =
-          param?.dropDown.find((drop) => drop.dropDownId === param.dropDownId)
-            ?.price || 0;
+          param?.dropDown.find(
+            (drop: any) => drop.dropDownId === param.dropDownId,
+          )?.price || 0;
         param[param.value] = param.price;
         param.changeSelect = false;
       });
@@ -849,8 +888,8 @@ watch(
       if (!item.processes) return;
 
       const processes = await Promise.all(
-        item.processes.map(async (proc) => {
-          const row = await computedBomProcessesRowPrice(
+        item.processes.map(async (proc: any) => {
+          const row: any = await computedBomProcessesRowPrice(
             proc,
             item.parameterField,
           );
@@ -858,7 +897,8 @@ watch(
           if (row.operationType === 2) {
             row.price =
               row?.select.find(
-                (drop) => drop.operationDropDownId === row.operationDropDownId,
+                (drop: any) =>
+                  drop.operationDropDownId === row.operationDropDownId,
               )?.price || 0;
           }
 
@@ -872,7 +912,8 @@ watch(
             row.operationDropDownId = dropDownId.value;
             row.price =
               row?.select.find(
-                (drop) => drop.operationDropDownId === row.operationDropDownId,
+                (drop: any) =>
+                  drop.operationDropDownId === row.operationDropDownId,
               )?.price || 0;
           }
 
@@ -906,23 +947,23 @@ const emit = defineEmits(["show-batch-import"]);
 const columns = [
   // { title: "序号", key: "index", width: 60, align: "center" },
   { title: "材料名称", key: "matName" },
-  { title: "", key: "fileJson" },
-  { title: "工艺", key: "routingId", width: 220 },
-  // { title: "规格", key: "specification", width: 220 },
-  { title: "数量", key: "useDigit", width: 120 },
+  { title: "数量", key: "useDigit", width: 200 },
   {
     title: "材料价格",
     key: "materialCost",
-    width: 120,
+    width: 160,
     hidden: !isShowPrice.value,
   },
   // { title: "单价", dataIndex: "purchasePrice", width: 120 },
   {
     title: "成本(元)",
     dataIndex: "cost",
-    width: 100,
+    width: 160,
     hidden: !isShowPrice.value,
   },
+  { title: "工艺", key: "routingId", width: 320 },
+  { title: "", key: "fileJson", width: 100, },
+  // { title: "规格", key: "specification", width: 220 },
   {
     title: "操作",
     key: "actions",
@@ -1119,7 +1160,7 @@ const currentRecord = ref<any>(null);
 const selectDefaultVisible = ref(false);
 const selectDefaultVisibleIndex = ref(-1);
 
-function selectSpecial(record: any, index) {
+function selectSpecial(record: any, index: any) {
   currentRecord.value = record;
   selectDefaultVisible.value = true;
   selectDefaultVisibleIndex.value = index;
@@ -1268,164 +1309,20 @@ onMounted(async () => {
 }
 
 :deep(.ant-input) {
-  color: #000 !important;
+  color: #000;
 }
 .inputIsHighlightShow :deep(.ant-input) {
-  background-color: #efb404d0;
+  border-radius: 0 6px 6px 0;
+  background-color: #efb404d0 !important;
+}
+
+.inputIsHighlightShow :deep(.ant-input-number-input) {
+  /* color: #ff4d4f; */
+  font-weight: 700;
+  background-color: #efb404d0 !important;
 }
 
 .custom-select :deep(.ant-select-selector) {
   background-color: #efb404d0 !important;
-}
-
-.sheet {
-  border: 1px solid #fafafa;
-  /* border-radius: 6px; */
-  overflow: hidden;
-  background: #fff;
-}
-
-/* 顶部紫色表头 */
-.sheet__head {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  background: #9333ea;
-}
-.sheet__head-cell {
-  height: 40px;
-  font-weight: 700;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #000;
-  border-right: 0px solid #000;
-  border-left: 0px solid #000;
-  flex: 1;
-}
-.sheet__head-cell_title {
-  padding: 8px 8px;
-  text-align: center;
-  font-weight: 700;
-  color: #fff;
-  border: 1px solid #000;
-  flex: 1;
-}
-
-.sheet__head-cell_value {
-  padding: 8px 8px;
-  flex: 1;
-}
-.sheet__head-cell_value :deep(.ant-input-number) {
-  background-color: #9333ea;
-  border-color: #9333ea;
-  font-weight: 700;
-}
-
-.sheet__head-cell_value :deep(.ant-input) {
-  background-color: #9333ea;
-  border-color: #9333ea;
-  font-weight: 700;
-}
-.sheet__head-cell_value :deep(.ant-select-selector) {
-  background-color: #9333ea;
-  border-color: #9333ea;
-  font-weight: 700;
-}
-.sheet__head-cell:last-child {
-  border-right: none;
-}
-
-/* 参数区：4列 */
-.sheet__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  background: #6b2c91;
-}
-.sheet__grid-cell {
-  height: 33px;
-  text-align: center;
-  font-weight: 700;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #000;
-  border-right: 1px solid #000;
-  border-left: 0px solid #000;
-}
-.sheet__grid-cell_title {
-  height: 33px;
-  line-height: 33px;
-  text-align: center;
-  font-weight: 700;
-  color: #fff;
-  border-right: 1px solid #000;
-  flex: 1;
-}
-.sheet__grid-cell_value {
-  background-color: #fafafa;
-  flex: 1;
-}
-.sheet__grid-cell_value :deep(.ant-input-number) {
-  background-color: #fafafa;
-  border-color: #fafafa;
-}
-.sheet__grid-cell:last-child {
-  border-right: none;
-}
-/* 通用单元格 */
-.cell {
-  height: 33px;
-  line-height: 33px;
-  border-top: 1px solid #000;
-  border-right: 1px solid #000;
-  display: flex;
-  align-items: center;
-  background: #fff;
-  font-size: 14px;
-}
-.sheet__grid--kv .cell:nth-child(4n) {
-  border-right: none;
-}
-.sheet__grid--proc .cell:nth-child(3n) {
-  border-right: none;
-}
-
-.cell--label {
-  justify-content: center;
-  font-weight: 900;
-  color: #fff;
-  background: #6b2c91; /* 深紫 label */
-}
-.cell--value {
-  justify-content: center;
-  font-weight: 700;
-}
-.cell--value-hi {
-  background: #fde7d6; /* 图里淡橙高亮 */
-  font-weight: 700;
-}
-
-.cell--proc {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #6b2c91;
-  justify-content: left;
-}
-/* 工序表头/内容 */
-.cell--proc-th {
-  justify-content: center;
-  font-weight: 700;
-  background: #fde7d6;
-}
-.cell--proc-td {
-  justify-content: left;
-  background: #fde7d6;
-  font-weight: 700;
-  padding-left: 20px;
-}
-.cell--center {
-  justify-content: center;
 }
 </style>
