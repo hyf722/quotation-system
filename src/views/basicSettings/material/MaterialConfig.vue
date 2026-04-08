@@ -131,6 +131,10 @@
                 >
               </a-upload>
 
+              <a-button v-if="activeMaterial" size="small" @click="handleExportDownload">
+                <DownloadOutlined /> 导出
+              </a-button>
+
               <a-button size="small" @click="handleDownloadTemplate">
                 <DownloadOutlined /> 下载模板
               </a-button>
@@ -306,7 +310,7 @@ import {
   getMatCodeApi,
   deleteMatCodeApi,
   getBaseSelectApi,
-  listRoutingApi,
+  listRoutingApi, downloadExportSettingApi,
 } from "@/api/quotation/index";
 
 import MaterialModel from "./components/MaterialModel.vue";
@@ -676,7 +680,7 @@ const handleDownloadTemplate = async () => {
     console.log("下载excel", res);
     if (res instanceof Blob || res.size || res.type) {
       downloadFile(res, "基础设置导入模板.xls", "application/vnd.ms-excel");
-      message.success("下载成功");
+      message.success("下载模板成功");
     } else {
       const msg = res.msg || "下载失败";
       if (res.code === 0) {
@@ -688,6 +692,35 @@ const handleDownloadTemplate = async () => {
   } catch (err) {
     console.error("下载excel错误：", err);
     return false;
+  } finally {
+  }
+  return false;
+};
+// ===== 导出 =====
+const handleExportDownload = async () => {
+  // 下载excel表格模板
+  try {
+    const matGroup = activeMaterial.value?.matGroup;
+    const res = await downloadExportSettingApi({
+      formId: importFormId.value,
+      matGroup
+    });
+    console.log("导出excel", res);
+    if (res instanceof Blob || res.size || res.type) {
+      downloadFile(res, matGroup, "application/vnd.ms-excel");
+      message.success("导出成功");
+    } else {
+      const msg = res.msg || "导出失败";
+      if (res.code === 0) {
+        message.success(msg);
+      } else {
+        message.error(msg);
+      }
+    }
+  } catch (err) {
+    console.error("导出错误：", err);
+    return false;
+  } finally {
   }
   return false;
 };

@@ -48,6 +48,11 @@ interface ExcelImportParams {
 interface ExcelDownloadParams {
   formId: string | number;
 }
+/* 导出参数 */
+interface ExportDownloadParams {
+  formId: string | number;
+  matGroup: string;
+}
 
 /** 获取Excel导入设置列表 */
 export function getExcelSettingListApi(params: {
@@ -96,6 +101,18 @@ export function downloadExcelSettingApi(params: ExcelDownloadParams): Promise<an
       ...params,
       sheet: 1,
       e: "down"
+    },
+  });
+}
+
+/** 导出 */
+export function downloadExportSettingApi(params: ExportDownloadParams): Promise<any>  {
+  return request({
+    url: "/quotation/base/import/export.do",
+    method: "get",
+    responseType: "blob",
+    params: {
+      ...params,
     },
   });
 }
