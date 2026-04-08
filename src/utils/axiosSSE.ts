@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import type {
   AxiosRequestConfig,
   AxiosInstance,
@@ -204,19 +204,33 @@ export class AxiosSSE {
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
 
+      let buffer = '';
+
       // 持续读取流数据
       while (true) {
         const { done, value } = await reader.read();
         // console.log('done--------value:', done, value);
 
         if (done) {
+          if (buffer) {
+            this.processStreamChunk(buffer, onMessage);
+            buffer = '';
+          }
           onDone?.();
           break;
         }
 
         // 解码并处理数据块
         const chunk = decoder.decode(value, { stream: true });
-        this.processStreamChunk(chunk, onMessage);
+        buffer += chunk;
+
+        const lines = buffer.split('\n');
+        // 最后一部分可能是不完整的行，保留到下一个 chunk
+        buffer = lines.pop() || '';
+
+        if (lines.length > 0) {
+          this.processStreamChunk(lines.join('\n'), onMessage);
+        }
       }
     } catch (error) {
       // 区分用户主动取消和其他错误
@@ -235,17 +249,13 @@ export class AxiosSSE {
 
   /**
    * @description: 处理流式数据块
-   * 支持 SSE 格式和普通文本格式
+   * 直接将 SSE data 行的原始内容回调给调用方，由调用方自行解析
    * @param chunk - 数据块
    * @param onMessage - 消息回调函数
    */
   private processStreamChunk(chunk: string, onMessage?: (chunk: string) => void): void {
     if (!onMessage) return;
-    // console.warn('processStreamChunk===', chunk);
-    // if (!chunk?.trim()?.startsWith('data:')) {
-    //   onMessage(chunk);
-    //   return;
-    // }
+
     // 处理 SSE 格式数据（以 "data:" 开头的行）
     const lines = chunk.split('\n');
 
@@ -262,29 +272,8 @@ export class AxiosSSE {
         // 跳过 SSE 结束标记
         if (data === '[DONE]') continue;
 
-        try {
-          // 尝试解析 JSON（某些 AI API 返回 JSON 格式）
-          const json = JSON.parse(data);
-          // 常见的 AI API 响应格式处理
-          if (json.choices?.[0]?.delta?.content) {
-            onMessage(json.choices[0].delta.content);
-          } else if (json.content) {
-            onMessage(json.content);
-          } else if (json.text) {
-            onMessage(json.text);
-          } else if (json.message) {
-            onMessage(json.message);
-          } else {
-            // 如果无法识别格式，返回原始 JSON 字符串
-            onMessage(data);
-          }
-        } catch {
-          // 非 JSON 格式，直接返回文本内容
-          onMessage(data);
-        }
-      } else {
-        // 非 SSE 格式，直接返回整行内容
-        // onMessage(trimmedLine);
+        // 直接回调原始 data 字符串，由调用方自行解析
+        onMessage(data);
       }
     }
   }
@@ -293,5 +282,6 @@ export class AxiosSSE {
 // ========== 创建 AI Axios 实例 ==========
 export const aiHttp = new AxiosSSE({
   baseURL: "https://ai.onbus.cn",
+  // baseURL: "http://192.168.100.139:8000",
   timeout: 500000,
 });
