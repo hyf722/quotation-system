@@ -456,12 +456,25 @@
                               value: d.dropDownId,
                             }))
                           "
-                          :disabled="item.isReadOnly === 1 ? true : false"
+                          :disabled="item.isReadOnly === 1"
                           @change="() => calculateCostSelect(record)"
                           style="width: 200px"
                           :class="item.isHighlightShow ? 'custom-select' : ''"
-                        >
-                        </a-select>
+                          show-search
+                          placeholder="请选择或搜索"
+                          :filter-option="
+                            (input, option) => {
+                              const text = input.toLowerCase();
+                              return (
+                                option.label.toLowerCase().includes(text) ||
+                                option.dropDownName
+                                  ?.toLowerCase()
+                                  .includes(text)
+                              );
+                            }
+                          "
+                          allow-clear
+                        />
                       </template>
                     </a-input-group>
                     <a-tooltip
@@ -541,6 +554,18 @@
                         size="small"
                         style="width: 200px; margin-top: 8px"
                         @change="() => selectCalculateCost(record)"
+                        show-search
+                        :filter-option="
+                          (input, option) => {
+                            const text = input.toLowerCase();
+                            return (
+                              option.label.toLowerCase().includes(text) ||
+                              option.operationDropDownName
+                                ?.toLowerCase()
+                                .includes(text)
+                            );
+                          }
+                        "
                       >
                       </a-select>
                     </div>
@@ -836,7 +861,7 @@ watch(
           setTimeout(() => {
             param.changeSelect = false;
           }, 1000);
-          return
+          return;
         }
         param.dropDownId = dropDownId.value;
         param.price =

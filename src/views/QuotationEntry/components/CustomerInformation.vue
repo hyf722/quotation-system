@@ -60,6 +60,7 @@
                 show-search
                 :options="customerTypeOptions"
                 :field-names="{ label: 'cltType', value: 'cltType' }"
+                disabled
               />
             </a-form-item>
           </a-col>
@@ -502,7 +503,7 @@ function buildDetailsList(productList: any[]) {
       administrativeExpensesCost: item.totalFixedCost || 0,
       bomCost: item.totalMaterialCost || 0,
       profitRate: item.profitRate,
-      price: item.quoteAmount,
+      price: item.quoteUnitPrice,
       totalMoney: (item.suggestedQuote || 0).toFixed(2),
       customizedMemo: "",
       uploadItem: item.product?.photoPath || "",

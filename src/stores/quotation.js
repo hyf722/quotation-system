@@ -111,8 +111,11 @@ export const useQuotationStore = defineStore("quotation", () => {
         const utilization = product.totalCost.value +
           product.totalCost.value * pointsRate;
         const price = utilization * profitRate
+        // debugger
+        const quoteUnitPrice = price / (product.useDigit || 1);
+        const suggestedQuote = Math.ceil(quoteUnitPrice) * (product.useDigit || 1);
         // 向上取整到整数
-        return Math.ceil(price);
+        return Math.ceil(suggestedQuote);
       }),
 
 
@@ -120,9 +123,12 @@ export const useQuotationStore = defineStore("quotation", () => {
       quoteUnitPrice: computed(() => {
         const profitRate = product.product.value.profitRate || 0;
         const pointsRate = product.pointsRate.value;
+        //利润率
         const utilization = product.totalCost.value +
           product.totalCost.value * pointsRate;
-        const quoteUnitPrice = (utilization * profitRate) / (product.useDigit || 1);
+        const price = utilization * profitRate
+        // debugger
+        const quoteUnitPrice = price / (product.useDigit || 1);
         return Math.ceil(quoteUnitPrice);
       }),
 
@@ -521,7 +527,8 @@ export const useQuotationStore = defineStore("quotation", () => {
     const bom = listData.bom || [];
     // 强制更新
     const product = products.value[index];
-    product.profitRate = listData.profitRate;
+    // debugger
+    product.product.profitRate = listData?.product?.profitRate;
     //根据bom,判断条件是matCode相同，更新product.bom的useDigit
     if (!product?.bom) return;
     product.bom.forEach((item, i) => {

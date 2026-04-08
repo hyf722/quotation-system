@@ -73,6 +73,16 @@
                 size="small"
                 style="width: 180px; margin-top: 8px"
                 @change="() => selectCalculateCost(op)"
+                show-search
+                :filter-option="
+                  (input, option) => {
+                    const text = input.toLowerCase();
+                    return (
+                      option.label.toLowerCase().includes(text) ||
+                      option.operationDropDownName?.toLowerCase().includes(text)
+                    );
+                  }
+                "
               />
             </div>
             <div class="mt-2 ml-2" v-if="isShowPrice">
@@ -125,7 +135,7 @@ import {
   DeleteOutlined,
   TagOutlined,
   CloseOutlined,
-  WarningOutlined
+  WarningOutlined,
 } from "@ant-design/icons-vue";
 
 const props = defineProps({
