@@ -55,7 +55,7 @@
           </div>
         </template>
         <template #footer="{ item }">
-          <div v-if="item.role === 'ai' && item.suggestionsEvent && item.suggestionsEvent.suggestions" class="flex flex-wrap gap-2 mt-2 ml-2">
+          <div v-if="item.role === 'ai' && item.suggestionsEvent && item.suggestionsEvent.suggestions" class="flex flex-col gap-2 mt-2 ml-2">
             <Button
               v-for="(suggestion, idx) in item.suggestionsEvent.suggestions"
               :key="idx"
@@ -232,7 +232,7 @@
       message.error('图片处理失败，请重试');
     }
 
-    console.log('onFilesChange - base64Files', base64Files.value);
+    // console.log('onFilesChange - base64Files', base64Files.value);
   };
 
 
@@ -408,11 +408,23 @@
 
     agentRequestLoading.value = true;
     try {
+      const currentImages = [...base64Files.value];
       onRequest({
-        images: base64Files.value,
+        images: currentImages,
         message: nextContent,
         session_id: sessionId,
       });
+
+      // 修复：useXChat 会将 onRequest 传入的对象的 message 字段提取为纯文本字符串保存
+      // 因此我们需要取出最新生成的一条 local 请求，将其强制重写为附带图片数据的对象
+      const lastMsg = messages.value[messages.value.length - 1];
+      if (lastMsg && lastMsg.status === 'local') {
+        lastMsg.message = {
+          message: nextContent,
+          images: currentImages
+        };
+      }
+
       // 提交后重置文件列表
       files.value = [];
       base64Files.value = [];
@@ -548,7 +560,7 @@
               children.push(
                 h('div', { class: 'flex gap-2 flex-wrap mb-2 justify-end' },
                   localImages.map((img: string) =>
-                    h('div', { class: 'w-[100px] h-[100px] rounded-md overflow-hidden bg-gray-50 flex-shrink-0 border border-gray-100' }, [
+                    h('div', { class: ' w-[100px] h-[100px] rounded-md overflow-hidden bg-gray-50 flex-shrink-0 border border-gray-100' }, [
                        h(AImage, { src: img, style: { objectFit: 'cover', width: '100%', height: '100%' } })
                     ])
                   )
@@ -568,8 +580,15 @@
 
             // console.warn('imageEvent && imageEvent.image_base64',imageEvent , imageEvent?.image_base64)
 
+            // if (imageEvent){
+            //   const loadingBlock = h('div', { class: 'mt-3 flex items-center gap-2 text-[#1677ff] bg-[#e6f4ff] px-3 py-2 rounded-md w-fit' }, [
+            //     h(Spin, { indicator: h(LoadingOutlined, { style: { fontSize: '18px' }, spin: true }) }),
+            //     h('span', { class: 'text-sm' }, '图片生成中...')
+            //   ]);
+            //   children.push(loadingBlock);
+            // }
             if (imageEvent && imageEvent.image_base64) {
-              console.log('imageEvent && imageEvent.image_base64',imageEvent , imageEvent?.image_base64)
+              // console.log('imageEvent && imageEvent.image_base64',imageEvent , imageEvent?.image_base64)
               const imgSrc = imageEvent.image_base64.startsWith('data:image')
                  ? imageEvent.image_base64
                  : 'data:image/png;base64,' + imageEvent.image_base64;
@@ -626,3 +645,9 @@
     });
   });
 </script>
+
+<style scoped>
+  :deep(.ant-image){
+    height: 100%;
+  }
+</style>
