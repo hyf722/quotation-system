@@ -46,9 +46,28 @@
       class="h-full w-full max-w-[900px] mx-auto box-border flex flex-col gap-4  px-[20px]"
       :style="{ padding: token.paddingLG + 'px' }"
     >
-      <!-- 不使用 #message slot，保持 content 为字符串以启用 Bubble 内置打字机效果 -->
+      <!-- 使用 BubbleList 内部插槽进行头部、底部及自定义呈现增强 -->
       <Bubble.List :items="items" :roles="roles" class="flex-1">
-        <!--                <template #message="{ item }"> {{ item }} </template>-->
+        <template #header="{ item }">
+          <div v-if="item.role === 'ai' && item.classifyEvent" class="flex items-center text-gray-400 mb-1 ml-2 text-xs">
+             <span class="font-bold text-[#1677ff] mr-2">{{ item.classifyEvent.agent_name }}</span>
+             <span>{{ item.classifyEvent.reason }}</span>
+          </div>
+        </template>
+        <template #footer="{ item }">
+          <div v-if="item.role === 'ai' && item.suggestionsEvent && item.suggestionsEvent.suggestions" class="flex flex-wrap gap-2 mt-2 ml-2">
+            <Button
+              v-for="(suggestion, idx) in item.suggestionsEvent.suggestions"
+              :key="idx"
+              size="small"
+              shape="round"
+              class="text-xs text-[#1677ff] bg-blue-50 border-blue-200 hover:bg-blue-100"
+              @click="onSubmit(suggestion)"
+            >
+              {{ suggestion }}
+            </Button>
+          </div>
+        </template>
       </Bubble.List>
       <Sender
         :value="inputValue"
@@ -109,8 +128,8 @@
     PromptsProps,
   } from 'ant-design-x-vue';
   import type { VNode } from 'vue';
-  import { CloudUploadOutlined, PaperClipOutlined, PlusOutlined } from '@ant-design/icons-vue';
-  import {Button, message, Space, theme} from 'ant-design-vue';
+  import { CloudUploadOutlined, PaperClipOutlined, PlusOutlined, DownloadOutlined, LoadingOutlined } from '@ant-design/icons-vue';
+  import {Button, message, Space, theme, Image as AImage, Spin} from 'ant-design-vue';
   import { Bubble, Conversations, Sender, useXAgent, useXChat, Welcome } from 'ant-design-x-vue';
   import { computed, h, ref, watch } from 'vue';
   import { aiHttp } from '@/utils/axiosSSE';
@@ -218,11 +237,40 @@
 
 
   let currentAbortController: (() => void) | null = null;
+
+  const handleDownload = (url: string, filename: string) => {
+    if (url.startsWith('data:')) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      return;
+    }
+    fetch(url)
+      .then((res) => res.blob())
+      .then((blob) => {
+        const a = document.createElement('a');
+        const objectUrl = URL.createObjectURL(blob);
+        a.href = objectUrl;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(objectUrl);
+      })
+      .catch((e) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.target = '_blank';
+        a.click();
+      });
+  };
+
   // ==================== Runtime ====================
   const customRequest = async (info: any, callbacks: any) => {
     const { onUpdate, onSuccess, onError, onStream } = callbacks;
     const { message, session_id, images } = info;
-    let fullMessage = '';
+    let fullEvents: any[] = [];
+    let fullText = '';
     // console.log('message info', info);
 
     try {
@@ -241,12 +289,31 @@
             onUpdate('');
           },
           onMessage: (chunk: string) => {
-            fullMessage += chunk;
-            onUpdate(fullMessage);
+            try {
+              const eventData = JSON.parse(chunk);
+              fullEvents.push(eventData);
+              if (eventData.event === 'content' && eventData.content) {
+                 fullText += eventData.content;
+              }
+              onUpdate({
+                 events: [...fullEvents],
+                 text: fullText
+              });
+            } catch (e) {
+              console.warn('Parse chunk error', e, chunk);
+              fullText += chunk;
+              onUpdate({
+                 events: [...fullEvents],
+                 text: fullText
+              });
+            }
           },
           onDone: () => {
-            console.warn('onDone', fullMessage);
-            onSuccess(fullMessage);
+            console.warn('onDone', fullText);
+            onSuccess({
+                 events: [...fullEvents],
+                 text: fullText
+            });
             currentAbortController = null;
             agentRequestLoading.value = false;
           },
@@ -436,31 +503,126 @@
 
   const items = computed<BubbleListProps['items']>(() => {
     if (messages.value.length === 0) {
-      return [{ content: placeholderNode, variant: 'borderless' }];
+      return [{ content: placeholderNode.value, variant: 'borderless' }];
     }
-    // console.warn('messages.value=', messages.value);
-    return messages.value.map(({ id, message, status }) => ({
-      key: id,
-      // 仅在 loading 状态且尚无消息内容时显示加载动画
-      // 一旦 onUpdate 写入了第一段内容，loading 变 false，Bubble 开始渲染实际内容
-      loading: status === 'loading' && !message,
-      role: status === 'local' ? 'local' : 'ai',
-      content: message,
-      // 仅对流式输出中的消息启用打字机效果，已完成的历史消息直接全量显示
-      typing: status === 'loading' && message ? { step: 2, interval: 20 } : undefined,
-      // 使用 messageRender 代替 #message slot 做 markdown 渲染
-      // messageRender 在打字效果处理之后被调用，接收截取后的部分字符串
-      messageRender:
-        status !== 'local'
-          ? (typedContent: string) => {
-              // 错误状态使用醒目的红色样式渲染
-              // console.warn('status==', status);
-              if (status === 'error') {
-                return renderErrorVNode(typedContent);
-              }
-              return renderMarkdownVNode(typedContent);
+
+    return messages.value.map(({ id, message: msgData, status }) => {
+      const isLocal = status === 'local';
+
+      let aiText = '';
+      let aiEvents: any[] = [];
+
+      if (!isLocal && typeof msgData === 'object' && msgData !== null) {
+          aiEvents = msgData.events || [];
+          aiText = msgData.text || '';
+          if (status === 'error' && typeof msgData === 'string') {
+              aiText = msgData;
+          } else if (status === 'error') {
+              aiText = msgData.text || msgData.message || (typeof msgData === 'string' ? msgData : '系统发生错误');
+          }
+      } else if (!isLocal && typeof msgData === 'string') {
+          aiText = msgData;
+      }
+
+      const classifyEvent = aiEvents.find(e => e.event === 'classify');
+      const videoStatusEvent = [...aiEvents].reverse().find(e => e.event === 'video_status');
+      const imageEvent = aiEvents.find(e => e.event === 'image');
+      const suggestionsEvent = aiEvents.find(e => e.event === 'suggestions');
+
+      return {
+        key: id,
+        loading: status === 'loading' && !aiText && !imageEvent && !videoStatusEvent,
+        role: isLocal ? 'local' : 'ai',
+        content: isLocal ? (msgData?.message || msgData) : aiText,
+
+        classifyEvent,
+        suggestionsEvent,
+
+        typing: status === 'loading' && aiText ? { step: 2, interval: 20 } : undefined,
+
+        messageRender: (argContent: string) => {
+          if (isLocal) {
+            const localImages = isLocal && (typeof msgData === 'object') ? (msgData.images || []) : [];
+            const children: VNode[] = [];
+            if (localImages && localImages.length > 0) {
+              children.push(
+                h('div', { class: 'flex gap-2 flex-wrap mb-2 justify-end' },
+                  localImages.map((img: string) =>
+                    h('div', { class: 'w-[100px] h-[100px] rounded-md overflow-hidden bg-gray-50 flex-shrink-0 border border-gray-100' }, [
+                       h(AImage, { src: img, style: { objectFit: 'cover', width: '100%', height: '100%' } })
+                    ])
+                  )
+                )
+              );
             }
-          : undefined,
-    }));
+            if (argContent) {
+              children.push(h('div', { class: 'break-all whitespace-pre-wrap' }, argContent));
+            }
+            return h('div', { class: 'flex flex-col text-right' }, children);
+          } else {
+            if (status === 'error') {
+              return renderErrorVNode(argContent);
+            }
+
+            const children: VNode[] = [renderMarkdownVNode(argContent || '')];
+
+            // console.warn('imageEvent && imageEvent.image_base64',imageEvent , imageEvent?.image_base64)
+
+            if (imageEvent && imageEvent.image_base64) {
+              console.log('imageEvent && imageEvent.image_base64',imageEvent , imageEvent?.image_base64)
+              const imgSrc = imageEvent.image_base64.startsWith('data:image')
+                 ? imageEvent.image_base64
+                 : 'data:image/png;base64,' + imageEvent.image_base64;
+
+              const imgBlock = h('div', { class: 'relative mt-3 inline-block group' }, [
+                h(AImage, {
+                  src: imgSrc,
+                  class: 'rounded-lg max-w-full shadow-sm',
+                  style: { maxWidth: '300px' }
+                }),
+                h(Button, {
+                  type: 'primary',
+                  shape: 'circle',
+                  size: 'small',
+                  class: 'absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition-opacity',
+                  icon: h(DownloadOutlined),
+                  onClick: () => handleDownload(imgSrc, 'generated_image.png')
+                })
+              ]);
+              children.push(imgBlock);
+            }
+
+            if (videoStatusEvent) {
+              if (videoStatusEvent.status === 'created' || videoStatusEvent.status === 'polling') {
+                const loadingBlock = h('div', { class: 'mt-3 flex items-center gap-2 text-[#1677ff] bg-[#e6f4ff] px-3 py-2 rounded-md w-fit' }, [
+                  h(Spin, { indicator: h(LoadingOutlined, { style: { fontSize: '18px' }, spin: true }) }),
+                  h('span', { class: 'text-sm' }, '视频生成中...')
+                ]);
+                children.push(loadingBlock);
+              } else if (videoStatusEvent.status === 'completed' && videoStatusEvent.video_url) {
+                const vidBlock = h('div', { class: 'relative mt-3 inline-block group' }, [
+                  h('video', {
+                    src: videoStatusEvent.video_url,
+                    controls: true,
+                    class: 'rounded-lg shadow-sm',
+                    style: { maxWidth: '400px' }
+                  }),
+                  h(Button, {
+                    type: 'primary',
+                    shape: 'circle',
+                    size: 'small',
+                    class: 'absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition-opacity z-10',
+                    icon: h(DownloadOutlined),
+                    onClick: () => handleDownload(videoStatusEvent.video_url, 'generated_video.mp4')
+                  })
+                ]);
+                children.push(vidBlock);
+              }
+            }
+            return h('div', { class: 'flex flex-col text-left' }, children);
+          }
+        }
+      };
+    });
   });
 </script>
