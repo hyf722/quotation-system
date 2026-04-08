@@ -61,7 +61,7 @@
       >
         <template #header>
           <Sender.Header
-            title="Upload File"
+            title="上传文件"
             :styles="{ content: { padding: 0 } }"
             :open="attachmentsOpen"
             force-render
@@ -72,14 +72,15 @@
               :before-upload="() => false"
               :items="files"
               :multiple="true"
+              :maxCount="maxCount"
               :placeholder="
                 (type) =>
                   type === 'drop'
-                    ? { title: 'Drop file here' }
+                    ? { title: '拖动文件到此区域' }
                     : {
                         icon: h(CloudUploadOutlined),
-                        title: 'Upload files',
-                        description: 'Click or drag files to this area to upload',
+                        title: '上传文件',
+                        description: '点击 / 拖拽 / 粘贴上传 (最多5张图片)',
                       }
               "
               @change="onFilesChange"
@@ -109,13 +110,13 @@
   } from 'ant-design-x-vue';
   import type { VNode } from 'vue';
   import { CloudUploadOutlined, PaperClipOutlined, PlusOutlined } from '@ant-design/icons-vue';
-  import { Button, Space, theme } from 'ant-design-vue';
+  import {Button, message, Space, theme} from 'ant-design-vue';
   import { Bubble, Conversations, Sender, useXAgent, useXChat, Welcome } from 'ant-design-x-vue';
   import { computed, h, ref, watch } from 'vue';
   import { aiHttp } from '@/utils/axiosSSE';
   import { marked } from 'marked';
   import headerImg from '@/assets/images/fmt.webp';
-  import { getFriendlyErrorMessage,buildUUID } from '@/utils/tools';
+  import { getFriendlyErrorMessage,buildUUID,getBase64 } from '@/utils/tools';
 
   const props = defineProps(['search']);
 
@@ -175,24 +176,38 @@
   const attachmentsRef = ref<InstanceType<typeof Attachments>>(null); // 附件组件实例
   const attachmentsOpen = ref(false); // 附件面板是否打开
   const files = ref<Attachment[]>([]);
+  const base64Files = ref<string[]>([])  //
+  const maxCount = ref(5); // 最多上传文件数量
 
   const onPasteFile = (_: File, files: FileList) => {
+    console.log('onPasteFile', _,files);
     for (const file of Array.from(files)) {
       attachmentsRef.value?.upload(file);
     }
     attachmentsOpen.value = true;
   };
 
-  const onFilesChange = ({ fileList }) => {
-    console.log('onFilesChange', fileList);
+  const onFilesChange = async ({ fileList }: AttachmentsProps) => {
     files.value = fileList;
+    const base64Promises = fileList
+      .filter(item => item.originFileObj)
+      .map(item => getBase64(item.originFileObj as File));
+    
+    try {
+      base64Files.value = await Promise.all(base64Promises);
+    } catch (error) {
+      console.error('Base64 conversion failed:', error);
+      message.error('图片转换失败，请重试');
+    }
+
+    console.log('onFilesChange - base64Files', base64Files.value);
   };
 
   let currentAbortController: (() => void) | null = null;
   // ==================== Runtime ====================
   const customRequest = async (info: any, callbacks: any) => {
     const { onUpdate, onSuccess, onError, onStream } = callbacks;
-    const { message, session_id } = info;
+    const { message, session_id, images } = info;
     let fullMessage = '';
     // console.log('message info', info);
 
@@ -204,7 +219,7 @@
           data: {
             message: message,
             session_id: session_id,
-            images: [],
+            images: images || [],
           },
         },
         {
@@ -313,10 +328,13 @@
     agentRequestLoading.value = true;
     try {
       onRequest({
-        images: [],
+        images: base64Files.value,
         message: nextContent,
         session_id: sessionId,
       });
+      // 提交后重置文件列表
+      files.value = [];
+      base64Files.value = [];
     } catch (e) {
       // onRequest 自身抛出异常时兜底重置状态
       agentRequestLoading.value = false;
