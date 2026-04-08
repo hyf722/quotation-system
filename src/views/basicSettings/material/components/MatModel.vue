@@ -39,7 +39,11 @@
               </a-col>
 
               <a-col :span="4">
-                <a-form-item label="销售单位" name="salesUom">
+                <a-form-item
+                  label="销售单位"
+                  name="salesUom"
+                  :rules="[{ required: true, message: '请选择销售单位' }]"
+                >
                   <a-select
                     v-model:value="salesUom"
                     placeholder="请选择"
@@ -52,7 +56,11 @@
                 </a-form-item>
               </a-col>
               <a-col :span="4">
-                <a-form-item label="基本单位" name="baseUom">
+                <a-form-item
+                  label="基本单位"
+                  name="baseUom"
+                  :rules="[{ required: true, message: '请选择基本单位' }]"
+                >
                   <a-select
                     v-model:value="matForm.baseUom"
                     placeholder="请选择"
@@ -151,7 +159,7 @@
                 </a-form-item>
               </a-col>
               <a-col :span="8">
-                <a-form-item label="适用产品" name="matCodeFilter">
+                <a-form-item label="适用材料" name="matCodeFilter">
                   <a-cascader
                     multiple
                     max-tag-count="responsive"
@@ -495,9 +503,9 @@
                     placeholder="请选择"
                     :options="matSalesUomOptionsList"
                     show-search
-                    disabled
                     size="small"
                     :fieldNames="{ label: 'name', value: 'name' }"
+                    style="width: 100px"
                   />
                 </template>
               </a-table-column>
@@ -983,7 +991,7 @@ async function initModal() {
     getMatMatModeOption(),
     loadRoutingOptions(),
     getMatCodeSelect(),
-    getMatCodeSelectOptions(),
+    // getMatCodeSelectOptions(),
     getBaseSelect(),
     getParameterGroupTree(),
   ]);
@@ -1333,12 +1341,13 @@ async function getMatMatModeOption() {
   }));
 }
 
-async function getMatFiltrationOption(matCode) {
+async function getMatFiltrationOption(matCode: any) {
   const material: any = await getMatFiltrationListApi({
     actionType: 1,
     matCode,
   });
   matFiltrationOption.value = adaptToCascaderOptions(material.list);
+  matCodeSelectOptions.value = adaptToCascaderOptions(material.list);
 }
 
 const getMatCodeSelectOptions = async () => {

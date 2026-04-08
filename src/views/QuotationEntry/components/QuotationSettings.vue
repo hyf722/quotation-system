@@ -39,6 +39,7 @@
                 >利润率：{{ product.pointsRate }} %</span
               >
               <br />
+              <!-- {{ product.product }} -->
               <span style="color: #898989" v-if="product.product.profitRate"
                 >折扣率：{{ product.product.profitRate }} %</span
               >

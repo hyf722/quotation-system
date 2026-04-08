@@ -24,12 +24,10 @@
                 <a-form-item
                   label="物料组编号"
                   name="matGroup"
-                  :rules="[{ required: true, message: '请输入物料组编号' }]"
                 >
                   <a-input
                     v-model:value="matForm.matGroup"
                     placeholder="请输入物料组编号"
-                    :disabled="typeMat === 'edit'"
                   />
                 </a-form-item>
               </a-col>

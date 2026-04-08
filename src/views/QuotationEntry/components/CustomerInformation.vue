@@ -56,6 +56,7 @@
                 show-search
                 :options="customerTypeOptions"
                 :field-names="{ label: 'cltType', value: 'cltType' }"
+                disabled
               />
             </a-form-item>
           </a-col>
@@ -137,41 +138,58 @@
           </a-col>
         </a-row>
       </a-form>
-      <!-- <div>
-        <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
-          <a-button
-            v-if="operationType === 'copy'"
-            style="margin-right: 8px"
-            @click="exitCopying"
-            type="primary"
-            danger
-            ghost
-          >
-            退出复制
-          </a-button>
-          <a-button
-            class="save-routing-btn"
-            type="primary"
-            @click="handleGenerateQuote('add')"
-          >
-            生成报价单
-          </a-button>
-        </div>
-        <div class="text-right p-2 mt-4" v-if="operationType === 'edit'">
-          <a-button
-            style="margin-right: 8px"
-            @click="exitEditing"
-            type="primary"
-            danger
-            ghost
-          >
-            退出编辑
-          </a-button>
-          <a-button type="primary" @click="handleGenerateQuote('edit')">
-            保存报价单
-          </a-button>
-        </div>
-      </div> -->
+
+      <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
+        <!-- <a-button
+          style="margin-right: 8px"
+          @click="resetProduct"
+          type="primary"
+          danger
+          ghost
+        >
+          重置
+        </a-button> -->
+        <a-button
+          v-if="operationType === 'copy'"
+          style="margin-right: 8px"
+          @click="exitCopying"
+          type="primary"
+          danger
+          ghost
+        >
+          退出复制
+        </a-button>
+        <a-button
+          class="save-routing-btn"
+          type="primary"
+          @click="handleGenerateQuote('add')"
+        >
+          生成报价单
+        </a-button>
+      </div>
+      <div class="text-right p-2 mt-4" style="display: flex;" v-if="operationType === 'edit'">
+        <!-- <a-button
+          style="margin-right: 8px"
+          @click="resetProduct"
+          type="primary"
+          danger
+          ghost
+        >
+          重置
+        </a-button> -->
+        <a-button
+          style="margin-right: 8px"
+          @click="exitEditing"
+          type="primary"
+          danger
+          ghost
+        >
+          退出编辑
+        </a-button>
+        <a-button type="primary" @click="handleGenerateQuote('edit')">
+          保存报价单
+        </a-button>
+      </div>
     </a-card>
 
     <CustomerModal
@@ -499,7 +517,7 @@ function buildDetailsList(productList: any[]) {
       administrativeExpensesCost: item.totalFixedCost || 0,
       bomCost: item.totalMaterialCost || 0,
       profitRate: item.profitRate,
-      price: item.quoteAmount,
+      price: item.quoteUnitPrice,
       totalMoney: (item.suggestedQuote || 0).toFixed(2),
       customizedMemo: "",
       uploadItem: item.product?.photoPath || "",
@@ -518,8 +536,11 @@ function buildDetailsList(productList: any[]) {
   });
 }
 
+
+
+const docCode = computed(() => editStore.getDocCode());
 // 生成报价单
-async function handleGenerateQuote(type) {
+async function handleGenerateQuote(type:any) {
   const isValid = await verificationRequiredFields();
   if (!isValid) return;
 
@@ -539,7 +560,7 @@ async function handleGenerateQuote(type) {
   };
 
   if (type === "edit") {
-    data.docCode = route.query.doccode;
+    data.docCode = docCode.value;
   }
 
   try {
@@ -641,6 +662,10 @@ const addCustomer = () => {
 
 const success = (data) => {
   populateCustomerInfo(data);
+};
+
+const resetProduct = () => {
+  store.resetProduct(product);
 };
 onMounted(async () => {
   await Promise.all([loadCustomerTypes(), loadCustomers(), loadDepartments()]);

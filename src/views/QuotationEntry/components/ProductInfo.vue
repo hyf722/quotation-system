@@ -285,7 +285,7 @@ watch(
       const mySeq = ++reqSeq;
 
       try {
-        if (!docCode.value || operationType.value === "add") return;
+        if (!docCode.value || operationType.value === "add" || operationType.value === "edit") return;
         const res = await getRead(newVal);
         // 如果期间又触发了新请求，则丢弃本次结果
         if (mySeq !== reqSeq) return;
@@ -293,7 +293,7 @@ watch(
         if (mySeq !== reqSeq) return;
         throw e;
       }
-    }, 300); // 300ms 可按体验调成 200~600
+    }, 1000); // 300ms 可按体验调成 200~600
   },
   { deep: true },
 );
