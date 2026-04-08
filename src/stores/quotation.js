@@ -193,7 +193,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         product.managementCost.value = 0;
         product.depreciationCost.value = 0;
         product.otherCost.value = 0;
-        product.pointsRate = 15;
+        product.pointsRate.value = 15;
         product.quoteAmount.value = 0;
       },
     };
@@ -337,7 +337,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         };
       }),
     );
-    product.bom = bomTemp || [];
+    product.bom.value = bomTemp || [];
   }
 
   async function updateItemBomProcesses(item, indexRow, itemIndex) {
@@ -460,11 +460,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     products.value.push(createProduct(newId));
   }
 
-  function removeProduct(id) {
-    const i = products.value.findIndex((p) => p.id === id);
-    if (i >= 0) products.value.splice(i, 1);
-  }
-
   const quoteNo = computed(
     () =>
       `XL-${dayjs(quoteDate.value).format("YYYYMMDD")}${Math.floor(
@@ -532,13 +527,36 @@ export const useQuotationStore = defineStore("quotation", () => {
     //根据bom,判断条件是matCode相同，更新product.bom的useDigit
     if (!product?.bom) return;
     product.bom.forEach((item, i) => {
-      const matched = bom.find((b) => b.matCode === item.matCode);
-      if (matched) {
-        product.bom[i].useDigit = matched.useDigit;
-      }
+      product.bom[i].useDigit = bom[i].useDigit;
     });
   }
 
+
+  function resetProduct(product) {
+    // 基础字段
+    product.matCode = "";
+    product.matName = "";
+    product.special = ''
+    product.routingId = null
+    // 数组（必须 .value）
+    product.product = [];
+    product.bom = [];
+    product.processes = [];
+    product.customProcesses = [];
+    product.managementCost = [];
+    product.routingOptions.value = [];
+    product.specialOptions.value = [];
+  }
+
+
+  function removeProduct(id) {
+
+    // 找到索引
+    const index = products.value.findIndex((p) => p.id === id);
+    if (index >= 0) {
+      products.value.splice(index, 1);
+    }
+  }
   return {
     products,
     addProduct,
@@ -569,6 +587,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     updateProduct,
     updateEdit,
     updateBomItem,
-    updateBomUseDigit
+    updateBomUseDigit,
+    resetProduct
   };
 });

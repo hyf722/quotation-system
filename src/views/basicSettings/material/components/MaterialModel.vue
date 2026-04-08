@@ -28,7 +28,6 @@
                   <a-input
                     v-model:value="matForm.matGroup"
                     placeholder="请输入物料组编号"
-                    :disabled="typeMat === 'edit'"
                   />
                 </a-form-item>
               </a-col>

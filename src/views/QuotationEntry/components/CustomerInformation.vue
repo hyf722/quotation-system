@@ -143,7 +143,17 @@
           </a-col>
         </a-row>
       </a-form>
+
       <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
+        <!-- <a-button
+          style="margin-right: 8px"
+          @click="resetProduct"
+          type="primary"
+          danger
+          ghost
+        >
+          重置
+        </a-button> -->
         <a-button
           v-if="operationType === 'copy'"
           style="margin-right: 8px"
@@ -162,7 +172,16 @@
           生成报价单
         </a-button>
       </div>
-      <div class="text-right p-2 mt-4" v-if="operationType === 'edit'">
+      <div class="text-right p-2 mt-4" style="display: flex;" v-if="operationType === 'edit'">
+        <!-- <a-button
+          style="margin-right: 8px"
+          @click="resetProduct"
+          type="primary"
+          danger
+          ghost
+        >
+          重置
+        </a-button> -->
         <a-button
           style="margin-right: 8px"
           @click="exitEditing"
@@ -522,8 +541,11 @@ function buildDetailsList(productList: any[]) {
   });
 }
 
+
+
+const docCode = computed(() => editStore.getDocCode());
 // 生成报价单
-async function handleGenerateQuote(type) {
+async function handleGenerateQuote(type:any) {
   const isValid = await verificationRequiredFields();
   if (!isValid) return;
 
@@ -543,7 +565,7 @@ async function handleGenerateQuote(type) {
   };
 
   if (type === "edit") {
-    data.docCode = route.query.doccode;
+    data.docCode = docCode.value;
   }
 
   try {
@@ -645,6 +667,10 @@ const addCustomer = () => {
 
 const success = (data) => {
   populateCustomerInfo(data);
+};
+
+const resetProduct = () => {
+  store.resetProduct(product);
 };
 onMounted(async () => {
   await Promise.all([loadCustomerTypes(), loadCustomers(), loadDepartments()]);
