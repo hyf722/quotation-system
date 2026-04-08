@@ -187,21 +187,35 @@
     attachmentsOpen.value = true;
   };
 
-  const onFilesChange = async ({ fileList }: AttachmentsProps) => {
-    files.value = fileList;
-    const base64Promises = fileList
-      .filter(item => item.originFileObj)
-      .map(item => getBase64(item.originFileObj as File));
-    
+  const onFilesChange = async ({ fileList }) => {
+    // 基础更新
+    files.value = [...fileList];
+
     try {
-      base64Files.value = await Promise.all(base64Promises);
+      // 遍历文件列表，为没有 url 的图片生成 Base64 预览图
+      const base64Promises = files.value.map(async (item) => {
+        if (!item.url && item.originFileObj) {
+          const base64 = await getBase64(item.originFileObj as File);
+          item.url = base64; // 将 Base64 赋给 url 以实现高清预览
+          return base64;
+        }
+        return item.url || '';
+      });
+
+      const results = await Promise.all(base64Promises);
+      // 过滤掉可能的空字符串，仅保留有效的 base64 用于提交
+      base64Files.value = results.filter(s => s.startsWith('data:image'));
+
+      // 强制触发响应式更新，确保预览图生效
+      files.value = [...files.value];
     } catch (error) {
-      console.error('Base64 conversion failed:', error);
-      message.error('图片转换失败，请重试');
+      console.error('Base64 conversion or preview update failed:', error);
+      message.error('图片处理失败，请重试');
     }
 
     console.log('onFilesChange - base64Files', base64Files.value);
   };
+
 
   let currentAbortController: (() => void) | null = null;
   // ==================== Runtime ====================
