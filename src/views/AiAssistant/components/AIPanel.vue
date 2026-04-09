@@ -561,7 +561,7 @@
               children.push(
                 h('div', { class: 'flex gap-2 flex-wrap mb-2 justify-end' },
                   localImages.map((img: string) =>
-                    h('div', { class: ' w-[100px] h-[100px] rounded-md overflow-hidden bg-gray-50 flex-shrink-0 border border-gray-100' }, [
+                    h('div', { class: ' w-[100px] h-[100px] rounded-md user-img overflow-hidden bg-gray-50 flex-shrink-0 border border-gray-100' }, [
                        h(AImage, { src: img, style: { objectFit: 'cover', width: '100%', height: '100%' } })
                     ])
                   )
@@ -648,7 +648,7 @@
 </script>
 
 <style scoped>
-  :deep(.ant-image){
+  :deep(.user-img .ant-image){
     height: 100%;
     width: 100%;
   }
