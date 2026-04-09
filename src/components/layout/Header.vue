@@ -201,6 +201,7 @@ import {
   IdcardOutlined,
   InfoCircleOutlined,
   BulbOutlined,
+  RedditOutlined,
 } from "@ant-design/icons-vue";
 import { useUserStore } from "@/stores/user";
 import logoPng from "@/assets/logo.png";
@@ -296,7 +297,7 @@ const menuItems = [
   },
   {
     key: "AiAssistant",
-    icon: () => h(SettingOutlined),
+    icon: () => h(RedditOutlined),
     label: "AI助手",
     title: "AI助手",
     // hidden: !isShowPrice.value,

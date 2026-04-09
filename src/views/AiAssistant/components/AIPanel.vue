@@ -43,7 +43,7 @@
     </div>
 
     <div
-      class="h-full w-full max-w-[900px] mx-auto box-border flex flex-col gap-4  px-[20px]"
+      class="h-full w-full max-w-[1000px] mx-auto box-border flex flex-col gap-4  px-[20px]"
       :style="{ padding: token.paddingLG + 'px' }"
     >
       <!-- 使用 BubbleList 内部插槽进行头部、底部及自定义呈现增强 -->
@@ -407,6 +407,7 @@
     setInputValue('');
 
     agentRequestLoading.value = true;
+    attachmentsOpen.value = false;
     try {
       const currentImages = [...base64Files.value];
       onRequest({
@@ -649,5 +650,6 @@
 <style scoped>
   :deep(.ant-image){
     height: 100%;
+    width: 100%;
   }
 </style>
