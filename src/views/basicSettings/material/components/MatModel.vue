@@ -159,7 +159,7 @@
                 </a-form-item>
               </a-col>
               <a-col :span="8">
-                <a-form-item label="适用材料" name="matCodeFilter">
+                <a-form-item label="默认可替换材料" name="matCodeFilter">
                   <a-cascader
                     multiple
                     max-tag-count="responsive"
@@ -494,7 +494,22 @@
                   </a-form-item>
                 </template>
               </a-table-column>
-
+              <a-table-column title="可替换材料" data-index="special">
+                <template #default="{ record }">
+                  <a-cascader
+                    multiple
+                    max-tag-count="responsive"
+                    v-model:value="record.replaceableMatCode"
+                    placeholder="请选择"
+                    allow-clear
+                    :options="matCodeSelectOptions"
+                    :disabled="isViewMode"
+                    expand-trigger="hover"
+                    :show-search="{ filter }"
+                    :change-on-select="false"
+                  />
+                </template>
+              </a-table-column>
               <a-table-column title="规格" data-index="special">
                 <template #default="{ record }">
                   <a-input
@@ -844,6 +859,7 @@ interface MatForm {
   vndName?: string;
   minSalesPrice?: number;
   itemMemo?: string;
+  replaceableMatCode?: any[];
 }
 
 // ==================== Props & Emits ====================
@@ -906,7 +922,7 @@ const matCodeSelectOptions = ref<any>([]);
 const matTypeOption = ref<any>([]);
 const dropdownVisible = ref(false);
 const parameterId = ref(0);
-const previewData = ref([]);
+const previewData = ref<any[]>([]);
 const salesUom = ref<string | null>(null);
 const tableRef = ref();
 
@@ -1003,7 +1019,7 @@ async function initModal() {
     getMatMatModeOption(),
     loadRoutingOptions(),
     getMatCodeSelect(),
-    // getMatCodeSelectOptions(),
+    getMatCodeSelectOptions(),
     getBaseSelect(),
     getParameterGroupTree(),
   ]);
@@ -1023,7 +1039,7 @@ async function initModal() {
     await loadAddData();
   }
 }
-const findPath = (tree, target) => {
+const findPath = (tree: any[], target: any): any[] | null => {
   for (const node of tree) {
     // 找到
     if (node.value === target) {
@@ -1032,7 +1048,7 @@ const findPath = (tree, target) => {
 
     // 递归 children
     if (node.children) {
-      const childPath = findPath(node.children, target);
+      const childPath: any[] | null = findPath(node.children, target);
       if (childPath) {
         return [node.value, ...childPath];
       }
@@ -1040,11 +1056,11 @@ const findPath = (tree, target) => {
   }
   return null;
 };
-const buildCascaderValue = (values, options) => {
+const buildCascaderValue = (values: any[], options: any[]) => {
   return values.map((val) => findPath(options, val)).filter(Boolean); // 防止 null
 };
 // 加载编辑数据
-async function loadEditData(data) {
+async function loadEditData(data: any) {
   matForm.value = {
     docCode: data.docCode,
     matName: data.matName,
@@ -1104,11 +1120,11 @@ function handleCancel() {
   emit("update:visible", false);
 }
 
-const getAllLeafValues = (paths, options) => {
+const getAllLeafValues = (paths: any[], options: any[]) => {
   // 1. 构建 value -> node map
   const valueMap = new Map();
 
-  const buildMap = (tree) => {
+  const buildMap = (tree: any[]) => {
     tree.forEach((node) => {
       valueMap.set(node.value, node);
       if (node.children) buildMap(node.children);
@@ -1116,7 +1132,7 @@ const getAllLeafValues = (paths, options) => {
   };
 
   // 2. 获取某节点下所有叶子
-  const getLeafs = (node) => {
+  const getLeafs = (node: any) => {
     if (!node.children || node.children.length === 0) {
       return [node.value];
     }
@@ -1134,7 +1150,7 @@ const getAllLeafValues = (paths, options) => {
     if (!node) return;
 
     const leafs = getLeafs(node);
-    leafs.forEach((v) => result.add(v));
+    leafs.forEach((v: any) => result.add(v));
   });
 
   return Array.from(result);
@@ -1160,6 +1176,7 @@ async function handleAddNewMat(isNext: boolean) {
       matName: item.matName,
       isFixed: item.isFixed === true ? 1 : 0,
       sortBy: item.sortBy,
+      replaceableMatCode: item.replaceableMatCode,
       // isMainMaterial: item.isMainMaterial === true ? 1 : 0,
     }));
     const payload = {
@@ -1359,7 +1376,7 @@ async function getMatFiltrationOption(matCode: any) {
     matCode,
   });
   matFiltrationOption.value = adaptToCascaderOptions(material.list);
-  matCodeSelectOptions.value = adaptToCascaderOptions(material.list);
+  // matCodeSelectOptions.value = adaptToCascaderOptions(material.list);
 }
 
 const getMatCodeSelectOptions = async () => {
@@ -1409,15 +1426,15 @@ const dropdownRecord = ref<any>(null);
 function openDropdownMaintenance(record: ParameterItem) {
   dropdownVisible.value = true;
   parameterId.value = record.parameterId;
-  previewData.value = record.dropDown || [];
+  previewData.value = (record.dropDown || []) as any[];
   dropdownRecord.value = record;
 }
-function handleConfirm(data) {
+function handleConfirm(data: any) {
   dropdownVisible.value = false;
 }
 
 const dropdownAdditionalCostsVisible = ref(false);
-const additionalCostsPreviewData = ref([]);
+const additionalCostsPreviewData = ref<any[]>([]);
 const additionalCostsRecord = ref();
 function openDropdownAdditionalCosts(record: any) {
   dropdownAdditionalCostsVisible.value = true;
