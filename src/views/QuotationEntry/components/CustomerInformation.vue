@@ -28,6 +28,7 @@
                 show-search
                 :options="customerOptions"
                 :field-names="{ label: 'cltName', value: 'cltCode' }"
+                 :filter-option="false"
                 @search="handleSearch"
                 @change="handleCltNameChange"
               >
@@ -207,7 +208,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, defineComponent, computed } from "vue";
+import { ref, onMounted, watch, defineComponent, computed,nextTick } from "vue";
 import { useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { PlusOutlined } from "@ant-design/icons-vue";
@@ -385,7 +386,8 @@ async function handleSearch(searchText: string) {
   try {
     const res: any = await getCustomerListApi({ search: searchText });
 
-    if (res.code === 0) {
+    if (res.code == 0) {
+      await nextTick();
       customerOptions.value = res.list || [];
       if (res.list?.length > 0) {
         originCustomerOptions.value = res.list;
