@@ -66,6 +66,12 @@ const routes = [
         meta: { title: "报价汇总", keepAlive: true },
       },
       {
+        path: "quotation-print",
+        name: "QuotationPrint",
+        component: () => import("@/views/QuotationRecords/QuotationPrint.vue"),
+        meta: { title: "报价打印", keepAlive: true },
+      },
+      {
         path: "ai-assistant",
         name: "AiAssistant",
         component: () => import("@/views/AiAssistant/index.vue"),

@@ -1,14 +1,14 @@
 /*
- * @Description: 
+ * @Description: wyn模板管理API
  * @Date: 2025-11-04 11:34:35
  * @LastEditTime: 2025-11-04 14:29:01
  * @FilePath: \onbus_crm-BIListPage\src\api\index.ts
  */
 
-import request from '../utils/axios';
+import request from '@/utils/axios.ts';
 
 
-export function getDocumentsApi(data: any) {
+export function getDocumentsListApi(data: any) {
   return request({
     url: "/wyn/getDocuments.do",
     method: "get",
