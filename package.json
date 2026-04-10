@@ -10,6 +10,7 @@
    },
    "dependencies": {
       "@ant-design/icons-vue": "^7.0.1",
+      "@grapecity-software/wyn-integration": "^9.0.286",
       "ant-design-vue": "^4.1.0",
       "ant-design-x-vue": "^1.6.0",
       "axios": "^1.13.2",
