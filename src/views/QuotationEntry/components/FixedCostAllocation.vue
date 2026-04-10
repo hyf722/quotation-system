@@ -13,8 +13,8 @@
       </h4>
     </div>
     <a-form layout="vertical">
-      <a-row :gutter="16">
-        <a-col :span="8" v-for="item in product.managementCost">
+      <div style="display: flex; flex-wrap: wrap">
+        <div v-for="item in product.managementCost" class="mr-4">
           <a-form-item
             :label="item.administrativeExpensesName"
             v-if="item.isShowOnSalesQuotationPage"
@@ -35,8 +35,8 @@
               实际成本: ¥{{ calculatedManagementCost?.toFixed(6) }}
             </div> -->
           </a-form-item>
-        </a-col>
-      </a-row>
+        </div>
+      </div>
 
       <!-- <a-divider />
 
