@@ -16,7 +16,6 @@
     <!-- 工序列表 -->
     <div
       style="padding-bottom: 12px"
-      v-if="product.customProcesses?.length > 0"
     >
       <div style="display: flex; flex-wrap: wrap">
         <div
