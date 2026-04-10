@@ -280,6 +280,7 @@
           </template>
 
           <template v-else-if="column.key === 'matName'">
+            <!-- {{productModelOptions}} -->
             <LeafCascader
               v-model="record.matCode"
               :options="productModelOptions[index]"
@@ -664,7 +665,7 @@
 </template>
 
 <script setup lang="tsx">
-import { ref, computed, watch, reactive, onMounted, h } from "vue";
+import { ref, computed, watch, reactive, onMounted, h, nextTick } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import {
@@ -713,11 +714,12 @@ const getMatFiltrationList = async (matCode: any, index: number) => {
     actionType: 1,
     matCode,
   });
-  if (index !== -1) {
-    productModelOptions.value[index] = adaptToCascaderOptions(res.list);
+  if (index != -1) {
+    productModelOptions.value[index] = await adaptToCascaderOptions(res.list);
   } else {
-    product.value?.bom.forEach((record: any, idx: any) => {
-      productModelOptions.value[idx] = adaptToCascaderOptions(res.list);
+    await nextTick();
+    product.value?.bom.forEach(async (record: any, idx: any) => {
+      productModelOptions.value[idx] = await adaptToCascaderOptions(res.list);
     });
   }
 };
@@ -726,10 +728,13 @@ watch(
   () => product.value?.matCode,
   async (val) => {
     if (val) {
-      await getMatFiltrationList(val, -1);
+      await nextTick();
+      setTimeout(() => {
+        getMatFiltrationList(val, -1);
+      }, 500);
     }
   },
-  { immediate: true, deep: true },
+  { deep: true },
 );
 
 watch(
@@ -1330,7 +1335,7 @@ const handleSendToProduct = (base64: string) => {
 };
 
 onMounted(async () => {
-  await getMatFiltrationList({});
+  await getMatFiltrationList("", -1);
 });
 </script>
 

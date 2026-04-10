@@ -171,6 +171,7 @@
                     expand-trigger="hover"
                     :show-search="{ filter }"
                     :change-on-select="false"
+                    @change="handleReplaceableMatCodeChange"
                   />
                 </a-form-item>
               </a-col>
@@ -1132,7 +1133,7 @@ const getAllLeafValues = (paths: any[], options: any[]) => {
   const valueMap = new Map();
 
   const buildMap = (tree: any[]) => {
-    tree.forEach((node) => {
+    tree?.forEach((node) => {
       valueMap.set(node.value, node);
       if (node.children) buildMap(node.children);
     });
@@ -1151,13 +1152,13 @@ const getAllLeafValues = (paths: any[], options: any[]) => {
   // 3. 处理 paths
   const result = new Set();
 
-  paths.forEach((path) => {
+  paths?.forEach((path) => {
     const last = path[path.length - 1];
     const node = valueMap.get(last);
     if (!node) return;
 
     const leafs = getLeafs(node);
-    leafs.forEach((v: any) => result.add(v));
+    leafs?.forEach((v: any) => result.add(v));
   });
 
   return Array.from(result);
@@ -1172,7 +1173,7 @@ async function handleAddNewMat(isNext: boolean) {
       matForm.value.replaceableMatCode,
       matCodeSelectOptions.value,
     );
-    matForm.value.matBom = matForm.value.matBom.map((item:any, index) => ({
+    matForm.value.matBom = matForm.value.matBom.map((item: any, index) => ({
       matCode: item.matCode,
       special: item.special,
       uom: item.uom,
@@ -1494,4 +1495,10 @@ function onMatNamePaste(e: ClipboardEvent) {
   // 直接写入 v-model（先用“追加”策略，稳定不出错）
   matForm.value.matName = (matForm.value.matName ?? "") + text;
 }
+
+const handleReplaceableMatCodeChange = ($event: any) => {
+  matForm.value.matBom.forEach((item) => {
+    item.replaceableMatCode = matForm.value.replaceableMatCode || [];
+  });
+};
 </script>
