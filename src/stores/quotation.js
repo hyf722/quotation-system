@@ -156,9 +156,8 @@ export const useQuotationStore = defineStore("quotation", () => {
         product.bom.value.push({ id: newId, ...material });
       },
 
-      removeMaterial(id) {
-        const idx = product.bom.value.findIndex((m) => m.id === id);
-        if (idx >= 0) product.bom.value.splice(idx, 1);
+      removeMaterial(index) {
+        if (index >= 0) product.bom.value.splice(index, 1);
       },
 
       copyMaterial(id) {
@@ -168,8 +167,8 @@ export const useQuotationStore = defineStore("quotation", () => {
         product.bom.value.push({ ...item, id: newId });
       },
 
-      updateMaterial(id, data) {
-        const item = product.bom.value.find((m) => m.id === id);
+      updateMaterial(index, data) {
+        const item = product.bom.value[index];
         if (item) Object.assign(item, data);
       },
 
@@ -524,6 +523,8 @@ export const useQuotationStore = defineStore("quotation", () => {
     const product = products.value[index];
     // debugger
     product.product.profitRate = listData?.product?.profitRate;
+    product.product.baseDigit = listData?.product?.baseDigit;
+    product.baseDigit = listData?.product?.baseDigit;
     //根据bom,判断条件是matCode相同，更新product.bom的useDigit
     if (!product?.bom) return;
     product.bom.forEach((item, i) => {

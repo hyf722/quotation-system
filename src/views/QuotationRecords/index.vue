@@ -25,7 +25,7 @@
         :data-source="records"
         :loading="loading"
         :pagination="pagination"
-        :scroll="{ y: getPageHeight() - 350 }"
+        :scroll="{ y: getPageHeight() - 380 }"
         row-key="id"
         @change="handleTableChange"
       >
@@ -69,6 +69,22 @@
                 {{ name }}{{ index === record.digit.length - 1 ? "" : "；" }}
               </span>
             </template>
+          </template>
+          <template v-if="column.key === 'fileJson'">
+            <div class="flex w-full items-center py-5 gap-5 print:pb-2">
+              <div
+                class=""
+                v-for="item in record.fileJson"
+                :key="item.rowId"
+                style="width: 100px"
+              >
+                <a-image
+                  style="width: 100px"
+                  :src="item.downloadUrl"
+                  :preview="{ src: item.downloadUrl }"
+                />
+              </div>
+            </div>
           </template>
 
           <template v-else-if="column.key === 'actions'">
@@ -187,6 +203,7 @@ const columns = [
     align: "left",
   },
   {title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "left"},
+  {title: "图片", dataIndex: "fileJson", key: "fileJson", align: "left"},
   // { title: "状态", dataIndex: "status", key: "status", width: 100 },
   {
     title: "操作",

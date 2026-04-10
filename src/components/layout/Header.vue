@@ -38,6 +38,16 @@ import {
   HistoryOutlined,
   SettingOutlined,
   UserOutlined,
+  DownOutlined,
+  LogoutOutlined,
+  BellOutlined,
+  QuestionCircleOutlined,
+  FullscreenOutlined,
+  FullscreenExitOutlined,
+  IdcardOutlined,
+  InfoCircleOutlined,
+  BulbOutlined,
+  RedditOutlined,
 } from "@ant-design/icons-vue";
 import { useUserStore } from "@/stores/user";
 import logoPng from "@/assets/logo.png";
@@ -106,6 +116,13 @@ const menuItems = [
     label: "基础设置",
     title: "基础设置",
     hidden: !isShowPrice.value,
+  },
+  {
+    key: "AiAssistant",
+    icon: () => h(RedditOutlined),
+    label: "AI助手",
+    title: "AI助手",
+    // hidden: !isShowPrice.value,
   },
 ].filter((col) => !col.hidden);
 

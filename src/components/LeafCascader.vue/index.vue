@@ -13,6 +13,7 @@
     allow-clear
     show-search
     @change="changeFn"
+    @focus="focusFn"
   />
 </template>
 
@@ -37,7 +38,7 @@ const props = defineProps({
   changeOnSelect: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(["update:modelValue", "change"]);
+const emit = defineEmits(["update:modelValue", "change", "focus"]);
 
 const pathMap = ref(new Map());
 
@@ -113,6 +114,14 @@ const changeFn = (val = [], selectedOptions = []) => {
     path: values,
     labels,
     nodes: selectedOptions,
+  });
+};
+
+const focusFn = ($event) => {
+  const val = internalValue.value;
+  const value = val && val.length > 0 ? val[val.length - 1] : null;
+  emit("focus", {
+    value,
   });
 };
 </script>
