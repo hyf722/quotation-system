@@ -12,6 +12,7 @@ export const useUserStore = defineStore('user', () => {
       username: getCookie('userName'),
       realName: getCookie('userName'),
       dbStr: getCookie('dbstr'),
+      dbId: getCookie('dbid'),
       avatar: '',
       email: '',
       phone: '',
