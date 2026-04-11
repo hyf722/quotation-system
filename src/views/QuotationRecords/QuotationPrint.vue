@@ -3,7 +3,6 @@
     class="min-h-full bg-gray-100 p-6 print:bg-white print:p-0 print:block flex justify-center h-full"
   >
     <a-card
-      v-else
       :bordered="false"
       class="mx-auto max-w-[1600px] min-w-[1100px] w-full print:max-w-full print:w-full print:shadow-none print:[&_.ant-card-extra]:hidden flex flex-col"
       :bodyStyle="{ padding: '0px 0', flex: 1, display: 'flex', flexDirection: 'column' }"
@@ -50,7 +49,7 @@ import { message } from "ant-design-vue";
 const router = useRouter();
 const documentList = ref([]);
 const currentDocumentUrl = ref("");
-// const loading = ref(false);
+const loading = ref(false);
 
 const userStore = useUserStore();
 // console.warn(userStore.userInfo.dbId);
@@ -72,14 +71,14 @@ onActivated(() => {
   console.log("页面doccode为", docCode.value);
 });
 
-onMounted(() => {
-  if (documentList.value.length === 0) {
-    getDocumentsList();
-  }
-});
+// onMounted(() => {
+//   if (documentList.value.length === 0) {
+//     getDocumentsList();
+//   }
+// });
 
 const getDocumentsList = async () => {
-  // loading.value = true;
+  loading.value = true;
   try {
     const res = await getDocumentsListApi({
       type: "quotation"
@@ -128,7 +127,7 @@ const getDocumentsList = async () => {
     console.error("获取打印模板失败", error);
     // message.error("获取打印模板失败");
   } finally {
-    // loading.value = false;
+    loading.value = false;
   }
 };
 

@@ -53,13 +53,13 @@
                     </a>
                     <template #overlay>
                       <a-menu>
-                        <a-menu-item key="use" @click="handleUseTemplate(item)">
+                        <a-menu-item key="use" v-if="showSearch" @click="handleUseTemplate(item)">
                           <a>使用</a>
                         </a-menu-item>
                         <a-menu-item key="edit" @click="handleEditTemplate(item)">
                           <a>编辑</a>
                         </a-menu-item>
-                        <a-menu-item key="delete" @click="handleDeleteTemplate(item)">
+                        <a-menu-item key="delete" v-if="showSearch" @click="handleDeleteTemplate(item)">
                           <a class="text-red-500">删除</a>
                         </a-menu-item>
                       </a-menu>
