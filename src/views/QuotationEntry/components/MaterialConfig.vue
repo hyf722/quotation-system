@@ -508,8 +508,6 @@ watch(
       expandedRowKeys.value = list.map((item) =>
         String(item.key ?? item.matCode ?? ""),
       );
-      console.log("0003----2");
-
       // Also update costs
       list.forEach((record: any) => {
         // watchRecordParameterField(record);
@@ -655,8 +653,6 @@ watch(
       ]),
     })),
   async (newVal, oldVal) => {
-    console.log("Watch 触发", newVal, oldVal);
-
     if (!oldVal) return;
 
     const mainMaterial = product.value.bom.map(
@@ -667,9 +663,6 @@ watch(
     for (let bomIndex = 0; bomIndex < product.value.bom.length; bomIndex++) {
       // ✅ 每次都重新获取引用，不要使用闭包
       const item = product.value.bom[bomIndex];
-
-      console.log(`处理 BOM 索引 ${bomIndex}`, item);
-
       // ========== 第一步：处理参数字段 ==========
       if (item.parameterField && item.parameterField.length > 0) {
         for (
@@ -777,10 +770,6 @@ watch(
 
         // ✅ 关键：使用索引直接赋值，确保修改的是正确的 item
         product.value.bom[bomIndex].processes = [...processes]; // ✅ 用新数组触发响应
-        console.log(
-          `更新 BOM[${bomIndex}].processes 完成:`,
-          product.value.bom[bomIndex].processes,
-        );
       } catch (error) {
         console.error(`处理 BOM[${bomIndex}] 流程失败:`, error);
       }

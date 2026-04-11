@@ -88,31 +88,6 @@
               />
             </a-form-item>
           </a-col>
-          <!-- <a-col :span="3">
-          <a-form-item
-            label="电话"
-            name="phone"
-          >
-            <a-input
-              v-model:value="store.phone"
-              placeholder="请输入电话"
-              style="width: 100%"
-            />
-          </a-form-item>
-        </a-col>
-        <a-col :span="3">
-          <a-form-item
-            label="地址"
-            name="address"
-          >
-            <a-input
-              v-model:value="store.address"
-              placeholder="请输入地址"
-              style="width: 100%"
-            />
-          </a-form-item>
-        </a-col> -->
-          <!-- 有效期 -->
           <a-col :span="3">
             <a-form-item
               label="有效期(天)"
@@ -139,62 +114,6 @@
           </a-col>
         </a-row>
       </a-form>
-
-      <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
-        <!-- <a-button
-          style="margin-right: 8px"
-          @click="resetProduct"
-          type="primary"
-          danger
-          ghost
-        >
-          重置
-        </a-button> -->
-        <a-button
-          v-if="operationType === 'copy'"
-          style="margin-right: 8px"
-          @click="exitCopying"
-          type="primary"
-          danger
-          ghost
-        >
-          退出复制
-        </a-button>
-        <a-button
-          class="save-routing-btn"
-          type="primary"
-          @click="handleGenerateQuote('add')"
-        >
-          生成报价单
-        </a-button>
-      </div>
-      <div
-        class="text-right p-2 mt-4"
-        style="display: flex"
-        v-if="operationType === 'edit'"
-      >
-        <!-- <a-button
-          style="margin-right: 8px"
-          @click="resetProduct"
-          type="primary"
-          danger
-          ghost
-        >
-          重置
-        </a-button> -->
-        <a-button
-          style="margin-right: 8px"
-          @click="exitEditing"
-          type="primary"
-          danger
-          ghost
-        >
-          退出编辑
-        </a-button>
-        <a-button type="primary" @click="handleGenerateQuote('edit')">
-          保存报价单
-        </a-button>
-      </div>
     </a-card>
 
     <CustomerModal
@@ -293,12 +212,8 @@ const INDUSTRY_OPTIONS: IndustryOption[] = [
   { label: "门店", value: "门店" },
   { label: "电商", value: "电商" },
 ];
-import { useRoute } from "vue-router";
-import { filter } from "xe-utils";
 
-const route = useRoute();
 const store = useQuotationStore();
-const router = useRouter();
 
 const product = store.products[props.productIndex];
 
@@ -310,11 +225,6 @@ const departmentOptions = ref<DepartmentOption[]>([]);
 const industryOptions = ref<IndustryOption[]>(INDUSTRY_OPTIONS);
 const loading = ref(false);
 const dropdownOpen = ref(false);
-const isUpdating = ref(false);
-
-import { useQuotationEditStore } from "@/stores/quotationEdit";
-const editStore = useQuotationEditStore();
-const operationType = computed(() => editStore.getType());
 
 watch(
   () => store.customerCategory,
@@ -339,24 +249,6 @@ async function verificationRequiredFields(): Promise<boolean> {
   }
 }
 
-// 重置客户信息
-function resetCustomerInfo() {
-  if (isUpdating.value) return; // ✅ 防止递归
-
-  isUpdating.value = true;
-  store.cltNameValue = "";
-  store.cltName = "";
-  store.cltCode = "";
-  store.customerCategory = "";
-  store.industry = "";
-  store.ccCode = "";
-  dropdownOpen.value = false;
-
-  setTimeout(() => {
-    isUpdating.value = false;
-  }, 0);
-}
-
 // 填充已存在客户信息
 async function populateCustomerInfo(customer: CustomerOption) {
   await loadCustomers();
@@ -365,14 +257,6 @@ async function populateCustomerInfo(customer: CustomerOption) {
   store.cltCode = customer.cltCode;
   store.industry = customer.industry;
   store.customerCategory = customer.cltType;
-}
-
-// 清空关联的客户信息（新客户）
-function clearRelatedCustomerInfo() {
-  store.cltCode = "";
-  store.customerCategory = "";
-  store.ccCode = "";
-  store.industry = "";
 }
 
 // 客户名称变更处理
@@ -410,210 +294,6 @@ async function handleSearch(searchText: string) {
   } finally {
     loading.value = false;
   }
-}
-
-// 构建工艺列表
-function buildOperationList(customProcesses: any[] = []): OperationItem[] {
-  if (!Array.isArray(customProcesses)) return [];
-  return customProcesses.map((operation, index) => ({
-    rowId: operation.rowId || null,
-    detailRowId: null,
-    operationId: operation.value,
-    operationName: operation.label,
-    amount: operation.cost || 0,
-    operationDropDownId: operation.operationDropDownId ?? null,
-    sortBy: index,
-    isKeyInput: operation.checked ? 1 : 0,
-    itemMemo: "",
-  }));
-}
-
-// 构建管理费用列表
-function buildAdministrativeExpensesList(
-  item: any,
-): AdministrativeExpenseItem[] {
-  const expenses = item?.managementCost;
-  if (!Array.isArray(expenses)) return [];
-  return expenses.map((ad: any, index: number) => ({
-    docCode: ad.docCode || "",
-    detailRowId: ad.detailRowId ?? null,
-    administrativeExpensesId: ad.administrativeExpensesId,
-    administrativeExpensesName: ad.administrativeExpensesName,
-    amount: ad[ad.key] ?? 0,
-    sortBy: ad.sortBy ?? index,
-    itemMemo: ad.itemMemo ?? "",
-  }));
-}
-
-// 导出参数映射
-function exportCvNumberMap(list: any[] = []): Record<string, number> {
-  const result: Record<string, number> = {};
-
-  if (!Array.isArray(list)) return result;
-
-  list.forEach((item) => {
-    const key = item?.value;
-    if (!key) return;
-
-    const raw = item[key] ?? item.defaultValue;
-    const num = Number(raw);
-
-    if (!Number.isNaN(num)) {
-      result[key] = num;
-    }
-  });
-
-  return result;
-}
-
-// 获取参数JSON列表
-function getParameterJsonList(bom: any[] = []) {
-  if (!Array.isArray(bom)) return [];
-
-  return bom.map((bomItem) => {
-    const operationList = Array.isArray(bomItem.processes)
-      ? bomItem.processes.map((op: any, index: number) => ({
-          rowId: op.rowId ?? null,
-          detailRowId: op.detailRowId ?? null,
-          operationId: op.value,
-          operationName: op.label,
-          amount: op.price ?? 0,
-          sortBy: op.sortBy ?? index,
-          itemMemo: op.itemMemo ?? "",
-          operationDropDownId: op.operationDropDownId ?? null,
-          isShowOnPrintPage: op.isShowOnPrintPage,
-          isKeyInput: op.checked ? 1 : 0,
-        }))
-      : [];
-    const administrativeExpensesList = Array.isArray(bomItem.administrativeCost)
-      ? bomItem.administrativeCost.map((ad: any, index: number) => ({
-          docCode: ad.docCode || "",
-          detailRowId: ad.detailRowId ?? null,
-          administrativeExpensesId: ad.administrativeExpensesId,
-          administrativeExpensesName: ad.administrativeExpensesName,
-          amount: ad.defaultValue ?? 0,
-          sortBy: ad.sortBy ?? index,
-          itemMemo: ad.itemMemo ?? "",
-        }))
-      : [];
-
-    return {
-      rowId: bomItem.rowId ?? null,
-      matCode: bomItem.matCode,
-      matName: bomItem.matName,
-      special: bomItem.special,
-      uom: bomItem.salesUom,
-      digit: bomItem.useDigit,
-      profitRate: bomItem.profitRate,
-      price: bomItem.cost,
-      routingId: bomItem.routingId || null,
-      isMainMaterial: bomItem.isMainMaterial,
-      ...exportCvNumberMap(bomItem.parameterField),
-      operationList,
-      administrativeExpensesList,
-      files: bomItem?.fileJson?.files?.filter((file) => file.data) || [],
-      detailRowId: bomItem.detailRowId ?? null,
-    };
-  });
-}
-
-// 构建报价详情列表
-function buildDetailsList(productList: any[]) {
-  return productList.map((item) => {
-    const cvMap = exportCvNumberMap(item.product?.parameterField);
-    return {
-      rowId: item.product?.rowId ?? null,
-      matCode: item.matCode,
-      matName: item.matName,
-      special: item.special,
-      uom: item.salesUom,
-      digit: item.useDigit,
-      operationCost: 0,
-      surfaceTreatmentCost: 0,
-      administrativeExpensesCost: item.totalFixedCost || 0,
-      bomCost: item.totalMaterialCost || 0,
-      profitRate: item.profitRate,
-      price: item.quoteUnitPrice,
-      totalMoney: (item.suggestedQuote || 0).toFixed(2),
-      customizedMemo: "",
-      uploadItem: item.product?.photoPath || "",
-      routingId: item.routingId,
-      baseUom: item.baseUom,
-      baseDigit: item.digit,
-      jsonData: "",
-      itemMemo: "",
-      ...cvMap,
-      operationList: buildOperationList(item.customProcesses),
-      administrativeExpensesList: buildAdministrativeExpensesList(item),
-      parameterJsonList: getParameterJsonList(item.bom || []),
-      // 过滤没有data的文件，避免上传接口报错
-      files: item.product?.fileJson?.filter((file) => file.data) || [],
-    };
-  });
-}
-
-const docCode = computed(() => editStore.getDocCode());
-// 生成报价单
-async function handleGenerateQuote(type: any) {
-  const isValid = await verificationRequiredFields();
-  if (!isValid) return;
-
-  const productList = Array.isArray(store.products)
-    ? store.products
-    : [store.products];
-
-  const detailsList = buildDetailsList(productList);
-
-  const data: any = {
-    cltName: store.cltName,
-    cltCode: store.cltCode,
-    customerRequirements: store.customerRequirements,
-    effectiveDays: store.validityPeriod,
-    detailsList,
-    files: [],
-  };
-
-  if (type === "edit") {
-    data.docCode = docCode.value;
-  }
-
-  try {
-    const res: any = await formSaveApi(data);
-
-    if (res.code === 0) {
-      message.success(res.msg || "生成报价单成功");
-      handlePreviewQuote(res.list.docCode);
-      editStore.updateType("add");
-    } else {
-      message.error(res.msg || "生成报价单失败");
-    }
-  } catch (err) {
-    message.error("生成报价单失败");
-    console.error("生成报价单错误:", err);
-  }
-}
-
-// 预览报价单
-function handlePreviewQuote(doccode: string) {
-  router.push({
-    name: "QuotationSummary",
-    query: { doccode },
-  });
-}
-
-function exitEditing() {
-  Modal.confirm({
-    title: "确定要退出编辑吗？",
-    content: "未保存的更改将会丢失",
-    onOk() {
-      editStore.updateType("add");
-      router.push({ name: "QuotationEntry" });
-    },
-  });
-}
-
-function exitCopying() {
-  editStore.setEditInfo(null, "add");
 }
 
 // 重置表单
@@ -678,9 +358,6 @@ const success = (data) => {
   populateCustomerInfo(data);
 };
 
-const resetProduct = () => {
-  store.resetProduct(product);
-};
 onMounted(async () => {
   await Promise.all([loadCustomerTypes(), loadCustomers(), loadDepartments()]);
 

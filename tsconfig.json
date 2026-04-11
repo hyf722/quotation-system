@@ -1,5 +1,6 @@
-﻿{
+{
   "compilerOptions": {
+    "target": "ESNext",
     "jsx": "react",
     "baseUrl": ".", // 必须设置，通常为项目根目录
     "paths": {

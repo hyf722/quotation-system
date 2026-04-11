@@ -18,7 +18,7 @@ export const useQuotationStore = defineStore("quotation", () => {
   const updateEdit = ref(Math.random());
   const updateProduct = ref({});
 
-  const products = ref([createProduct(1)]);
+  const products = ref([]);
 
   // 工厂函数：创建一个独立产品
   function createProduct(id) {
@@ -90,8 +90,6 @@ export const useQuotationStore = defineStore("quotation", () => {
             total += Number(item[item.key]) || 0;
           }
         }
-        console.log(total, '------88888', subtotal);
-
         return total * (product.digit.value || 1);
       }),
 
