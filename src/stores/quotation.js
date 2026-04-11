@@ -523,6 +523,8 @@ export const useQuotationStore = defineStore("quotation", () => {
     const product = products.value[index];
     // debugger
     product.product.profitRate = listData?.product?.profitRate;
+    product.baseDigit = listData?.product?.baseDigit;
+    products.value[index].digit = listData?.product?.baseDigit;
     //根据bom,判断条件是matCode相同，更新product.bom的useDigit
     if (!product?.bom) return;
     product.bom.forEach((item, i) => {

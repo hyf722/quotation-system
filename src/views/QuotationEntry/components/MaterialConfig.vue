@@ -280,9 +280,10 @@
           </template>
 
           <template v-else-if="column.key === 'matName'">
+            <!-- {{productModelOptions}} -->
             <LeafCascader
               v-model="record.matCode"
-              :options="productModelOptions"
+              :options="productModelOptions[index]"
               expand-trigger="hover"
               :fieldNames="{
                 label: 'label',
@@ -292,6 +293,7 @@
               :size="'default'"
               placeholder="请输入材料"
               @change="materialChange($event, record, index)"
+              @focus="focusFn($event, index)"
             />
             <!-- <a-button
               v-if="record.routingSelect.length > 0"
@@ -557,7 +559,7 @@
                         :disabled="op.isUserInterface !== 1 ? true : false"
                         size="small"
                         style="width: 200px; margin-top: 8px"
-                        @change="() => selectCalculateCost(record,index)"
+                        @change="() => selectCalculateCost(record, index)"
                         show-search
                         :filter-option="
                           (input:any, option:any) => {
@@ -663,7 +665,7 @@
 </template>
 
 <script setup lang="tsx">
-import { ref, computed, watch, reactive, onMounted, h } from "vue";
+import { ref, computed, watch, reactive, onMounted, h, nextTick } from "vue";
 import { message, Modal } from "ant-design-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import {
@@ -707,22 +709,32 @@ import { getMatFiltrationListApi } from "@/api/quotation/index";
 import { adaptToCascaderOptions } from "@/utils/adaptToCascaderOptions";
 
 const productModelOptions = ref<any[]>([]);
-const getMatFiltrationList = async (matCode: any) => {
+const getMatFiltrationList = async (matCode: any, index: number) => {
   const res: any = await getMatFiltrationListApi({
     actionType: 1,
     matCode,
   });
-  productModelOptions.value = adaptToCascaderOptions(res.list);
+  if (index != -1) {
+    productModelOptions.value[index] = await adaptToCascaderOptions(res.list);
+  } else {
+    await nextTick();
+    product.value?.bom.forEach(async (record: any, idx: any) => {
+      productModelOptions.value[idx] = await adaptToCascaderOptions(res.list);
+    });
+  }
 };
 const expandedRowKeys = ref<string[]>([]);
 watch(
   () => product.value?.matCode,
   async (val) => {
     if (val) {
-      await getMatFiltrationList(val);
+      await nextTick();
+      setTimeout(() => {
+        getMatFiltrationList(val, -1);
+      }, 500);
     }
   },
-  { immediate: true, deep: true },
+  { deep: true },
 );
 
 watch(
@@ -732,8 +744,8 @@ watch(
       expandedRowKeys.value = list.map((item) =>
         String(item.key ?? item.matCode ?? ""),
       );
-      console.log('0003----2');
-      
+      console.log("0003----2");
+
       // Also update costs
       list.forEach((record: any) => {
         // watchRecordParameterField(record);
@@ -780,7 +792,12 @@ watch(
 
     // ✅ 逐个处理，彻底隔离每个 item
     for (let bomIndex = 0; bomIndex < product.value.bom.length; bomIndex++) {
-      await processRouting(bomIndex, newRoutingIds, oldRoutingIds, mainMaterial);
+      await processRouting(
+        bomIndex,
+        newRoutingIds,
+        oldRoutingIds,
+        mainMaterial,
+      );
     }
   },
   { deep: false },
@@ -886,12 +903,16 @@ watch(
     for (let bomIndex = 0; bomIndex < product.value.bom.length; bomIndex++) {
       // ✅ 每次都重新获取引用，不要使用闭包
       const item = product.value.bom[bomIndex];
-      
+
       console.log(`处理 BOM 索引 ${bomIndex}`, item);
 
       // ========== 第一步：处理参数字段 ==========
       if (item.parameterField && item.parameterField.length > 0) {
-        for (let paramIndex = 0; paramIndex < item.parameterField.length; paramIndex++) {
+        for (
+          let paramIndex = 0;
+          paramIndex < item.parameterField.length;
+          paramIndex++
+        ) {
           // ✅ 再次确认是正确的 item
           const param = product.value.bom[bomIndex].parameterField[paramIndex];
 
@@ -907,34 +928,47 @@ watch(
 
             if (!dropDownId.value) {
               product.value.bom[bomIndex].parameterField[paramIndex].price = 0;
-              product.value.bom[bomIndex].parameterField[paramIndex][param.value] = 0;
+              product.value.bom[bomIndex].parameterField[paramIndex][
+                param.value
+              ] = 0;
               continue;
             }
 
             if (param.changeSelect) {
               setTimeout(() => {
-                product.value.bom[bomIndex].parameterField[paramIndex].changeSelect = false;
+                product.value.bom[bomIndex].parameterField[
+                  paramIndex
+                ].changeSelect = false;
               }, 1000);
               continue;
             }
 
-            product.value.bom[bomIndex].parameterField[paramIndex].dropDownId = dropDownId.value;
+            product.value.bom[bomIndex].parameterField[paramIndex].dropDownId =
+              dropDownId.value;
             product.value.bom[bomIndex].parameterField[paramIndex].price =
               param?.dropDown.find(
                 (drop: any) => drop.dropDownId === dropDownId.value,
               )?.price || 0;
-            product.value.bom[bomIndex].parameterField[paramIndex][param.value] = 
-              product.value.bom[bomIndex].parameterField[paramIndex].price;
-            product.value.bom[bomIndex].parameterField[paramIndex].changeSelect = false;
+            product.value.bom[bomIndex].parameterField[paramIndex][
+              param.value
+            ] = product.value.bom[bomIndex].parameterField[paramIndex].price;
+            product.value.bom[bomIndex].parameterField[
+              paramIndex
+            ].changeSelect = false;
           } catch (error) {
-            console.error(`处理 BOM[${bomIndex}] 参数[${paramIndex}] 失败:`, error);
+            console.error(
+              `处理 BOM[${bomIndex}] 参数[${paramIndex}] 失败:`,
+              error,
+            );
           }
         }
       }
 
       // ========== 第二步：处理流程 ==========
-      if (!product.value.bom[bomIndex].processes || 
-          product.value.bom[bomIndex].processes.length === 0) {
+      if (
+        !product.value.bom[bomIndex].processes ||
+        product.value.bom[bomIndex].processes.length === 0
+      ) {
         continue;
       }
 
@@ -979,7 +1013,10 @@ watch(
 
         // ✅ 关键：使用索引直接赋值，确保修改的是正确的 item
         product.value.bom[bomIndex].processes = [...processes]; // ✅ 用新数组触发响应
-        console.log(`更新 BOM[${bomIndex}].processes 完成:`, product.value.bom[bomIndex].processes);
+        console.log(
+          `更新 BOM[${bomIndex}].processes 完成:`,
+          product.value.bom[bomIndex].processes,
+        );
       } catch (error) {
         console.error(`处理 BOM[${bomIndex}] 流程失败:`, error);
       }
@@ -1044,10 +1081,14 @@ const materialChange = async ($event: any, record: any, index: number) => {
   if (!matCode) {
     return;
   }
+
   const res: any = await getCostBaseBomApi(data);
   store.updateBomItem(props.productIndex, index, record.matCode, res.list);
 };
 
+const focusFn = ($event: any, index: number) => {
+  getMatFiltrationList($event.value, index);
+};
 const handleAddMaterial = () => {
   if (!product.value || !product.value.addMaterial) {
     message.error("无法添加：product 对象未就绪");
@@ -1124,7 +1165,7 @@ const calculateCost = (record: any) => {
   }
 };
 
-const selectCalculateCost = (record: any,index) => {
+const selectCalculateCost = (record: any, index) => {
   record?.processes.forEach(async (item: any) => {
     if (item.operationType === 2) {
       item.price =
@@ -1294,7 +1335,7 @@ const handleSendToProduct = (base64: string) => {
 };
 
 onMounted(async () => {
-  await getMatFiltrationList({});
+  await getMatFiltrationList("", -1);
 });
 </script>
 

@@ -28,7 +28,7 @@
                 show-search
                 :options="customerOptions"
                 :field-names="{ label: 'cltName', value: 'cltCode' }"
-                 :filter-option="false"
+                :filter-option="false"
                 @search="handleSearch"
                 @change="handleCltNameChange"
               >
@@ -173,7 +173,11 @@
           生成报价单
         </a-button>
       </div>
-      <div class="text-right p-2 mt-4" style="display: flex;" v-if="operationType === 'edit'">
+      <div
+        class="text-right p-2 mt-4"
+        style="display: flex"
+        v-if="operationType === 'edit'"
+      >
         <!-- <a-button
           style="margin-right: 8px"
           @click="resetProduct"
@@ -208,7 +212,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, defineComponent, computed,nextTick } from "vue";
+import {
+  ref,
+  onMounted,
+  watch,
+  defineComponent,
+  computed,
+  nextTick,
+} from "vue";
 import { useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { PlusOutlined } from "@ant-design/icons-vue";
@@ -384,7 +395,10 @@ async function handleSearch(searchText: string) {
   loading.value = true;
 
   try {
-    const res: any = await getCustomerListApi({ search: searchText });
+    const res: any = await getCustomerListApi({
+      search: searchText,
+      limit: -1,
+    });
 
     if (res.code == 0) {
       await nextTick();
@@ -543,11 +557,9 @@ function buildDetailsList(productList: any[]) {
   });
 }
 
-
-
 const docCode = computed(() => editStore.getDocCode());
 // 生成报价单
-async function handleGenerateQuote(type:any) {
+async function handleGenerateQuote(type: any) {
   const isValid = await verificationRequiredFields();
   if (!isValid) return;
 
@@ -639,7 +651,7 @@ async function loadCustomerTypes() {
 // 获取客户列表
 async function loadCustomers() {
   try {
-    const res: any = await getCustomerListApi({});
+    const res: any = await getCustomerListApi({ limit: -1 });
     customerOptions.value = res.list || [];
     originCustomerOptions.value = res.list || [];
   } catch (err) {
