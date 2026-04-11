@@ -42,11 +42,10 @@
       />
     </div>
     <div
-      class="h-full w-full max-w-[1000px] mx-auto box-border flex flex-col gap-4  px-[20px]"
-      :style="{ padding: token.paddingLG + 'px' }"
+      class="h-full w-full mx-auto box-border flex flex-col gap-4  py-[20px]"
     >
       <!-- 使用 BubbleList 内部插槽进行头部、底部及自定义呈现增强 -->
-      <Bubble.List :items="items" :roles="roles" class="flex-1">
+      <Bubble.List ref="listRef" :items="items" :roles="roles" class="flex-1 px-[10vw]">
         <template #header="{ item }">
           <div v-if="item.role === 'ai' && item.classifyEvent" class="flex items-center text-gray-400 mb-1 ml-2 text-xs">
             <span class="font-bold text-[#1677ff] mr-2">{{ item.classifyEvent.agent_name }}</span>
@@ -68,30 +67,32 @@
           </div>
         </template>
       </Bubble.List>
-      <Sender
-        :value="inputValue"
-        :style="{ boxShadow: token.boxShadow }"
-        :loading="agentRequestLoading || isAiTyping"
-        @submit="onSubmit"
-        @change="setInputValue"
-        @cancel="onCancel"
-        @paste-file="onPasteFile"
-      >
-        <template #header>
-          <Sender.Header
-            title="上传文件"
-            :styles="{ content: { padding: 0 } }"
-            :open="attachmentsOpen"
-            force-render
-            @open-change="(val) => (attachmentsOpen = val)"
-          >
-            <Attachments
-              ref="attachmentsRef"
-              :before-upload="() => false"
-              :items="files"
-              :multiple="true"
-              :maxCount="maxCount"
-              :placeholder="
+
+      <div class="w-full px-[10vw]">
+        <Sender
+          :value="inputValue"
+          :style="{ boxShadow: token.boxShadow }"
+          :loading="agentRequestLoading || isAiTyping"
+          @submit="onSubmit"
+          @change="setInputValue"
+          @cancel="onCancel"
+          @paste-file="onPasteFile"
+        >
+          <template #header>
+            <Sender.Header
+              title="上传文件"
+              :styles="{ content: { padding: 0 } }"
+              :open="attachmentsOpen"
+              force-render
+              @open-change="(val) => (attachmentsOpen = val)"
+            >
+              <Attachments
+                ref="attachmentsRef"
+                :before-upload="() => false"
+                :items="files"
+                :multiple="true"
+                :maxCount="maxCount"
+                :placeholder="
                 (type) =>
                   type === 'drop'
                     ? { title: '拖动文件到此区域' }
@@ -101,18 +102,20 @@
                         description: '点击 / 拖拽 / 粘贴上传 (最多5张图片)',
                       }
               "
-              @change="onFilesChange"
+                @change="onFilesChange"
+              />
+            </Sender.Header>
+          </template>
+          <template #prefix>
+            <Button
+              type="text"
+              :icon="h(PaperClipOutlined, { style: { fontSize: '18px' } })"
+              @click="attachmentsOpen = !attachmentsOpen"
             />
-          </Sender.Header>
-        </template>
-        <template #prefix>
-          <Button
-            type="text"
-            :icon="h(PaperClipOutlined, { style: { fontSize: '18px' } })"
-            @click="attachmentsOpen = !attachmentsOpen"
-          />
-        </template>
-      </Sender>
+          </template>
+        </Sender>
+      </div>
+
     </div>
   </div>
 </template>
