@@ -1,5 +1,8 @@
 <template>
-  <div
+  <a-card
+    :bordered="false"
+    class="shadow-sm"
+    :body-style="{ padding: '24px' }"
     v-if="product?.customProcesses?.length > 0"
   >
     <div class="flex justify-between items-center mb-4">
@@ -119,7 +122,7 @@
         >¥{{ product.totalProcessCost.toFixed(2) }}</span
       >
     </div> -->
-  </div>
+  </a-card>
 </template>
 
 <script setup lang="ts">
