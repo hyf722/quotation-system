@@ -1,9 +1,18 @@
 <template>
   <div>
-    <CustomerInformation :productIndex="selectedProductIndex" ref="customerInformationRef" />
-    <a-card :body-style="{ padding: '12px' }" style="margin-top: 8px;height: 550px;">
+    <CustomerInformation
+      :productIndex="selectedProductIndex"
+      ref="customerInformationRef"
+    />
+    <a-card
+      :body-style="{ padding: '12px' }"
+      style="margin-top: 8px; height: 550px"
+    >
       <!-- 产品列表表格 -->
-      <div class="table-header" style="display: flex; justify-content: flex-end;">
+      <div
+        class="table-header"
+        style="display: flex; justify-content: flex-end"
+      >
         <a-button size="small" type="primary" @click="addProduct">
           <template #icon>
             <PlusOutlined />
@@ -11,17 +20,54 @@
           添加产品
         </a-button>
       </div>
-      <a-table :columns="columns" :data-source="tableData" :loading="loading" :pagination="false" :bordered="true"
-        size="small" class="products-table" :scroll="{ y: 400 }" style="height: 400px;">
+      <a-table
+        :columns="columns"
+        :data-source="tableData"
+        :loading="loading"
+        :pagination="false"
+        :bordered="true"
+        size="small"
+        class="products-table"
+        :scroll="{ y: 400 }"
+        style="height: 400px"
+      >
         <!-- 动态 slot 渲染 -->
         <template #bodyCell="{ column, record, index }">
+          <!-- ✅ matCode 列：与 store 同步 -->
+          <template v-if="column.key === 'matCode'">
+            <LeafCascader
+              :model-value="record.matCode"
+              @update:model-value="(val) => updateStoreProduct(index, 'matCode', val)"
+              :options="productModelOptions"
+              expand-trigger="hover"
+              :show-search="{ filter }"
+              placeholder="请输入产品型号"
+              :fieldNames="{
+                label: 'label',
+                value: 'value',
+                children: 'children',
+              }"
+              :size="'small'"
+              :style="{ width: '100%' }"
+            />
+          </template>
+
           <!-- 操作列 -->
           <template v-if="column.key === 'action'">
             <a-space :size="8">
-              <a-button type="primary" size="small" @click="editProduct(record, index)">
+              <a-button
+                type="primary"
+                size="small"
+                @click="editProduct(record, index)"
+              >
                 编辑
               </a-button>
-              <a-button danger size="small" @click="deleteProduct(index)" :disabled="tableData.length === 1">
+              <a-button
+                danger
+                size="small"
+                @click="deleteProduct(index)"
+                :disabled="tableData.length === 1"
+              >
                 删除
               </a-button>
             </a-space>
@@ -37,26 +83,60 @@
           <!-- ✅ 动态参数列 -->
           <template v-else-if="isDynamicColumn(column.key)">
             <!-- 下拉类型 -->
-            <template v-if="getColumnType(record.product, column.dataIndex) === '下拉类型'">
-              <a-select :value="getColumnDropDownId(record.product, column.dataIndex)"
-                @update:value="(val) => updateColumnDropDownId(record.product, column.dataIndex, val)"
-                style="width: 120px" 
-                :options="getColumnDropDownList(record.product, column.dataIndex).map((d: any) => ({
-                  ...d,
-                  label: isShowPrice
-                    ? `${d.dropDownName} (${formatNumber(d.price)})`
-                    : d.dropDownName,
-                  value: d.dropDownId,
-                }))
-                  " />
+            <template
+              v-if="
+                getColumnType(record.product, column.dataIndex) === '下拉类型'
+              "
+            >
+              <a-select
+                :value="getColumnDropDownId(record.product, column.dataIndex)"
+                @update:value="
+                  (val) =>
+                    handleDropDownUpdate(
+                      record,
+                      index,
+                      column.dataIndex,
+                      val,
+                    )
+                "
+                style="width: 120px"
+                :options="
+                  getColumnDropDownList(record.product, column.dataIndex).map(
+                    (d: any) => ({
+                      ...d,
+                      label: isShowPrice
+                        ? `${d.dropDownName} (${formatNumber(d.price)})`
+                        : d.dropDownName,
+                      value: d.dropDownId,
+                    }),
+                  )
+                "
+                :size="'small'"
+              />
             </template>
 
             <!-- ✅ 数字类型（修复科学计数法） -->
             <template v-else>
-              <a-input v-if="hasColumnValue(record.product, column.dataIndex)"
-                :value="formatNumberDisplay(getColumnNumValue(record.product, column.dataIndex))"
-                @update:value="(val) => updateColumnNumValue(record.product, column.dataIndex, val)"
-                style="width: 120px" placeholder="请输入" />
+              <a-input
+                v-if="hasColumnValue(record.product, column.dataIndex)"
+                :value="
+                  formatNumberDisplay(
+                    getColumnNumValue(record.product, column.dataIndex),
+                  )
+                "
+                @update:value="
+                  (val) =>
+                    handleNumUpdate(
+                      record,
+                      index,
+                      column.dataIndex,
+                      val,
+                    )
+                "
+                style="width: 120px"
+                placeholder="请输入"
+                :size="'small'"
+              />
               <span v-else>/</span>
             </template>
           </template>
@@ -68,7 +148,7 @@
         </template>
 
         <!-- ✅ 合计行 -->
-        <!-- <template #summary>
+        <template #summary>
           <a-table-summary-row>
             <a-table-summary-cell :index="0" :col-span="5">
               <strong>合计</strong>
@@ -86,22 +166,42 @@
             </a-table-summary-cell>
             <a-table-summary-cell :index="7" />
           </a-table-summary-row>
-        </template> -->
+        </template>
       </a-table>
     </a-card>
 
     <a-card :body-style="{ padding: '12px' }" style="margin-top: 8px">
       <div class="text-right p-2" v-if="operationType !== 'edit'">
-        <a-button v-if="operationType === 'copy'" style="margin-right: 8px" @click="exitCopying" type="primary" danger
-          ghost>
+        <a-button
+          v-if="operationType === 'copy'"
+          style="margin-right: 8px"
+          @click="exitCopying"
+          type="primary"
+          danger
+          ghost
+        >
           退出复制
         </a-button>
-        <a-button class="save-routing-btn" type="primary" @click="handleGenerateQuote('add')">
+        <a-button
+          class="save-routing-btn"
+          type="primary"
+          @click="handleGenerateQuote('add')"
+        >
           生成报价单
         </a-button>
       </div>
-      <div class="text-right p-2 " style="display: flex; justify-content: end" v-if="operationType === 'edit'">
-        <a-button style="margin-right: 8px" @click="exitEditing" type="primary" danger ghost>
+      <div
+        class="text-right p-2"
+        style="display: flex; justify-content: end"
+        v-if="operationType === 'edit'"
+      >
+        <a-button
+          style="margin-right: 8px"
+          @click="exitEditing"
+          type="primary"
+          danger
+          ghost
+        >
           退出编辑
         </a-button>
         <a-button type="primary" @click="handleGenerateQuote('edit')">
@@ -111,18 +211,35 @@
     </a-card>
 
     <!-- 产品详情抽屉 -->
-    <a-drawer v-model:open="drawerVisible" title="产品详情编辑" placement="right" :width="'80%'" :destroyOnClose="true"
-      @close="onDrawerClose">
+    <a-drawer
+      v-model:open="drawerVisible"
+      title="产品详情编辑"
+      placement="right"
+      :width="'80%'"
+      :destroyOnClose="true"
+      @close="onDrawerClose"
+    >
       <template #extra>
         <a-button @click="onDrawerClose">关闭</a-button>
-        <a-button type="primary" @click="saveProductDetail" style="margin-left: 8px">
+        <a-button
+          type="primary"
+          @click="saveProductDetail"
+          style="margin-left: 8px"
+        >
           保存
         </a-button>
       </template>
 
-      <div v-if="selectedProductIndex !== null" class="drawer-content" ref="containerColRef">
-        <ProductInfo :productIndex="selectedProductIndex" :containerWidth="containerWidth"
-          :ref="(el) => (productInfoRef = el)" />
+      <div
+        v-if="selectedProductIndex !== null"
+        class="drawer-content"
+        ref="containerColRef"
+      >
+        <ProductInfo
+          :productIndex="selectedProductIndex"
+          :containerWidth="containerWidth"
+          :ref="(el) => (productInfoRef = el)"
+        />
 
         <ProcessConfig class="mb-2" :productIndex="selectedProductIndex" />
         <FixedCostAllocation :productIndex="selectedProductIndex" />
@@ -137,13 +254,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from "vue";
+import { ref, computed, watch, nextTick, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { PlusOutlined } from "@ant-design/icons-vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { useQuotationEditStore } from "@/stores/quotationEdit";
-import { getQuotationDetailsApi, formSaveApi } from "@/api/quotation";
+import {
+  getQuotationDetailsApi,
+  formSaveApi,
+  listRoutingApi,
+  getMatFiltrationListApi,
+} from "@/api/quotation";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import ProductInfo from "./components/ProductInfo.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
@@ -153,6 +275,15 @@ import QuotationSettings from "./components/QuotationSettings.vue";
 import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
+
+import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+const productModelOptions = ref<any[]>([]);
+import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
+
+const getMatFiltrationList = async () => {
+  const res: any = await getMatFiltrationListApi({ actionType: 0 });
+  productModelOptions.value = adaptToCascaderOptions(res.list);
+};
 
 // ========== 初始化 ==========
 const { elRef: containerColRef, width: containerWidth } = useElementWidth();
@@ -175,28 +306,19 @@ const operationType = computed(() => editStore.getType());
 const docCode = computed(() => editStore.getDocCode());
 
 // ========== 格式化函数 ==========
-/**
- * ✅ 格式化数字显示（避免科学计数法）
- */
 const formatNumber = (num: number | string, decimals: number = 2): string => {
-  if (num === null || num === undefined || num === '') return '0.00';
+  if (num === null || num === undefined || num === "") return "0.00";
 
   const n = Number(num);
-  if (Number.isNaN(n)) return '0.00';
-
-  // ✅ 使用 toLocaleString 或 toFixed
+  if (Number.isNaN(n)) return "0.00";
   return n.toFixed(decimals);
 };
 
-/**
- * ✅ 格式化显示（更复杂的场景）
- */
 const formatNumberDisplay = (num: number): string => {
-  if (num === null || num === undefined) return '';
+  if (num === null || num === undefined) return "";
 
-  // ✅ 处理科学计数法
   if (Math.abs(num) < 1e-6 && num !== 0) {
-    return num.toLocaleString('en-US', {
+    return num.toLocaleString("en-US", {
       useGrouping: false,
       minimumFractionDigits: 10,
       maximumFractionDigits: 10,
@@ -210,15 +332,7 @@ const formatNumberDisplay = (num: number): string => {
 const baseColumns = ref([
   {
     title: "产品型号",
-    dataIndex: "matCode",
     key: "matCode",
-    width: 200,
-    fixed: "left",
-  },
-  {
-    title: "产品名称",
-    dataIndex: "matName",
-    key: "matName",
     width: 200,
     fixed: "left",
   },
@@ -226,13 +340,6 @@ const baseColumns = ref([
     title: "规格",
     dataIndex: "salesUom",
     key: "salesUom",
-    width: 150,
-    fixed: "left",
-  },
-  {
-    title: "材质",
-    dataIndex: "material",
-    key: "material",
     width: 150,
     fixed: "left",
   },
@@ -259,7 +366,7 @@ const baseColumns = ref([
   },
 ]);
 
-// ========== 表格数据 ==========
+// ✅ 表格数据：直接使用 store.products，确保同步
 const tableData = computed(() => {
   return store.products.map((product: any, index: number) => ({
     key: index,
@@ -273,11 +380,10 @@ const dynamicColumns = ref<any[]>([]);
 function generateDynamicColumns() {
   const columnMap = new Map<string, any>();
 
-  store.products.forEach((product: any) => {
+  store.products.forEach((product: any, index: number) => {
     product.product?.parameterField?.forEach((param: any) => {
       const columnKey = param.value;
 
-      // 如果该列尚未在 columnMap 中注册，则新增
       if (!columnMap.has(columnKey)) {
         columnMap.set(columnKey, {
           title: param.label,
@@ -298,10 +404,17 @@ function isDynamicColumn(key: string): boolean {
 // ========== 合并列 ==========
 const columns = computed(() => {
   const leftFixedCols = baseColumns.value.filter((col) => col.fixed === "left");
-  const rightFixedCols = baseColumns.value.filter((col) => col.fixed === "right");
+  const rightFixedCols = baseColumns.value.filter(
+    (col) => col.fixed === "right",
+  );
   const normalCols = baseColumns.value.filter((col) => !col.fixed);
 
-  return [...leftFixedCols, ...dynamicColumns.value, ...normalCols, ...rightFixedCols];
+  return [
+    ...leftFixedCols,
+    ...dynamicColumns.value,
+    ...normalCols,
+    ...rightFixedCols,
+  ];
 });
 
 // ========== 监听产品变化 ==========
@@ -320,18 +433,43 @@ watch(
   { deep: true },
 );
 
+watch(
+  () => store.products,
+  async (newVal) => {
+    await nextTick();
+    newVal.forEach((product: any, index: number) => {
+      setUpdate(product, index);
+    });
+  },
+  { immediate: true, deep: true },
+);
+
+function setUpdate(data: any, index: number) {
+  if (!data.product) return;
+  store.setRoutingOptions(data.product, index, data.product?.routingSelect);
+  store.setProduct(data.product, index);
+  store.setMaterials(data.bom, index);
+  store.setBomProcesses(index);
+  store.setProcesses(data.product?.operationField, index, data.routingId);
+  store.setSpecialOptions(index);
+  store.setManagementCostList(index, data.routingId);
+  store.setProductRoutingOptions(index);
+}
+
 // ========== 参数值访问器 ==========
 class ParameterValueAccessor {
   private valueCache = new WeakMap<any, Map<string, any>>();
 
   getParam(record: any, columnKey: string): any {
-    const param = record.parameterField?.find((p: any) => p.value === columnKey);
+    const param = record.parameterField?.find(
+      (p: any) => p.value === columnKey,
+    );
     return param;
   }
 
   getParamType(record: any, columnKey: string): string {
     const param = this.getParam(record, columnKey);
-    return param?.dataType || 'text';
+    return param?.dataType || "text";
   }
 
   getDropDownList(record: any, columnKey: string): any[] {
@@ -357,15 +495,17 @@ class ParameterValueAccessor {
     const param = this.getParam(record, columnKey);
     if (!param) return 0;
 
-    const value = record[columnKey] ?? param[columnKey] ?? param.defaultValue ?? 0;
+    const value =
+      record[columnKey] ?? param[columnKey] ?? param.defaultValue ?? 0;
     return Number(value) || 0;
   }
 
   getStringValue(record: any, columnKey: string): string {
     const param = this.getParam(record, columnKey);
-    if (!param) return '/';
+    if (!param) return "/";
 
-    const value = record[columnKey] ?? param[columnKey] ?? param.defaultValue ?? '/';
+    const value =
+      record[columnKey] ?? param[columnKey] ?? param.defaultValue ?? "/";
     return String(value);
   }
 
@@ -373,7 +513,9 @@ class ParameterValueAccessor {
     const param = this.getParam(record, columnKey);
     if (param) {
       param.dropDownId = newValue;
-      const selected = param.dropDown?.find((d: any) => d.dropDownId === newValue);
+      const selected = param.dropDown?.find(
+        (d: any) => d.dropDownId === newValue,
+      );
       if (selected) {
         param.price = selected.price;
         param[columnKey] = selected.price;
@@ -424,13 +566,46 @@ const getColumnStringValue = (record: any, columnKey: string): string => {
   return accessor.getStringValue(record, columnKey);
 };
 
-// ========== 更新参数值方法 ==========
-const updateColumnDropDownId = (record: any, columnKey: string, newValue: any) => {
-  accessor.updateDropDownId(record, columnKey, newValue);
+// ========== ✅ 更新 store 的方法 ==========
+/**
+ * ✅ 更新 store 中的产品字段
+ */
+const updateStoreProduct = (index: number, key: string, value: any) => {
+  if (index >= 0 && index < store.products.length) {
+    store.products[index][key] = value;
+    // ✅ 强制触发响应式更新
+    nextTick(() => {
+      Object.assign(store.products[index], store.products[index]);
+    });
+  }
 };
 
-const updateColumnNumValue = (record: any, columnKey: string, newValue: any) => {
-  accessor.updateNumValue(record, columnKey, newValue);
+/**
+ * ✅ 处理下拉框更新（含 store 同步）
+ */
+const handleDropDownUpdate = (
+  record: any,
+  index: number,
+  columnKey: string,
+  val: any,
+) => {
+  accessor.updateDropDownId(record.product, columnKey, val);
+  // ✅ 更新 store
+  updateStoreProduct(index, "product", record.product);
+};
+
+/**
+ * ✅ 处理数字输入更新（含 store 同步）
+ */
+const handleNumUpdate = (
+  record: any,
+  index: number,
+  columnKey: string,
+  val: any,
+) => {
+  accessor.updateNumValue(record.product, columnKey, val);
+  // ✅ 更新 store
+  updateStoreProduct(index, "product", record.product);
 };
 
 // ========== 合计计算 ==========
@@ -468,7 +643,7 @@ function deleteProduct(index: number) {
     message.warning("至少需要保留一个产品");
     return;
   }
-  store.removeProduct?.(index);
+  store.removeProduct(index);
   message.success("已删除产品");
 }
 
@@ -539,29 +714,29 @@ function getParameterJsonList(bom: any[] = []) {
   return bom.map((bomItem) => {
     const operationList = Array.isArray(bomItem.processes)
       ? bomItem.processes.map((op: any, index: number) => ({
-        rowId: op.rowId ?? null,
-        detailRowId: op.detailRowId ?? null,
-        operationId: op.value,
-        operationName: op.label,
-        amount: op.price ?? 0,
-        sortBy: op.sortBy ?? index,
-        itemMemo: op.itemMemo ?? "",
-        operationDropDownId: op.operationDropDownId ?? null,
-        isShowOnPrintPage: op.isShowOnPrintPage,
-        isKeyInput: op.checked ? 1 : 0,
-      }))
+          rowId: op.rowId ?? null,
+          detailRowId: op.detailRowId ?? null,
+          operationId: op.value,
+          operationName: op.label,
+          amount: op.price ?? 0,
+          sortBy: op.sortBy ?? index,
+          itemMemo: op.itemMemo ?? "",
+          operationDropDownId: op.operationDropDownId ?? null,
+          isShowOnPrintPage: op.isShowOnPrintPage,
+          isKeyInput: op.checked ? 1 : 0,
+        }))
       : [];
 
     const administrativeExpensesList = Array.isArray(bomItem.administrativeCost)
       ? bomItem.administrativeCost.map((ad: any, index: number) => ({
-        docCode: ad.docCode || "",
-        detailRowId: ad.detailRowId ?? null,
-        administrativeExpensesId: ad.administrativeExpensesId,
-        administrativeExpensesName: ad.administrativeExpensesName,
-        amount: ad.defaultValue ?? 0,
-        sortBy: ad.sortBy ?? index,
-        itemMemo: ad.itemMemo ?? "",
-      }))
+          docCode: ad.docCode || "",
+          detailRowId: ad.detailRowId ?? null,
+          administrativeExpensesId: ad.administrativeExpensesId,
+          administrativeExpensesName: ad.administrativeExpensesName,
+          amount: ad.defaultValue ?? 0,
+          sortBy: ad.sortBy ?? index,
+          itemMemo: ad.itemMemo ?? "",
+        }))
       : [];
 
     return {
@@ -630,7 +805,9 @@ async function handleGenerateQuote(type: any) {
   const isValid = await verificationRequiredFields();
   if (!isValid) return;
 
-  const productList = Array.isArray(store.products) ? store.products : [store.products];
+  const productList = Array.isArray(store.products)
+    ? store.products
+    : [store.products];
   const detailsList = buildDetailsList(productList);
 
   const data: any = {
@@ -738,6 +915,10 @@ function handleReset() {
     },
   });
 }
+
+onMounted(() => {
+  getMatFiltrationList();
+});
 </script>
 
 <style scoped>

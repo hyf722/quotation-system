@@ -548,13 +548,8 @@ export const useQuotationStore = defineStore("quotation", () => {
   }
 
 
-  function removeProduct(id) {
-
-    // 找到索引
-    const index = products.value.findIndex((p) => p.id === id);
-    if (index >= 0) {
+  function removeProduct(index) {
       products.value.splice(index, 1);
-    }
   }
   return {
     products,
