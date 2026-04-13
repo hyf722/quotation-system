@@ -47,9 +47,9 @@
       <!-- 使用 BubbleList 内部插槽进行头部、底部及自定义呈现增强 -->
       <Bubble.List ref="listRef" :items="items" :roles="roles" class="flex-1 px-[10vw]">
         <template #header="{ item }">
-          <div v-if="item.role === 'ai' && item.classifyEvent" class="flex items-center text-gray-400 mb-1 ml-2 text-xs">
+          <div v-if="item.role === 'ai' && item.classifyEvent" class="flex items-center text-gray-400 mb-1 ml-2 text-xm">
             <span class="font-bold text-[#1677ff] mr-2">{{ item.classifyEvent.agent_name }}</span>
-            <span>{{ item.classifyEvent.reason }}</span>
+            <span class="flex-1">{{ item.classifyEvent.reason }}</span>
           </div>
         </template>
         <template #footer="{ item }">
@@ -57,9 +57,9 @@
             <Button
               v-for="(suggestion, idx) in item.suggestionsEvent.suggestions"
               :key="idx"
-              size="small"
+              size="large"
               shape="round"
-              class="text-xs text-[#1677ff] bg-blue-50 border-blue-200 hover:bg-blue-100"
+              class="!text-xm text-[#1677ff] bg-blue-50 border-blue-200 hover:bg-blue-100"
               @click="onSubmit(suggestion)"
             >
               {{ suggestion }}
@@ -508,6 +508,7 @@ const placeholderNode = computed(() =>
       title: '您好，我是巴士软件AI助手',
       description:
         '有什么可以帮助您的吗？我可以与您聊天，并能生成图像和视频~',
+      styles: { description: {fontSize: '16px'} },
     }),
   ]),
 );
@@ -603,7 +604,7 @@ const items = computed<BubbleListProps['items']>(() => {
           if (argContent) {
             children.push(h('div', {class: 'break-all whitespace-pre-wrap'}, argContent));
           }
-          return h('div', {class: 'flex flex-col text-right'}, children);
+          return h('div', {class: 'flex flex-col text-right text-base'}, children);
         } else {
           if (status === 'error') {
             return renderErrorVNode(argContent);
@@ -671,7 +672,7 @@ const items = computed<BubbleListProps['items']>(() => {
               children.push(vidBlock);
             }
           }
-          return h('div', {class: 'flex flex-col text-left'}, children);
+          return h('div', {class: 'flex flex-col text-left text-base'}, children);
         }
       }
     };
