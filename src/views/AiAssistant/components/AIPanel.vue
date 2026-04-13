@@ -42,7 +42,7 @@
       />
     </div>
     <div
-      class="h-full w-full mx-auto box-border flex flex-col gap-4  py-[20px]"
+      class="h-full w-full mx-auto box-border flex flex-col gap-4  py-[20px] px-[10px]"
     >
       <!-- 使用 BubbleList 内部插槽进行头部、底部及自定义呈现增强 -->
       <Bubble.List ref="listRef" :items="items" :roles="roles" class="flex-1 px-[10vw]">
@@ -290,7 +290,7 @@ const customRequest = async (info: any, callbacks: any) => {
       },
       {
         onStart: () => {
-          // onUpdate('');
+          onUpdate('');
         },
         onMessage: (chunk: string) => {
           try {
@@ -538,37 +538,47 @@ function renderErrorVNode(content: string) {
 
 const items = computed<BubbleListProps['items']>(() => {
   if (messages.value.length === 0) {
-    return [{content: placeholderNode.value, variant: 'borderless'}];
+    return [{ content: placeholderNode.value, variant: 'borderless' }];
   }
 
-  return messages.value.map(({id, message: msgData, status}) => {
+  // 找到最后一条 AI 消息的索引 (status 不为 'local' 的最后一条)
+  const lastAiIndex = messages.value.map(m => m.status).lastIndexOf('local') === messages.value.length - 1
+    ? messages.value.slice(0, -1).findLastIndex(m => m.status !== 'local')
+    : messages.value.findLastIndex(m => m.status !== 'local');
+
+  // 直接找全列表最后一条非 local 索引
+  const finalLastAiIndex = messages.value.findLastIndex(m => m.status !== 'local');
+
+  return messages.value.map(({ id, message: msgData, status }, index) => {
     const isLocal = status === 'local';
 
     let aiText = '';
     let aiEvents: any[] = [];
 
     if (!isLocal && typeof msgData === 'object' && msgData !== null) {
-      aiEvents = msgData.events || [];
-      aiText = msgData.text || '';
-      if (status === 'error' && typeof msgData === 'string') {
-        aiText = msgData;
-      } else if (status === 'error') {
-        aiText = msgData.text || msgData.message || (typeof msgData === 'string' ? msgData : '系统发生错误');
-      }
+        aiEvents = msgData.events || [];
+        aiText = msgData.text || '';
+        if (status === 'error' && typeof msgData === 'string') {
+            aiText = msgData;
+        } else if (status === 'error') {
+            aiText = msgData.text || msgData.message || (typeof msgData === 'string' ? msgData : '系统发生错误');
+        }
     } else if (!isLocal && typeof msgData === 'string') {
-      aiText = msgData;
+        aiText = msgData;
     }
 
     const classifyEvent = aiEvents.find(e => e.event === 'classify');
     const videoStatusEvent = [...aiEvents].reverse().find(e => e.event === 'video_status');
     const imageEvent = aiEvents.find(e => e.event === 'image');
-    const suggestionsEvent = aiEvents.find(e => e.event === 'suggestions');
+    // 仅在最后一条 AI 消息时才获取 suggestionsEvent
+    const suggestionsEvent = index === finalLastAiIndex ? aiEvents.find(e => e.event === 'suggestions') : undefined;
 
     return {
       key: id,
       loading: status === 'loading' && !aiText && !imageEvent && !videoStatusEvent,
       role: isLocal ? 'local' : 'ai',
       content: isLocal ? (msgData?.message || msgData) : aiText,
+
 
       classifyEvent,
       suggestionsEvent,
