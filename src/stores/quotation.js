@@ -11,6 +11,7 @@ import {
 export const useQuotationStore = defineStore("quotation", () => {
   const cltName = ref("");
   const cltCode = ref("");
+  const ccCode = ref('')
   const quoteDate = ref(dayjs().format("YYYY-MM-DD"));
   const customerRequirements = ref("");
   const validityPeriod = ref(30);
@@ -502,6 +503,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     cltCode.value = data.cltCode || "";
     customerCategory.value = data.customerCategory || "";
     industry.value = data.industry || "";
+    ccCode.value = data.ccCode;
     customerRequirements.value = data.customerRequirements || "";
     validityPeriod.value = data.validityPeriod || 30;
     cltNameValue.value = [data.cltName] || null;
@@ -576,6 +578,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     removeProduct,
     cltName,
     cltCode,
+    ccCode,
     customerCategory,
     industry,
     quoteDate,

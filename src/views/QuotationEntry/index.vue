@@ -168,6 +168,7 @@ async function getQuotationDetails(val) {
     validityPeriod: res.list.effectiveDays,
     customerCategory: res.list.cltType,
     industry: res.list.industry,
+    ccCode:res.list.ccCode,
     product: res.list.costJson,
   });
 }
