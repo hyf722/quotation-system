@@ -296,6 +296,216 @@ async function handleSearch(searchText: string) {
   }
 }
 
+// 构建工艺列表
+function buildOperationList(customProcesses: any[] = []): OperationItem[] {
+  if (!Array.isArray(customProcesses)) return [];
+  return customProcesses.map((operation, index) => ({
+    rowId: operation.rowId || null,
+    detailRowId: null,
+    operationId: operation.value,
+    operationName: operation.label,
+    amount: operation.cost || 0,
+    operationDropDownId: operation.operationDropDownId ?? null,
+    sortBy: index,
+    isKeyInput: operation.checked ? 1 : 0,
+    itemMemo: "",
+  }));
+}
+
+// 构建管理费用列表
+function buildAdministrativeExpensesList(
+  item: any,
+): AdministrativeExpenseItem[] {
+  const expenses = item?.managementCost;
+  if (!Array.isArray(expenses)) return [];
+  return expenses.map((ad: any, index: number) => ({
+    docCode: ad.docCode || "",
+    detailRowId: ad.detailRowId ?? null,
+    administrativeExpensesId: ad.administrativeExpensesId,
+    administrativeExpensesName: ad.administrativeExpensesName,
+    amount: ad[ad.key] ?? 0,
+    sortBy: ad.sortBy ?? index,
+    itemMemo: ad.itemMemo ?? "",
+  }));
+}
+
+// 导出参数映射
+function exportCvNumberMap(list: any[] = []): Record<string, number> {
+  const result: Record<string, number> = {};
+
+  if (!Array.isArray(list)) return result;
+
+  list.forEach((item) => {
+    const key = item?.value;
+    if (!key) return;
+
+    const raw = item[key] ?? item.defaultValue;
+    const num = Number(raw);
+
+    if (!Number.isNaN(num)) {
+      result[key] = num;
+    }
+  });
+
+  return result;
+}
+
+// 获取参数JSON列表
+function getParameterJsonList(bom: any[] = []) {
+  if (!Array.isArray(bom)) return [];
+
+  return bom.map((bomItem) => {
+    const operationList = Array.isArray(bomItem.processes)
+      ? bomItem.processes.map((op: any, index: number) => ({
+          rowId: op.rowId ?? null,
+          detailRowId: op.detailRowId ?? null,
+          operationId: op.value,
+          operationName: op.label,
+          amount: op.price ?? 0,
+          sortBy: op.sortBy ?? index,
+          itemMemo: op.itemMemo ?? "",
+          operationDropDownId: op.operationDropDownId ?? null,
+          isShowOnPrintPage: op.isShowOnPrintPage,
+          isKeyInput: op.checked ? 1 : 0,
+        }))
+      : [];
+    const administrativeExpensesList = Array.isArray(bomItem.administrativeCost)
+      ? bomItem.administrativeCost.map((ad: any, index: number) => ({
+          docCode: ad.docCode || "",
+          detailRowId: ad.detailRowId ?? null,
+          administrativeExpensesId: ad.administrativeExpensesId,
+          administrativeExpensesName: ad.administrativeExpensesName,
+          amount: ad.defaultValue ?? 0,
+          sortBy: ad.sortBy ?? index,
+          itemMemo: ad.itemMemo ?? "",
+        }))
+      : [];
+
+    return {
+      rowId: bomItem.rowId ?? null,
+      matCode: bomItem.matCode,
+      matName: bomItem.matName,
+      special: bomItem.special,
+      uom: bomItem.salesUom,
+      digit: bomItem.useDigit,
+      profitRate: bomItem.profitRate,
+      price: bomItem.cost,
+      routingId: bomItem.routingId || null,
+      isMainMaterial: bomItem.isMainMaterial,
+      ...exportCvNumberMap(bomItem.parameterField),
+      operationList,
+      administrativeExpensesList,
+      files: bomItem?.fileJson?.files?.filter((file) => file.data) || [],
+      detailRowId: bomItem.detailRowId ?? null,
+    };
+  });
+}
+
+// 构建报价详情列表
+function buildDetailsList(productList: any[]) {
+  return productList
+    .filter((item) => item.matCode) // 先过滤无效项
+    .map((item) => {
+      const cvMap = exportCvNumberMap(item.product?.parameterField);
+
+      return {
+        rowId: item.product?.rowId ?? null,
+        matCode: item.matCode,
+        matName: item.matName,
+        special: item.special,
+        uom: item.salesUom,
+        digit: item.useDigit,
+        operationCost: 0,
+        surfaceTreatmentCost: 0,
+        administrativeExpensesCost: item.totalFixedCost || 0,
+        bomCost: item.totalMaterialCost || 0,
+        profitRate: item.profitRate,
+        price: item.quoteUnitPrice,
+        totalMoney: (item.suggestedQuote || 0).toFixed(2),
+        customizedMemo: "",
+        uploadItem: item.product?.photoPath || "",
+        routingId: item.routingId,
+        baseUom: item.baseUom,
+        baseDigit: item.digit,
+        jsonData: "",
+        itemMemo: "",
+        ...cvMap,
+        operationList: buildOperationList(item.customProcesses),
+        administrativeExpensesList: buildAdministrativeExpensesList(item),
+        parameterJsonList: getParameterJsonList(item.bom || []),
+        files: item.product?.fileJson?.filter((file) => file.data) || [],
+      };
+    });
+}
+
+const emit = defineEmits(["clearTabs"]);
+
+const docCode = computed(() => editStore.getDocCode());
+// 生成报价单
+async function handleGenerateQuote(type: any) {
+  const isValid = await verificationRequiredFields();
+  if (!isValid) return;
+  const productList = Array.isArray(store.products)
+    ? store.products
+    : [store.products];
+
+  const detailsList = buildDetailsList(productList);
+  const data: any = {
+    cltName: store.cltName,
+    cltCode: store.cltCode,
+    customerRequirements: store.customerRequirements,
+    effectiveDays: store.validityPeriod,
+    // ccCode: store.ccCode,
+    detailsList,
+    files: [],
+  };
+
+  if (type === "edit") {
+    data.docCode = docCode.value;
+    editStore.updateType("add");
+  }
+
+  try {
+    const res: any = await formSaveApi(data);
+
+    if (res.code === 0) {
+      message.success(res.msg || "生成报价单成功");
+      emit("clearTabs");
+      handlePreviewQuote(res.list.docCode);
+    } else {
+      message.error(res.msg || "生成报价单失败");
+    }
+  } catch (err) {
+    message.error("生成报价单失败");
+    console.error("生成报价单错误:", err);
+  }
+}
+
+// 预览报价单
+async function handlePreviewQuote(doccode: string) {
+  router.push({
+    name: "QuotationSummary",
+    query: { doccode },
+  });
+}
+
+function exitEditing() {
+  Modal.confirm({
+    title: "确定要退出编辑吗？",
+    content: "未保存的更改将会丢失",
+    onOk() {
+      editStore.updateType("add");
+      emit("clearTabs");
+
+      // router.push({ name: "QuotationEntry" });
+    },
+  });
+}
+
+function exitCopying() {
+  editStore.setEditInfo(null, "add");
+}
+
 // 重置表单
 function handleReset() {
   Modal.confirm({
@@ -360,8 +570,6 @@ const success = (data) => {
 
 onMounted(async () => {
   await Promise.all([loadCustomerTypes(), loadCustomers(), loadDepartments()]);
-
-  store.department = "A";
   store.industry = "门厂";
 });
 

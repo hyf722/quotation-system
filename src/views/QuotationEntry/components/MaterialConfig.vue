@@ -44,7 +44,7 @@
           </template>
 
           <template v-else-if="column.key === 'matName'">
-            <!-- {{productModelOptions}} -->
+            <!-- {{productModelOptions[index]}} -->
             <LeafCascader
               v-model="record.matCode"
               :options="productModelOptions[index]"
@@ -821,7 +821,7 @@ const columns = [
 ].filter((col) => !col.hidden);
 
 const materialChange = async ($event: any, record: any, index: number) => {
-  const matCode = $event?.value;
+  const matCode = $event.value;
   const data = {
     matCode: product.value.matCode,
     matCodeBom: matCode,
@@ -840,7 +840,8 @@ const materialChange = async ($event: any, record: any, index: number) => {
 };
 
 const focusFn = ($event: any, index: number) => {
-  getMatFiltrationList($event.value, index);
+  const matCode = product.value?.bomItemMatCode[index];
+  getMatFiltrationList(matCode, index);
 };
 const handleAddMaterial = () => {
   if (!product.value || !product.value.addMaterial) {
@@ -879,7 +880,7 @@ const handleCopyMaterial = (id: any) => {
   }
 };
 
-const handleDeleteMaterial = (id: any) => {
+const handleDeleteMaterial = (index: any) => {
   const bom = product.value?.bom || [];
   if (bom.length <= 1) {
     message.warning("至少保留一条材料记录");
@@ -891,7 +892,7 @@ const handleDeleteMaterial = (id: any) => {
     content: "确定要删除这条材料吗?",
     onOk() {
       if (product.value?.removeMaterial) {
-        product.value.removeMaterial(id);
+        product.value.removeMaterial(index);
         message.success("删除成功");
       }
     },
