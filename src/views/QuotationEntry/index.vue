@@ -7,6 +7,7 @@
             :productIndex="getIndex"
             style="height: 100%"
             ref="customerInformationRef"
+            @clearTabs="clearTabs"
           />
         </a-col>
 
@@ -25,11 +26,11 @@
             @change="onChange"
             style="height: 100%; overflow-y: auto"
           >
-            <!-- ✅ 修复1：用 tab.key 作为 key，确保删除/新增后组件正确销毁/重建 -->
             <a-tab-pane
               v-for="tab in tabs"
               :key="tab.key"
               :tab="tab.title"
+              :forceRender="tab.forceRender"
               style="height: 100%"
             >
               <ProductInfo
@@ -52,17 +53,19 @@
         </a-col>
       </a-row>
     </div>
+
     <BatchImportModal />
     <BatchProcessCostModal />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick } from "vue";
+import { ref, computed, watch, nextTick, provide } from "vue";
 import { useRoute } from "vue-router";
 import { useQuotationStore } from "@/stores/quotation";
 import { getQuotationDetailsApi } from "@/api/quotation";
 import { useElementWidth } from "@/hooks/useElementWidth";
+
 import ProductInfo from "./components/ProductInfo.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessConfig from "./components/ProcessConfig.vue";
@@ -71,46 +74,42 @@ import QuotationSettings from "./components/QuotationSettings.vue";
 import CustomerInformation from "./components/CustomerInformation.vue";
 import BatchImportModal from "@/components/modals/BatchImportModal.vue";
 import BatchProcessCostModal from "@/components/modals/BatchProcessCostModal.vue";
+import { useQuotationEditStore } from "@/stores/quotationEdit";
 
 const { elRef: containerColRef, width: containerWidth } = useElementWidth();
 const store = useQuotationStore();
+const editStore = useQuotationEditStore();
 const route = useRoute();
 
-// ---- Tabs 管理 ----
-const tabs = ref([{ key: "tab-0", title: "产品 1", index: 0 }]);
+// ---- Tabs ----
+const tabs = ref([
+  { key: "tab-0", title: "产品 1", index: 0, forceRender: false },
+]);
 const activeKey = ref(tabs.value[0].key);
+const isSyncing = ref(false);
 
-// ✅ 修复2：用 Map 管理 ProductInfo ref，避免数组 index 错位
 const productInfoRefMap = ref(new Map());
-
 function setProductInfoRef(key, el) {
-  if (el) {
-    productInfoRefMap.value.set(key, el);
-  } else {
-    productInfoRefMap.value.delete(key);
-  }
+  if (el) productInfoRefMap.value.set(key, el);
+  else productInfoRefMap.value.delete(key);
 }
 
-// ✅ 修复3：uid 用时间戳 + 自增，避免热更新后 key 重复
 let uid = Date.now();
 
-const getIndex = computed(() => {
-  return tabs.value.findIndex((tab) => tab.key === activeKey.value);
-});
+const getIndex = computed(() =>
+  tabs.value.findIndex((tab) => tab.key === activeKey.value),
+);
 
 function addTab(silent = false) {
-  // 以 store 为准先加产品
   store.addProduct();
-
   const key = `tab-${uid++}`;
-  const index = tabs.value.length; // ✅ 永远是 UI/顺序 index
-
+  const index = tabs.value.length;
   tabs.value.push({
     key,
     title: `产品 ${index + 1}`,
     index,
+    forceRender: false,
   });
-
   if (!silent) activeKey.value = key;
 }
 
@@ -118,54 +117,6 @@ function onEdit(targetKey, action) {
   if (action === "add") addTab();
   if (action === "remove") removeTab(targetKey);
 }
-
-// ---- 报价单详情加载 ----
-import { useQuotationEditStore } from "@/stores/quotationEdit";
-const editStore = useQuotationEditStore();
-const docCode = computed(() => editStore.getDocCode());
-const operationType = computed(() => editStore.getType());
-
-watch(
-  docCode,
-  async (val) => {
-    await getQuotationDetails(val);
-    await syncTabsWithProducts();
-  },
-  { immediate: true },
-);
-
-async function getQuotationDetails(val) {
-  if (!val || operationType.value === "add") return;
-
-  const res = await getQuotationDetailsApi({ docCode: val });
-  store.setQuotationData({
-    cltName: res.list.cltName,
-    cltCode: res.list.cltCode,
-    validityPeriod: res.list.effectiveDays,
-    product: res.list.costJson,
-  });
-}
-
-// ✅ 把 updateProduct 数据存起来，等 tab 激活时再喂给子组件
-const pendingUpdates = ref([]);
-
-async function syncTabsWithProducts() {
-  const productLen = store.updateProduct.length;
-  if (!productLen) return;
-
-  for (let i = tabs.value.length; i < productLen; i++) {
-    addTab(true);
-  }
-
-  // ✅ 先存起来，不直接调 setUpdate
-  pendingUpdates.value = [...store.updateProduct];
-
-  await nextTick();
-
-  // ✅ 只对当前激活的 tab 立即 setUpdate
-  applyPendingUpdate();
-}
-
 
 function removeTab(targetKey) {
   const i = tabs.value.findIndex((t) => t.key === targetKey);
@@ -180,13 +131,7 @@ function removeTab(targetKey) {
   if (nextKey) activeKey.value = nextKey;
 
   store.removeProduct?.(i);
-
-  // ✅ 删 tabs
   tabs.value.splice(i, 1);
-
-  // ✅ 删 pendingUpdates（关键：防止错位）
-  pendingUpdates.value.splice(i, 1);
-
   productInfoRefMap.value.delete(targetKey);
 
   tabs.value.forEach((tab, idx) => {
@@ -199,29 +144,114 @@ function removeTab(targetKey) {
   } else if (!tabs.value.some((t) => t.key === activeKey.value)) {
     activeKey.value = tabs.value[0].key;
   }
-
-  nextTick(() => applyPendingUpdate());
 }
 
-function applyPendingUpdate() {
-  const activeTab = tabs.value.find((t) => t.key === activeKey.value);
-  if (!activeTab) return;
+// ---- 报价单详情加载 ----
+const docCode = computed(() => editStore.getDocCode());
+const operationType = computed(() => editStore.getType());
 
-  const data = pendingUpdates.value[activeTab.index];
-  if (!data) return;
+watch(
+  docCode,
+  async (val) => {
+    await getQuotationDetails(val);
+    await syncTabsWithProducts();
+  },
+  { immediate: true },
+);
 
-  const comp = productInfoRefMap.value.get(activeTab.key);
-  comp?.setUpdate?.(data);
-}
-
-// ✅ 切换 tab 时，也检查是否有待应用的数据
-function onChange(key) {
-  activeKey.value = key;
-
-  nextTick(() => {
-    applyPendingUpdate();
+async function getQuotationDetails(val) {
+  if (!val || operationType.value == "add") return;
+  const res = await getQuotationDetailsApi({ docCode: val });
+  store.setQuotationData({
+    cltName: res.list.cltName,
+    cltCode: res.list.cltCode,
+    validityPeriod: res.list.effectiveDays,
+    customerCategory: res.list.cltType,
+    industry: res.list.industry,
+    product: res.list.costJson,
   });
 }
+
+// ---- 工具 ----
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function waitProductInfoRef(
+  tabKey,
+  { timeout = 3000, interval = 16 } = {},
+) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    await nextTick();
+    const comp = productInfoRefMap.value.get(tabKey);
+    if (comp) return comp;
+    await sleep(interval);
+  }
+  console.warn(`[waitProductInfoRef] timeout: ${tabKey}`);
+  return null;
+}
+
+// ---- 核心：forceRender 强制渲染所有 pane，Promise.all 并发 setUpdate ----
+async function syncTabsWithProducts() {
+  const productLen = store.updateProduct?.length || 0;
+  if (!productLen) return;
+
+  isSyncing.value = true;
+
+  try {
+    // 1. 补齐 tabs
+    for (let i = tabs.value.length; i < productLen; i++) {
+      addTab(true);
+    }
+    tabs.value.forEach((tab, idx) => {
+      tab.index = idx;
+      tab.title = `产品 ${idx + 1}`;
+    });
+
+    // 2. 开启 forceRender，强制所有 pane 渲染（不依赖激活状态）
+    tabs.value.forEach((tab) => {
+      tab.forceRender = true;
+    });
+
+    // 3. 等待 Vue 渲染完成
+    await nextTick();
+
+    // 4. 并发等待所有 ref 就绪，批量 setUpdate
+    await Promise.all(
+      tabs.value.slice(0, productLen).map(async (tab, i) => {
+        const data = store.updateProduct?.[i];
+        if (!data) return;
+        const comp = await waitProductInfoRef(tab.key);
+        comp?.setUpdate?.(data);
+      }),
+    );
+  } finally {
+    // 5. 关闭 forceRender（之后切 tab 走正常懒渲染逻辑）
+    tabs.value.forEach((tab) => {
+      tab.forceRender = false;
+    });
+    isSyncing.value = false;
+  }
+}
+
+function onChange(key) {
+  if (isSyncing.value) return;
+  activeKey.value = key;
+}
+
+
+// clearTabs 补全
+function clearTabs() {
+  store.clearProducts?.();
+  productInfoRefMap.value.clear();
+  // window.location.reload();
+  // 重置 tabs 为初始状态
+  const key = `tab-${uid++}`;
+  tabs.value = [{ key, title: "产品 1", index: 0, forceRender: false }];
+  activeKey.value = key;
+}
+
 </script>
 
 <style scoped>

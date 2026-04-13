@@ -3,7 +3,7 @@
     :bordered="false"
     class="shadow-sm"
     :body-style="{ padding: '24px' }"
-    v-if="product.customProcesses?.length > 0"
+    v-if="product?.customProcesses?.length > 0"
   >
     <div class="flex justify-between items-center mb-4">
       <h4
@@ -22,7 +22,7 @@
     >
       <div style="display: flex; flex-wrap: wrap">
         <div
-          v-for="op in product.customProcesses"
+          v-for="op in product?.customProcesses"
           :key="op.value ?? op.id"
           style="margin-right: 8px; margin-top: 8px"
         >

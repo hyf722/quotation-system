@@ -17,7 +17,8 @@ export const useQuotationStore = defineStore("quotation", () => {
   const cltNameValue = ref([]);
   const updateEdit = ref(Math.random());
   const updateProduct = ref({});
-
+  const customerCategory = ref('')
+  const industry = ref('')
   const products = ref([createProduct(1)]);
 
   // 工厂函数：创建一个独立产品
@@ -44,7 +45,6 @@ export const useQuotationStore = defineStore("quotation", () => {
       otherCostType: ref("percent"),
       pointsRate: ref(0.2),
       quoteAmount: ref(0),
-      customerCategory: ref(12.5),
 
       // ---- 计算 ----
       totalMaterialCost: computed(() => {
@@ -500,12 +500,13 @@ export const useQuotationStore = defineStore("quotation", () => {
   function setQuotationData(data) {
     cltName.value = data.cltName || "";
     cltCode.value = data.cltCode || "";
+    customerCategory.value = data.customerCategory || "";
+    industry.value = data.industry || "";
     customerRequirements.value = data.customerRequirements || "";
     validityPeriod.value = data.validityPeriod || 30;
     cltNameValue.value = [data.cltName] || null;
     updateProduct.value = data.product?.map((item) => ({ ...item })) || [];
     updateEdit.value = Math.random();
-
   }
 
   async function updateBomItem(index, itemIndex, itemId, newData) {
@@ -557,12 +558,26 @@ export const useQuotationStore = defineStore("quotation", () => {
     console.log(products.value);
 
   }
+
+
+  function clearProducts() {
+    cltName.value = "";
+    cltCode.value = "";
+    customerRequirements.value = "";
+    validityPeriod.value = 30;
+    quoteDate.value = dayjs().format("YYYY-MM-DD");
+    cltNameValue.value = [];
+    // 👇 核心：直接重建 products
+    products.value = [createProduct(1)];
+  }
   return {
     products,
     addProduct,
     removeProduct,
     cltName,
     cltCode,
+    customerCategory,
+    industry,
     quoteDate,
     cltNameValue,
     customerRequirements,
@@ -588,6 +603,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     updateEdit,
     updateBomItem,
     updateBomUseDigit,
-    resetProduct
+    resetProduct,
+    clearProducts
   };
 });

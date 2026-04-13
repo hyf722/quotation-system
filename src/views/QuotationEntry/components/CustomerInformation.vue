@@ -344,24 +344,6 @@ async function verificationRequiredFields(): Promise<boolean> {
   }
 }
 
-// 重置客户信息
-function resetCustomerInfo() {
-  if (isUpdating.value) return; // ✅ 防止递归
-
-  isUpdating.value = true;
-  store.cltNameValue = "";
-  store.cltName = "";
-  store.cltCode = "";
-  store.customerCategory = "";
-  store.industry = "";
-  store.ccCode = "";
-  dropdownOpen.value = false;
-
-  setTimeout(() => {
-    isUpdating.value = false;
-  }, 0);
-}
-
 // 填充已存在客户信息
 async function populateCustomerInfo(customer: CustomerOption) {
   await loadCustomers();
@@ -370,14 +352,6 @@ async function populateCustomerInfo(customer: CustomerOption) {
   store.cltCode = customer.cltCode;
   store.industry = customer.industry;
   store.customerCategory = customer.cltType;
-}
-
-// 清空关联的客户信息（新客户）
-function clearRelatedCustomerInfo() {
-  store.cltCode = "";
-  store.customerCategory = "";
-  store.ccCode = "";
-  store.industry = "";
 }
 
 // 客户名称变更处理
@@ -524,62 +498,66 @@ function getParameterJsonList(bom: any[] = []) {
 
 // 构建报价详情列表
 function buildDetailsList(productList: any[]) {
-  return productList.map((item) => {
-    const cvMap = exportCvNumberMap(item.product?.parameterField);
-    return {
-      rowId: item.product?.rowId ?? null,
-      matCode: item.matCode,
-      matName: item.matName,
-      special: item.special,
-      uom: item.salesUom,
-      digit: item.useDigit,
-      operationCost: 0,
-      surfaceTreatmentCost: 0,
-      administrativeExpensesCost: item.totalFixedCost || 0,
-      bomCost: item.totalMaterialCost || 0,
-      profitRate: item.profitRate,
-      price: item.quoteUnitPrice,
-      totalMoney: (item.suggestedQuote || 0).toFixed(2),
-      customizedMemo: "",
-      uploadItem: item.product?.photoPath || "",
-      routingId: item.routingId,
-      baseUom: item.baseUom,
-      baseDigit: item.digit,
-      jsonData: "",
-      itemMemo: "",
-      ...cvMap,
-      operationList: buildOperationList(item.customProcesses),
-      administrativeExpensesList: buildAdministrativeExpensesList(item),
-      parameterJsonList: getParameterJsonList(item.bom || []),
-      // 过滤没有data的文件，避免上传接口报错
-      files: item.product?.fileJson?.filter((file) => file.data) || [],
-    };
-  });
+  return productList
+    .filter((item) => item.matCode) // 先过滤无效项
+    .map((item) => {
+      const cvMap = exportCvNumberMap(item.product?.parameterField);
+
+      return {
+        rowId: item.product?.rowId ?? null,
+        matCode: item.matCode,
+        matName: item.matName,
+        special: item.special,
+        uom: item.salesUom,
+        digit: item.useDigit,
+        operationCost: 0,
+        surfaceTreatmentCost: 0,
+        administrativeExpensesCost: item.totalFixedCost || 0,
+        bomCost: item.totalMaterialCost || 0,
+        profitRate: item.profitRate,
+        price: item.quoteUnitPrice,
+        totalMoney: (item.suggestedQuote || 0).toFixed(2),
+        customizedMemo: "",
+        uploadItem: item.product?.photoPath || "",
+        routingId: item.routingId,
+        baseUom: item.baseUom,
+        baseDigit: item.digit,
+        jsonData: "",
+        itemMemo: "",
+        ...cvMap,
+        operationList: buildOperationList(item.customProcesses),
+        administrativeExpensesList: buildAdministrativeExpensesList(item),
+        parameterJsonList: getParameterJsonList(item.bom || []),
+        files: item.product?.fileJson?.filter((file) => file.data) || [],
+      };
+    });
 }
+
+const emit = defineEmits(["clearTabs"]);
 
 const docCode = computed(() => editStore.getDocCode());
 // 生成报价单
 async function handleGenerateQuote(type: any) {
   const isValid = await verificationRequiredFields();
   if (!isValid) return;
-
   const productList = Array.isArray(store.products)
     ? store.products
     : [store.products];
 
   const detailsList = buildDetailsList(productList);
-
   const data: any = {
     cltName: store.cltName,
     cltCode: store.cltCode,
     customerRequirements: store.customerRequirements,
     effectiveDays: store.validityPeriod,
+    // ccCode: store.ccCode,
     detailsList,
     files: [],
   };
 
   if (type === "edit") {
     data.docCode = docCode.value;
+    editStore.updateType("add");
   }
 
   try {
@@ -587,8 +565,8 @@ async function handleGenerateQuote(type: any) {
 
     if (res.code === 0) {
       message.success(res.msg || "生成报价单成功");
+      emit("clearTabs");
       handlePreviewQuote(res.list.docCode);
-      editStore.updateType("add");
     } else {
       message.error(res.msg || "生成报价单失败");
     }
@@ -599,7 +577,7 @@ async function handleGenerateQuote(type: any) {
 }
 
 // 预览报价单
-function handlePreviewQuote(doccode: string) {
+async function handlePreviewQuote(doccode: string) {
   router.push({
     name: "QuotationSummary",
     query: { doccode },
@@ -612,7 +590,9 @@ function exitEditing() {
     content: "未保存的更改将会丢失",
     onOk() {
       editStore.updateType("add");
-      router.push({ name: "QuotationEntry" });
+      emit("clearTabs");
+
+      // router.push({ name: "QuotationEntry" });
     },
   });
 }
@@ -688,8 +668,6 @@ const resetProduct = () => {
 };
 onMounted(async () => {
   await Promise.all([loadCustomerTypes(), loadCustomers(), loadDepartments()]);
-
-  store.department = "A";
   store.industry = "门厂";
 });
 
