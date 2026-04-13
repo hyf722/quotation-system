@@ -1372,7 +1372,7 @@ async function getMatMatModeOption() {
 async function getMatFiltrationOption(matCode: any) {
   const material: any = await getMatFiltrationListApi({
     actionType: 1,
-    matCode,
+    // matCode,
   });
   matFiltrationOption.value = adaptToCascaderOptions(material.list);
   matCodeSelectOptions.value = adaptToCascaderOptions(material.list);

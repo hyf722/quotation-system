@@ -360,8 +360,6 @@ const success = (data) => {
 
 onMounted(async () => {
   await Promise.all([loadCustomerTypes(), loadCustomers(), loadDepartments()]);
-
-  store.department = "A";
   store.industry = "门厂";
 });
 

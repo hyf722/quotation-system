@@ -254,7 +254,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted } from "vue";
+import { ref, computed, watch, nextTick, onMounted, provide } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { PlusOutlined } from "@ant-design/icons-vue";
@@ -267,6 +267,7 @@ import {
   getMatFiltrationListApi,
 } from "@/api/quotation";
 import { useElementWidth } from "@/hooks/useElementWidth";
+
 import ProductInfo from "./components/ProductInfo.vue";
 import MaterialConfig from "./components/MaterialConfig.vue";
 import ProcessConfig from "./components/ProcessConfig.vue";
