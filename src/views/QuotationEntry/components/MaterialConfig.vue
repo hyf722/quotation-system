@@ -26,242 +26,6 @@
           </a-button>
         </div>
       </div>
-
-      <!-- <div
-        class="sheet"
-        v-for="(record, index) in product.bom"
-        :key="record.id"
-      >
-        <div class="sheet__head">
-          <div class="sheet__head-cell">
-            <div class="sheet__head-cell_value">
-              <LeafCascader
-                v-model="record.matCode"
-                :options="productModelOptions"
-                expand-trigger="hover"
-                :fieldNames="{
-                  label: 'label',
-                  value: 'value',
-                  children: 'children',
-                }"
-                :size="'default'"
-                placeholder="请输入材料"
-                @change="materialChange($event, record, index)"
-                style="width: 100%"
-              />
-            </div>
-          </div>
-          <div class="sheet__head-cell">
-            <div class="sheet__head-cell_title">工艺</div>
-            <div class="sheet__head-cell_value">
-              <a-select
-                v-if="record.routingSelect.length > 0"
-                v-model:value="record.routingId"
-                :options="record.routingSelect"
-                :field-names="{
-                  label: 'routingName',
-                  value: 'routingId',
-                }"
-                @change="() => calculateCostSelect(record)"
-                style="width: 100%"
-              />
-            </div>
-          </div>
-          <div class="sheet__head-cell">
-            <div class="sheet__head-cell_title">数量</div>
-            <div class="sheet__head-cell_value">
-              <a-input-number
-                v-model:value="record.useDigit"
-                placeholder="请输入数量"
-                :min="1"
-                :precision="0"
-                :controls="false"
-              />
-              <span style="margin-left: 8px"> {{ record.baseUom }}</span>
-            </div>
-          </div>
-          <div class="sheet__head-cell">
-            <div class="sheet__head-cell_title">材料成本</div>
-            <div class="sheet__head-cell_value">
-              <div
-                class="sheet__grid-cell_value"
-                style="
-                  background: #ffff00;
-                  color: #000;
-                  height: 40px;
-                  line-height: 40px;
-                  padding: 0 8px;
-                  text-align: center;
-                "
-              >
-                <a-tooltip
-                  :title="record.formulaShow"
-                  ok-text="确定"
-                  showCancel
-                >
-                  <span style="margin-right: 4px">{{
-                    product.bomMaterialCost(record)
-                  }}</span>
-                  <ExclamationCircleOutlined v-if="record.formulaShow" />
-                </a-tooltip>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sheet__grid">
-          <template v-for="item in record.parameterField" :key="item.key">
-            <div
-              class="sheet__grid-cell"
-              v-if="item.isShowOnSalesQuotationPage"
-            >
-              <div class="sheet__grid-cell_title">
-                {{ item.label }}
-              </div>
-              <div class="sheet__grid-cell_value">
-                <div v-if="item.dataType === '数字类型'">
-                  <a-input-number
-                    v-model:value="item[item.value]"
-                    :placeholder="item.label"
-                    :disabled="item.isReadOnly === 1 ? true : false"
-                    :class="item.isHighlightShow ? 'inputIsHighlightShow' : ''"
-                    :controls="false"
-                    @blur="() => calculateCost(record)"
-                    style="width: 100%"
-                  />
-                </div>
-
-                <div v-else-if="item.dataType === '下拉类型'">
-                  <a-select
-                    v-model:value="item.dropDownId"
-                    :options="
-                      item.dropDown.map((d) => ({
-                        ...d,
-                        label: isShowPrice
-                          ? `${d.dropDownName} (${d.price})`
-                          : d.dropDownName,
-                        value: d.dropDownId,
-                      }))
-                    "
-                    :disabled="item.isReadOnly === 1 ? true : false"
-                    @change="() => calculateCostSelect(record)"
-                    style="width: 100%"
-                    :class="item.isHighlightShow ? 'custom-select' : ''"
-                  >
-                  </a-select>
-                </div>
-              </div>
-            </div>
-          </template>
-        </div>
-        <div v-if="record.processes?.length > 0">
-          <div>
-            <div class="cell cell--proc-th">工序</div>
-          </div>
-          <div class="cell--proc">
-            <div v-for="op in record.processes" :key="op.value ?? op.id">
-              <div class="cell cell--proc-td">
-                <div
-                  class="operation-card2 p-2 rounded"
-                  :class="[
-                    { disabled: op.isUserInterface !== 1 },
-                    op.isHighlightShow ? 'inputIsHighlightShow' : '',
-                  ]"
-                  role="button"
-                  :aria-pressed="op.checked === 1"
-                  tabindex="0"
-                  style="text-align: left"
-                >
-                  <div
-                    style="
-                      display: flex;
-                      justify-content: left;
-                      align-items: center;
-                    "
-                  >
-                    <a-checkbox
-                      :checked="op.checked"
-                      @change="
-                        (checked) => onCheckChange(record, op, !op.checked)
-                      "
-                      @click.stop
-                      :aria-label="`选择工序 ${op.label}`"
-                    >
-                      {{ op.label }}
-                    </a-checkbox>
-                    <a-select
-                      v-if="op.operationType === 2"
-                      v-model:value="op.operationDropDownId"
-                      :options="
-                        op.select.map((d) => ({
-                          ...d,
-                          label: isShowPrice
-                            ? `${d.operationDropDownName} (${d.price.toFixed(4)})`
-                            : d.operationDropDownName,
-                          value: d.operationDropDownId,
-                        }))
-                      "
-                      :disabled="op.isUserInterface !== 1 ? true : false"
-                      size="small"
-                      @change="() => selectCalculateCost(record)"
-                      style="min-width: 200px"
-                    >
-                    </a-select>
-                    <div v-if="isShowPrice" style="display: flex;justify-self: center;align-items: center;">
-                      <div
-                        class="text-xs text-gray-400"
-                        style="margin-left: 4px"
-                      >
-                        费用（元）
-                      </div>
-                      <a-input-number
-                        :value="op.price"
-                        class="w-full"
-                        size="small"
-                        :min="0"
-                        :precision="2"
-                        :controls="false"
-                        @change="(val) => onPriceChange(record, op, val)"
-                        @click.stop
-                        aria-label="工序费用"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div v-if="record.administrativeCost?.length > 0">
-          <div>
-            <div class="cell cell--proc-th">管理费用</div>
-          </div>
-          <div class="cell--proc">
-            <div v-for="item in record.administrativeCost" :key="item.value">
-              <div class="cell cell--proc-td">
-                <samp style="margin-right: 6px">{{
-                  item.administrativeExpensesName
-                }}</samp>
-                <a-input
-                  v-if="!item.isCalculatedBasedOnTheCostRate"
-                  v-model:value="item.defaultValue"
-                  :placeholder="item.administrativeExpensesName"
-                  style="width: 100px"
-                  size="small"
-                />
-                <a-input
-                  v-else
-                  :value="item.defaultValue * 100"
-                  @change="(val) => (item.defaultValue = (val ?? 0) / 100)"
-                  addon-after="%"
-                  style="width: 100px"
-                  size="small"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> -->
       <!-- 使用受控 expandedRowKeys 来保证默认全部展开 -->
       <a-table
         :columns="columns"
@@ -280,7 +44,7 @@
           </template>
 
           <template v-else-if="column.key === 'matName'">
-            <!-- {{productModelOptions}} -->
+            <!-- {{productModelOptions[index]}} -->
             <LeafCascader
               v-model="record.matCode"
               :options="productModelOptions[index]"
@@ -1068,7 +832,7 @@ const columns = [
 ].filter((col) => !col.hidden);
 
 const materialChange = async ($event: any, record: any, index: number) => {
-  const matCode = $event?.value;
+  const matCode = $event.value;
   const data = {
     matCode: product.value.matCode,
     matCodeBom: matCode,
@@ -1087,7 +851,8 @@ const materialChange = async ($event: any, record: any, index: number) => {
 };
 
 const focusFn = ($event: any, index: number) => {
-  getMatFiltrationList($event.value, index);
+  const matCode = product.value?.bomItemMatCode[index];
+  getMatFiltrationList(matCode, index);
 };
 const handleAddMaterial = () => {
   if (!product.value || !product.value.addMaterial) {
@@ -1126,7 +891,7 @@ const handleCopyMaterial = (id: any) => {
   }
 };
 
-const handleDeleteMaterial = (id: any) => {
+const handleDeleteMaterial = (index: any) => {
   const bom = product.value?.bom || [];
   if (bom.length <= 1) {
     message.warning("至少保留一条材料记录");
@@ -1138,7 +903,7 @@ const handleDeleteMaterial = (id: any) => {
     content: "确定要删除这条材料吗?",
     onOk() {
       if (product.value?.removeMaterial) {
-        product.value.removeMaterial(id);
+        product.value.removeMaterial(index);
         message.success("删除成功");
       }
     },

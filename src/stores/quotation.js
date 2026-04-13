@@ -46,6 +46,7 @@ export const useQuotationStore = defineStore("quotation", () => {
       otherCostType: ref("percent"),
       pointsRate: ref(0.2),
       quoteAmount: ref(0),
+      bomItemMatCode: ref([]),
 
       // ---- 计算 ----
       totalMaterialCost: computed(() => {
@@ -159,6 +160,7 @@ export const useQuotationStore = defineStore("quotation", () => {
 
       removeMaterial(index) {
         if (index >= 0) product.bom.value.splice(index, 1);
+        product.bomItemMatCode.value.splice(index, 1);
       },
 
       copyMaterial(id) {
@@ -285,7 +287,7 @@ export const useQuotationStore = defineStore("quotation", () => {
 
   async function setBomProcesses(indexRow) {
     const product = products.value[indexRow];
-
+    product.bomItemMatCode = [];
     if (!product?.bom) return;
     const bomTemp = await Promise.all(
       product.bom.map(async (item, bomIndex) => {
@@ -295,7 +297,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         //   if (!routingKey) return item;
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
-
+        product.bomItemMatCode.push(item.matCode || "");
         operationField.forEach((p) => {
           p.checked = Number(p.isKeyInput) === 1;
         });
@@ -607,6 +609,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     updateBomItem,
     updateBomUseDigit,
     resetProduct,
-    clearProducts
+    clearProducts,
   };
 });
