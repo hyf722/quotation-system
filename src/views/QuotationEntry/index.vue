@@ -20,7 +20,7 @@
             type="editable-card"
             class="bgc"
             :hide-add="false"
-            :destroyInactiveTabPane="true"
+            :destroyInactiveTabPane="false"
             @edit="onEdit"
             @change="onChange"
             style="height: 100%; overflow-y: auto"
@@ -99,44 +99,19 @@ const getIndex = computed(() => {
 });
 
 function addTab(silent = false) {
+  // 以 store 为准先加产品
   store.addProduct();
-  const newIndex = store.products.length - 1;
+
   const key = `tab-${uid++}`;
+  const index = tabs.value.length; // ✅ 永远是 UI/顺序 index
 
   tabs.value.push({
     key,
-    title: `产品 ${tabs.value.length + 1}`,
-    index: newIndex,
+    title: `产品 ${index + 1}`,
+    index,
   });
 
-  if (!silent) {
-    activeKey.value = key;
-  }
-}
-
-function removeTab(targetKey) {
-  const i = tabs.value.findIndex((t) => t.key === targetKey);
-  if (i === -1) return;
-
-  const removed = tabs.value.splice(i, 1)[0];
-  store.removeProduct?.(removed.index);
-
-  // ✅ 修复4：清理被删除 tab 的 ref
-  productInfoRefMap.value.delete(targetKey);
-
-  // ✅ 修复5：重新计算所有 tab 的 index + title
-  tabs.value.forEach((tab, idx) => {
-    tab.index = idx;
-    tab.title = `产品 ${idx + 1}`;
-  });
-
-  if (tabs.value.length) {
-    // 选中被删除位置的前一个（或第一个）
-    const nextIdx = Math.min(i, tabs.value.length - 1);
-    activeKey.value = tabs.value[nextIdx].key;
-  } else {
-    addTab();
-  }
+  if (!silent) activeKey.value = key;
 }
 
 function onEdit(targetKey, action) {
@@ -150,7 +125,6 @@ const editStore = useQuotationEditStore();
 const docCode = computed(() => editStore.getDocCode());
 const operationType = computed(() => editStore.getType());
 
-
 watch(
   docCode,
   async (val) => {
@@ -161,7 +135,6 @@ watch(
 );
 
 async function getQuotationDetails(val) {
-  
   if (!val || operationType.value === "add") return;
 
   const res = await getQuotationDetailsApi({ docCode: val });
@@ -191,6 +164,43 @@ async function syncTabsWithProducts() {
 
   // ✅ 只对当前激活的 tab 立即 setUpdate
   applyPendingUpdate();
+}
+
+
+function removeTab(targetKey) {
+  const i = tabs.value.findIndex((t) => t.key === targetKey);
+  if (i === -1) return;
+
+  let nextKey = activeKey.value;
+  if (activeKey.value === targetKey) {
+    const nextIdx = i > 0 ? i - 1 : tabs.value.length > 1 ? 1 : -1;
+    nextKey = nextIdx >= 0 ? tabs.value[nextIdx].key : "";
+  }
+
+  if (nextKey) activeKey.value = nextKey;
+
+  store.removeProduct?.(i);
+
+  // ✅ 删 tabs
+  tabs.value.splice(i, 1);
+
+  // ✅ 删 pendingUpdates（关键：防止错位）
+  pendingUpdates.value.splice(i, 1);
+
+  productInfoRefMap.value.delete(targetKey);
+
+  tabs.value.forEach((tab, idx) => {
+    tab.index = idx;
+    tab.title = `产品 ${idx + 1}`;
+  });
+
+  if (!tabs.value.length) {
+    addTab();
+  } else if (!tabs.value.some((t) => t.key === activeKey.value)) {
+    activeKey.value = tabs.value[0].key;
+  }
+
+  nextTick(() => applyPendingUpdate());
 }
 
 function applyPendingUpdate() {
