@@ -267,6 +267,7 @@ const service = createAxiosInstance({
 
 export const aiAxios = createAxiosInstance({
   baseURL: "https://ai.onbus.cn",
+  // baseURL: "http://192.168.100.139:8000",
   timeout: 200000,
 });
 

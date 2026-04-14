@@ -97,8 +97,8 @@ const getDocumentsList = async () => {
               let dpObj = dpStr ? JSON.parse(dpStr) : {};
 
               // 填入 docCode、dbId 数组
-              dpObj.docCode = [docCode.value];
-              dpObj.dbId = [userStore?.userInfo?.dbId || ''];
+              dpObj.doccode = [docCode.value];
+              dpObj.dbid = [userStore?.userInfo?.dbId || ''];
 
               // 替换原 URL 中的 dp
               urlObj.searchParams.set("dp", JSON.stringify(dpObj));
