@@ -788,7 +788,7 @@ import { useSelectStore } from "@/stores/select";
 import { fixSort } from "@/utils/fixSort";
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 import { useAntdTableDragSort } from "@/hooks/useTableDragSort";
-import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import LeafCascader from "@/components/LeafCascader/index.vue";
 import { getParameterValue } from "@/utils/parameterConversion";
 
 // ==================== Types ====================

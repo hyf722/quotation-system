@@ -1,13 +1,29 @@
 {
   "compilerOptions": {
     "target": "ESNext",
-    "jsx": "react",
-    "baseUrl": ".", // 必须设置，通常为项目根目录
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "jsx": "preserve",
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"] // 将 @ 映射到 src 目录
+      "@/*": [
+        "src/*"
+      ]
     },
-    "allowImportingTsExtensions": true, // 默认不允许导入时添加.ts后缀
-    "types": ["node"], // 添加 node 类型定义
-    "lib": ["ESNext", "DOM"] // 添加 ES最新版本 和 DOM 类型定义
-  }
+    "allowImportingTsExtensions": true,
+    "types": [
+      "vite/client"
+    ],
+    "lib": [
+      "ESNext",
+      "DOM"
+    ]
+  },
+  "include": [
+    "env.d.ts",   
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.vue"
+  ]
 }

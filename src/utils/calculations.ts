@@ -5,7 +5,7 @@
 
 // ---------- normalizeFormula ----------
 // 按你给定的分段规则：遇到运算符，用该运算符把前面累积的项用 '*' 连接
-function normalizeFormula(expr) {
+function normalizeFormula(expr: string) {
    expr = (expr || '').replace(/^!format2\s*/, '').trim();
    if (!expr) return '';
 
@@ -43,7 +43,7 @@ function normalizeFormula(expr) {
 
 // ---------- Tokenizer ----------
 // 支持：数字（含小数）、变量名、运算符 + - * /、括号 ( )
-function tokenize(expr) {
+function tokenize(expr:any) {
    const tokens = [];
    const re = /\s*([A-Za-z_]\w*|\d+(\.\d+)?|[()+\-*/])\s*/g;
    let m;
@@ -61,7 +61,7 @@ function tokenize(expr) {
 }
 
 // ---------- Shunting-yard to RPN (支持一元负号 u- ) ----------
-function toRPN(tokens) {
+function toRPN(tokens:any) {
    const output = [];
    const opStack = [];
 
@@ -74,7 +74,7 @@ function toRPN(tokens) {
    };
    const rightAssoc = { 'u-': true };
 
-   function isOperator(t) { return ['+', '-', '*', '/', 'u-'].includes(t); }
+   function isOperator(t:any) { return ['+', '-', '*', '/', 'u-'].includes(t); }
 
    for (let i = 0; i < tokens.length; i++) {
       const t = tokens[i];
@@ -126,8 +126,8 @@ function toRPN(tokens) {
 // ---------- Evaluate RPN ----------
 // context: { varName: number, ... }
 // throws on unknown variable or division by zero
-function evalRPN(rpn, context) {
-   const stack = [];
+function evalRPN(rpn:any, context:any) {
+   const stack:any[] = [];
 
    for (let i = 0; i < rpn.length; i++) {
       const t = rpn[i];
@@ -165,7 +165,7 @@ function evalRPN(rpn, context) {
 // ---------- 主函数 calcFormula ----------
 // options: { debug: false }
 // 如果 debug 为 true，返回 { result, normalized, tokens, rpn }
-function calcFormula(expr, context = {}, options = {}) {
+function calcFormula(expr:any, context:any = {}, options:any = {}) {
    const debug = !!options.debug;
    const normalized = normalizeFormula(expr);
    if (!normalized) {
@@ -194,7 +194,7 @@ if (typeof module !== 'undefined' && module.exports) {
  * @param {Object} material - 材料对象
  * @returns {number} 成本
  */
-export function calculateMaterialCost(material) {
+export function calculateMaterialCost(material:any) {
    const { formula, params, price, method } = material
    
    if (!price || price <= 0) return 0
@@ -206,7 +206,7 @@ export function calculateMaterialCost(material) {
    }
 }
 
-function calculateCost(params, price, method, formula) {
+function calculateCost(params:any,  price:number, method:string, formula:string) {
 
    const normalized = calcFormula(formula, {
       ...params,
@@ -223,7 +223,7 @@ function calculateCost(params, price, method, formula) {
  * @param {string} type - 类型 'percent' 或 'fixed'
  * @returns {number}
  */
-export function calculateFixedCost(subtotal, cost, type) {
+export function calculateFixedCost(subtotal:number, cost:number, type:string) {
    if (type === 'percent') {
       return subtotal * cost / 100
    }
@@ -237,7 +237,7 @@ export function calculateFixedCost(subtotal, cost, type) {
  * @param {number} fixedCost - 固定成本
  * @returns {number}
  */
-export function calculateTotalCost(materialCost, processCost, fixedCost) {
+export function calculateTotalCost(materialCost:number, processCost:number, fixedCost:number) {
    return (materialCost || 0) + (processCost || 0) + (fixedCost || 0)
 }
 
@@ -247,7 +247,7 @@ export function calculateTotalCost(materialCost, processCost, fixedCost) {
  * @param {number} profitRate - 利润率
  * @returns {number}
  */
-export function calculateQuoteAmount(totalCost, profitRate) {
+export function calculateQuoteAmount(totalCost:number, profitRate:number) {
    return totalCost * (1 + profitRate / 100)
 }
 
@@ -257,7 +257,7 @@ export function calculateQuoteAmount(totalCost, profitRate) {
  * @param {number} totalCost - 总成本
  * @returns {number}
  */
-export function calculateActualProfitRate(quoteAmount, totalCost) {
+export function calculateActualProfitRate(quoteAmount:number, totalCost:number) {
    if (totalCost === 0) return 0
    return ((quoteAmount - totalCost) / totalCost) * 100
 }

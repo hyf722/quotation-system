@@ -449,7 +449,7 @@ import { getCostBaseBomApi } from "@/api/quotation/index";
 import SelectDefaultSize from "./SelectDefaultSize.vue";
 
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
-import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import LeafCascader from "@/components/LeafCascader/index.vue";
 import AiImageDrawer from "./AiImageDrawer.vue";
 
 const props = defineProps({
@@ -508,14 +508,12 @@ watch(
       expandedRowKeys.value = list.map((item) =>
         String(item.key ?? item.matCode ?? ""),
       );
-      // Also update costs
-      list.forEach((record: any) => {
-        // watchRecordParameterField(record);
-        const cost = (product.value as any).materialCost
-          ? (product.value as any).materialCost(record)
-          : calculateMaterialCost(record);
-        record.cost = cost;
-      });
+      // list.forEach((record: any) => {
+      //   const cost = (product.value as any).materialCost
+      //     ? (product.value as any).materialCost(record)
+      //     : calculateMaterialCost(record);
+      //   record.cost = cost;
+      // });
     } else {
       expandedRowKeys.value = [];
     }
@@ -565,7 +563,6 @@ watch(
   { deep: false },
 );
 
-// ✅ 抽离成独立函数，每个 item 有独立的作用域
 async function processRouting(
   bomIndex: number,
   newRoutingIds: any[],
@@ -573,11 +570,6 @@ async function processRouting(
   mainMaterial: any[],
 ) {
   const item = product.value.bom[bomIndex];
-  const newId = newRoutingIds?.[bomIndex];
-  const oldId = oldRoutingIds?.[bomIndex];
-
-  // if (newId === oldId) return;
-
   // 切换 processes 数据源
   const routingKey: any = item.routingId;
   if (item.operationField && routingKey != null) {

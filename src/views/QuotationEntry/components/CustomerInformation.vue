@@ -203,7 +203,7 @@ interface AdministrativeExpenseItem {
 }
 
 const props = defineProps<{
-  productIndex: number;
+  productIndex: any;
 }>();
 
 const INDUSTRY_OPTIONS: IndustryOption[] = [
@@ -260,7 +260,7 @@ async function populateCustomerInfo(customer: CustomerOption) {
 }
 
 // 客户名称变更处理
-function handleCltNameChange(val: string[], options) {
+function handleCltNameChange(val: string[], options: any) {
   populateCustomerInfo(options);
 }
 
@@ -354,7 +354,7 @@ const addCustomer = () => {
   modalVisible.value = true;
 };
 
-const success = (data) => {
+const success = (data:any) => {
   populateCustomerInfo(data);
 };
 

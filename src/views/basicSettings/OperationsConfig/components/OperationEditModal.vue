@@ -347,7 +347,7 @@ import {
   HolderOutlined,
   ExclamationCircleOutlined,
 } from "@ant-design/icons-vue";
-import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import LeafCascader from "@/components/LeafCascader/index.vue";
 const props = defineProps<{
   open: boolean;
   title: string;

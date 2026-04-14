@@ -336,13 +336,10 @@
                 <span v-else>{{ record.defaultValue }}</span>
               </template>
             </a-table-column>
-{{  }}
+            {{}}
             <a-table-column title="状态">
               <template #default="{ record }">
-                <a-switch
-                  v-model:checked="record.inActived"
-                  size="small"
-                />
+                <a-switch v-model:checked="record.inActived" size="small" />
               </template>
             </a-table-column>
 
@@ -410,7 +407,7 @@ import {
   HolderOutlined,
 } from "@ant-design/icons-vue";
 
-import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import LeafCascader from "@/components/LeafCascader/index.vue";
 
 const props = defineProps<{
   open: boolean;

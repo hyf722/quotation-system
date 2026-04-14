@@ -21,10 +21,7 @@
             </h4>
             <a-row :gutter="24">
               <a-col :span="6">
-                <a-form-item
-                  label="物料组编号"
-                  name="matGroup"
-                >
+                <a-form-item label="物料组编号" name="matGroup">
                   <a-input
                     v-model:value="matForm.matGroup"
                     placeholder="请输入物料组编号"
@@ -380,7 +377,7 @@ import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownM
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
 import { useSelectStore } from "@/stores/select";
 
-import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import LeafCascader from "@/components/LeafCascader/index.vue";
 const selectStore = useSelectStore();
 const matParameterOptionsList = computed(() => selectStore.getMatModelOptions);
 const matBaseUomOptionsList = computed(() => selectStore.getMatBaseUomOptions);

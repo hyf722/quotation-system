@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-11-25 17:48:03
- * @LastEditTime: 2026-03-24 11:12:05
+ * @LastEditTime: 2026-04-14 10:46:48
  * @FilePath: \quotation-system\src\App.vue
 -->
 <template>
@@ -22,7 +22,7 @@ import {
   getRateTxtApi,
   getLogoApi,
 } from "@/api/quotation/index";
-import { useSelectStore } from "@/stores/select.js";
+import { useSelectStore } from "@/stores/select";
 import { useUserStore } from "@/stores/user";
 const userStore = useUserStore();
 const selectStore = useSelectStore();

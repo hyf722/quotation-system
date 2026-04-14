@@ -15,16 +15,16 @@ export const useQuotationStore = defineStore("quotation", () => {
   const quoteDate = ref(dayjs().format("YYYY-MM-DD"));
   const customerRequirements = ref("");
   const validityPeriod = ref(30);
-  const cltNameValue = ref([]);
+  const cltNameValue = ref<any>([]);
   const updateEdit = ref(Math.random());
-  const updateProduct = ref({});
+  const updateProduct = ref([]);
   const customerCategory = ref('')
   const industry = ref('')
   const products = ref([createProduct(1)]);
 
   // 工厂函数：创建一个独立产品
-  function createProduct(id) {
-    const product = {
+  function createProduct(id:any) {
+    const product :any = {
       id,
       productModel: ref(""),
       matName: ref(""),
@@ -92,6 +92,8 @@ export const useQuotationStore = defineStore("quotation", () => {
             total += Number(item[item.key]) || 0;
           }
         }
+        console.log(total, '------88888', subtotal);
+
         return total * (product.digit.value || 1);
       }),
 
@@ -132,7 +134,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         return Math.ceil(quoteUnitPrice);
       }),
 
-      materialCost(record) {
+      materialCost(record:any) {
         return calcByParameterField(
           record.formulaReality,
           record.parameterField,
@@ -142,7 +144,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         );
       },
 
-      bomMaterialCost(record) {
+      bomMaterialCost(record:any) {
         return formulaResultCost(
           record.formulaReality,
           record.parameterField,
@@ -151,36 +153,36 @@ export const useQuotationStore = defineStore("quotation", () => {
         );
       },
 
-      addMaterial(material) {
-        const newId = Math.max(...product.bom.value.map((m) => m.id), 0) + 1;
+      addMaterial(material:any) {
+        const newId = Math.max(...product.bom.value.map((m:any) => m.id), 0) + 1;
         product.bom.value.push({ id: newId, ...material });
       },
 
-      removeMaterial(index) {
+      removeMaterial(index:any) {
         if (index >= 0) product.bom.value.splice(index, 1);
         product.bomItemMatCode.value.splice(index, 1);
       },
 
-      copyMaterial(id) {
-        const item = product.bom.value.find((m) => m.id === id);
+      copyMaterial(id:any) {
+        const item = product.bom.value.find((m:any) => m.id === id);
         if (!item) return;
-        const newId = Math.max(...product.bom.value.map((m) => m.id), 0) + 1;
+        const newId = Math.max(...product.bom.value.map((m:any) => m.id), 0) + 1;
         product.bom.value.push({ ...item, id: newId });
       },
 
-      updateMaterial(index, data) {
+      updateMaterial(index:any, data:any) {
         const item = product.bom.value[index];
         if (item) Object.assign(item, data);
       },
 
-      addCustomProcess(proc) {
+      addCustomProcess(proc:any) {
         const newId =
-          Math.max(...product.customProcesses.value.map((p) => p.id), 0) + 1;
+          Math.max(...product.customProcesses.value.map((p:any) => p.id), 0) + 1;
         product.customProcesses.value.push({ id: newId, ...proc });
       },
 
-      removeCustomProcess(id) {
-        const idx = product.customProcesses.value.findIndex((p) => p.id === id);
+      removeCustomProcess(id:any) {
+        const idx = product.customProcesses.value.findIndex((p:any) => p.id === id);
         if (idx >= 0) product.customProcesses.value.splice(idx, 1);
       },
 
@@ -201,22 +203,22 @@ export const useQuotationStore = defineStore("quotation", () => {
   }
 
   // ---- 多产品管理 ----
-  function setRoutingOptions(product, index, routingList) {
+  function setRoutingOptions(product:any, index:any, routingList:any[]) {
     if (!product) return;
-    let routingOptions = routingList
-    if (routingOptions.length === 0) {
+    let routingOptions = routingList || []
+    if (routingOptions?.length === 0) {
       routingOptions = product.routingSelect
     }
     products.value[index].productRouting = routingOptions;
     products.value[index].routingId = product.routingId
   }
 
-  function setProductRoutingOptions(index) {
+  function setProductRoutingOptions(index:any) {
     const product = products.value[index].product;
     products.value[index].productRouting = product?.routingSelect || [];
   }
 
-  function setSpecialOptions(index) {
+  function setSpecialOptions(index:any) {
     const productItem = products.value[index];
     const source = productItem?.product;
     if (!Array.isArray(source?.specialList)) {
@@ -224,32 +226,16 @@ export const useQuotationStore = defineStore("quotation", () => {
       productItem.special = undefined;
       return;
     }
-    productItem.specialList = source.specialList.map((item) => ({
+    productItem.specialList = source.specialList.map((item:any) => ({
       label: item,
       value: item,
     }));
     productItem.special = source.special;
   }
 
-  function productUpdateProcessesDefaultValue(row, index) {
-    if (!row) return;
-    const digit = Number(products.value[index].digit) || 1;
-    const processes = products.value[index].customProcesses || [];
-    for (let i = 0; i < processes.length; i++) {
-      const proc = processes[i];
-      if (proc.operationType === 2) {
-        proc.price =
-          proc?.select?.find(
-            (d) => d.operationDropDownId === proc.operationDropDownId,
-          )?.price || 0;
-      }
-      const value = Number(row[proc.value]) * digit;
-      proc.cost = value;
-      proc.price = row[proc.value];
-    }
-  }
 
-  function bomUpdateProcessesDefaultValue(row, index, rowIndex) {
+
+  function bomUpdateProcessesDefaultValue(row:any, index:any, rowIndex:any) {
     const product = products.value[index];
     if (!product) return;
     const digit = Number(product.digit?.value ?? product.digit) || 1;
@@ -283,12 +269,12 @@ export const useQuotationStore = defineStore("quotation", () => {
     }
   }
 
-  async function setBomProcesses(indexRow) {
+  async function setBomProcesses(indexRow:any) {
     const product = products.value[indexRow];
     product.bomItemMatCode = [];
     if (!product?.bom) return;
     const bomTemp = await Promise.all(
-      product.bom.map(async (item, bomIndex) => {
+      product.bom.map(async (item:any, bomIndex:any) => {
         if (!item?.operationField)
           return item;
         const routingKey = item.routingId;
@@ -296,11 +282,11 @@ export const useQuotationStore = defineStore("quotation", () => {
         const operationField = item.operationField[routingKey] || [];
         const parameterField = item.parameterField || [];
         product.bomItemMatCode.push(item.matCode || "");
-        operationField.forEach((p) => {
+        operationField.forEach((p:any) => {
           p.checked = Number(p.isKeyInput) === 1;
         });
         const processes = await Promise.all(
-          operationField.map(async (proc) => {
+          operationField.map(async (proc:any) => {
             const row = await computedBomProcessesRowPrice(
               proc,
               parameterField,
@@ -315,7 +301,7 @@ export const useQuotationStore = defineStore("quotation", () => {
           }),
         );
         const specialOptions =
-          item.specialList?.map((s) => ({ label: s, value: s })) || [];
+          item.specialList?.map((s:any) => ({ label: s, value: s })) || [];
 
 
         const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
@@ -323,7 +309,7 @@ export const useQuotationStore = defineStore("quotation", () => {
         if (selectedRow)
           bomUpdateProcessesDefaultValue(selectedRow, indexRow, bomIndex);
         const administrativeCost =
-          item.administrativeExpenses?.[routingKey]?.map((i) => ({
+          item.administrativeExpenses?.[routingKey]?.map((i:any) => ({
             ...i,
             defaultValue: i.defaultValue || i.amount || 0,
             sumCost: 0
@@ -340,18 +326,18 @@ export const useQuotationStore = defineStore("quotation", () => {
     product.bom.value = bomTemp || [];
   }
 
-  async function updateItemBomProcesses(item, indexRow, itemIndex) {
+  async function updateItemBomProcesses(item:any, indexRow:any, itemIndex:any) {
     if (!item?.operationField)
       return item;
     const routingKey = item.routingId;
     //   if (!routingKey) return item;
     const operationField = item.operationField[routingKey] || [];
     const parameterField = item.parameterField || [];
-    operationField.forEach((p) => {
+    operationField.forEach((p:any) => {
       p.checked = Number(p.isKeyInput) === 1;
     });
     const processes = await Promise.all(
-      operationField.map(async (proc) => {
+      operationField.map(async (proc:any) => {
         const row = await computedBomProcessesRowPrice(
           proc,
           parameterField,
@@ -366,7 +352,7 @@ export const useQuotationStore = defineStore("quotation", () => {
       }),
     );
     const specialOptions =
-      item.specialList?.map((s) => ({ label: s, value: s })) || [];
+      item.specialList?.map((s:any) => ({ label: s, value: s })) || [];
 
 
     const selectedRow = item.specialData?.[item.special] || item.data[routingKey];
@@ -374,7 +360,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     if (selectedRow)
       bomUpdateProcessesDefaultValue(selectedRow, indexRow, itemIndex);
     const administrativeCost =
-      item.administrativeExpenses?.[routingKey]?.map((i) => ({
+      item.administrativeExpenses?.[routingKey]?.map((i:any) => ({
         ...i,
         defaultValue: i.defaultValue || i.amount || 0,
         sumCost: 0
@@ -391,7 +377,7 @@ export const useQuotationStore = defineStore("quotation", () => {
 
 
 
-  function setProcesses(operationField, index, routingId) {
+  function setProcesses(operationField:any, index:any, routingId:any) {
     if (!operationField) return;
     const processes = operationField[routingId] || [];
     const parameterField = products.value[index].product?.parameterField || [];
@@ -400,11 +386,11 @@ export const useQuotationStore = defineStore("quotation", () => {
       if (proc.operationType === 2) {
         proc.price =
           proc?.select?.find(
-            (d) => d.operationDropDownId === proc.operationDropDownId,
+            (d:any) => d.operationDropDownId === proc.operationDropDownId,
           )?.price || 0;
       }
       proc.cost = proc.defaultValue || 0;
-      computedBomProcessesRowPrice(proc, parameterField).then((row) =>
+      computedBomProcessesRowPrice(proc, parameterField).then((row:any) =>
         Object.assign(proc, row, {
           checked: proc.isKeyInput === 1 ? true : false,
         }),
@@ -413,7 +399,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     products.value[index].customProcesses = processes;
   }
 
-  function setManagementCostList(index, routingId) {
+  function setManagementCostList(index:any, routingId:any) {
     const product = products.value[index].product;
     if (!routingId) return;
     const apiList = product.administrativeExpenses?.[routingId] || [];
@@ -430,12 +416,12 @@ export const useQuotationStore = defineStore("quotation", () => {
     });
   }
 
-  function setMaterials(apiList, index) {
+  function setMaterials(apiList:any, index:any) {
     if (!apiList || !Array.isArray(apiList)) return;
     products.value[index].bom = apiList;
   }
 
-  function setProduct(row, index) {
+  function setProduct(row:any, index:any) {
     if (!row) {
       products.value[index].product = null;
       products.value[index].baseUom = "";
@@ -451,7 +437,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     products.value[index].useDigit = row.useDigit || 1;
   }
 
-  function setCustomProcesses(apiList, index) {
+  function setCustomProcesses(apiList:any, index:any) {
     products.value[index].customProcesses = apiList;
   }
 
@@ -498,7 +484,7 @@ export const useQuotationStore = defineStore("quotation", () => {
     products.value = [createProduct(1)];
   }
 
-  function setQuotationData(data) {
+  function setQuotationData(data:any) {
     cltName.value = data.cltName || "";
     cltCode.value = data.cltCode || "";
     customerCategory.value = data.customerCategory || "";
@@ -506,12 +492,12 @@ export const useQuotationStore = defineStore("quotation", () => {
     ccCode.value = data.ccCode;
     customerRequirements.value = data.customerRequirements || "";
     validityPeriod.value = data.validityPeriod || 30;
-    cltNameValue.value = [data.cltName] || null;
-    updateProduct.value = data.product?.map((item) => ({ ...item })) || [];
+    cltNameValue.value = data.cltName ? [...data.cltName] : null;
+    updateProduct.value = data.product?.map((item:any) => ({ ...item })) || [];
     updateEdit.value = Math.random();
   }
 
-  async function updateBomItem(index, itemIndex, itemId, newData) {
+  async function updateBomItem(index:any, itemIndex:any, itemId:any, newData:any) {
     const product = products.value[index];
     if (!product?.bom) return;
     const row = await updateItemBomProcesses(newData, index, itemIndex);
@@ -520,7 +506,7 @@ export const useQuotationStore = defineStore("quotation", () => {
   }
 
 
-  function updateBomUseDigit(listData, index) {
+  function updateBomUseDigit(listData:any, index:any) {
     const bom = listData.bom || [];
     // 强制更新
     const product = products.value[index];
@@ -530,13 +516,13 @@ export const useQuotationStore = defineStore("quotation", () => {
     products.value[index].digit = listData?.product?.baseDigit;
     //根据bom,判断条件是matCode相同，更新product.bom的useDigit
     if (!product?.bom) return;
-    product.bom.forEach((item, i) => {
+    product.bom.forEach((item:any, i:any) => {
       product.bom[i].useDigit = bom[i].useDigit;
     });
   }
 
 
-  function resetProduct(product) {
+  function resetProduct(product:any) {
     // 基础字段
     product.matCode = "";
     product.matName = "";
@@ -553,7 +539,7 @@ export const useQuotationStore = defineStore("quotation", () => {
   }
 
 
-  function removeProduct(index) {
+  function removeProduct(index:any) {
     // 找到索引
     products.value.splice(index, 1);
     updateProduct.value.splice(index, 1);
@@ -571,8 +557,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     cltNameValue.value = [];
     // 👇 核心：直接重建 products
     products.value = [createProduct(1)];
-  function removeProduct(index) {
-      products.value.splice(index, 1);
   }
   return {
     products,
@@ -594,7 +578,6 @@ export const useQuotationStore = defineStore("quotation", () => {
     setProcesses,
     setRoutingOptions,
     setSpecialOptions,
-    productUpdateProcessesDefaultValue,
     setManagementCostList,
     setBomProcesses,
     setProduct,

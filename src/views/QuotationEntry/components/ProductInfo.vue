@@ -1,9 +1,3 @@
-<!--
- * @Description: 
- * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-04-03 14:12:58
- * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
--->
 <template>
   <div>
     <div class="flex justify-between items-center mb-2">
@@ -65,11 +59,13 @@
                     show-search
                     style="width: 60px"
                     :fieldNames="{ label: 'name', value: 'name' }"
-                /></a-form-item-rest>
+                  />
+                </a-form-item-rest>
               </a-input-group>
             </div>
           </a-form-item>
         </a-col>
+
         <a-col :span="3">
           <a-form-item
             label="基本单位数量"
@@ -96,29 +92,33 @@
                     disabled
                     style="width: 60px"
                     :fieldNames="{ label: 'value', value: 'value' }"
-                /></a-form-item-rest>
+                  />
+                </a-form-item-rest>
               </a-input-group>
             </div>
           </a-form-item>
         </a-col>
+
         <a-col :span="3">
           <a-form-item label="自定义名称" name="matName">
             <a-input
               v-model:value="product.matName"
               placeholder="请输入自定义名称"
               type="primary"
-            ></a-input>
+            />
           </a-form-item>
         </a-col>
+
         <a-col :span="3">
           <a-form-item label="规格" name="special">
             <a-input
               v-model:value="product.special"
               placeholder="请输入规格"
               type="primary"
-            ></a-input>
+            />
           </a-form-item>
         </a-col>
+
         <a-col :span="3">
           <a-form-item label="工艺" name="routingId">
             <a-select
@@ -133,10 +133,7 @@
 
         <a-col :span="3">
           <a-form-item label="物料图片" name="routingId">
-            <ImagePreviewPro
-              v-model:list="fileJson"
-              :maxCount="1"
-            ></ImagePreviewPro>
+            <ImagePreviewPro v-model:list="fileJson" :maxCount="1" />
           </a-form-item>
         </a-col>
       </a-row>
@@ -161,17 +158,17 @@
             v-if="item.isShowOnSalesQuotationPage"
           >
             <a-input-group compact>
-              <!-- 输入框部分 -->
               <a-input
                 v-model:value="item.label"
                 style="width: 100px"
                 disabled
               />
+
               <template v-if="item.dataType === '数字类型'">
                 <a-input
                   v-model:value="item[item.value]"
                   :placeholder="item.label"
-                  :disabled="item.isReadOnly === 1 ? true : false"
+                  :disabled="item.isReadOnly === 1"
                   style="width: 200px"
                   :class="item.isHighlightShow ? 'inputIsHighlightShow' : ''"
                 />
@@ -189,13 +186,13 @@
                       value: d.dropDownId,
                     }))
                   "
-                  :disabled="item.isReadOnly === 1 ? true : false"
+                  :disabled="item.isReadOnly === 1"
                   style="width: 200px"
                   :class="item.isHighlightShow ? 'custom-select' : ''"
-                >
-                </a-select>
+                />
               </template>
             </a-input-group>
+
             <a-tooltip
               title="检查材料或者主材料是否存在关联的参数项，或者参数是否在范围内"
               ok-text="确定"
@@ -217,7 +214,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
-import { BankOutlined, WarningOutlined } from "@ant-design/icons-vue";
+import { WarningOutlined } from "@ant-design/icons-vue";
 import {
   getMatFiltrationListApi,
   getCostBaseApi,
@@ -226,29 +223,47 @@ import {
 } from "@/api/quotation/index";
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 import { useSelectStore } from "@/stores/select";
-import LeafCascader from "@/components/LeafCascader.vue/index.vue";
-const selectStore = useSelectStore();
+import LeafCascader from "@/components/LeafCascader/index.vue";
+import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
+import { useQuotationEditStore } from "@/stores/quotationEdit";
+import { useCookie } from "@/hooks/useCookie.ts";
+import { message } from "ant-design-vue";
 
-const matBaseUomOptionsList = computed(() => selectStore.getRateTxtOptions);
+// ---- hooks ----
+import { useGetRead } from "../hooks/useGetRead";
 
+// ========== props ==========
 const props = defineProps({
   productIndex: { type: Number, required: true },
   containerWidth: { type: Number, default: 0 },
 });
-const store = useQuotationStore();
-const product = store.products[props.productIndex] || {};
-const width = computed(() => {
-  return window.innerWidth - 300;
-});
 
-const readKey = computed(() => {
-  return {
-    matCode: product?.matCode,
-    routingId: product?.routingId,
-    special: product?.special,
-    salesUom: product?.salesUom,
-    baseUom: product?.baseUom,
-  };
+// ========== store ==========
+const store = useQuotationStore();
+const editStore = useQuotationEditStore();
+const selectStore = useSelectStore();
+
+// ========== 基础数据 ==========
+const product = store.products[props.productIndex] || {};
+const matBaseUomOptionsList = computed(() => selectStore.getRateTxtOptions);
+const formRef = ref();
+const records = ref([]);
+
+// ========== 工艺 / 产品型号选项 ==========
+const routingList = ref<any[]>([]);
+const productModelOptions = ref<any[]>([]);
+
+// ========== useGetRead hook ==========
+const { getRead, getReadDebounced, applyUpdate, listData, isUpdatingFromApi } =
+  useGetRead(props.productIndex, routingList);
+
+// ========== 计算属性 ==========
+const docCode = computed(() => editStore.getDocCode());
+const operationType = computed(() => editStore.getType());
+
+const { getCookie } = useCookie();
+const isShowPrice = computed(() => {
+  return Number(getCookie("isShowCostOnQuotationPageOfQuotaionSystem")) === 1;
 });
 
 const fileJson = computed({
@@ -261,65 +276,73 @@ const fileJson = computed({
     }
   },
 });
-let isUpdatingFromApi = false;
 
-let timer: ReturnType<typeof setTimeout> | null = null;
-let reqSeq = 0;
+// watch 依赖的 key（只监听关键字段，不 deep 整个 product）
+const readKey = computed(() => ({
+  matCode: product?.matCode,
+  routingId: product?.routingId,
+  special: product?.special,
+  salesUom: product?.salesUom,
+  baseUom: product?.baseUom,
+}));
 
-import { useQuotationEditStore } from "@/stores/quotationEdit";
-const editStore = useQuotationEditStore();
-const docCode = computed(() => editStore.getDocCode());
-const operationType = computed(() => editStore.getType());
+// ========== watch ==========
 
+// readKey 变化 → 防抖请求
 watch(
   readKey,
   (newVal) => {
-    if (isUpdatingFromApi) return;
+    if (isUpdatingFromApi()) return;
     if (!newVal?.matCode) return;
-
-    // 1) debounce：只触发最后一次
-    if (timer) clearTimeout(timer);
-
-    timer = setTimeout(async () => {
-      // 2) takeLatest：只让最后一次请求生效
-      const mySeq = ++reqSeq;
-
-      try {
-        if (!docCode.value || operationType.value === "add" || operationType.value === "edit") return;
-        const res = await getRead(newVal);
-        // 如果期间又触发了新请求，则丢弃本次结果
-        if (mySeq !== reqSeq) return;
-      } catch (e) {
-        if (mySeq !== reqSeq) return;
-        throw e;
-      }
-    }, 1000); // 300ms 可按体验调成 200~600
+    if (
+      !docCode.value ||
+      operationType.value === "add" ||
+      operationType.value === "edit"
+    ) return;
+    getReadDebounced(newVal, 1000);
   },
   { deep: true },
 );
 
+// useDigit 变化 → 直接请求（不防抖）
 watch(
   () => product.useDigit,
   async (newVal, oldVal) => {
     if (!oldVal) return;
-    const data = {
-      matCode: product.matCode,
-      routingId: product.routingId,
-      special: product.special,
-      useDigit: product.useDigit,
-      salesUom: product.salesUom,
-      baseUom: product.baseUom,
-    };
     if (!product.matCode) return;
-    const res: any = await getCostBaseApi(data);
-    listData.value = res.list;
+    await getRead(product);
     store.updateBomUseDigit(listData.value, props.productIndex);
   },
 );
 
-const routingList = ref<any[]>([]);
-const productModelOptions = ref<any[]>([]);
-import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
+// ========== 方法 ==========
+function clearProduct() {
+  product.routingId = null;
+  product.special = null;
+  product.useDigit = 1;
+  product.baseDigit = 1;
+  product.salesUom = null;
+  product.baseUom = null;
+}
+
+const onSelectChange = ({ value, label, path }: any) => {
+  if (!path) return;
+  product.matName = label;
+  product.matCode = value;
+  clearProduct();
+  getRead(product);
+  handleSelectMatCode();
+};
+
+const handleSelectMatCode = async () => {
+  const res: any = await getQuotationListApi({
+    matCode: product.matCode || "",
+  });
+  if (res.code === 0) {
+    records.value = res.list?.data;
+  }
+};
+
 const getMatFiltrationList = async () => {
   const res: any = await getMatFiltrationListApi({ actionType: 0 });
   productModelOptions.value = adaptToCascaderOptions(res.list);
@@ -330,80 +353,6 @@ const getMatFiltrationList = async () => {
   }));
 };
 
-function clearProduct() {
-  product.routingId = null;
-  product.special = null;
-  product.useDigit = 1;
-  product.baseDigit = 1;
-  product.salesUom = null;
-  product.baseUom = null;
-}
-/* 选中型号 → 自动回填名称 */
-const onSelectChange = ({ value, label, path, labels }) => {
-  if (!path) return;
-  product.matName = label;
-  product.matCode = value;
-  clearProduct();
-  getRead(product);
-  handleSelectMatCode();
-};
-
-const operationField = ref<any[]>([]);
-const operationData = ref<any[]>([]);
-const listData = ref<any>({});
-const getRead = async (product: any) => {
-  try {
-    isUpdatingFromApi = true;
-    const data = {
-      matCode: product.matCode,
-      routingId: product.routingId,
-      special: product.special,
-      useDigit: product.useDigit,
-      salesUom: product.salesUom,
-      baseUom: product.baseUom,
-    };
-    if (!product.matCode) return;
-    const res: any = await getCostBaseApi(data);
-    listData.value = res.list;
-
-    setUpdate(listData.value);
-  } finally {
-    queueMicrotask(() => {
-      isUpdatingFromApi = false;
-    });
-  }
-};
-
-function setUpdate(data: any) {
-  if (!data.product) return;
-  operationField.value = data.product?.operationField || [];
-  operationData.value = data.product?.data || [];
-  product.matCode = data.product?.matCode || null;
-  product.matName = data.product?.matName || null;
-  store.setRoutingOptions(
-    data.product,
-    props.productIndex,
-    routingList.value || data.product?.routingSelect,
-  );
-  store.setProduct(data.product, props.productIndex, productModelOptions.value);
-  store.setMaterials(data.bom, props.productIndex);
-  store.setBomProcesses(props.productIndex);
-
-  store.setProcesses(
-    operationField.value,
-    props.productIndex,
-    product.routingId,
-  );
-  store.setSpecialOptions(props.productIndex);
-  store.setManagementCostList(props.productIndex, product.routingId);
-  store.setProductRoutingOptions(props.productIndex);
-}
-
-import { userTempData } from "@/stores/tempData";
-import { message } from "ant-design-vue";
-const tempDataStore = userTempData();
-
-const formRef = ref();
 function verificationRequiredFields() {
   return formRef.value
     .validate()
@@ -414,86 +363,32 @@ function verificationRequiredFields() {
     });
 }
 
-const columns = [
-  {
-    title: "报价单号",
-    dataIndex: "docCode",
-    key: "docCode",
-    width: 140,
-    align: "center",
-  },
-  { title: "客户单号", dataIndex: "cltCode", key: "cltCode", width: 120 },
-  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "center" },
-  { title: "产品名称", dataIndex: "matName", key: "matName", align: "center" },
-  { title: "报价数量", dataIndex: "digit", key: "digit", align: "center" },
-
-  { title: "报价日期", dataIndex: "docDate", key: "docDate", align: "center" },
-
-  { title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "center" },
-  {
-    title: "操作",
-    key: "actions",
-    width: 180,
-    align: "center",
-    fixed: "right",
-  },
-];
-
-const records = ref([]);
-const handleSelectMatCode = async () => {
-  const res: any = await getQuotationListApi({
-    matCode: product.matCode || "",
-  });
-  if (res.code === 0) {
-    console.log(res.list);
-    records.value = res.list?.data;
-  }
-};
-
-import { useCookie } from "@/hooks/useCookie.ts";
-
-const { getCookie, setCookie, removeCookie } = useCookie();
-const isShowPrice = computed(() => {
-  const isShowPriceCookie = getCookie(
-    "isShowCostOnQuotationPageOfQuotaionSystem",
-  );
-  return Number(isShowPriceCookie) === 1 ? true : false;
-});
-
-const handleCopyQuote = (record: any) => {
-  editStore.setEditInfo(record.docCode, "copy", record);
-};
+// ========== 生命周期 ==========
 onMounted(async () => {
   await getMatFiltrationList();
-  // 从临时数据中恢复已选产品信息
-  // const tempProduct = tempDataStore.userTempData;
-  // setUpdate(tempProduct);
-  // console.log(tempProduct, "------------------4444444");
 });
 
+// ========== 暴露 ==========
 defineExpose({
   validateRequiredFields: verificationRequiredFields,
-  setUpdate: setUpdate,
+  applyUpdate: applyUpdate,
 });
 </script>
+
 <style scoped>
 .site-input-group-wrapper .site-input-split {
   background-color: #fff;
 }
-
 .site-input-group-wrapper .site-input-right {
   border-left-width: 0;
 }
-
 .site-input-group-wrapper .site-input-right:hover,
 .site-input-group-wrapper .site-input-right:focus {
   border-left-width: 1px;
 }
-
 .site-input-group-wrapper .ant-input-rtl.site-input-right {
   border-right-width: 0;
 }
-
 .site-input-group-wrapper .ant-input-rtl.site-input-right:hover,
 .site-input-group-wrapper .ant-input-rtl.site-input-right:focus {
   border-right-width: 1px;
@@ -501,7 +396,6 @@ defineExpose({
 [data-theme="dark"] .site-input-group-wrapper .site-input-split {
   background-color: transparent;
 }
-
 :deep(.ant-select) {
   border-inline-end-width: 0 !important;
 }

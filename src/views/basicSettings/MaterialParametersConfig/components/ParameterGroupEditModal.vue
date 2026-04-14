@@ -278,7 +278,7 @@ import { useNormalizeParameterDefault } from "@/hooks/useNormalizeParameterDefau
 import FormulaEditor from "@/views/basicSettings/components/FormulaEditor.vue";
 import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
-import LeafCascader from "@/components/LeafCascader.vue/index.vue";
+import LeafCascader from "@/components/LeafCascader/index.vue";
 
 import { getParameterValue } from "@/utils/parameterConversion";
 
@@ -330,7 +330,12 @@ const paramColumns = [
   { title: "附加成本", key: "additionalCosts", width: "10%", align: "center" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
   { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
-  { title: "打印显示", key: "isShowOnPrintPage", width: "10%", align: "center" },
+  {
+    title: "打印显示",
+    key: "isShowOnPrintPage",
+    width: "10%",
+    align: "center",
+  },
   {
     title: "报价页面显示",
     key: "isShowOnSalesQuotationPage",
