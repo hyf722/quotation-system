@@ -353,7 +353,6 @@ async function matCodeChange(index: number, record: any) {
   } = useGetRead(index);
   nextTick(() => {
     getRead(product);
-
   });
 }
 

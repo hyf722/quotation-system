@@ -12,6 +12,7 @@ export const useQuotationStore = defineStore("quotation", () => {
   const cltName = ref("");
   const cltCode = ref("");
   const ccCode = ref('')
+  const cltType = ref('')
   const quoteDate = ref(dayjs().format("YYYY-MM-DD"));
   const customerRequirements = ref("");
   const validityPeriod = ref(30);
