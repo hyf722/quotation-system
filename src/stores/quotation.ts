@@ -21,7 +21,7 @@ export const useQuotationStore = defineStore("quotation", () => {
   const updateProduct = ref([]);
   const customerCategory = ref('')
   const industry = ref('')
-  const products = ref([createProduct(1)]);
+  const products = ref([]);
 
   // 工厂函数：创建一个独立产品
   function createProduct(id:any) {

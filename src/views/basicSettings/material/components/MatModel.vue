@@ -113,7 +113,7 @@
                 </a-form-item>
               </a-col>
 
-              <a-col :span="4" v-if="!matForm.parameterGroupId">
+              <a-col :span="4" >
                 <a-form-item label="单价" name="purchasePrice">
                   <a-input-number
                     v-model:value="matForm.purchasePrice"

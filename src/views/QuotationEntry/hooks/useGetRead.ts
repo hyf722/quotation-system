@@ -18,6 +18,8 @@ export function useGetRead(
 
   // ---- 核心请求 ----
   async function getRead(productData: any): Promise<void> {
+    console.log(productData,'productData-------');
+    
     if (!productData?.matCode) return;
 
     const mySeq = ++reqSeq;

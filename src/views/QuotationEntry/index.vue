@@ -127,6 +127,48 @@
             {{ record[column.dataIndex] }}
           </template>
         </template>
+
+        <template #summary>
+          <a-table-summary fixed>
+            <a-table-summary-row>
+              <!-- 产品型号列：显示"合计" -->
+              <a-table-summary-cell :index="0" align="center">
+                <strong>合计</strong>
+              </a-table-summary-cell>
+
+              <!-- 规格列：空 -->
+              <a-table-summary-cell :index="1"  />
+
+              <!-- 动态列：每列合计对应参数值 -->
+              <a-table-summary-cell
+                :index="0"
+                :col-span="dynamicColumns.length"
+                align="center"
+              >
+                <strong>合计</strong>
+
+                <!-- <span style="color: #8c8c8c; font-size: 12px">—</span> -->
+              </a-table-summary-cell>
+
+              <!-- 数量列 -->
+              <a-table-summary-cell :index="2 + dynamicColumns.length">
+                <span style="color: #1677ff; font-weight: 700; font-size: 14px">
+                  {{ totalQuantity }}
+                </span>
+              </a-table-summary-cell>
+
+              <!-- 金额列 -->
+              <a-table-summary-cell :index="3 + dynamicColumns.length">
+                <span style="color: #ff4d4f; font-weight: 700; font-size: 14px">
+                  ¥{{ formatNumber(totalAmount) }}
+                </span>
+              </a-table-summary-cell>
+
+              <!-- 操作列：空 -->
+              <a-table-summary-cell :index="4 + dynamicColumns.length" />
+            </a-table-summary-row>
+          </a-table-summary>
+        </template>
       </a-table>
     </a-card>
 
@@ -266,7 +308,7 @@ const tableData = computed(() =>
 );
 
 // ========== hooks ==========
-const { columns, isDynamicColumn } = useTableColumns();
+const { columns, isDynamicColumn, dynamicColumns } = useTableColumns();
 
 const {
   getColumnType,
@@ -354,6 +396,42 @@ async function matCodeChange(index: number, record: any) {
   nextTick(() => {
     getRead(product);
   });
+}
+
+// ========== 合计 ==========
+const totalQuantity = computed(() =>
+  tableData.value.reduce(
+    (sum: number, item: any) => sum + Number(item.useDigit || 0),
+    0,
+  ),
+);
+
+const totalAmount = computed(() =>
+  tableData.value.reduce(
+    (sum: number, item: any) => sum + Number(item.suggestedQuote || 0),
+    0,
+  ),
+);
+
+// 动态列合计：只合计"数字类型"列，下拉类型返回 null（显示 -）
+function getDynamicColumnSummary(columnKey: string): number | null {
+  // 取第一条有该参数的产品判断类型
+  const firstProduct = tableData.value.find((row: any) =>
+    row.product?.parameterField?.some((p: any) => p.value === columnKey),
+  );
+  if (!firstProduct) return null;
+
+  const param = firstProduct.product.parameterField.find(
+    (p: any) => p.value === columnKey,
+  );
+  if (!param || param.dataType === "下拉类型") return null;
+
+  return tableData.value.reduce((sum: number, row: any) => {
+    const p = row.product?.parameterField?.find(
+      (pf: any) => pf.value === columnKey,
+    );
+    return sum + Number(p?.[columnKey] ?? p?.defaultValue ?? 0);
+  }, 0);
 }
 
 // ========== 初始化 ==========

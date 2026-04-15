@@ -178,7 +178,7 @@
                 <a-select
                   v-model:value="item.dropDownId"
                   :options="
-                    item.dropDown.map((d) => ({
+                    item.dropDown.map((d: any) => ({
                       ...d,
                       label: isShowPrice
                         ? `${d.dropDownName} (${d.price})`
@@ -298,7 +298,8 @@ watch(
       !docCode.value ||
       operationType.value === "add" ||
       operationType.value === "edit"
-    ) return;
+    )
+      return;
     getReadDebounced(newVal, 1000);
   },
   { deep: true },

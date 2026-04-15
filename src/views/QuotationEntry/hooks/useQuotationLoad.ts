@@ -2,6 +2,11 @@ import { ref, nextTick } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { getQuotationDetailsApi } from "@/api/quotation";
 import { useGetRead } from "./useGetRead";
+import { useTableColumns } from "./useTableColumns";
+
+
+
+const {  generateDynamicColumns } = useTableColumns();
 
 export function useQuotationLoad() {
   const store = useQuotationStore();
@@ -26,13 +31,15 @@ export function useQuotationLoad() {
     try {
       store.updateProduct.forEach((data: any, index: number) => {
         if (store.products[index]) {
-          debugger
-          const { getRead } = useGetRead(index);
+          
+          const { applyUpdate } = useGetRead(index);
           nextTick(() => {
-            getRead(data);
+            applyUpdate(data);
           });
         }
       });
+      console.log(store.products);
+      generateDynamicColumns()
     } finally {
       isSettingUpdate.value = false;
     }
