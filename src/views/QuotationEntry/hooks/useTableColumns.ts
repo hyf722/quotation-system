@@ -1,7 +1,7 @@
 /*
  * @Description: 
  * @Date: 2026-04-14 10:25:10
- * @LastEditTime: 2026-04-14 18:38:12
+ * @LastEditTime: 2026-04-15 17:46:21
  * @FilePath: \quotation-system\src\views\QuotationEntry\hooks\useTableColumns.ts
  */
 import { ref, computed, watch } from "vue";
@@ -13,6 +13,7 @@ export function useTableColumns() {
   const baseColumns = ref([
     { title: "产品型号", key: "matCode", width: 200, fixed: "left" },
     { title: "规格", dataIndex: "salesUom", key: "salesUom", width: 150, fixed: "left" },
+    { title: "图片", dataIndex: "image", key: "image", width: 150, fixed: "left" },
     { title: "数量", dataIndex: "useDigit", key: "useDigit", width: 100, fixed: "right" },
     { title: "金额", dataIndex: "suggestedQuote", key: "suggestedQuote", width: 100, fixed: "right" },
     { title: "操作", key: "action", width: 120, align: "center", fixed: "right" },

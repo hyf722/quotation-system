@@ -83,6 +83,21 @@
             </span>
           </template>
 
+          <template v-else-if="column.key === 'image'">
+            <!-- {{ record.product }} -->
+            <div
+              class=""
+              v-for="item in record.product.fileJson"
+              :key="item.rowId"
+              style="width: 80px; height: 80px"
+            >
+              <a-image
+                style="width: 80px; height: 80px"
+                :src="item.downloadUrl"
+                :preview="{ src: item.downloadUrl }"
+              />
+            </div>
+          </template>
           <template v-else-if="column.key === 'suggestedQuote'">
             <span style="color: #ff4d4f; font-weight: bold">
               <!-- ¥{{ formatNumber(record.suggestedQuote) }} -->
@@ -168,7 +183,6 @@
               </a-table-summary-cell>
 
               <!-- 规格列：空 -->
-              <a-table-summary-cell :index="1" />
 
               <!-- 动态列：每列合计对应参数值 -->
               <a-table-summary-cell
@@ -180,23 +194,24 @@
 
                 <!-- <span style="color: #8c8c8c; font-size: 12px">—</span> -->
               </a-table-summary-cell>
-
+              <a-table-summary-cell :index="1" />
+              <a-table-summary-cell :index="2" />
               <!-- 数量列 -->
-              <a-table-summary-cell :index="2 + dynamicColumns.length">
+              <a-table-summary-cell :index="3 + dynamicColumns.length">
                 <span style="color: #1677ff; font-weight: 700; font-size: 14px">
                   {{ totalQuantity }}
                 </span>
               </a-table-summary-cell>
 
               <!-- 金额列 -->
-              <a-table-summary-cell :index="3 + dynamicColumns.length">
+              <a-table-summary-cell :index="4 + dynamicColumns.length">
                 <span style="color: #ff4d4f; font-weight: 700; font-size: 14px">
                   ¥{{ formatNumber(totalAmount) }}
                 </span>
               </a-table-summary-cell>
 
               <!-- 操作列：空 -->
-              <a-table-summary-cell :index="4 + dynamicColumns.length" />
+              <a-table-summary-cell :index="5 + dynamicColumns.length" />
             </a-table-summary-row>
           </a-table-summary>
         </template>
