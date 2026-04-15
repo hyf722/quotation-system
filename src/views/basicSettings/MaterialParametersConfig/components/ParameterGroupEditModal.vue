@@ -470,6 +470,10 @@ const { submitData } = useAntdTableDragSort({
 
 function onSaveClick() {
   if (!routingProxy.value) return;
+  if (routingProxy.value.parameter?.length == 0) {
+    message.warning("请添加参数项");
+    return;
+  }
 
   formRef.value
     ?.validate()

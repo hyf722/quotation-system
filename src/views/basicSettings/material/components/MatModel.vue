@@ -21,7 +21,17 @@
             <a-row :gutter="24">
               <a-col :span="4">
                 <a-form-item label="物料编码" name="matCode">
-                  <a-input v-model:value="matForm.matCode" />
+                  <a-input
+                    v-model:value="matForm.matCode"
+                    @input="
+                      (e) =>
+                        (matForm.matCode = e.target.value.replace(
+                          /[\u4e00-\u9fa5]/g,
+                          '', 
+                        ))
+                    "
+                    :disabled="typeMat== 'edit'"
+                  />
                 </a-form-item>
               </a-col>
               <a-col :span="4">
