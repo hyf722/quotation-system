@@ -113,8 +113,8 @@ const menuItems = [
   {
     key: "BasicSettings",
     icon: () => h(SettingOutlined),
-    label: "基础设置",
-    title: "基础设置",
+    label: "基础配置",
+    title: "基础配置",
     hidden: !isShowPrice.value,
   },
   {

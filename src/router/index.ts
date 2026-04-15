@@ -1,8 +1,8 @@
 /*
  * @Description:
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-04-01 17:25:04
- * @FilePath: \quotation-system\src\router\index.js
+ * @LastEditTime: 2026-04-15 09:00:03
+ * @FilePath: \quotation-system\src\router\index.ts
  */
 import { createRouter, createWebHistory } from "vue-router";
 import { useUserStore } from "@/stores/user";
@@ -57,7 +57,13 @@ const routes = [
         path: "basic-settings",
         name: "BasicSettings",
         component: () => import("@/views/BasicSettings/index.vue"),
-        meta: { title: "基础设置", keepAlive: true },
+        meta: { title: "基础配置", keepAlive: true },
+      },
+      {
+        path: "system-configuration",
+        name: "SystemConfiguration",
+        component: () => import("@/views/SystemConfiguration/index.vue"),
+        meta: { title: "系统配置", keepAlive: true },
       },
       {
         path: "quotation-summary",

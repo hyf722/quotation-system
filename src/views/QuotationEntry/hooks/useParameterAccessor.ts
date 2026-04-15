@@ -68,6 +68,17 @@ export function useParameterAccessor() {
     updateStoreProduct(index, "product", record.product);
   }
 
+
+  function handleSuggestedQuoteUpdate(record: any, index: number, columnKey: string, val: any) {
+    const param = getParam(record.product, columnKey);
+    if (param) {
+      param[columnKey] = val;
+      record.product[columnKey] = val;
+    }
+    debugger
+    updateStoreProduct(index, "product", record.product);
+  }
+
   return {
     getColumnType,
     getColumnDropDownList,
@@ -77,5 +88,6 @@ export function useParameterAccessor() {
     updateStoreProduct,
     handleDropDownUpdate,
     handleNumUpdate,
+    handleSuggestedQuoteUpdate
   };
 }

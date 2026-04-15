@@ -4,10 +4,7 @@
       :productIndex="selectedProductIndex"
       ref="customerInformationRef"
     />
-    <a-card
-      :body-style="{ padding: '12px' }"
-      style="margin-top: 8px; height: 550px"
-    >
+    <a-card :body-style="{ padding: '12px' }" style="margin-top: 8px">
       <div
         class="table-header"
         style="display: flex; justify-content: flex-end"
@@ -26,7 +23,6 @@
         size="small"
         class="products-table"
         :scroll="{ y: 400 }"
-        style="height: 400px"
       >
         <template #bodyCell="{ column, record, index }">
           <template v-if="column.key === 'matCode'">
@@ -70,9 +66,39 @@
             </a-space>
           </template>
 
+          <template v-else-if="column.key === 'useDigit'">
+            <span style="color: #ff4d4f; font-weight: bold">
+              <a-input-number
+                v-model:value="record.useDigit"
+                :min="0"
+                style="width: 100%"
+                placeholder="请输入"
+                :size="'small'"
+                :controls="false"
+              />
+            </span>
+          </template>
+
           <template v-else-if="column.key === 'suggestedQuote'">
             <span style="color: #ff4d4f; font-weight: bold">
-              ¥{{ formatNumber(record.suggestedQuote) }}
+              <!-- ¥{{ formatNumber(record.suggestedQuote) }} -->
+              <a-input-number
+                :value="record.suggestedQuote"
+                @update:value="
+                  handleSuggestedQuoteUpdate(
+                    record,
+                    index,
+                    column.dataIndex,
+                    val,
+                  )
+                "
+                :min="0"
+                :step="0.01"
+                style="width: 100%"
+                placeholder="请输入"
+                :size="'small'"
+                :controls="false"
+              />
             </span>
           </template>
 
@@ -137,7 +163,7 @@
               </a-table-summary-cell>
 
               <!-- 规格列：空 -->
-              <a-table-summary-cell :index="1"  />
+              <a-table-summary-cell :index="1" />
 
               <!-- 动态列：每列合计对应参数值 -->
               <a-table-summary-cell
@@ -319,6 +345,7 @@ const {
   updateStoreProduct,
   handleDropDownUpdate,
   handleNumUpdate,
+  handleSuggestedQuoteUpdate,
 } = useParameterAccessor();
 
 const {

@@ -107,6 +107,8 @@ export const useQuotationStore = defineStore("quotation", () => {
         }
       ),
 
+
+
       suggestedQuote: computed(() => {
         const profitRate = product.product.value.profitRate || 0;
         const pointsRate = product.pointsRate.value;
@@ -116,8 +118,12 @@ export const useQuotationStore = defineStore("quotation", () => {
         const price = utilization * profitRate
         // debugger
         const quoteUnitPrice = price / (product.useDigit || 1);
-        const suggestedQuote = Math.ceil(quoteUnitPrice) * (product.useDigit || 1);
+        let suggestedQuote = Math.ceil(quoteUnitPrice) * (product.useDigit || 1);
         // 向上取整到整数
+       const formulaReality = product.product.value.formulaReality
+          if(!formulaReality){
+            suggestedQuote =   Math.ceil(product.product.value.purchasePrice) * (product.useDigit || 1)
+          }
         return Math.ceil(suggestedQuote);
       }),
 

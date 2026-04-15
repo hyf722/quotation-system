@@ -1,7 +1,7 @@
 <!--
  * @Description: 左右布局结构
  * @Date: 2025-12-27 18:08:09
- * @LastEditTime: 2026-04-02 15:41:31
+ * @LastEditTime: 2026-04-15 09:04:34
  * @FilePath: \quotation-system\src\components\layout\MainLayout.vue
 -->
 <template>
@@ -262,6 +262,7 @@ import {
   LogoutOutlined,
   InfoCircleOutlined,
   CloseOutlined,
+  RedditOutlined,
 } from "@ant-design/icons-vue";
 import { useUserStore } from "@/stores/user";
 import { loginOutApi } from "@/api/quotation/index.ts";
@@ -279,7 +280,9 @@ const routeNameMap = {
   TemplateManagement: "模板管理",
   QuotationRecords: "报价记录",
   Customer: "客户管理",
-  BasicSettings: "基础设置",
+  BasicSettings: "基础配置",
+  SystemConfiguration: "系统配置",
+  AiAssistant: "AI助手",
 };
 
 // 状态
@@ -337,8 +340,21 @@ const menuItems = [
   {
     key: "BasicSettings",
     icon: () => h(SettingOutlined),
-    label: "基础设置",
+    label: "基础配置",
     hidden: !isShowPrice.value,
+  },
+  // {
+  //   key: "SystemConfiguration",
+  //   icon: () => h(SettingOutlined),
+  //   label: "系统配置",
+  //   hidden: !isShowPrice.value,
+  // },
+  {
+    key: "AiAssistant",
+    icon: () => h(RedditOutlined),
+    label: "AI助手",
+    title: "AI助手",
+    // hidden: !isShowPrice.value,
   },
 ].filter((col) => !col.hidden);
 

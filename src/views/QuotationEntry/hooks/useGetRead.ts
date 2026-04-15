@@ -100,6 +100,7 @@ export function useGetRead(
         ? product.materialCost(record)
         : calculateMaterialCost(record);
       record.cost = cost;
+      
     });
     store.setRoutingOptions(
       data.product,
@@ -113,6 +114,8 @@ export function useGetRead(
     store.setSpecialOptions(productIndex);
     store.setManagementCostList(productIndex, product?.routingId);
     store.setProductRoutingOptions(productIndex);
+    // const bomCost =  product.totalCostFn();
+    // console.log(bomCost,'bomCost-------');
   }
 
   return {
