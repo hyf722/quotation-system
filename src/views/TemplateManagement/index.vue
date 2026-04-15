@@ -204,20 +204,20 @@ const currentEditToken = ref("");
 
 const handleEditTemplate = (record) => {
   // 从 thumbnail_url 中提取 token 字段
-  let token = "";
-  if (record.thumbnail_url) {
-    try {
-      const url = new URL(record.thumbnail_url);
-      token = url.searchParams.get("token") || "";
-    } catch (e) {
-      // 兼容非绝对地址的情况或解析失败
-      const tokenMatch = record.thumbnail_url.match(/token=([^&]*)/);
-      token = tokenMatch ? tokenMatch[1] : "";
-    }
-  }
+  // let token = record?.token;
+  // if (record.thumbnail_url) {
+  //   try {
+  //     const url = new URL(record.thumbnail_url);
+  //     token = url.searchParams.get("token") || "";
+  //   } catch (e) {
+  //     // 兼容非绝对地址的情况或解析失败
+  //     const tokenMatch = record.thumbnail_url.match(/token=([^&]*)/);
+  //     token = tokenMatch ? tokenMatch[1] : "";
+  //   }
+  // }
 
   currentEditId.value = record.id;
-  currentEditToken.value = token;
+  currentEditToken.value = record?.token;
   visible.value = true;
 };
 

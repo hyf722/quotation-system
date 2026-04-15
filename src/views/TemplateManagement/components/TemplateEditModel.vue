@@ -76,6 +76,21 @@ const createDesigner = async ({ baseUrl, token, onSavedReport, reportId }) => {
       const title = `${reportName}${options.dirty ? ' *' : ''}`;
       return title;
     },
+    dataTab: {
+      dataSources: {//数据源
+        visible: false,
+        canModify: false,
+      },
+      dataSets: {//数据集
+        visible: false,
+        canModify: false,
+      },
+      // parameters: {//报表参数
+      //   visible: true,
+      //   canModify: false,
+      // },
+      commonValues: { visible: true},//内置数据
+    },
   }, '#wyn-root').then(ins => {
     designer = ins;
     designer.closeViewer();
