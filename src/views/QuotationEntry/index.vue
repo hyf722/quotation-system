@@ -69,8 +69,12 @@
           <template v-else-if="column.key === 'useDigit'">
             <span style="color: #ff4d4f; font-weight: bold">
               <a-input-number
-                v-model:value="record.useDigit"
+                :value="record.useDigit"
                 :min="0"
+                @update:value="
+                  (val: any) =>
+                    handleUseDigitUpdate(record, index, column.dataIndex, val)
+                "
                 style="width: 100%"
                 placeholder="请输入"
                 :size="'small'"
@@ -85,12 +89,13 @@
               <a-input-number
                 :value="record.suggestedQuote"
                 @update:value="
-                  handleSuggestedQuoteUpdate(
-                    record,
-                    index,
-                    column.dataIndex,
-                    val,
-                  )
+                  (val: any) =>
+                    handleSuggestedQuoteUpdate(
+                      record,
+                      index,
+                      column.dataIndex,
+                      val,
+                    )
                 "
                 :min="0"
                 :step="0.01"
@@ -346,6 +351,7 @@ const {
   handleDropDownUpdate,
   handleNumUpdate,
   handleSuggestedQuoteUpdate,
+  handleUseDigitUpdate,
 } = useParameterAccessor();
 
 const {

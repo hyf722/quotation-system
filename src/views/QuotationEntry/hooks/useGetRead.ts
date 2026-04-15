@@ -6,7 +6,7 @@ export function useGetRead(
   productIndex: number,
 ) {
   const store = useQuotationStore();
-  const product = store.products[productIndex];
+  const product:any = store.products[productIndex];
 
   const operationField = ref<any[]>([]);
   const operationData = ref<any[]>([]);
@@ -86,7 +86,7 @@ export function useGetRead(
   }
 
   // ---- 数据落地（原 setUpdate）----
-  function applyUpdate(data: any): void {
+  function applyUpdate(data: any) {
     if (!data?.product) return;
     operationField.value = data.product?.operationField || [];
     operationData.value = data.product?.data || [];
@@ -98,24 +98,21 @@ export function useGetRead(
     data?.bom.forEach((record: any) => {
       const cost = product.materialCost
         ? product.materialCost(record)
-        : calculateMaterialCost(record);
+        : '';
       record.cost = cost;
-      
     });
+    store.setProduct(data.product, productIndex);
     store.setRoutingOptions(
       data.product,
       productIndex,
       data.product?.routingSelect,
     );
-    store.setProduct(data.product, productIndex);
     store.setMaterials(data.bom, productIndex);
     store.setBomProcesses(productIndex);
     store.setProcesses(operationField.value, productIndex, product?.routingId);
     store.setSpecialOptions(productIndex);
     store.setManagementCostList(productIndex, product?.routingId);
     store.setProductRoutingOptions(productIndex);
-    // const bomCost =  product.totalCostFn();
-    // console.log(bomCost,'bomCost-------');
   }
 
   return {

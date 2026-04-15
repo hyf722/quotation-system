@@ -272,7 +272,7 @@
                 v-if="record.processes?.length > 0"
               >
                 <div
-                  v-for="op in record.processes"
+                  v-for="(op,index) in record.processes"
                   :key="op.value ?? op.id"
                   style="margin-right: 8px; margin-top: 8px"
                 >
@@ -456,7 +456,7 @@ const props = defineProps({
   productIndex: { type: Number, required: true },
 });
 const store = useQuotationStore();
-const product = computed(
+const product:any = computed(
   () => store.products[props.productIndex] || { bom: [] },
 );
 
@@ -911,7 +911,7 @@ const calculateCost = (record: any) => {
   }
 };
 
-const selectCalculateCost = (record: any, index) => {
+const selectCalculateCost = (record: any, index:any) => {
   record?.processes.forEach(async (item: any) => {
     if (item.operationType === 2) {
       item.price =

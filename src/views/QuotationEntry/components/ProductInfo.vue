@@ -244,7 +244,7 @@ const editStore = useQuotationEditStore();
 const selectStore = useSelectStore();
 
 // ========== 基础数据 ==========
-const product = store.products[props.productIndex] || {};
+const product: any = store.products[props.productIndex] || {};
 const matBaseUomOptionsList = computed(() => selectStore.getRateTxtOptions);
 const formRef = ref();
 const records = ref([]);
@@ -255,7 +255,7 @@ const productModelOptions = ref<any[]>([]);
 
 // ========== useGetRead hook ==========
 const { getRead, getReadDebounced, applyUpdate, listData, isUpdatingFromApi } =
-  useGetRead(props.productIndex, routingList);
+  useGetRead(props.productIndex);
 
 // ========== 计算属性 ==========
 const docCode = computed(() => editStore.getDocCode());

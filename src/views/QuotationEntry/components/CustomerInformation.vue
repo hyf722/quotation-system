@@ -215,7 +215,7 @@ const INDUSTRY_OPTIONS: IndustryOption[] = [
 
 const store = useQuotationStore();
 
-const product = store.products[props.productIndex];
+const product: any = store.products[props.productIndex];
 
 const formRef = ref<any>(null);
 const customerTypeOptions = ref<CustomerTypeOption[]>([]);
@@ -354,7 +354,7 @@ const addCustomer = () => {
   modalVisible.value = true;
 };
 
-const success = (data:any) => {
+const success = (data: any) => {
   populateCustomerInfo(data);
 };
 

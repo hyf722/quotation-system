@@ -1,14 +1,15 @@
 /*
  * @Description: 
  * @Date: 2026-04-14 10:25:24
- * @LastEditTime: 2026-04-14 10:25:34
+ * @LastEditTime: 2026-04-15 16:31:58
  * @FilePath: \quotation-system\src\views\QuotationEntry\hooks\useParameterAccessor.ts
  */
 // 参数值访问器（原 ParameterValueAccessor class + 相关方法）
 import { useQuotationStore } from "@/stores/quotation";
+import { useGetRead } from "./useGetRead";
 
 export function useParameterAccessor() {
-  const store = useQuotationStore();
+  const store:any = useQuotationStore();
 
   function getParam(record: any, columnKey: string): any {
     return record?.parameterField?.find((p: any) => p.value === columnKey);
@@ -70,15 +71,14 @@ export function useParameterAccessor() {
 
 
   function handleSuggestedQuoteUpdate(record: any, index: number, columnKey: string, val: any) {
-    const param = getParam(record.product, columnKey);
-    if (param) {
-      param[columnKey] = val;
-      record.product[columnKey] = val;
-    }
-    debugger
-    updateStoreProduct(index, "product", record.product);
+    record.product.purchasePrice = val;
   }
-
+  async function handleUseDigitUpdate(record: any, index: number, columnKey: string, val: any) {
+    record.product.useDigit = await val;
+    const { getRead, listData } = useGetRead(index);
+    await getRead(record.product);
+    store.updateBomUseDigit(listData.value, index);    
+  }
   return {
     getColumnType,
     getColumnDropDownList,
@@ -88,6 +88,7 @@ export function useParameterAccessor() {
     updateStoreProduct,
     handleDropDownUpdate,
     handleNumUpdate,
-    handleSuggestedQuoteUpdate
+    handleSuggestedQuoteUpdate,
+    handleUseDigitUpdate,
   };
 }
