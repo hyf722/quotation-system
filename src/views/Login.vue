@@ -92,7 +92,7 @@ const handleLogin = async () => {
     const result = await loginApi({
       usercode: loginForm.usercode,
       password: loginForm.password,
-      dbid: getCookie("selectDatabase"),
+      dbid: getCookie("dbid"),
       dbstr: decodeURIComponent(getCookie("dbstr") ?? ""),
       domain: domain,
     });
