@@ -621,15 +621,15 @@ const items = computed<BubbleListProps['items']>(() => {
           //   ]);
           //   children.push(loadingBlock);
           // }
-          if (imageEvent && imageEvent.image_base64) {
+          if (imageEvent && imageEvent.image_url) {
             // console.log('imageEvent && imageEvent.image_base64',imageEvent , imageEvent?.image_base64)
-            const imgSrc = imageEvent.image_base64.startsWith('data:image')
-              ? imageEvent.image_base64
-              : 'data:image/png;base64,' + imageEvent.image_base64;
+            // const imgSrc = imageEvent.image_base64.startsWith('data:image')
+            //   ? imageEvent.image_base64
+            //   : 'data:image/png;base64,' + imageEvent.image_base64;
 
             const imgBlock = h('div', {class: 'relative mt-3 inline-block group'}, [
               h(AImage, {
-                src: imgSrc,
+                src: imageEvent.image_url,
                 class: 'rounded-lg max-w-full shadow-sm',
                 style: {maxWidth: '300px'}
               }),
@@ -639,7 +639,7 @@ const items = computed<BubbleListProps['items']>(() => {
                 size: 'small',
                 class: 'absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition-opacity',
                 icon: h(DownloadOutlined),
-                onClick: () => handleDownload(imgSrc, 'generated_image.png')
+                onClick: () => handleDownload(imageEvent.image_url, 'generated_image.png')
               })
             ]);
             children.push(imgBlock);
