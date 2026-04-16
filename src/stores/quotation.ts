@@ -93,9 +93,7 @@ export const useQuotationStore = defineStore("quotation", () => {
             total += Number(item[item.key]) || 0;
           }
         }
-        console.log(total, '------88888', subtotal);
-
-        return total * (product.digit.value || 1);
+        return total;
       }),
 
       totalCost: computed(
