@@ -71,7 +71,7 @@
 
           <template v-else-if="column.key === 'routingId'">
             <a-select
-              v-if="record.routingSelect.length > 0"
+              v-if="record.routingSelect?.length > 0"
               v-model:value="record.routingId"
               :options="record.routingSelect"
               :field-names="{
