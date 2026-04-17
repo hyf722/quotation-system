@@ -501,8 +501,6 @@ function buildDetailsList(productList: any[]) {
   return productList
     .filter((item) => item.matCode) // 先过滤无效项
     .map((item) => {
-      const cvMap = exportCvNumberMap(item.product?.parameterField);
-
       return {
         rowId: item.product?.rowId ?? null,
         matCode: item.matCode,
@@ -524,7 +522,6 @@ function buildDetailsList(productList: any[]) {
         baseDigit: item.digit,
         jsonData: "",
         itemMemo: "",
-        ...cvMap,
         operationList: buildOperationList(item.customProcesses),
         administrativeExpensesList: buildAdministrativeExpensesList(item),
         parameterJsonList: getParameterJsonList(item.bom || []),

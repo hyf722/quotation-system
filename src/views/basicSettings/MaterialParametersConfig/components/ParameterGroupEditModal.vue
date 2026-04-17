@@ -330,7 +330,12 @@ const paramColumns = [
   { title: "附加成本", key: "additionalCosts", width: "10%", align: "center" },
   { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
   { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
-  { title: "打印显示", key: "isShowOnPrintPage", width: "10%", align: "center" },
+  {
+    title: "打印显示",
+    key: "isShowOnPrintPage",
+    width: "10%",
+    align: "center",
+  },
   {
     title: "报价页面显示",
     key: "isShowOnSalesQuotationPage",
@@ -465,6 +470,10 @@ const { submitData } = useAntdTableDragSort({
 
 function onSaveClick() {
   if (!routingProxy.value) return;
+  if (routingProxy.value.parameter?.length == 0) {
+    message.warning("请添加参数项");
+    return;
+  }
 
   formRef.value
     ?.validate()
