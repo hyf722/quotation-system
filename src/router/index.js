@@ -77,6 +77,12 @@ const routes = [
         component: () => import("@/views/AiAssistant/index.vue"),
         meta: { title: "AI助手", keepAlive: true },
       },
+      {
+        path: "taobao-search",
+        name: "TaobaoSearch",
+        component: () => import("@/views/TaobaoSearch/index.vue"),
+        meta: { title: "淘宝商品搜索", keepAlive: true },
+      },
     ],
   },
   {

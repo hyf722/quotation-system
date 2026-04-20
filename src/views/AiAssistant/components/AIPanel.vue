@@ -130,7 +130,7 @@ import {
   PromptsProps,
 } from 'ant-design-x-vue';
 import type {VNode} from 'vue';
-import {CloudUploadOutlined, PaperClipOutlined, PlusOutlined, DownloadOutlined, LoadingOutlined} from '@ant-design/icons-vue';
+import {CloudUploadOutlined, PaperClipOutlined, PlusOutlined, DownloadOutlined, LoadingOutlined, SearchOutlined} from '@ant-design/icons-vue';
 import {Button, message, Space, theme, Image as AImage, Spin} from 'ant-design-vue';
 import {Bubble, Conversations, Sender, useXAgent, useXChat, Welcome} from 'ant-design-x-vue';
 import {computed, h, ref, watch} from 'vue';
@@ -138,8 +138,10 @@ import {aiHttp} from '@/utils/axiosSSE';
 import {marked} from 'marked';
 import headerImg from '@/assets/images/fmt.webp';
 import {getFriendlyErrorMessage, buildUUID, getBase64} from '@/utils/tools';
+import { useRouter } from 'vue-router';
 
 const props = defineProps(['search']);
+const router = useRouter();
 
 watch(
   () => props.search,
@@ -632,6 +634,21 @@ const items = computed<BubbleListProps['items']>(() => {
                 src: imageEvent.image_url,
                 class: 'rounded-lg max-w-full shadow-sm',
                 style: {maxWidth: '300px'}
+              }),
+              h(Button, {
+                type: 'primary',
+                shape: 'circle',
+                size: 'small',
+                class: 'absolute right-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity',
+                icon: h(SearchOutlined),
+                title: '搜索相似商品',
+                onClick: () => {
+                  const route = router.resolve({
+                     path: '/taobao-search',
+                     query: { url: encodeURIComponent(imageEvent.image_url) }
+                   });
+                  window.open(route.href, '_blank');
+                }
               }),
               h(Button, {
                 type: 'primary',
