@@ -1,3 +1,9 @@
+<!--
+ * @Description: 
+ * @Date: 2026-03-19 15:12:32
+ * @LastEditTime: 2026-04-17 17:30:52
+ * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\index.vue
+-->
 <template>
   <div class="p-4 bg-gray-50">
     <a-row :gutter="12">
@@ -44,7 +50,7 @@
       v-model:modelValue="editingRouting"
       :matParameterOptionsList="matParameterOptionsList"
       :operationGroupTreeData="treeData"
-      @save="saveRouting"
+      @save="onSave"
     />
   </div>
 </template>
@@ -97,7 +103,7 @@ function findTreeNode(tree: any[], id: any): any {
   return null;
 }
 
-const parameterGroupId = ref<string | number>(""); // 树选中的 id
+const parameterGroupId = ref<any>(""); // 树选中的 id
 const activeParameterGroupIdRow = ref<any>(null);
 
 function getParameterGroupTree() {
@@ -179,7 +185,6 @@ async function openEditModal(record?: any) {
     return;
   }
 
-  // 如果有 parameterGroupId，拉详情（保证字段布尔值转换等）
   let model = target;
   if (target.parameterGroupId) {
     const res: any = await getParameterGroupApi({
@@ -197,10 +202,7 @@ async function openEditModal(record?: any) {
       model = { ...target, ...res.list };
     }
   }
-
-  editingRouting.value = structuredClone
-    ? structuredClone(model)
-    : JSON.parse(JSON.stringify(model));
+  editingRouting.value = JSON.parse(JSON.stringify(model));
   editModalOpen.value = true;
 }
 
@@ -217,54 +219,16 @@ function openAddModal() {
   };
   editModalOpen.value = true;
 }
-
+import { useRoutingSave } from "./hooks/useRoutingSave";
+const { saveRouting } = useRoutingSave(
+  activeParameterGroupIdRow,
+  parameterGroupId,
+  editModalOpen,
+  fetchParameters,
+);
 /** 保存（由 modal emit(save) 触发） */
-async function saveRouting() {
-  if (!editingRouting.value) return;
-
-  try {
-    const payload: any = { ...editingRouting.value };
-    payload.parameter = (payload.parameter || []).map((param: any) => ({
-      parameterId: param.parameterId,
-      dataType: param.dataType,
-      description: param.description,
-      defaultValue: Number(param.defaultValue),
-      isReadOnly: param.isReadOnly ? 1 : 0,
-      options: param.options,
-      isShowOnSalesQuotationPage: param.isShowOnSalesQuotationPage ? 1 : 0,
-      isHighlightShow: param.isHighlightShow ? 1 : 0,
-      isShowOnPrintPage: param.isShowOnPrintPage ? 1 : 0,
-      isShowOnCostParameterPage: param.isShowOnCostParameterPage ? 1 : 0,
-      dropDown: param.dataType === "下拉类型" ? param.dropDown : [],
-      additionalCosts:
-        param.dataType === "数字类型" ? param.additionalCosts : [],
-      sortBy: param.sortBy || 10,
-      additionalFormulaShow: param.additionalFormulaShow,
-      additionalFormulaReality: param.additionalFormulaReality,
-      additionalLabel:
-        param.additionalCosts?.length > 0 ? param.additionalLabel : "",
-      relatedParameterId: param.relatedParameterId || "",
-    }));
-    delete payload.key;
-
-    const res: any = await saveModelParameterGroupApi(payload);
-    if (res.code === 0) {
-      message.success(res.msg || "保存成功");
-      editModalOpen.value = false;
-
-      // 保存后刷新当前树节点下列表，并尽量选中保存后的那条
-      const rowId = activeParameterGroupIdRow.value?.rowId;
-      await fetchParameters(rowId);
-
-      const newId = res.list?.parameterGroupId;
-      if (newId) parameterGroupId.value = String(newId);
-    } else {
-      message.warning(res.msg || "保存失败");
-    }
-  } catch (e) {
-    console.log(e);
-    message.warning("保存失败");
-  }
+async function onSave() {
+  await saveRouting(editingRouting.value);
 }
 
 /** 删除：树节点（参数分组） */

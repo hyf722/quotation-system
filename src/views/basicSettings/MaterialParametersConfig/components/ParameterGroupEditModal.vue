@@ -318,18 +318,18 @@ const tableRef = ref();
 
 const paramColumns = [
   { title: "排序", key: "sortBy", width: "60px", align: "center" },
-  { title: "参数名称", key: "parameterId", width: "10%" },
+  { title: "参数名称", key: "parameterId", width: "8%" },
   { title: "输入类型", key: "dataType", width: "10%" },
-  { title: "默认值", key: "defaultValue", width: "10%" },
+  { title: "默认值", key: "defaultValue", width: "8%" },
   {
-    title: "受哪个参数影响",
+    title: "影响参数",
     key: "relatedParameterId",
     width: "10%",
     align: "center",
   },
-  { title: "附加成本", key: "additionalCosts", width: "10%", align: "center" },
-  { title: "是否只读", key: "isReadOnly", width: "10%", align: "center" },
-  { title: "是否高亮", key: "isHighlightShow", width: "10%", align: "center" },
+  { title: "附加成本", key: "additionalCosts", width: "8%", align: "center" },
+  { title: "是否只读", key: "isReadOnly", width: "8%", align: "center" },
+  { title: "是否高亮", key: "isHighlightShow", width: "8%", align: "center" },
   {
     title: "打印显示",
     key: "isShowOnPrintPage",

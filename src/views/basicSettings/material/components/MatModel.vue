@@ -1,13 +1,13 @@
 <template>
   <!-- 物料配置弹窗 -->
   <div>
-    <a-modal
+    <a-drawer
       width="69%"
       :open="props.visible"
       :title="modalTitle"
       :ok-text="modalOkText"
       cancel-text="取消"
-      @cancel="handleCancel"
+      @close="handleCancel"
     >
       <div @paste.capture.stop>
         <a-form layout="vertical" :model="matForm" ref="matFormRef">
@@ -27,10 +27,10 @@
                       (e) =>
                         (matForm.matCode = e.target.value.replace(
                           /[\u4e00-\u9fa5]/g,
-                          '', 
+                          '',
                         ))
                     "
-                    :disabled="typeMat== 'edit'"
+                    :disabled="typeMat == 'edit'"
                   />
                 </a-form-item>
               </a-col>
@@ -48,7 +48,7 @@
                 </a-form-item>
               </a-col>
 
-              <a-col :span="4">
+              <!-- <a-col :span="4">
                 <a-form-item
                   label="销售单位"
                   name="salesUom"
@@ -64,8 +64,8 @@
                     :fieldNames="{ label: 'name', value: 'label' }"
                   />
                 </a-form-item>
-              </a-col>
-              <a-col :span="4">
+              </a-col> -->
+              <!-- <a-col :span="4">
                 <a-form-item
                   label="基本单位"
                   name="baseUom"
@@ -80,27 +80,7 @@
                     :disabled="isViewMode"
                   />
                 </a-form-item>
-              </a-col>
-              <!-- <a-col :span="4">
-              <a-form-item
-                label="利润率"
-                name="profitRate"
-                :rules="profitRateRules"
-              >
-                <a-input-number
-                  v-model:value="matForm.profitRate"
-                  :min="0"
-                  :max="100"
-                  :precision="2"
-                  :step="0.1"
-                  style="width: 100%"
-                  placeholder="请输入利润率"
-                  addon-after="%"
-                  :disabled="isViewMode"
-                />
-              </a-form-item>
-            </a-col> -->
-
+              </a-col> -->
               <a-col :span="4">
                 <a-form-item label="物料性质" name="matType">
                   <a-select
@@ -123,7 +103,7 @@
                 </a-form-item>
               </a-col>
 
-              <a-col :span="4" >
+              <a-col :span="4">
                 <a-form-item label="单价" name="purchasePrice">
                   <a-input-number
                     v-model:value="matForm.purchasePrice"
@@ -159,7 +139,6 @@
                   />
                 </a-form-item>
               </a-col>
-
               <a-col :span="4">
                 <a-form-item label="备注" name="itemMemo">
                   <a-input
@@ -168,7 +147,36 @@
                   />
                 </a-form-item>
               </a-col>
-              <a-col :span="8">
+
+              <a-col :span="4">
+                <a-form-item label="参数项配置" name="itemMemo">
+                  <a-button
+                    :disabled="isViewMode"
+                    style="width: 100%"
+                    @click="editModalOpenFn(true)"
+                    :type="!matForm.parameterGroupId ? 'primary' : 'default'"
+                    :loading="confirmLoading"
+                  >
+                    <span v-if="!matForm.parameterGroupId">添加</span>
+                    <span v-else>编辑</span>
+                  </a-button>
+                </a-form-item>
+              </a-col>
+              <a-col :span="4">
+                <a-form-item label="工艺项配置" name="itemMemo">
+                  <a-button
+                    :disabled="isViewMode"
+                    style="width: 100%"
+                    @click="handleAddNewMat(true)"
+                    :type="routingJson?.length == 0 ? 'primary' : 'default'"
+                    :loading="confirmLoading"
+                  >
+                    <span v-if="routingJson?.length == 0">添加</span>
+                    <span v-else>编辑</span>
+                  </a-button>
+                </a-form-item>
+              </a-col>
+              <!-- <a-col :span="8">
                 <a-form-item label="默认可替换材料" name="replaceableMatCode">
                   <a-cascader
                     multiple
@@ -184,9 +192,19 @@
                     @change="handleReplaceableMatCodeChange"
                   />
                 </a-form-item>
+              </a-col> -->
+              <a-col :span="12">
+                <a-form-item label="详情图" name="fileJson">
+                  <AttachmentUploader
+                    v-model="matForm.files"
+                    :fileList="matForm.fileJson"
+                    :docCode="matForm.docCode"
+                    :matCode="matForm.matCode"
+                  />
+                </a-form-item>
               </a-col>
-              <a-col :span="24">
-                <a-form-item label="物料图片" name="fileJson">
+              <a-col :span="12">
+                <a-form-item label="样品图" name="fileJson">
                   <AttachmentUploader
                     v-model="matForm.files"
                     :fileList="matForm.fileJson"
@@ -723,15 +741,18 @@
         </section> -->
         </a-form>
       </div>
-      <template #footer>
+      <template #extra>
         <div class="flex justify-end">
-          <a-button @click="handleCancel" class="mr-2">取消</a-button>
+          <a-button @click="handleCancel" style="margin-right: 10px"
+            >取消</a-button
+          >
           <a-button
             v-if="typeMat === 'add'"
             type="primary"
             ghost
             @click="handleAddNewMat(true)"
             :loading="confirmLoading"
+            style="margin-right: 10px"
           >
             继续添加
           </a-button>
@@ -745,7 +766,7 @@
           </a-button>
         </div>
       </template>
-    </a-modal>
+    </a-drawer>
 
     <DropdownMaintenanceModel
       v-model:visible="dropdownVisible"
@@ -766,6 +787,15 @@
       :record="additionalCostsRecord"
       @updateData="handleAdditionalCostsConfirm"
     ></DropdownAdditionalCosts>
+
+    <ParameterGroupEditModal
+      v-model:open="editModalOpen"
+      :title="editModalTitle"
+      v-model:modelValue="editingRouting"
+      :matParameterOptionsList="matParameterOptionsList"
+      :operationGroupTreeData="treeData"
+      @save="onSave"
+    />
   </div>
 </template>
 
@@ -790,6 +820,7 @@ import {
   getBaseSelectApi,
   getMatGroupInfoApi,
   getParameterGroupParameterTreeApi,
+  getParameterGroupTreeApi,
 } from "@/api/quotation/index";
 import DropdownMaintenanceModel from "@/views/basicSettings/components/DropdownMaintenanceModel.vue";
 import DropdownAdditionalCosts from "@/views/basicSettings/components/DropdownAdditionalCostsModel.vue";
@@ -892,8 +923,8 @@ const PROFIT_RATE_RULES = [
 const DEFAULT_MAT_FORM: MatForm = {
   matName: "",
   matCode: "",
-  salesUom: null,
-  baseUom: null,
+  salesUom: "个",
+  baseUom: "个",
   parameterGroupId: null,
   special: "",
   routingJson: [],
@@ -911,7 +942,7 @@ const DEFAULT_MAT_FORM: MatForm = {
 // ==================== Store & Refs ====================
 const selectStore = useSelectStore();
 
-const matForm = ref<MatForm>({ ...DEFAULT_MAT_FORM });
+const matForm = ref<any>({ ...DEFAULT_MAT_FORM });
 const typeMat = ref<"add" | "edit" | "view">("add");
 const matFormRef = ref<any>(null);
 const routingJson = ref<RoutingItem[]>([]);
@@ -980,7 +1011,7 @@ watch(
   async (newVal) => {
     if (!newVal) return;
     matFormRef.value?.resetFields(); // ✅ 重置表单验证状态
-    salesUom.value = null;
+    salesUom.value = "个";
     await initModal();
 
     if (matForm.value.parameterGroupId) {
@@ -1022,6 +1053,7 @@ async function initModal() {
     // getMatCodeSelectOptions(),
     getBaseSelect(),
     getParameterGroupTree(),
+    getTreeData(),
   ]);
 
   if ((props.type === "edit" || props.type === "view") && props.rowData) {
@@ -1073,6 +1105,7 @@ async function loadEditData(data: any) {
     matBom: data.matBom.map((row: any) => {
       if (row.matCode) {
         const path = findCascaderPath(matFiltrationOption.value, row.matCode);
+        console.log(path, "path");
 
         row.matCodeTemp = path || [];
         row.isFixed = row.isFixed === 1 ? true : false;
@@ -1409,13 +1442,18 @@ async function getBaseSelect() {
 
 function findCascaderPath(
   options: any[],
-  targetValue: string | number,
+  targetValue: any,
+  key: string = "value",
   path: (string | number)[] = [],
+  //默认为value
 ): (string | number)[] | null {
   for (const option of options) {
-    const currentPath = [...path, option.value];
+    const currentPath =
+      key !== "id"
+        ? [...path, option[key]]
+        : options.filter((item: any) => item[key] === targetValue)[0];
 
-    if (option.value === targetValue) {
+    if (option[key] === targetValue) {
       return currentPath;
     }
 
@@ -1423,6 +1461,7 @@ function findCascaderPath(
       const result = findCascaderPath(
         option.children,
         targetValue,
+        key,
         currentPath,
       );
       if (result) return result;
@@ -1461,17 +1500,6 @@ const handleAdditionalCostsConfirm = (data) => {
   dropdownAdditionalCostsVisible.value = false;
 };
 
-// const handleMainMaterialChange = (record) => {
-//   if (record.isMainMaterial) {
-//     matForm.value.matBom.forEach((item) => {
-//       if (item.id !== record.id || item.matCode !== record.matCode) {
-//         item.isMainMaterial = false;
-//       }
-//     });
-//   }
-//   matForm.value.matBom = [...matForm.value.matBom];
-// };
-
 const matMatModeGroupTreeOption = ref([]);
 
 function getParameterGroupTree() {
@@ -1499,4 +1527,52 @@ const handleReplaceableMatCodeChange = ($event: any) => {
     item.replaceableMatCode = matForm.value.replaceableMatCode || [];
   });
 };
+
+import ParameterGroupEditModal from "@/views/basicSettings/MaterialParametersConfig/components/ParameterGroupEditModal.vue";
+
+import { useRoutingSave } from "@/views/basicSettings/MaterialParametersConfig/hooks/useRoutingSave";
+
+const editModalOpen = ref(false);
+const editModalTitle = ref("添加参数组");
+const editingRouting = ref<any>([]);
+const treeData = ref<any[]>([]);
+
+function getTreeData() {
+  getParameterGroupTreeApi({}).then((res: any) => {
+    treeData.value = res.list || [];
+  });
+}
+async function editModalOpenFn(isAdd: boolean) {
+  await getTreeData();
+  editModalOpen.value = isAdd;
+  editModalTitle.value = isAdd ? "添加参数组" : "编辑参数组";
+  const mode: any = findCascaderPath(
+    matMatModeGroupTreeOption.value,
+    matForm.value.parameterGroupId,
+    "id",
+  );
+  matForm.value.parentRowId = mode?.parentRowId || "";
+  matForm.value.rowId = mode?.rowId || "";
+  matForm.value.parameterGroupName = mode?.name || "";
+  editingRouting.value = JSON.parse(JSON.stringify(matForm.value));
+  editModalOpen.value = true;
+}
+
+async function onSave() {
+  const { saveRouting } = useRoutingSave(
+    matForm.value.rowId,
+    matForm.value.parameterGroupId,
+    editModalOpen,
+  );
+  const data = {
+    parameterGroupName: editingRouting.value.parameterGroupName,    parameterGroupId: editingRouting.value.parameterGroupId,
+    parameter: editingRouting.value.parameter,
+    formulaReality: editingRouting.value.formulaReality,
+    formulaShow: editingRouting.value.formulaShow,
+    parentRowId: editingRouting.value.parentRowId,
+    rowId: editingRouting.value.rowId,
+  };
+  const res = await saveRouting(data);
+  editModalOpen.value = false;
+}
 </script>
