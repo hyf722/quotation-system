@@ -1,14 +1,14 @@
 <!--
  * @Description: 
  * @Date: 2026-03-10 14:10:22
- * @LastEditTime: 2026-03-10 17:22:33
+ * @LastEditTime: 2026-04-20 15:02:40
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\components\OperationListTable.vue
 -->
 <template>
   <a-card>
-        <template #title>
+    <template #title>
       <div>
-        <a-input
+        <!-- <a-input
           v-model:value="fn"
           type="search"
           placeholder="全表搜索"
@@ -18,7 +18,33 @@
           allow-clear
         >
           <template #prefix><SearchOutlined /></template>
-        </a-input>
+        </a-input> -->
+
+        <a-tree-select
+          v-model:value="selectName"
+          show-search
+          allow-clear
+          :filter-tree-node="false"
+          size="small"
+          style="width: 250px"
+          :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
+          placeholder="全表搜索"
+          :tree-expanded-keys="expandedKeys"
+          :tree-data="filteredSearchTreeData"
+          :field-names="{
+            label: 'operationGroupName',
+            value: 'operationGroupId',
+            key: 'operationGroupId',
+            children: 'children',
+          }"
+          @search="handleSearch"
+          @select="select"
+          @change="handleChange"
+        >
+          <template #suffixIcon>
+            <SearchOutlined />
+          </template>
+        </a-tree-select>
       </div>
     </template>
     <template #extra>
@@ -55,7 +81,11 @@
           title="工序名称"
           data-index="operationName"
           key="operationName"
-        />
+        >
+          <template #default="{ text }">
+            <span v-html="renderText(text)"></span>
+          </template>
+        </a-table-column>
         <a-table-column
           title="类型"
           data-index="operationType"
@@ -100,13 +130,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  SearchOutlined
+  SearchOutlined,
 } from "@ant-design/icons-vue";
+import { listOperationGroupApi } from "@/api/quotation/index";
 
 const props = defineProps<{
   tableHeight: number;
@@ -121,6 +152,7 @@ const emit = defineEmits<{
   (e: "delete", record: any): void;
   (e: "add"): void;
   (e: "update:filterName", value: string): void;
+  (e: "search", value: string): void;
 }>();
 
 function rowClassName(record: any) {
@@ -134,10 +166,71 @@ function onRow(record: any) {
   };
 }
 
-
 const fn = computed({
   get: () => props.filterName,
   set: (v) => emit("update:filterName", v),
+});
+
+const selectName = ref("");
+const rawTreeData = ref([]);
+const expandedKeys = ref<string[]>([]);
+const filteredSearchTreeData = computed(() => [...rawTreeData.value]);
+function getAllKeys(tree: any[]) {
+  const keys: string[] = [];
+
+  const loop = (nodes: any[]) => {
+    nodes.forEach((node) => {
+      keys.push(node.operationGroupId);
+      if (node.children?.length) {
+        loop(node.children);
+      }
+    });
+  };
+
+  loop(tree);
+  return keys;
+}
+const handleSearch = async (value: string) => {
+  if (!value) return;
+  const res: any = await listOperationGroupApi({
+    search: value,
+  });
+
+  rawTreeData.value = res.list || [];
+  expandedKeys.value = getAllKeys(res.list);
+  emit("search", res.list[0]);
+};
+
+const select = (value: string, node: any, extra: any) => {
+  emit("search", node);
+  fn.value = node.operationGroupName;
+};
+
+const clearSearch = () => {
+  selectName.value = "";
+  fn.value = "";
+};
+
+const handleChange = (value: string) => {
+  if (!value) {
+    fn.value = "";
+  }
+};
+
+const renderText = (text: string) => {
+  if (!fn.value) return text; // 如果没有搜索关键词，直接返回原文本
+
+  const reg = new RegExp(fn.value, "gi"); // 创建正则来匹配搜索内容
+  const highlightedText = String(text).replace(
+    reg,
+    (match) =>
+      `<span style="background-color: #ffeb3b; font-weight: 600; padding: 0 2px;">${match}</span>`,
+  );
+  return highlightedText; // 返回带有高亮效果的 HTML
+};
+
+defineExpose({
+  clearSearch,
 });
 </script>
 

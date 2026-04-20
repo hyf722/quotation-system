@@ -56,7 +56,10 @@ export function replaceFunctions(expression: string): string {
   return expression
     .replace(/CEIL\(/g, 'Math.ceil(')
     .replace(/FLOOR\(/g, 'Math.floor(')
-    .replace(/ROUND\(/g, 'Math.round(')
+    .replace(
+      /ROUND\(([^,]+),\s*([^)]+)\)/g,
+      'Math.round(($1) * Math.pow(10, $2)) / Math.pow(10, $2)'
+    )
     .replace(/ABS\(/g, 'Math.abs(')
     .replace(/SQRT\(/g, 'Math.sqrt(')
     .replace(/POW\(/g, 'Math.pow(')

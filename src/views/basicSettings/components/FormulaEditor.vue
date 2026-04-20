@@ -37,16 +37,16 @@
             overflow: hidden;
           "
         >
-          <div
-            style="
-              padding: 0 11px;
-              line-height: 40px;
-              font-family: &quot;Courier New&quot;, monospace;
-              font-size: 15px;
-              font-weight: 500;
-            "
-            v-html="highlightText"
-          />
+        <div
+          style="
+            padding: 0 11px;
+            line-height: 40px;
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+            font-weight: 500;
+          "
+          v-html="highlightText"
+        ></div>
         </div>
 
         <a-input
@@ -111,7 +111,7 @@
             <ul class="help-list">
               <li>向上取整: CEIL(3.2) = 4，向上取整到整数</li>
               <li>向下取整: FLOOR(3.8) = 3，向下取整到整数</li>
-              <li>四舍五入: ROUND(3.5) = 4，四舍五入到整数</li>
+              <li>四舍五入: ROUND(3.14159, 2) = 3.14，保留2位小数</li>
               <li>示例公式: FLOOR((参数A + 参数B) ÷ 100) × 10</li>
             </ul>
           </div>
@@ -670,10 +670,14 @@ function calculateWithBindValues(formula: string): {
     calcFormula = calcFormula
       .replace(/\bCEIL\s*\(/gi, "Math.ceil(")
       .replace(/\bFLOOR\s*\(/gi, "Math.floor(")
-      .replace(/\bROUND\s*\(/gi, "Math.round(")
+      .replace(/\bROUND\s*\(/gi, "__ROUND__(")
       .replace(/\bABS\s*\(/gi, "Math.abs(");
 
-    // eslint-disable-next-line no-eval
+    const __ROUND__ = (num: number, digits: number = 0) => {
+      const factor = Math.pow(10, digits);
+      return Math.round(num * factor) / factor;
+    };
+
     const result = eval(calcFormula);
 
     if (typeof result !== "number" || isNaN(result) || !isFinite(result)) {

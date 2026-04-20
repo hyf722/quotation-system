@@ -9,16 +9,17 @@
           size="small"
           :bordered="false"
           class="shadow-sm"
+          :title="matGroupType + '组'"
           :body-style="{ padding: '12px' }"
         >
-          <div style="display: flex">
-            <a-input-search
+          <template style="display: flex" #extra>
+            <!-- <a-input-search
               v-model:value="searchTreeText"
               :placeholder="`搜索${matGroupType}名称`"
               style="margin-bottom: 12px"
               size="small"
               allow-clear
-            />
+            /> -->
             <a-button
               type="primary"
               size="small"
@@ -27,7 +28,7 @@
             >
               <template #icon><plus-outlined /></template>{{ matGroupType }}组
             </a-button>
-          </div>
+          </template>
           <div :style="{ height: tableHeight + 'px', overflowY: 'auto' }">
             <a-tree
               v-if="filteredTreeData.length"
@@ -95,7 +96,7 @@
         <a-card :bordered="false" class="shadow-sm">
           <template #title>
             <div>
-              <a-input
+              <!-- <a-input
                 v-model:value="filterName"
                 type="search"
                 placeholder="全表搜索"
@@ -103,8 +104,34 @@
                 size="small"
                 style="width: 200px; margin-right: 8px"
                 allow-clear
+                @change="handleSearch"
                 ><template #prefix> <SearchOutlined /></template
-              ></a-input>
+              ></a-input> -->
+              <a-tree-select
+                v-model:value="selectName"
+                show-search
+                allow-clear
+                :filter-tree-node="false"
+                size="small"
+                style="width: 250px"
+                :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
+                placeholder="全表搜索"
+                :tree-expanded-keys="expandedKeys"
+                :tree-data="filteredSearchTreeData"
+                :field-names="{
+                  label: 'matGroupName',
+                  value: 'matGroup',
+                  key: 'matGroup',
+                  children: 'children',
+                }"
+                @search="handleSearch"
+                @select="select"
+                @change="handleChange"
+              >
+                <template #suffixIcon>
+                  <SearchOutlined />
+                </template>
+              </a-tree-select>
             </div>
           </template>
           <template #extra>
@@ -131,7 +158,11 @@
                 >
               </a-upload>
 
-              <a-button v-if="activeMaterial" size="small" @click="handleExportDownload">
+              <a-button
+                v-if="activeMaterial"
+                size="small"
+                @click="handleExportDownload"
+              >
                 <DownloadOutlined /> 导出
               </a-button>
 
@@ -310,7 +341,8 @@ import {
   getMatCodeApi,
   deleteMatCodeApi,
   getBaseSelectApi,
-  listRoutingApi, downloadExportSettingApi,
+  listRoutingApi,
+  downloadExportSettingApi,
 } from "@/api/quotation/index";
 
 import MaterialModel from "./components/MaterialModel.vue";
@@ -336,7 +368,6 @@ const tableHeight = computed(() => innerHeight.value - 410);
 
 const searchTreeText = ref("");
 const selectedKeys = ref<string[]>([]);
-const expandedKeys = ref<string[]>([]);
 const isAddModalVisible = ref(false);
 
 const matGroupType = computed(() => {
@@ -402,43 +433,6 @@ const filteredTreeData = computed(() => {
   return search(JSON.parse(JSON.stringify(tree)));
 });
 
-const onLoadData = (treeNode: any) => {
-  const node = treeNode.dataRef;
-
-  // 1. 已加载过子节点，直接返回
-  if (node.children && node.children.length > 0) {
-    return Promise.resolve();
-  }
-
-  // 2. 没有 rowId（理论上不会发生，防御）
-  if (!node.rowId) {
-    return Promise.resolve();
-  }
-
-  // 3. 请求子节点数据
-  return getMatGroupTreeApi({ parentRowId: node.rowId })
-    .then((res: any) => {
-      const list = res.list || [];
-      // 4. 构造成 Tree 需要的节点
-      const children = list.map((item: any) => ({
-        ...item,
-        isLeaf: !item.hasNode,
-        children: [],
-        matCodeList: item.matCodeList || [],
-        processes: item.processes || [],
-        formulas: item.formulas || [],
-      }));
-
-      // 5. 挂载到当前节点（关键）,去重 chuang
-      node.children = children;
-      // 6. 同步进 rawMaterialList（保证右侧联动可查）
-      rawMaterialList.value.push(...children);
-    })
-    .catch((err: any) => {
-      console.error("Failed to load child nodes:", err);
-    });
-};
-
 // 计算当前选中的物料对象（左右联动核心）
 const activeMaterial = computed(() => {
   const findNode = (id: string, list = rawMaterialList.value): any | null => {
@@ -470,6 +464,7 @@ const getMatGroupList = () => {
 const onTreeSelect = (keys: string[]) => {
   selectedKeys.value = keys;
   getMatCodeList();
+  selectName.value = "";
 };
 
 function getMatCodeList() {
@@ -579,20 +574,12 @@ const filterName = ref("");
 const tableData = computed(() => {
   return activeMaterial.value?.matCodeList ?? [];
 });
+import { filterListByKeyword } from "@/utils/filterListByKeyword";
 
 const filteredData = computed(() => {
   const keyword = filterName.value.trim().toLowerCase();
   if (!keyword) return tableData.value;
-
-  const searchFields = ["matCode", "matName", "special"];
-
-  return tableData.value.filter((row) =>
-    searchFields.some((key) =>
-      String(row[key] ?? "")
-        .toLowerCase()
-        .includes(keyword),
-    ),
-  );
+  return filterListByKeyword(activeMaterial.value.matCodeList, keyword, "matName");
 });
 
 const renderText = (text: string) => {
@@ -603,6 +590,52 @@ const renderText = (text: string) => {
     (match) =>
       `<span style="background-color: #ffeb3b; font-weight: 600; padding: 0 2px;">${match}</span>`,
   );
+};
+
+// 搜索
+const selectName = ref("");
+const rawTreeData = ref([]);
+const expandedKeys = ref<string[]>([]);
+const filteredSearchTreeData = computed(() => [...rawTreeData.value]);
+function getAllKeys(tree: any[]) {
+  const keys: string[] = [];
+
+  const loop = (nodes: any[]) => {
+    nodes.forEach((node) => {
+      keys.push(node.matGroup);
+      if (node.children?.length) {
+        loop(node.children);
+      }
+    });
+  };
+
+  loop(tree);
+  return keys;
+}
+const handleSearch = async (value: string) => {
+  const actionType = props.type === "finishedProductManagement" ? 0 : 1;
+  if (!value) return;
+  const res: any = await getMatGroupTreeApi({
+    actionType,
+    search: value,
+  });
+
+  rawTreeData.value = res.list || [];
+  expandedKeys.value = getAllKeys(res.list);
+  selectedKeys.value = [res.list[0].rowId];
+  getMatCodeList();
+};
+
+const select = (value: string, node: any, extra: any) => {
+  selectedKeys.value = [node.rowId];
+  getMatCodeList();
+  filterName.value = node.matGroupName;
+};
+
+const handleChange = (value: string) => {
+  if (!value) {
+    filterName.value = "";
+  }
 };
 
 const customRow = (record: any) => {
@@ -703,7 +736,7 @@ const handleExportDownload = async () => {
     const matGroup = activeMaterial.value?.matGroup;
     const res = await downloadExportSettingApi({
       formId: importFormId.value,
-      matGroup
+      matGroup,
     });
     console.log("导出excel", res);
     if (res instanceof Blob || res.size || res.type) {

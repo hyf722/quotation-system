@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-01-26 17:34:35
- * @LastEditTime: 2026-04-02 09:02:16
+ * @LastEditTime: 2026-04-20 15:01:20
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\index.vue
 -->
 <template>
@@ -24,6 +24,7 @@
       <!-- 右侧：工序列表表 -->
       <a-col :span="19">
         <OperationListTable
+          ref="listTableRef"
           v-model:filterName="filterName"
           :tableHeight="tableHeight"
           :data="filteredOperations"
@@ -32,6 +33,7 @@
           @open-edit="openEditModal"
           @delete="onDeleteFromTable"
           @add="openAddModal"
+          @search="handleSearch"
         />
       </a-col>
     </a-row>
@@ -171,6 +173,7 @@ function findTreeNode(tree, id) {
 
   return null;
 }
+const listTableRef = ref();
 function onTreeSelect(keys: any[]) {
   activeOperationId.value = keys?.[0];
   activeOperationIdRow.value = findTreeNode(
@@ -178,6 +181,7 @@ function onTreeSelect(keys: any[]) {
     activeOperationId.value,
   );
   fetchOperations(true, activeOperationId.value);
+  listTableRef.value?.clearSearch();
 }
 
 /* -------------------- 右侧列表选择 -------------------- */
@@ -489,6 +493,33 @@ function listOperationGroup() {
     treeData.value = res.list || [];
   });
 }
+
+const handleSearch = async (node: any) => {
+  if (!node) return;
+
+  const row = findTreeNode(treeData.value, node.operationGroupId);
+  activeOperationId.value = row?.operationGroupId;
+  if (!activeOperationId.value) {
+    const item = findTreeNodeToRowID(treeData.value, node.parentRowId);
+    activeOperationId.value = item?.operationGroupId;
+  }
+  fetchOperations(true, String(activeOperationId.value));
+};
+
+const findTreeNodeToRowID = (treeData: any, id: string) => {
+  for (const node of treeData) {
+    if (node.rowId === id) {
+      return node;
+    }
+
+    if (node.children?.length) {
+      const found = findTreeNodeToRowID(node.children, id);
+      if (found) return found;
+    }
+  }
+
+  return null;
+};
 
 onMounted(() => {
   // fetchOperations();

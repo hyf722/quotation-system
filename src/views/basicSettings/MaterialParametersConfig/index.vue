@@ -16,6 +16,7 @@
 
       <a-col :span="19">
         <ParameterItemsTable
+          ref="ParameterItemsTableRef"
           v-model:filterName="filterName"
           :tableHeight="innerHeight"
           :data="filteredOperations"
@@ -24,6 +25,7 @@
           @open-edit="openEditModal"
           @delete="onDeleteFromTable"
           @add="openAddModal"
+          @search="handleSearch"
         />
       </a-col>
     </a-row>
@@ -105,13 +107,14 @@ function getParameterGroupTree() {
     treeData.value = res.list || [];
   });
 }
-
+const ParameterItemsTableRef = ref();
 function onTreeSelect(keys: any[]) {
   parameterGroupId.value = keys?.[0];
   activeParameterGroupIdRow.value = findTreeNode(
     treeData.value,
     parameterGroupId.value,
   );
+  ParameterItemsTableRef.value?.clearSearch();
 }
 
 /** 右侧列表（参数组模板列表） */
@@ -362,6 +365,32 @@ async function saveParameterGroup() {
   saveParameterGroupModalOpen.value = false;
   getParameterGroupTree();
 }
+
+const handleSearch = async (node: any) => {
+  if (!node) return;
+  const row = findTreeNode(treeData.value, node.id);
+  parameterGroupId.value = row?.rowId;
+  if (!parameterGroupId.value) {
+    const item = findTreeNodeToRowID(treeData.value, node.parentRowId);
+    parameterGroupId.value = item?.rowId;
+  }
+  fetchParameters(parameterGroupId.value);
+};
+
+const findTreeNodeToRowID = (treeData: any, id: string) => {
+  for (const node of treeData) {
+    if (node.rowId === id) {
+      return node;
+    }
+
+    if (node.children?.length) {
+      const found = findTreeNodeToRowID(node.children, id);
+      if (found) return found;
+    }
+  }
+
+  return null;
+};
 
 onMounted(() => {
   getParameterGroupTree();
