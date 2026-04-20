@@ -149,7 +149,15 @@ function removeTab(targetKey) {
 // ---- 报价单详情加载 ----
 const docCode = computed(() => editStore.getDocCode());
 const operationType = computed(() => editStore.getType());
-
+import { useFormStore } from "@/stores/form";
+const formStore = useFormStore();
+watch(
+  operationType,
+  (val) => {
+    formStore.setDisabled(val === "view");
+  },
+  { immediate: true },
+);
 watch(
   docCode,
   async (val) => {
@@ -168,7 +176,7 @@ async function getQuotationDetails(val) {
     validityPeriod: res.list.effectiveDays,
     customerCategory: res.list.cltType,
     industry: res.list.industry,
-    ccCode:res.list.ccCode,
+    ccCode: res.list.ccCode,
     product: res.list.costJson,
   });
 }
@@ -241,7 +249,6 @@ function onChange(key) {
   activeKey.value = key;
 }
 
-
 // clearTabs 补全
 function clearTabs() {
   store.clearProducts?.();
@@ -252,7 +259,6 @@ function clearTabs() {
   tabs.value = [{ key, title: "产品 1", index: 0, forceRender: false }];
   activeKey.value = key;
 }
-
 </script>
 
 <style scoped>
