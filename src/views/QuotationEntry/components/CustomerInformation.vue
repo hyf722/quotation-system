@@ -13,7 +13,12 @@
         </h4>
       </div>
 
-      <a-form layout="vertical" :model="store" ref="formRef">
+      <a-form
+        :disabled="formDisabled"
+        layout="vertical"
+        :model="store"
+        ref="formRef"
+      >
         <a-row :gutter="16">
           <!-- 客户名称 -->
           <a-col :span="24">
@@ -144,41 +149,12 @@
           </a-col>
         </a-row>
       </a-form>
-
-      <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
-        <!-- <a-button
-          style="margin-right: 8px"
-          @click="resetProduct"
-          type="primary"
-          danger
-          ghost
-        >
-          重置
-        </a-button> -->
-        <a-button
-          v-if="operationType === 'copy'"
-          style="margin-right: 8px"
-          @click="exitCopying"
-          type="primary"
-          danger
-          ghost
-        >
-          退出复制
-        </a-button>
-        <a-button
-          class="save-routing-btn"
-          type="primary"
-          @click="handleGenerateQuote('add')"
-        >
-          生成报价单
-        </a-button>
-      </div>
       <div
-        class="text-right p-2 mt-4"
-        style="display: flex"
-        v-if="operationType === 'edit'"
+        v-if="!formDisabled"
+        style="display: flex; justify-content: flex-end"
       >
-        <!-- <a-button
+        <div class="text-right p-2 mt-4" v-if="operationType !== 'edit'">
+          <!-- <a-button
           style="margin-right: 8px"
           @click="resetProduct"
           type="primary"
@@ -187,19 +163,63 @@
         >
           重置
         </a-button> -->
-        <a-button
+          <a-button
+            v-if="operationType === 'copy'"
+            style="margin-right: 8px"
+            @click="exitCopying"
+            type="primary"
+            danger
+            ghost
+          >
+            退出复制
+          </a-button>
+          <a-button
+            class="save-routing-btn"
+            type="primary"
+            @click="handleGenerateQuote('add')"
+          >
+            生成报价单
+          </a-button>
+        </div>
+        <div
+          class="text-right p-2 mt-4"
+          style="display: flex"
+          v-if="operationType === 'edit'"
+        >
+          <!-- <a-button
           style="margin-right: 8px"
-          @click="exitEditing"
+          @click="resetProduct"
           type="primary"
           danger
           ghost
         >
-          退出编辑
-        </a-button>
-        <a-button type="primary" @click="handleGenerateQuote('edit')">
-          保存报价单
-        </a-button>
+          重置
+        </a-button> -->
+          <a-button
+            style="margin-right: 8px"
+            @click="exitEditing"
+            type="primary"
+            danger
+            ghost
+          >
+            退出编辑
+          </a-button>
+          <a-button type="primary" @click="handleGenerateQuote('edit')">
+            保存报价单
+          </a-button>
+        </div>
       </div>
+      <!-- <div v-else style="display: flex; justify-content: flex-end">
+        <a-button
+          style="margin-right: 8px"
+          @click="exitViewing"
+          type="primary"
+          danger
+          ghost
+        >
+          退出查看
+        </a-button>
+      </div> -->
     </a-card>
 
     <CustomerModal
@@ -232,6 +252,9 @@ import {
 } from "@/api/quotation";
 
 import CustomerModal from "@/views/Customer/components/CustomerModal.vue";
+
+import { useFormDisabled } from "@/hooks/useFormDisabled";
+const { formDisabled } = useFormDisabled();
 
 const VNodes = defineComponent({
   props: {
@@ -588,14 +611,17 @@ function exitEditing() {
     onOk() {
       editStore.updateType("add");
       emit("clearTabs");
-
-      // router.push({ name: "QuotationEntry" });
     },
   });
 }
 
 function exitCopying() {
   editStore.setEditInfo(null, "add");
+}
+
+function exitViewing() {
+  editStore.setEditInfo(null, "add");
+  store.resetAll();
 }
 
 // 重置表单

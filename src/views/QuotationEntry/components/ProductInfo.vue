@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-04-01 11:41:14
+ * @LastEditTime: 2026-04-20 16:59:37
  * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
 -->
 <template>
@@ -14,7 +14,12 @@
       borderBottom: '1px solid #f0f0f0',
     }"
   >
-    <a-form layout="vertical" :model="product" ref="formRef">
+    <a-form
+      layout="vertical"
+      :model="product"
+      ref="formRef"
+      :disabled="formDisabled"
+    >
       <a-row :gutter="16">
         <a-col :span="6">
           <a-form-item
@@ -217,7 +222,8 @@ import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 import { useSelectStore } from "@/stores/select";
 import LeafCascader from "@/components/LeafCascader.vue/index.vue";
 const selectStore = useSelectStore();
-
+import { useFormDisabled } from "@/hooks/useFormDisabled";
+const { formDisabled } = useFormDisabled();
 const matBaseUomOptionsList = computed(() => selectStore.getRateTxtOptions);
 
 const props = defineProps({
@@ -274,7 +280,12 @@ watch(
       const mySeq = ++reqSeq;
 
       try {
-        if (!docCode.value || operationType.value === "add" || operationType.value === "edit") return;
+        if (
+          !docCode.value ||
+          operationType.value === "add" ||
+          operationType.value === "edit"
+        )
+          return;
         const res = await getRead(newVal);
         // 如果期间又触发了新请求，则丢弃本次结果
         if (mySeq !== reqSeq) return;

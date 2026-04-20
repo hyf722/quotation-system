@@ -12,7 +12,7 @@
         管理成本
       </h4>
     </div>
-    <a-form layout="vertical">
+    <a-form layout="vertical" :disabled="formDisabled">
       <div style="display: flex; flex-wrap: wrap">
         <div v-for="item in product.managementCost" class="mr-4">
           <a-form-item
@@ -70,7 +70,8 @@
 import { computed } from "vue";
 import { useQuotationStore } from "@/stores/quotation";
 import { CodeSandboxOutlined } from "@ant-design/icons-vue";
-
+import { useFormDisabled } from "@/hooks/useFormDisabled";
+const { formDisabled } = useFormDisabled();
 const props = defineProps({
   productIndex: { type: Number, required: true },
 });
