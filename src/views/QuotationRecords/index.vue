@@ -173,8 +173,8 @@ const getPageHeight = () => {
   );
 };
 const handlePreviewQuote = (doccode) => {
-  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
-  // router.push({name: "QuotationPrint", query: {doccode: doccode}});
+  // router.push({name: "QuotationSummary", query: {doccode: doccode}});
+  router.push({name: "QuotationPrint", query: {doccode: doccode}});
 };
 
 onMounted(() => {
@@ -217,11 +217,14 @@ const columns = [
     key: "sellerName",
     align: "left",
   },
-  { title: "客户编号", dataIndex: "cltCode", key: "cltCode", width: 120 },
-  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "left" },
-  { title: "产品名称", dataIndex: "matName", key: "matName", align: "left" },
-  { title: "产品型号", dataIndex: "matCode", key: "matCode", align: "left" },
-  { title: "报价数量", dataIndex: "digit", key: "digit", align: "left" },
+  {title: "客户编号", dataIndex: "cltCode", key: "cltCode", width: 120},
+  {title: "客户名称", dataIndex: "cltName", key: "cltName", align: "left"},
+  {title: "产品名称", dataIndex: "matName", key: "matName", align: "left"},
+  {title: "产品型号", dataIndex: "matCode", key: "matCode", align: "left"},
+  {title: "报价数量", dataIndex: "digit", key: "digit", align: "left"},
+  {title: "规格", dataIndex: "special", key: "special"},
+  {title: "颜色", dataIndex: "color", key: "color"},
+  {title: "材质", dataIndex: "cv7", key: "cv7"},
   // {
   //   title: "报价金额",
   //   dataIndex: "quoteAmount",

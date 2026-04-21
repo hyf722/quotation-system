@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getCookie, clearAllCookies } from '@/utils/cookies';
+import {getCookie, clearCookiesExcept} from '@/utils/cookies';
 
 /**
  * 用户状态管理
@@ -100,7 +100,7 @@ export const useUserStore = defineStore('user', () => {
       isLoggedIn.value = false
       permissions.value = []
 
-      clearAllCookies();
+      clearCookiesExcept(['dbid']);
       console.warn('已清除所有cookies')
 
       // 清除 localStorage

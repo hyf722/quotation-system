@@ -1,5 +1,5 @@
 /*
- * @Description: 
+ * @Description:
  * @Date: 2026-03-16 17:09:29
  * @LastEditTime: 2026-03-24 10:49:19
  * @FilePath: \quotation-system\src\api\quotation\login.ts
@@ -30,7 +30,7 @@ export function loginApi(params) {
   params = {
     usercode:encryptUser,
     password:encryptPwd,
-    dbid: params.dataName || 6769,
+    dbid: params.dbid, //
     dbstr: params.dbstr, //"广东兴磊金属制品有限公司", //params.dbstr ||
     domain: params.domain,//"gdxinglei.onbus.cn:9010", //params.domain ||
   };
