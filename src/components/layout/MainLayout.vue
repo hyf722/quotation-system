@@ -1,7 +1,7 @@
 <!--
  * @Description: 左右布局结构
  * @Date: 2025-12-27 18:08:09
- * @LastEditTime: 2026-04-21 11:47:06
+ * @LastEditTime: 2026-04-21 14:26:05
  * @FilePath: \quotation-system\src\components\layout\MainLayout.vue
 -->
 <template>
@@ -24,16 +24,20 @@
         <a-menu
           v-model:selectedKeys="selectedKeys"
           mode="inline"
+          :inline-collapsed="isCollapsed"
           :items="menuItems"
           @click="handleMenuClick"
         />
       </nav>
 
-      <footer class="footer">
+      <footer class="footer" :class="{ collapsed: isCollapsed }">
         <div class="footer-content">
           <div class="copyright footer-links">
             <a href="http://www.onbus.cn/" target="_blank">
-              OnBus ©巴士软件 2006 - 2026
+              <template v-if="!isCollapsed">
+                OnBus ©巴士软件 2006 - 2026
+              </template>
+              <template v-else> © </template>
             </a>
           </div>
         </div>
@@ -361,7 +365,6 @@ const getRootLayoutRecord = () => {
 const toMenuItem = (r: RouteRecordNormalized): MenuItem | null => {
   if ((r.meta as any)?.hidden) return null;
 
-  // 如果某些路由还保留了 requiresAdmin（可选）
   if ((r.meta as any)?.requiresAdmin && !isAdmin.value) return null;
 
   const label =
@@ -371,18 +374,20 @@ const toMenuItem = (r: RouteRecordNormalized): MenuItem | null => {
     key: (r.name as string) || r.path,
     label,
     icon: (r.meta as any)?.icon
-      ? () => h(iconMap[(r.meta as any).icon as string])
-      : null,
+      ? h(iconMap[(r.meta as any).icon as string])
+      : undefined,
   };
 
   if (r.children?.length) {
     const children = r.children
       .map((c) => toMenuItem(c as any))
       .filter(Boolean) as MenuItem[];
-    if (children.length) item.children = children;
+
+    if (children.length) {
+      item.children = children;
+    }
   }
 
-  if (item.children && item.children.length === 0) return null;
   return item;
 };
 
@@ -655,7 +660,7 @@ watch(
   overflow: hidden;
 }
 .sidebar.collapsed {
-  width: 80px;
+  width: 85px;
 }
 /* Logo区域 */
 .logo-section {

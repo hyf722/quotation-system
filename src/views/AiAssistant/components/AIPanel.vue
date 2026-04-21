@@ -1,6 +1,6 @@
 <template>
   <div
-    class="w-full min-w-[1000px] h-[calc(100vh-120px)] flex"
+    class="w-full min-w-[1000px] h-[calc(100vh-170px)] flex"
     :style="{
       borderRadius: token.borderRadius + 'px',
       background: token.colorBgContainer,

@@ -1,7 +1,7 @@
 /*
  * @Description:
  * @Date: 2025-12-15 10:59:38
- * @LastEditTime: 2026-04-21 13:57:06
+ * @LastEditTime: 2026-04-21 14:14:08
  * @FilePath: \quotation-system\src\router\index.ts
  */
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
@@ -31,9 +31,16 @@ const routes: RouteRecordRaw[] = [
         meta: { title: "报价录入", keepAlive: false, icon: "FileTextOutlined" },
       },
       {
+        path: "ai-assistant",
+        name: "AiAssistant",
+        component: () => import("@/views/AiAssistant/index.vue"),
+        meta: { title: "AI助手", keepAlive: true, icon: "RedditOutlined" },
+      },
+      {
         path: "template-management",
         name: "TemplateManagement",
         component: () => import("@/views/TemplateManagement/index.vue"),
+        redirect: { name: "TemplateDesign" },
         meta: { title: "模板管理", keepAlive: true, icon: "FolderOutlined" },
         children: [
           {
@@ -43,12 +50,7 @@ const routes: RouteRecordRaw[] = [
               import("@/views/TemplateManagement/components/CostBasisTableModel.vue"),
             meta: { title: "模板设计", keepAlive: false, hidden: true },
           },
-          {
-            path: "quotation-print",
-            name: "QuotationPrint",
-            component: () => import("@/views/QuotationRecords/QuotationPrint.vue"),
-            meta: { title: "报价打印", keepAlive: true, hidden: true },
-          },
+
           {
             path: "quotation-summary",
             name: "QuotationSummary",
@@ -56,6 +58,12 @@ const routes: RouteRecordRaw[] = [
             meta: { title: "报价汇总", keepAlive: true, hidden: true },
           },
         ],
+      },
+      {
+        path: "quotation-print",
+        name: "QuotationPrint",
+        component: () => import("@/views/QuotationRecords/QuotationPrint.vue"),
+        meta: { title: "报价打印", keepAlive: true, hidden: true },
       },
       {
         path: "quotation-records",
@@ -79,12 +87,6 @@ const routes: RouteRecordRaw[] = [
           },
           // classification / price-ladder：管理员动态注入
         ],
-      },
-      {
-        path: "ai-assistant",
-        name: "AiAssistant",
-        component: () => import("@/views/AiAssistant/index.vue"),
-        meta: { title: "AI助手", keepAlive: true, icon: "RedditOutlined" },
       },
       // basic-settings / system-configuration：管理员动态注入
     ],
