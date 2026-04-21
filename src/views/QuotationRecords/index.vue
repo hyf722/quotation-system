@@ -173,8 +173,8 @@ const getPageHeight = () => {
   );
 };
 const handlePreviewQuote = (doccode) => {
-  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
-  // router.push({name: "QuotationPrint", query: {doccode: doccode}});
+  // router.push({ name: "QuotationSummary", query: { doccode: doccode } });
+  router.push({ name: "QuotationPrint", query: { doccode: doccode } });
 };
 
 onMounted(() => {

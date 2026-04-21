@@ -1,11 +1,11 @@
 <!--
  * @Description: 
  * @Date: 2026-03-19 15:12:32
- * @LastEditTime: 2026-04-17 17:30:52
+ * @LastEditTime: 2026-04-21 11:16:03
  * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\index.vue
 -->
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <a-row :gutter="12">
       <a-col :span="5">
         <ParameterGroupTree
@@ -348,7 +348,7 @@ const findTreeNodeToRowID = (treeData: any, id: string) => {
     }
 
     if (node.children?.length) {
-      const found = findTreeNodeToRowID(node.children, id);
+      const found: any = findTreeNodeToRowID(node.children, id);
       if (found) return found;
     }
   }

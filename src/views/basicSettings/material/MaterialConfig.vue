@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <!-- 2. 主内容区 -->
     <a-row :gutter="12">
       <!-- 左侧：物料树形列表 -->
@@ -674,7 +674,7 @@ import {
 import { downloadFile } from "@/utils/export";
 const loading = ref(false); // 导入loading
 // ===== 导入 =====
-const handleImport = async (file) => {
+const handleImport = async (file:any) => {
   loading.value = true;
   // 导入excel表格
   let msg = "";

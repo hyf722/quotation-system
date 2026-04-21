@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <!-- 头部 -->
     <!-- <div
       class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"

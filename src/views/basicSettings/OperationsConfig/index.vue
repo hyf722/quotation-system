@@ -5,7 +5,7 @@
  * @FilePath: \quotation-system\src\views\basicSettings\OperationsConfig\index.vue
 -->
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <a-row :gutter="12">
       <!-- 左侧：a-tree -->
       <a-col :span="5">

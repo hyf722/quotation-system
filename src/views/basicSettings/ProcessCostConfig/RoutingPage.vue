@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <a-row :gutter="12">
       <a-col :span="5">
         <RoutingGroupTree

@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <a-row :gutter="12" style="height: 100%">
       <a-col :span="24" style="height: 100%">
         <a-card :bordered="false" class="shadow-sm" style="height: 100%">

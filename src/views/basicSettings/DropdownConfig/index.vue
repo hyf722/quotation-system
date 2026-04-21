@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <!-- 头部 -->
     <!-- <div
       class="flex justify-between items-center mb-2 bg-white p-2 rounded shadow-sm"
@@ -274,7 +274,7 @@ const loadGroups = async () => {
 };
 
 const loadOptions = async (groupCode: string) => {
-  const res = await getSelectApi();
+  const res:any = await getSelectApi({});
   // TODO: 替换真实 API
   optionList.value = res.list;
 };
@@ -307,7 +307,7 @@ const onSubmit = async () => {
     fieldId: formModel.fieldId,
     itemMemo: formModel.itemMemo,
   };
-  const res = await saveSelectParameterGroupApi([data]);
+  const res:any = await saveSelectParameterGroupApi([data]);
   if (res.code === 0) {
     message.success(res.msg);
     modalVisible.value = false;
@@ -322,7 +322,7 @@ const onDelete = async (record: any) => {
   const data = {
     parameterId: record.parameterId,
   };
-  const res = await deleteSelectParameterGroupApi(data);
+  const res:any = await deleteSelectParameterGroupApi(data);
   if (res.code === 0) {
     message.success(res.msg);
     loadOptions(currentGroupCode.value);

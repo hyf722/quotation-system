@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-gray-50">
+  <div>
     <a-row :gutter="12" style="height: 100%">
       <!-- 左侧：客户分类树 -->
       <!-- <a-col :span="5" style="height: 100%">
