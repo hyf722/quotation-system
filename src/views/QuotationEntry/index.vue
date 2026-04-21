@@ -412,7 +412,15 @@ const formatNumberDisplay = (num: number): string => {
   return String(num);
 };
 
-// ========== 报价单加载 ==========
+// ========== 报价单加载 ==========import { useFormStore } from "@/stores/form";
+const formStore = useFormStore();
+watch(
+  operationType,
+  (val) => {
+    formStore.setDisabled(val === "view");
+  },
+  { immediate: true },
+);
 watch(
   docCode,
   async (val) => {

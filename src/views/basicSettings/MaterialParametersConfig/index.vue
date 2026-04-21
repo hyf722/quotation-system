@@ -1,7 +1,7 @@
 <!--
  * @Description: 
  * @Date: 2026-03-19 15:12:32
- * @LastEditTime: 2026-04-21 11:16:03
+ * @LastEditTime: 2026-04-21 17:07:40
  * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\index.vue
 -->
 <template>

@@ -24,6 +24,7 @@ export function deleteCookie(name, path = '/') {
   document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=${path};`;
 }
 
+// 清除所有cookies
 export function clearAllCookies() {
   const cookies = document.cookie.split(';');
   for (let i = 0; i < cookies.length; i++) {
@@ -32,6 +33,25 @@ export function clearAllCookies() {
     if (eqPos > -1) {
       const name = cookie.substring(0, eqPos);
       deleteCookie(name);
+    }
+  }
+}
+
+/**
+ * 清除传参外的cookies
+ * @param {string[]} exceptNames
+ * @param {string} path
+ */
+export function clearCookiesExcept(exceptNames: string[], path: string = '/') {
+  const cookies = document.cookie.split(';');
+  for (let i = 0; i < cookies.length; i++) {
+    const cookie = cookies[i].trim();
+    const eqPos = cookie.indexOf('=');
+    if (eqPos > -1) {
+      const name = cookie.substring(0, eqPos);
+      if (!exceptNames.includes(name)) {
+        deleteCookie(name, path);
+      }
     }
   }
 }

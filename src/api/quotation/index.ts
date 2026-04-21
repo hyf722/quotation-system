@@ -19,3 +19,4 @@ export * from "./login";
 export * from "./ai-image";
 export * from "./template";
 export * from "./wyn";
+export * from "./ai-chat";

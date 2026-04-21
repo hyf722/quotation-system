@@ -56,10 +56,15 @@ export function replaceFunctions(expression: string): string {
   return expression
     .replace(/CEIL\(/g, 'Math.ceil(')
     .replace(/FLOOR\(/g, 'Math.floor(')
+
+    // 先处理 ROUND(x, n)
     .replace(
       /ROUND\(([^,]+),\s*([^)]+)\)/g,
       'Math.round(($1) * Math.pow(10, $2)) / Math.pow(10, $2)'
     )
+    // 再处理 ROUND(x)
+    .replace(/ROUND\(([^)]+)\)/g, 'Math.round($1)')
+
     .replace(/ABS\(/g, 'Math.abs(')
     .replace(/SQRT\(/g, 'Math.sqrt(')
     .replace(/POW\(/g, 'Math.pow(')
@@ -123,8 +128,8 @@ export function replaceParameters(formula: string, valueMap: Record<string, numb
  */
 export function validateExpression(expression: string): boolean {
   // 允许：数字、运算符、括号、小数点、逗号、Math 对象和方法
-  const safePattern = /^[0-9+\-*/().?:\s,Math.a-z]+$/;
-  
+  const safePattern = /^[0-9+\-*/().?:\s,A-Za-z]+$/;
+
   if (!safePattern.test(expression)) {
     console.error('❌ 非法表达式，包含不安全字符:', expression);
     return false;
