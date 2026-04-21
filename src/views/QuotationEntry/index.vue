@@ -344,7 +344,15 @@ const isShowPrice = computed(
 
 // ========== 计算属性 ==========
 const operationType = computed(() => editStore.getType());
-const docCode = computed(() => editStore.getDocCode());
+import { useFormStore } from "@/stores/form";
+const formStore = useFormStore();
+watch(
+  operationType,
+  (val) => {
+    formStore.setDisabled(val === "view");
+  },
+  { immediate: true },
+);const docCode = computed(() => editStore.getDocCode());
 
 const tableData = computed(() =>
   store.products.map((product: any, index: number) => ({

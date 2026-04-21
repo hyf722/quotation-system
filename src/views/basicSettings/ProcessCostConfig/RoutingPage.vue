@@ -17,6 +17,7 @@
 
       <a-col :span="19">
         <RoutingListPanel
+          ref="listPanelRef"
           v-model:filterName="filterName"
           :tableHeight="tableHeight"
           :filteredRoutings="filteredRoutings"
@@ -25,6 +26,7 @@
           @open-config="openConfigModal"
           @config="selectRoutingAndOpen"
           @delete="onDeleteFromList"
+          @search="handleSearch"
         />
       </a-col>
     </a-row>
@@ -232,10 +234,12 @@ function findTreeNode(tree, id) {
 
   return null;
 }
+const listPanelRef = ref()
 function onTreeSelect(keys: any[]) {
   activeRoutingId.value = keys?.[0];
   activeRoutingRow.value = findTreeNode(treeData.value, activeRoutingId.value);
   listRouting(activeRoutingId.value);
+  listPanelRef.value?.clearSearch();
 }
 
 function listRouting(id) {
@@ -453,6 +457,33 @@ const addAdministrativeExpensesJson = (op: any) => {
 const removeAdministrativeExpensesJson = (list: any[], record: any) => {
   const index = list.findIndex((item) => item.rowKey === record.rowKey);
   list.splice(index, 1);
+};
+
+const handleSearch = async (node: any) => {
+  if (!node) return;
+
+  const row = findTreeNode(treeData.value, node.routingGroupId);
+  activeRoutingId.value = row?.routingGroupId;
+  if (!activeRoutingId.value) {
+    const item = findTreeNodeToRowID(treeData.value, node.parentRowId);
+    activeRoutingId.value = item?.routingGroupId;
+  }
+  listRouting(activeRoutingId.value);
+};
+
+const findTreeNodeToRowID = (treeData: any, id: string) => {
+  for (const node of treeData) {
+    if (node.rowId === id) {
+      return node;
+    }
+
+    if (node.children?.length) {
+      const found = findTreeNodeToRowID(node.children, id);
+      if (found) return found;
+    }
+  }
+
+  return null;
 };
 
 onMounted(() => {

@@ -1,28 +1,34 @@
 <!--
  * @Description: 
  * @Date: 2026-03-09 15:27:57
- * @LastEditTime: 2026-03-10 17:35:21
+ * @LastEditTime: 2026-04-20 11:11:45
  * @FilePath: \quotation-system\src\views\basicSettings\ProcessCostConfig\components\RoutingGroupTree.vue
 -->
 <template>
-  <a-card :on-header="false" :body-style="{ padding: '12px' }">
-    <div style="display: flex">
-      <a-input-search
+  <a-card
+    size="small"
+    :bordered="false"
+    class="shadow-sm"
+    title="工艺组"
+    :body-style="{ padding: '12px' }"
+  >
+    <template style="display: flex" #extra>
+      <!-- <a-input-search
         v-model:value="kw"
         placeholder="搜索工艺组名称"
         style="margin-bottom: 12px"
         size="small"
         allow-clear
-      />
+      /> -->
       <a-button
         size="small"
         type="primary"
-        @click="$emit('add-group',0)"
+        @click="$emit('add-group', 0)"
         style="margin-right: 4px"
       >
         <PlusOutlined /> 新增工艺组
       </a-button>
-    </div>
+    </template>
 
     <div
       :style="{
@@ -111,7 +117,7 @@ const kw = computed({
 });
 
 const addMatGroup = () => {
-  emit("add-group",1);
+  emit("add-group", 1);
 };
 const editMatGroup = () => {
   emit("edit-group");

@@ -11,7 +11,7 @@
         >
           物料信息
         </h4>
-        <div class="relative">
+        <div class="relative" v-if="!formDisabled">
           <a-button
             type="primary"
             size="small"
@@ -37,6 +37,7 @@
         :expandIcon="expandIcon"
         @expand="onExpand"
         class="shadow-sm"
+        :disabled="formDisabled"
       >
         <template #bodyCell="{ column, record, index }">
           <template v-if="column.key === 'index'">
@@ -58,6 +59,7 @@
               placeholder="请输入材料"
               @change="materialChange($event, record, index)"
               @focus="focusFn($event, index)"
+              :disabled="formDisabled"
             />
             <!-- <a-button
               v-if="record.routingSelect.length > 0"
@@ -71,7 +73,7 @@
 
           <template v-else-if="column.key === 'routingId'">
             <a-select
-              v-if="record.routingSelect.length > 0"
+              v-if="record.routingSelect?.length > 0"
               v-model:value="record.routingId"
               :options="record.routingSelect"
               :field-names="{
@@ -80,6 +82,7 @@
               }"
               @change="() => calculateCostSelect(record)"
               style="width: 100%"
+              :disabled="formDisabled"
             />
           </template>
           <template v-else-if="column.key === 'useDigit'">
@@ -94,6 +97,7 @@
                 :precision="0"
                 style="width: 80px"
                 :controls="false"
+                :disabled="formDisabled"
               />
               <span style="margin-left: 8px"> {{ record.baseUom }}</span>
             </div>
@@ -147,6 +151,7 @@
                 }
               "
               style="width: 100%"
+              :disabled="formDisabled"
             />
           </template>
           <template v-else-if="column.key === 'fileJson'"
@@ -159,6 +164,7 @@
                 danger
                 size="small"
                 @click="handleDeleteMaterial(index)"
+                :disabled="formDisabled"
               >
                 <template #icon>
                   <DeleteOutlined />
@@ -207,7 +213,11 @@
                           <a-input
                             v-model:value="item[item.value]"
                             :placeholder="item.label"
-                            :disabled="item.isReadOnly === 1 ? true : false"
+                            :disabled="
+                              item.isReadOnly === 1
+                                ? true
+                                : false || formDisabled
+                            "
                             style="width: 200px"
                             @blur="() => calculateCost(record)"
                           />
@@ -226,7 +236,9 @@
                               value: d.dropDownId,
                             }))
                           "
-                          :disabled="item.isReadOnly === 1"
+                          :disabled="
+                            item.isReadOnly === 1 ? true : false || formDisabled
+                          "
                           @change="() => calculateCostSelect(record)"
                           style="width: 200px"
                           :class="item.isHighlightShow ? 'custom-select' : ''"
@@ -305,6 +317,7 @@
                         "
                         @click.stop
                         :aria-label="`选择工序 ${op.label}`"
+                        :disabled="formDisabled"
                       >
                         {{ op.label }}
                       </a-checkbox>
@@ -320,7 +333,11 @@
                             value: d.operationDropDownId,
                           }))
                         "
-                        :disabled="op.isUserInterface !== 1 ? true : false"
+                        :disabled="
+                          op.isUserInterface !== 1
+                            ? true
+                            : false || formDisabled
+                        "
                         size="small"
                         style="width: 200px; margin-top: 8px"
                         @change="() => selectCalculateCost(record, index)"
@@ -351,6 +368,7 @@
                         @change="(val:any) => onPriceChange(record, op, val)"
                         @click.stop
                         aria-label="工序费用"
+                        :disabled="formDisabled"
                       />
                     </div>
 
@@ -395,6 +413,7 @@
                       v-model:value="item.defaultValue"
                       :placeholder="item.administrativeExpensesName"
                       style="width: 100px"
+                      :disabled="formDisabled"
                     />
                     <a-input
                       v-else
@@ -402,6 +421,7 @@
                       @change="(val:any) => (item.defaultValue = (val ?? 0) / 100)"
                       addon-after="%"
                       style="width: 100px"
+                      :disabled="formDisabled"
                     />
                   </a-input-group>
                 </div>
@@ -451,6 +471,9 @@ import SelectDefaultSize from "./SelectDefaultSize.vue";
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 import LeafCascader from "@/components/LeafCascader/index.vue";
 import AiImageDrawer from "./AiImageDrawer.vue";
+
+import { useFormDisabled } from "@/hooks/useFormDisabled";
+const { formDisabled } = useFormDisabled();
 
 const props = defineProps({
   productIndex: { type: Number, required: true },

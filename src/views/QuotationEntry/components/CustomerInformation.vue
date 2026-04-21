@@ -9,7 +9,12 @@
         </h4>
       </div>
 
-      <a-form layout="vertical" :model="store" ref="formRef">
+      <a-form
+        :disabled="formDisabled"
+        layout="vertical"
+        :model="store"
+        ref="formRef"
+      >
         <a-row :gutter="16">
           <!-- 客户名称 -->
           <a-col :span="3">
@@ -146,6 +151,9 @@ import {
 } from "@/api/quotation";
 
 import CustomerModal from "@/views/Customer/components/CustomerModal.vue";
+
+import { useFormDisabled } from "@/hooks/useFormDisabled";
+const { formDisabled } = useFormDisabled();
 
 const VNodes = defineComponent({
   props: {
@@ -295,6 +303,10 @@ async function handleSearch(searchText: string) {
     loading.value = false;
   }
 }
+
+
+const emit = defineEmits(["clearTabs"]);
+
 
 // 重置表单
 function handleReset() {

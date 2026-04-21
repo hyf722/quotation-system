@@ -1,19 +1,25 @@
 <!--
  * @Description: 
  * @Date: 2026-03-10 14:10:01
- * @LastEditTime: 2026-03-19 17:02:54
+ * @LastEditTime: 2026-04-20 15:18:57
  * @FilePath: \quotation-system\src\views\basicSettings\MaterialParametersConfig\components\ParameterGroupTree.vue
 -->
 <template>
-  <a-card :on-header="false" :body-style="{ padding: '12px' }">
-    <div style="display: flex">
-      <a-input-search
+  <a-card
+    size="small"
+    :bordered="false"
+    class="shadow-sm"
+    title="参数分组"
+    :body-style="{ padding: '12px' }"
+  >
+    <template style="display: flex" #extra>
+      <!-- <a-input-search
         v-model:value="kw"
         placeholder="搜索参数分组名称"
         style="margin-bottom: 12px"
         size="small"
         allow-clear
-      />
+      /> -->
       <a-button
         size="small"
         type="primary"
@@ -22,7 +28,7 @@
       >
         <PlusOutlined /> 新增参数分组名称
       </a-button>
-    </div>
+    </template>
     <div
       :style="{
         maxHeight: tableHeight + 'px',

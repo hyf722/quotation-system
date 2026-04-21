@@ -1,3 +1,9 @@
+<!--
+ * @Description: 
+ * @Date: 2025-12-15 10:59:38
+ * @LastEditTime: 2026-04-20 17:53:08
+ * @FilePath: \quotation-system\src\views\QuotationEntry\components\ProductInfo.vue
+-->
 <template>
   <div>
     <div class="flex justify-between items-center mb-2">
@@ -7,7 +13,12 @@
         基本信息
       </h4>
     </div>
-    <a-form layout="vertical" :model="product" ref="formRef">
+    <a-form
+      layout="vertical"
+      :model="product"
+      ref="formRef"
+      :disabled="formDisabled"
+    >
       <a-row :gutter="16">
         <a-col :span="6">
           <a-form-item
@@ -223,6 +234,8 @@ import {
 } from "@/api/quotation/index";
 import ImagePreviewPro from "@/components/ImagePreviewPro/index.vue";
 import { useSelectStore } from "@/stores/select";
+import { useFormDisabled } from "@/hooks/useFormDisabled";
+const { formDisabled } = useFormDisabled();
 import LeafCascader from "@/components/LeafCascader/index.vue";
 import { adaptToCascaderOptions, filter } from "@/utils/adaptToCascaderOptions";
 import { useQuotationEditStore } from "@/stores/quotationEdit";
@@ -294,13 +307,29 @@ watch(
   (newVal) => {
     if (isUpdatingFromApi()) return;
     if (!newVal?.matCode) return;
-    if (
-      !docCode.value ||
-      operationType.value === "add" ||
-      operationType.value === "edit"
-    )
-      return;
-    getReadDebounced(newVal, 1000);
+
+    // 1) debounce：只触发最后一次
+    if (timer) clearTimeout(timer);
+
+    timer = setTimeout(async () => {
+      // 2) takeLatest：只让最后一次请求生效
+      const mySeq = ++reqSeq;
+
+      try {
+        if (
+          !docCode.value ||
+          operationType.value === "add" ||
+          operationType.value === "edit"
+        )
+          return;
+        const res = await getRead(newVal);
+        // 如果期间又触发了新请求，则丢弃本次结果
+        if (mySeq !== reqSeq) return;
+      } catch (e) {
+        if (mySeq !== reqSeq) return;
+        throw e;
+      }
+    }, 1000); // 300ms 可按体验调成 200~600
   },
   { deep: true },
 );

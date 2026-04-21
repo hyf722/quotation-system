@@ -38,6 +38,7 @@
               borderColor: op.success ? '' : '#ff4d4fd1',
               textAlign: 'left',
             }"
+            :disabled="formDisabled"
           >
             <!-- @click.stop="handleCardClick(record, op)" -->
             <div
@@ -52,6 +53,7 @@
                 @change="(checked) => onCheckChange(op, !op.checked)"
                 @click.stop
                 :aria-label="`选择工序 ${op.label}`"
+                :disabled="formDisabled"
               >
                 {{ op.label }}
               </a-checkbox>
@@ -68,7 +70,7 @@
                     value: d.operationDropDownId,
                   }))
                 "
-                :disabled="op.isUserInterface !== 1 ? true : false"
+                :disabled="op.isUserInterface !== 1 ? true : false || formDisabled"
                 size="small"
                 style="width: 180px; margin-top: 8px"
                 @change="() => selectCalculateCost(op)"
@@ -95,6 +97,7 @@
                 @change="(val) => onPriceChange(op, val)"
                 @click.stop
                 aria-label="工序费用"
+                :disabled="formDisabled"
               />
             </div>
             <a-tooltip :title="op.error" ok-text="确定" showCancel>
@@ -136,6 +139,8 @@ import {
   CloseOutlined,
   WarningOutlined,
 } from "@ant-design/icons-vue";
+import { useFormDisabled } from "@/hooks/useFormDisabled";
+const { formDisabled } = useFormDisabled();
 
 const props = defineProps({
   productIndex: { type: Number, required: true },

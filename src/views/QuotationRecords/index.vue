@@ -13,7 +13,7 @@
           />
           <a-button @click="handleExport">
             <template #icon>
-              <DownloadOutlined/>
+              <DownloadOutlined />
             </template>
             导出
           </a-button>
@@ -31,11 +31,25 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'docCode'">
-            <a-popover trigger="hover" placement="bottomLeft" @openChange="(open) => { if(open) record.timestamp = Date.now() }">
+            <a-popover
+              trigger="hover"
+              placement="bottomLeft"
+              @openChange="
+                (open) => {
+                  if (open) record.timestamp = Date.now();
+                }
+              "
+            >
               <template #content>
-                <QuotationBomInfo :docCode="record.docCode" :productInfo="record" :timestamp="record.timestamp" />
+                <QuotationBomInfo
+                  :docCode="record.docCode"
+                  :productInfo="record"
+                  :timestamp="record.timestamp"
+                />
               </template>
-              <span style="color: #1890ff; cursor: default;">{{ record.docCode }}</span>
+              <span style="color: #1890ff; cursor: default">{{
+                record.docCode
+              }}</span>
             </a-popover>
           </template>
           <template v-if="column.key === 'status'">
@@ -94,12 +108,20 @@
                 size="small"
                 @click="handleViewDetail(record)"
               >
-                查看
+                报价单
+              </a-button>
+              <a-button
+                type="link"
+                size="small"
+                @click="handleViewQuote(record)"
+              >
+                报价详情
               </a-button>
               <a-button
                 type="link"
                 size="small"
                 @click="handleEditQuote(record)"
+                v-if="isShowView"
               >
                 编辑
               </a-button>
@@ -108,6 +130,7 @@
                 type="link"
                 size="small"
                 @click="handleCopyQuote(record)"
+                v-if="isShowView"
               >
                 复制
               </a-button>
@@ -125,10 +148,19 @@ import { message } from "ant-design-vue";
 import { DownloadOutlined } from "@ant-design/icons-vue";
 import { getQuotationListApi } from "@/api/quotation/index";
 import QuotationBomInfo from "./components/QuotationBomInfo.vue";
+
+import { useCookie } from "@/hooks/useCookie.ts";
+
+const { getCookie } = useCookie();
+const isShowView = computed(() => {
+  const isShowViewCookie = getCookie("quotationSystemRoles");
+  return Number(isShowViewCookie) === 1 ? false : true;
+});
+
 const loading = ref(false);
 const searchText = ref("");
 
-import {useRouter} from "vue-router";
+import { useRouter } from "vue-router";
 
 const router = useRouter();
 
@@ -141,7 +173,7 @@ const getPageHeight = () => {
   );
 };
 const handlePreviewQuote = (doccode) => {
-  router.push({name: "QuotationSummary", query: {doccode: doccode}});
+  router.push({ name: "QuotationSummary", query: { doccode: doccode } });
   // router.push({name: "QuotationPrint", query: {doccode: doccode}});
 };
 
@@ -185,31 +217,31 @@ const columns = [
     key: "sellerName",
     align: "left",
   },
-  {title: "客户编号", dataIndex: "cltCode", key: "cltCode", width: 120},
-  {title: "客户名称", dataIndex: "cltName", key: "cltName", align: "left"},
-  {title: "产品名称", dataIndex: "matName", key: "matName", align: "left"},
-  {title: "产品型号", dataIndex: "matCode", key: "matCode", align: "left"},
-  {title: "报价数量", dataIndex: "digit", key: "digit", align: "left"},
+  { title: "客户编号", dataIndex: "cltCode", key: "cltCode", width: 120 },
+  { title: "客户名称", dataIndex: "cltName", key: "cltName", align: "left" },
+  { title: "产品名称", dataIndex: "matName", key: "matName", align: "left" },
+  { title: "产品型号", dataIndex: "matCode", key: "matCode", align: "left" },
+  { title: "报价数量", dataIndex: "digit", key: "digit", align: "left" },
   // {
   //   title: "报价金额",
   //   dataIndex: "quoteAmount",
   //   key: "quoteAmount",
   //   align: "right",
   // },
-  {title: "报价日期", dataIndex: "docDate", key: "docDate", align: "left"},
+  { title: "报价日期", dataIndex: "docDate", key: "docDate", align: "left" },
   {
     title: "报价有效天数",
     dataIndex: "effectiveDays",
     key: "effectiveDays",
     align: "left",
   },
-  {title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "left"},
-  {title: "图片", dataIndex: "fileJson", key: "fileJson", align: "left"},
+  { title: "备注", dataIndex: "hdmemo", key: "hdmemo", align: "left" },
+  { title: "图片", dataIndex: "fileJson", key: "fileJson", align: "left" },
   // { title: "状态", dataIndex: "status", key: "status", width: 100 },
   {
     title: "操作",
     key: "actions",
-    width: 180,
+    width: 300,
     align: "left",
     fixed: "right",
   },
@@ -255,13 +287,11 @@ const handleViewDetail = (record) => {
   handlePreviewQuote(record?.docCode || "");
 };
 
-
-
 const handleDeleteRecord = (record) => {
   message.success(`已删除: ${record.quoteNo}`);
 };
 
-import {useQuotationEditStore} from "@/stores/quotationEdit";
+import { useQuotationEditStore } from "@/stores/quotationEdit";
 
 const editStore = useQuotationEditStore();
 // const router = useRouter();
@@ -270,6 +300,10 @@ const handleEditQuote = (record) => {
   router.push({ name: "QuotationEntry" });
 };
 
+const handleViewQuote = (record) => {
+  editStore.setEditInfo(record.docCode, "view", record);
+  router.push({ name: "QuotationEntry" });
+};
 const handleCopyQuote = (record) => {
   editStore.setEditInfo(record.docCode, "copy", record);
   router.push({ name: "QuotationEntry" });
